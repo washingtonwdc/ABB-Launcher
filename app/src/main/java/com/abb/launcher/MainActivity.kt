@@ -33,12 +33,12 @@ class MainActivity : AppCompatActivity() {
 
     // Apps favoritos padrão (pacotes)
     private val defaultApps = listOf(
-        AppShortcut("Telefone", "com.android.dialer", "com.google.android.dialer"),
-        AppShortcut("Mensagens", "com.android.mms", "com.google.android.apps.messaging"),
-        AppShortcut("WhatsApp", "com.whatsapp"),
-        AppShortcut("Câmera", "com.android.camera", "com.google.android.GoogleCamera"),
-        AppShortcut("Galeria", "com.android.gallery3d", "com.google.android.apps.photos"),
-        AppShortcut("Configurações", "com.android.settings")
+        AppShortcut("Telefone", listOf("com.android.dialer", "com.google.android.dialer")),
+        AppShortcut("Mensagens", listOf("com.android.mms", "com.google.android.apps.messaging")),
+        AppShortcut("WhatsApp", listOf("com.whatsapp")),
+        AppShortcut("Câmera", listOf("com.android.camera", "com.google.android.GoogleCamera")),
+        AppShortcut("Galeria", listOf("com.android.gallery3d", "com.google.android.apps.photos")),
+        AppShortcut("Configurações", listOf("com.android.settings"))
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -231,7 +231,7 @@ class MainActivity : AppCompatActivity() {
 
     data class AppShortcut(
         val name: String,
-        vararg val packages: String
+        val packages: List<String>
     )
 }
 

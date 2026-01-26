@@ -174,10 +174,7 @@ class SOSActivity : AppCompatActivity() {
 
     private fun showConfigureDialog() {
         // Abre os contatos para selecionar (usando nova API)
-        val intent = Intent(Intent.ACTION_PICK).apply {
-            type = android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_TYPE
-        }
-        pickContactLauncher.launch(intent.data)
+        pickContactLauncher.launch(null)
     }
 
     private fun handleContactPicked(contactUri: android.net.Uri) {
