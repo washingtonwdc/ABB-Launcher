@@ -53,7 +53,7 @@ goto fail
 
 :findJavaFromJavaHome
 set JAVA_HOME=%JAVA_HOME:"=%
-set JAVA_EXE=%JAVA_HOME%/bin/java.exe
+set JAVA_EXE=%JAVA_HOME%\bin\java.exe
 
 if exist "%JAVA_EXE%" goto execute
 
@@ -82,7 +82,7 @@ if %ERRORLEVEL% equ 0 goto mainEnd
 rem Set variable GRADLE_EXIT_CONSOLE if you need the _script_ return code instead of
 rem having the shell terminate with the exit code. This can be useful when running
 rem within another script.
-if %GRADLE_EXIT_CONSOLE% neq "" exit 1
+if not "%GRADLE_EXIT_CONSOLE%"=="" exit 1
 exit /b 1
 
 :mainEnd
