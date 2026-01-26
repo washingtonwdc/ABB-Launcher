@@ -1,0 +1,78 @@
+{
+  "user_profile_meta": {
+    "vision_level": "low_vision",
+    "dexterity": "normal",
+    "cognitive_load": "low"
+  },
+  "visual_settings": {
+    "theme_id": "dark_high_contrast",
+    "font_scale_multiplier": 1.5,
+    "animation_duration_scale": 1.0,
+    "icon_render_mode": "normal",
+    "high_contrast_colors": true
+  },
+  "grid_layout": {
+    "rows": 3,
+    "columns": 2,
+    "pages": [
+      {
+        "items": [
+          {
+            "id": "item_phone",
+            "type": "shortcut",
+            "label": "Telefone",
+            "action": "DIALER",
+            "icon_name": "ic_phone",
+            "background_color_hex": "#2E7D32"
+          },
+          {
+            "id": "item_whatsapp",
+            "type": "app",
+            "label": "WhatsApp",
+            "package_name": "com.whatsapp",
+            "background_color_hex": "#25D366"
+          },
+          {
+            "id": "item_sms",
+            "type": "shortcut",
+            "label": "Mensagens",
+            "action": "SMS",
+            "icon_name": "ic_message",
+            "background_color_hex": "#FFA000"
+          },
+          {
+            "id": "item_sos",
+            "type": "shortcut",
+            "label": "SOS",
+            "action": "SOS",
+            "icon_name": "ic_sos",
+            "background_color_hex": "#D32F2F",
+            "col_span": 2
+          },
+          {
+            "id": "item_contacts",
+            "type": "shortcut",
+            "label": "Contatos",
+            "action": "CONTACTS",
+            "icon_name": "ic_contacts",
+            "background_color_hex": "#1565C0"
+          },
+          {
+            "id": "item_all_apps",
+            "type": "shortcut",
+            "label": "Apps",
+            "action": "ALL_APPS",
+            "icon_name": "ic_apps",
+            "background_color_hex": "#424242"
+          }
+        ]
+      }
+    ]
+  },
+  "sos_configuration": {
+    "active": true,
+    "trigger_delay_seconds": 5,
+    "contacts": [],
+    "message_template": "Preciso de Ajuda!"
+  }
+}

@@ -1,21 +1,18 @@
 package com.abb.launcher
 
-import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
-import android.provider.Settings
-import android.view.View
-import android.widget.GridLayout
-import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
-import androidx.cardview.widget.CardView
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.abb.launcher.model.GridItem
+import com.abb.launcher.model.ItemType
+import com.abb.launcher.ui.DynamicGridAdapter
+import com.abb.launcher.utils.ConfigLoader
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -24,22 +21,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var clockText: TextView
     private lateinit var dateText: TextView
     private lateinit var batteryText: TextView
-    private lateinit var appsGrid: GridLayout
-    private lateinit var sosButton: CardView
-    private lateinit var allAppsButton: CardView
-    private lateinit var contactsButton: CardView
-
-    private val PERMISSION_REQUEST_CODE = 100
-
-    // Apps favoritos padrão (pacotes)
-    private val defaultApps = listOf(
-        AppShortcut("Telefone", listOf("com.android.dialer", "com.google.android.dialer")),
-        AppShortcut("Mensagens", listOf("com.android.mms", "com.google.android.apps.messaging")),
-        AppShortcut("WhatsApp", listOf("com.whatsapp")),
-        AppShortcut("Câmera", listOf("com.android.camera", "com.google.android.GoogleCamera")),
-        AppShortcut("Galeria", listOf("com.android.gallery3d", "com.google.android.apps.photos")),
-        AppShortcut("Configurações", listOf("com.android.settings"))
-    )
+    private lateinit var recyclerView: RecyclerView
+    private lateinit var adapter: DynamicGridAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,17 +30,14 @@ class MainActivity : AppCompatActivity() {
 
         initViews()
         setupClock()
-        setupAppsGrid()
-        setupButtons()
-        requestPermissions()
+        setupDynamicGrid()
         setupBackPressHandler()
     }
 
     private fun setupBackPressHandler() {
-        // Launcher não deve responder ao botão voltar
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                // Não faz nada - é um launcher
+                // Launcher não sai
             }
         })
     }
@@ -66,15 +46,11 @@ class MainActivity : AppCompatActivity() {
         clockText = findViewById(R.id.clockText)
         dateText = findViewById(R.id.dateText)
         batteryText = findViewById(R.id.batteryText)
-        appsGrid = findViewById(R.id.appsGrid)
-        sosButton = findViewById(R.id.sosButton)
-        allAppsButton = findViewById(R.id.allAppsButton)
-        contactsButton = findViewById(R.id.contactsButton)
+        recyclerView = findViewById(R.id.appsRecyclerView)
     }
 
     private fun setupClock() {
         updateClock()
-        // Atualiza o relógio a cada segundo
         clockText.postDelayed(object : Runnable {
             override fun run() {
                 updateClock()
@@ -90,7 +66,6 @@ class MainActivity : AppCompatActivity() {
         clockText.text = timeFormat.format(Date())
         dateText.text = dateFormat.format(Date()).replaceFirstChar { it.uppercase() }
         
-        // Atualiza bateria
         val batteryIntent = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val level = batteryIntent?.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1) ?: -1
         val scale = batteryIntent?.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1) ?: -1
@@ -98,86 +73,60 @@ class MainActivity : AppCompatActivity() {
         batteryText.text = "🔋 $batteryPct%"
     }
 
-    private fun setupAppsGrid() {
-        appsGrid.removeAllViews()
+    private fun setupDynamicGrid() {
+        val config = ConfigLoader.loadConfig(this)
         
-        for (appShortcut in defaultApps) {
-            val appView = createAppView(appShortcut)
-            if (appView != null) {
-                appsGrid.addView(appView)
+        if (config == null) {
+            Toast.makeText(this, "Erro ao carregar configuração", Toast.LENGTH_LONG).show()
+            return
+        }
+
+        // Configuração da Grade
+        // Assumindo a primeira página por enquanto
+        val page = config.gridLayout.pages.firstOrNull()
+        val items = page?.items ?: emptyList()
+
+        val spanCount = config.gridLayout.columns
+        val layoutManager = GridLayoutManager(this, spanCount)
+        
+        // Configura spans dinâmicos (botões largos)
+        layoutManager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+            override fun getSpanSize(position: Int): Int {
+                return items.getOrNull(position)?.colSpan ?: 1
             }
         }
+
+        recyclerView.layoutManager = layoutManager
+        
+        adapter = DynamicGridAdapter(this, items) { item ->
+            handleItemClick(item)
+        }
+        recyclerView.adapter = adapter
     }
 
-    private fun createAppView(appShortcut: AppShortcut): View? {
-        val pm = packageManager
-        var appInfo: android.content.pm.ApplicationInfo? = null
-        var packageName: String? = null
-
-        // Tenta encontrar o app instalado
-        for (pkg in appShortcut.packages) {
-            try {
-                appInfo = pm.getApplicationInfo(pkg, 0)
-                packageName = pkg
-                break
-            } catch (e: PackageManager.NameNotFoundException) {
-                continue
+    private fun handleItemClick(item: GridItem) {
+        when (item.type) {
+            ItemType.APP -> {
+                if (item.packageName != null) {
+                    launchApp(item.packageName)
+                }
             }
-        }
-
-        // Se não encontrou o app, não mostra
-        if (appInfo == null || packageName == null) return null
-
-        val container = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = android.view.Gravity.CENTER
-            setPadding(16, 24, 16, 24)
-            layoutParams = GridLayout.LayoutParams().apply {
-                width = 0
-                height = GridLayout.LayoutParams.WRAP_CONTENT
-                columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
-                setMargins(8, 8, 8, 8)
+            ItemType.SHORTCUT -> {
+                when (item.action) {
+                    "SOS" -> startActivity(Intent(this, SOSActivity::class.java))
+                    "CONTACTS" -> startActivity(Intent(this, ContactsActivity::class.java))
+                    "ALL_APPS" -> startActivity(Intent(this, AllAppsActivity::class.java))
+                    "DIALER" -> {
+                        startActivity(Intent(this, DialerActivity::class.java))
+                    }
+                    "SMS" -> {
+                        startActivity(Intent(this, SmsActivity::class.java))
+                    }
+                    else -> Toast.makeText(this, "Ação não implementada: ${item.action}", Toast.LENGTH_SHORT).show()
+                }
             }
+            else -> {}
         }
-
-        val card = CardView(this).apply {
-            radius = 24f
-            cardElevation = 8f
-            setCardBackgroundColor(ContextCompat.getColor(context, R.color.card_background))
-        }
-
-        val innerLayout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = android.view.Gravity.CENTER
-            setPadding(24, 32, 24, 32)
-        }
-
-        val icon = ImageView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(120, 120)
-            setImageDrawable(pm.getApplicationIcon(appInfo))
-            contentDescription = appShortcut.name
-        }
-
-        val label = TextView(this).apply {
-            text = appShortcut.name
-            textSize = 18f
-            setTextColor(ContextCompat.getColor(context, R.color.text_primary))
-            gravity = android.view.Gravity.CENTER
-            setPadding(0, 16, 0, 0)
-            maxLines = 1
-        }
-
-        innerLayout.addView(icon)
-        innerLayout.addView(label)
-        card.addView(innerLayout)
-        container.addView(card)
-
-        val finalPackageName = packageName
-        container.setOnClickListener {
-            launchApp(finalPackageName)
-        }
-
-        return container
     }
 
     private fun launchApp(packageName: String) {
@@ -185,53 +134,11 @@ class MainActivity : AppCompatActivity() {
             val intent = packageManager.getLaunchIntentForPackage(packageName)
             if (intent != null) {
                 startActivity(intent)
+            } else {
+                Toast.makeText(this, "App não instalado: $packageName", Toast.LENGTH_SHORT).show()
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Toast.makeText(this, "Erro ao abrir app", Toast.LENGTH_SHORT).show()
         }
     }
-
-    private fun setupButtons() {
-        // Botão SOS
-        sosButton.setOnClickListener {
-            startActivity(Intent(this, SOSActivity::class.java))
-        }
-
-        // Botão Todos os Apps
-        allAppsButton.setOnClickListener {
-            startActivity(Intent(this, AllAppsActivity::class.java))
-        }
-
-        // Botão Contatos
-        contactsButton.setOnClickListener {
-            startActivity(Intent(this, ContactsActivity::class.java))
-        }
-    }
-
-    private fun requestPermissions() {
-        val permissions = arrayOf(
-            Manifest.permission.CALL_PHONE,
-            Manifest.permission.READ_CONTACTS,
-            Manifest.permission.SEND_SMS,
-            Manifest.permission.ACCESS_FINE_LOCATION
-        )
-
-        val permissionsToRequest = permissions.filter {
-            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
-        }
-
-        if (permissionsToRequest.isNotEmpty()) {
-            ActivityCompat.requestPermissions(
-                this,
-                permissionsToRequest.toTypedArray(),
-                PERMISSION_REQUEST_CODE
-            )
-        }
-    }
-
-    data class AppShortcut(
-        val name: String,
-        val packages: List<String>
-    )
 }
-

@@ -1,0 +1,121 @@
+package com.abb.launcher
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Bundle
+import android.view.View
+import android.widget.Button
+import android.widget.ImageButton
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import androidx.core.view.children
+import android.widget.GridLayout
+
+class DialerActivity : AppCompatActivity() {
+
+    private lateinit var digitsDisplay: TextView
+    private lateinit var backspaceButton: ImageButton
+    private lateinit var callButton: View
+    private lateinit var gridLayout: GridLayout
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_dialer)
+
+        initViews()
+        setupKeypad()
+        setupActions()
+    }
+
+    private fun initViews() {
+        digitsDisplay = findViewById(R.id.digitsDisplay)
+        backspaceButton = findViewById(R.id.backspaceButton)
+        callButton = findViewById(R.id.callButton)
+        // O GridLayout é o segundo filho do LinearLayout raiz, ou podemos usar findViewById se tivesse ID
+        // Mas vamos buscar pelos botões depois
+        val root = findViewById<View>(android.R.id.content) as android.view.ViewGroup
+        val linear = root.getChildAt(0) as android.view.ViewGroup
+        // Assumindo estrutura do XML: Linear -> [Linear(Display), GridLayout(Keys), Linear(Call)]
+        gridLayout = linear.getChildAt(1) as GridLayout
+    }
+
+    private fun setupKeypad() {
+        // Itera sobre os filhos do GridLayout para encontrar Botões
+        for (i in 0 until gridLayout.childCount) {
+            val view = gridLayout.getChildAt(i)
+            if (view is Button) {
+                view.setOnClickListener {
+                    val digit = view.text.toString()
+                    appendDigit(digit)
+                }
+            }
+        }
+    }
+
+    private fun setupActions() {
+        backspaceButton.setOnClickListener {
+            val current = digitsDisplay.text.toString()
+            if (current.isNotEmpty()) {
+                digitsDisplay.text = current.substring(0, current.length - 1)
+            }
+        }
+
+        backspaceButton.setOnLongClickListener {
+            digitsDisplay.text = ""
+            true
+        }
+
+        callButton.setOnClickListener {
+            val number = digitsDisplay.text.toString()
+            if (number.isNotEmpty()) {
+                makeCall(number)
+            } else {
+                Toast.makeText(this, "Digite um número", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun appendDigit(digit: String) {
+        val current = digitsDisplay.text.toString()
+        if (current.length < 20) { // Limite razoável
+            digitsDisplay.text = current + digit
+        }
+    }
+
+    private fun makeCall(number: String) {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) 
+            == PackageManager.PERMISSION_GRANTED) {
+            
+            // Codifica # como %23 para URI parse correto
+            val encodedNumber = number.replace("#", "%23")
+            val intent = Intent(Intent.ACTION_CALL, Uri.parse("tel:$encodedNumber"))
+            startActivity(intent)
+        } else {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.CALL_PHONE),
+                100
+            )
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 100 && grantResults.isNotEmpty() 
+            && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            val number = digitsDisplay.text.toString()
+            if (number.isNotEmpty()) {
+                makeCall(number)
+            }
+        }
+    }
+}

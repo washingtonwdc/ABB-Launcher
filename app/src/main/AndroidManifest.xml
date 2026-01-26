@@ -58,6 +58,21 @@
             android:screenOrientation="portrait"
             android:parentActivityName=".MainActivity" />
 
+        <!-- DialerActivity - Discador Próprio -->
+        <activity
+            android:name=".DialerActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:parentActivityName=".MainActivity" />
+
+        <!-- SmsActivity - Mensagens -->
+        <activity
+            android:name=".SmsActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:parentActivityName=".MainActivity" 
+            android:windowSoftInputMode="adjustResize"/>
+
         <!-- SettingsActivity - Configurações simples -->
         <activity
             android:name=".SettingsActivity"

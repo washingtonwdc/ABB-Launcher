@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/background_primary"
+    android:padding="16dp">
+
+    <!-- Visor do Número -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="0.2"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/digitsDisplay"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text=""
+            android:textSize="48sp"
+            android:textColor="@color/text_primary"
+            android:gravity="center"
+            android:maxLines="1"
+            android:ellipsize="start" />
+
+        <ImageButton
+            android:id="@+id/backspaceButton"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:src="@drawable/ic_backspace"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:tint="@color/sos_red"
+            android:contentDescription="Apagar" />
+    </LinearLayout>
+
+    <!-- Teclado Numérico -->
+    <GridLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="0.6"
+        android:columnCount="3"
+        android:rowCount="4"
+        android:alignmentMode="alignMargins"
+        android:columnOrderPreserved="false">
+
+        <!-- Linha 1 -->
+        <Button style="@style/DialpadButton" android:text="1" android:tag="1"/>
+        <Button style="@style/DialpadButton" android:text="2" android:tag="2"/>
+        <Button style="@style/DialpadButton" android:text="3" android:tag="3"/>
+
+        <!-- Linha 2 -->
+        <Button style="@style/DialpadButton" android:text="4" android:tag="4"/>
+        <Button style="@style/DialpadButton" android:text="5" android:tag="5"/>
+        <Button style="@style/DialpadButton" android:text="6" android:tag="6"/>
+
+        <!-- Linha 3 -->
+        <Button style="@style/DialpadButton" android:text="7" android:tag="7"/>
+        <Button style="@style/DialpadButton" android:text="8" android:tag="8"/>
+        <Button style="@style/DialpadButton" android:text="9" android:tag="9"/>
+
+        <!-- Linha 4 -->
+        <Button style="@style/DialpadButton" android:text="*" android:tag="*"/>
+        <Button style="@style/DialpadButton" android:text="0" android:tag="0"/>
+        <Button style="@style/DialpadButton" android:text="#" android:tag="#"/>
+
+    </GridLayout>
+
+    <!-- Botão Ligar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="0.2"
+        android:gravity="center">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/callButton"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:text="LIGAR"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="@color/button_green"
+            android:layout_margin="8dp"/>
+    </LinearLayout>
+
+</LinearLayout>
