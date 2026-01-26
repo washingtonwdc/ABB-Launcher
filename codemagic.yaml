@@ -5,10 +5,6 @@ workflows:
     instance_type: mac_mini_m1
     
     environment:
-      android_signing:
-        - ABB_KEYSTORE
-      groups:
-        - google_play
       vars:
         PACKAGE_NAME: "com.abb.launcher"
       java: 17
