@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cores Principais - Alto Contraste para Idosos -->
+    
+    <!-- Fundo -->
+    <color name="background_primary">#1A1A2E</color>
+    <color name="background_secondary">#16213E</color>
+    
+    <!-- Cards -->
+    <color name="card_background">#0F3460</color>
+    
+    <!-- Texto -->
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#B8C5D6</color>
+    
+    <!-- Destaques -->
+    <color name="accent_yellow">#FFD600</color>
+    <color name="accent_orange">#FF9800</color>
+    
+    <!-- Botões -->
+    <color name="sos_red">#D32F2F</color>
+    <color name="sos_red_dark">#B71C1C</color>
+    <color name="button_green">#2E7D32</color>
+    <color name="button_green_light">#4CAF50</color>
+    <color name="button_blue">#1565C0</color>
+    <color name="button_blue_light">#42A5F5</color>
+    
+    <!-- Status -->
+    <color name="success">#4CAF50</color>
+    <color name="warning">#FF9800</color>
+    <color name="error">#F44336</color>
+    
+    <!-- Cores do Sistema -->
+    <color name="black">#000000</color>
+    <color name="white">#FFFFFF</color>
+</resources>

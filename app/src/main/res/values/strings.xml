@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ABB Launcher</string>
+    
+    <!-- Tela Principal -->
+    <string name="home_title">Início</string>
+    <string name="all_apps">Todos os Apps</string>
+    <string name="contacts">Contatos</string>
+    <string name="emergency">EMERGÊNCIA</string>
+    
+    <!-- Apps -->
+    <string name="phone">Telefone</string>
+    <string name="messages">Mensagens</string>
+    <string name="whatsapp">WhatsApp</string>
+    <string name="camera">Câmera</string>
+    <string name="gallery">Galeria</string>
+    <string name="settings">Configurações</string>
+    
+    <!-- SOS -->
+    <string name="sos_title">🆘 EMERGÊNCIA 🆘</string>
+    <string name="sos_call">LIGAR</string>
+    <string name="sos_configure">Configurar</string>
+    <string name="sos_cancel">Cancelar</string>
+    <string name="emergency_contact">Contato de Emergência:</string>
+    <string name="no_contact_configured">Nenhum contato configurado</string>
+    <string name="configure_emergency_contact">Configure um contato de emergência</string>
+    <string name="tap_to_call">Toque no botão vermelho para ligar</string>
+    <string name="contact_saved">Contato de emergência salvo!</string>
+    
+    <!-- Contatos -->
+    <string name="favorite_contacts">Contatos Favoritos</string>
+    <string name="no_favorites">Nenhum contato favorito encontrado.\n\nAbra o app de Contatos e marque alguns contatos como favoritos ⭐</string>
+    <string name="favorites_tip">📌 Marque contatos como favoritos no app de Contatos para eles aparecerem aqui</string>
+    <string name="call_contact">Ligar para contato</string>
+    
+    <!-- Configurações -->
+    <string name="settings_title">Configurações</string>
+    <string name="brightness">Brilho da Tela</string>
+    <string name="volume">Volume</string>
+    <string name="wifi">Wi-Fi</string>
+    <string name="flashlight">Lanterna</string>
+    <string name="more_settings">Mais Configurações</string>
+    
+    <!-- Busca -->
+    <string name="search_apps">🔍  Buscar app...</string>
+    
+    <!-- Acessibilidade -->
+    <string name="app_icon_desc">Ícone do aplicativo</string>
+    <string name="back_button">Voltar</string>
+    
+    <!-- Permissões -->
+    <string name="permission_required">Permissão necessária</string>
+    <string name="permission_contacts">Permissão necessária para ver contatos</string>
+    
+    <!-- Erros -->
+    <string name="error_flashlight">Não foi possível usar a lanterna</string>
+    <string name="error_location">Localização não disponível</string>
+</resources>

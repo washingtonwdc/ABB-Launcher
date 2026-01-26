@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    
+    <!-- Círculo de fundo -->
+    <path
+        android:fillColor="#FFD600"
+        android:pathData="M54,54m-30,0a30,30 0,1 1,60 0a30,30 0,1 1,-60 0"/>
+    
+    <!-- Letra A -->
+    <path
+        android:fillColor="#1A1A2E"
+        android:pathData="M54,32L42,72h6l2.4,-8h7.2L60,72h6L54,32zM51.6,58l2.4,-12l2.4,12H51.6z"
+        android:strokeWidth="0"/>
+    
+    <!-- Ícone de acessibilidade (pessoa) -->
+    <path
+        android:fillColor="#1A1A2E"
+        android:pathData="M54,26m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0"/>
+        
+</vector>
