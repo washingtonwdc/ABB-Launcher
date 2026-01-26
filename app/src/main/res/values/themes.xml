@@ -42,6 +42,13 @@
         <item name="cardElevation">4dp</item>
     </style>
 
+    <!-- Estilos Base para corrigir herança implícita -->
+    <style name="ABBButton" parent="Widget.Material3.Button">
+    </style>
+
+    <style name="ABBText" parent="TextAppearance.Material3.BodyMedium">
+    </style>
+
     <!-- Estilo para Botões Grandes -->
     <style name="ABBButton.Large">
         <item name="android:textSize">24sp</item>
