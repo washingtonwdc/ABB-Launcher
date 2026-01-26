@@ -1,215 +1,199 @@
 package com.abb.launcher
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
-import android.location.LocationManager
+import android.media.AudioManager
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
-import android.os.Vibrator
-import android.os.VibratorManager
+import android.os.CountDownTimer
 import android.telephony.SmsManager
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.cardview.widget.CardView
+import androidx.appcompat.widget.AppCompatButton
 import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
+import com.abb.launcher.utils.ConfigLoader
+import com.google.android.gms.location.*
 
 class SOSActivity : AppCompatActivity() {
 
-    private lateinit var sosButton: CardView
-    private lateinit var cancelButton: CardView
-    private lateinit var configureButton: CardView
-    private lateinit var contactName: TextView
-    private lateinit var instructionText: TextView
-
-    private val PREFS_NAME = "abb_sos_prefs"
-    private val KEY_EMERGENCY_NUMBER = "emergency_number"
-    private val KEY_EMERGENCY_NAME = "emergency_name"
-
-    // Novo ActivityResultLauncher para substituir startActivityForResult deprecado
-    private val pickContactLauncher = registerForActivityResult(
-        ActivityResultContracts.PickContact()
-    ) { contactUri ->
-        if (contactUri != null) {
-            handleContactPicked(contactUri)
-        }
-    }
+    private lateinit var statusTitle: TextView
+    private lateinit var countdownText: TextView
+    private lateinit var cancelButton: AppCompatButton
+    private lateinit var locationStatus: TextView
+    
+    private var countDownTimer: CountDownTimer? = null
+    private lateinit var fusedLocationClient: FusedLocationProviderClient
+    private var isEmergencyTriggered = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_sos)
 
         initViews()
-        loadEmergencyContact()
-        setupButtons()
+        
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+
+        val config = ConfigLoader.loadConfig(this)
+        val sosConfig = config?.sosConfiguration
+        val contacts = sosConfig?.contacts ?: emptyList()
+
+        // Permitir configurar se lista vazia (mock: adiciona um dummy se vazio no json só pra teste, 
+        // ou avisa que precisa configurar)
+        // Para este MVP vamos assumir que o usuário deve configurar.
+        // Se clicar no botão oculto de config, abre sms activity para adicionar? 
+        // Vamos focar no fluxo principal.
+        
+        if (contacts.isEmpty()) {
+            statusTitle.text = "SEM CONTATOS"
+            countdownText.text = "!"
+            cancelButton.text = "VOLTAR"
+            cancelButton.setOnClickListener { finish() }
+            locationStatus.text = "Configure contatos no arquivo JSON"
+            return
+        }
+
+        startEmergencyCountdown(contacts)
     }
 
     private fun initViews() {
-        sosButton = findViewById(R.id.sosCallButton)
+        statusTitle = findViewById(R.id.statusTitle)
+        countdownText = findViewById(R.id.countdownText)
         cancelButton = findViewById(R.id.cancelButton)
-        configureButton = findViewById(R.id.configureButton)
-        contactName = findViewById(R.id.emergencyContactName)
-        instructionText = findViewById(R.id.instructionText)
-    }
-
-    private fun loadEmergencyContact() {
-        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val name = prefs.getString(KEY_EMERGENCY_NAME, null)
-        val number = prefs.getString(KEY_EMERGENCY_NUMBER, null)
-
-        if (name != null && number != null) {
-            contactName.text = name
-            instructionText.text = "Toque no botão vermelho para ligar"
-        } else {
-            contactName.text = "Nenhum contato configurado"
-            instructionText.text = "Configure um contato de emergência"
-        }
-    }
-
-    private fun setupButtons() {
-        sosButton.setOnClickListener {
-            triggerSOS()
-        }
-
-        cancelButton.setOnClickListener {
-            finish()
-        }
-
-        configureButton.setOnClickListener {
-            showConfigureDialog()
-        }
-    }
-
-    private fun triggerSOS() {
-        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val number = prefs.getString(KEY_EMERGENCY_NUMBER, null)
-
-        if (number == null) {
-            Toast.makeText(this, "Configure um contato de emergência primeiro!", Toast.LENGTH_LONG).show()
-            showConfigureDialog()
-            return
-        }
-
-        // Vibra para feedback
-        vibrate()
-
-        // Faz a ligação
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) 
-            == PackageManager.PERMISSION_GRANTED) {
-            
-            // Tenta enviar SMS com localização
-            sendLocationSMS(number)
-            
-            // Faz a ligação
-            val intent = Intent(Intent.ACTION_CALL, Uri.parse("tel:$number"))
-            startActivity(intent)
-            finish()
-            
-        } else {
-            // Se não tem permissão, abre o discador
-            val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number"))
-            startActivity(intent)
-        }
-    }
-
-    private fun vibrate() {
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val vibratorManager = getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
-                val vibrator = vibratorManager.defaultVibrator
-                vibrator.vibrate(android.os.VibrationEffect.createOneShot(500, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
-            } else {
-                @Suppress("DEPRECATION")
-                val vibrator = getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-                vibrator.vibrate(500)
-            }
-        } catch (e: Exception) {
-            // Ignora se não conseguir vibrar
-        }
-    }
-
-    private fun sendLocationSMS(number: String) {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS) 
-            != PackageManager.PERMISSION_GRANTED) {
-            return
-        }
+        locationStatus = findViewById(R.id.locationStatus)
         
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) 
-            != PackageManager.PERMISSION_GRANTED) {
+        cancelButton.setOnClickListener {
+            cancelEmergency()
+        }
+    }
+
+    private fun cancelEmergency() {
+        countDownTimer?.cancel()
+        isEmergencyTriggered = false
+        finish()
+    }
+
+    private fun startEmergencyCountdown(contacts: List<String>) {
+        // 5 segundos
+        countDownTimer = object : CountDownTimer(5000, 1000) {
+            override fun onTick(millisUntilFinished: Long) {
+                countdownText.text = (millisUntilFinished / 1000 + 1).toString()
+                // Feedback sonoro/vibração aqui (TODO)
+            }
+
+            override fun onFinish() {
+                countdownText.text = "SOS"
+                triggerEmergencyActions(contacts)
+            }
+        }.start()
+    }
+
+    private fun triggerEmergencyActions(contacts: List<String>) {
+        if (isEmergencyTriggered) return
+        isEmergencyTriggered = true
+        
+        statusTitle.text = "ENVIANDO..."
+        cancelButton.text = "ENCERRAR"
+
+        // 1. Obter Localização e Enviar SMS
+        getLocationAndSendSms(contacts)
+
+        // 2. Fazer Chamada (para o primeiro contato)
+        if (contacts.isNotEmpty()) {
+            makeEmergencyCall(contacts[0])
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun getLocationAndSendSms(contacts: List<String>) {
+        if (!hasLocationPermission()) {
+            sendSmsToAll(contacts, "PEDIDO DE AJUDA! (Sem localização)")
             return
         }
 
-        try {
-            val locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
-            val location: Location? = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
-                ?: locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
-
-            val message = if (location != null) {
-                "🆘 EMERGÊNCIA! Preciso de ajuda!\n" +
-                "📍 Minha localização:\n" +
-                "https://maps.google.com/?q=${location.latitude},${location.longitude}"
+        locationStatus.text = "Obtendo GPS..."
+        
+        // Tenta última localização conhecida (Rápido)
+        fusedLocationClient.lastLocation.addOnSuccessListener { location ->
+            if (location != null) {
+                sendSmsToAll(contacts, createMessage(location))
+                locationStatus.text = "Localização enviada (Cache)"
             } else {
-                "🆘 EMERGÊNCIA! Preciso de ajuda! (Localização não disponível)"
+                // Se null, tenta request location (Demorado)
+                requestFreshLocation(contacts)
             }
-
-            // Usando a nova API para SmsManager (Android 12+)
-            val smsManager: SmsManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                getSystemService(SmsManager::class.java)
-            } else {
-                @Suppress("DEPRECATION")
-                SmsManager.getDefault()
-            }
-            smsManager.sendTextMessage(number, null, message, null, null)
-            
-        } catch (e: Exception) {
-            e.printStackTrace()
+        }.addOnFailureListener {
+            sendSmsToAll(contacts, "PEDIDO DE AJUDA! (Erro GPS)")
         }
     }
 
-    private fun showConfigureDialog() {
-        // Abre os contatos para selecionar (usando nova API)
-        pickContactLauncher.launch(null)
-    }
-
-    private fun handleContactPicked(contactUri: android.net.Uri) {
-        val cursor = contentResolver.query(
-            contactUri,
-            arrayOf(
-                android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
-                android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER
-            ),
-            null, null, null
-        )
-
-        cursor?.use {
-            if (it.moveToFirst()) {
-                val nameIndex = it.getColumnIndex(android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
-                val numberIndex = it.getColumnIndex(android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER)
-                
-                val name = if (nameIndex >= 0) it.getString(nameIndex) else null
-                val number = if (numberIndex >= 0) it.getString(numberIndex) else null
-
-                if (name != null && number != null) {
-                    // Salva o contato
-                    val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                    prefs.edit()
-                        .putString(KEY_EMERGENCY_NAME, name)
-                        .putString(KEY_EMERGENCY_NUMBER, number)
-                        .apply()
-
-                    // Atualiza a UI
-                    contactName.text = name
-                    instructionText.text = "Toque no botão vermelho para ligar"
-                    
-                    Toast.makeText(this, "Contato de emergência salvo!", Toast.LENGTH_SHORT).show()
+    @SuppressLint("MissingPermission")
+    private fun requestFreshLocation(contacts: List<String>) {
+        val locationRequest = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 10000)
+            .setWaitForAccurateLocation(true)
+            .setMaxUpdates(1)
+            .build()
+            
+        val locationCallback = object : LocationCallback() {
+            override fun onLocationResult(result: LocationResult) {
+                val location = result.lastLocation
+                if (location != null) {
+                    sendSmsToAll(contacts, createMessage(location))
+                    locationStatus.text = "Localização enviada (GPS Preciso)"
                 }
             }
         }
+        
+        fusedLocationClient.requestLocationUpdates(locationRequest, locationCallback, null)
+    }
+
+    private fun createMessage(location: Location): String {
+        return "SOS! Preciso de ajuda. Estou aqui: https://maps.google.com/?q=${location.latitude},${location.longitude}"
+    }
+
+    private fun sendSmsToAll(contacts: List<String>, message: String) {
+        if (!hasSmsPermission()) {
+            Toast.makeText(this, "Sem permissão de SMS", Toast.LENGTH_LONG).show()
+            return
+        }
+        
+        val smsManager = SmsManager.getDefault()
+        for (phone in contacts) {
+            try {
+                smsManager.sendTextMessage(phone, null, message, null, null)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+        Toast.makeText(this, "SMS de Emergência Enviado!", Toast.LENGTH_LONG).show()
+    }
+
+    private fun makeEmergencyCall(number: String) {
+        if (!hasCallPermission()) return
+
+        // Ativar Viva Voz
+        val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        audioManager.mode = AudioManager.MODE_IN_CALL
+        audioManager.isSpeakerphoneOn = true
+
+        val intent = Intent(Intent.ACTION_CALL)
+        intent.data = Uri.parse("tel:$number")
+        startActivity(intent)
+    }
+
+    private fun hasLocationPermission(): Boolean {
+        return ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+    }
+    
+    private fun hasSmsPermission(): Boolean {
+        return ActivityCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
+    }
+    
+    private fun hasCallPermission(): Boolean {
+        return ActivityCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
     }
 }

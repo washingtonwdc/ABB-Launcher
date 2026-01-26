@@ -16,22 +16,42 @@ import com.abb.launcher.utils.ConfigLoader
 import java.text.SimpleDateFormat
 import java.util.*
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInitListener {
 
     private lateinit var clockText: TextView
     private lateinit var dateText: TextView
     private lateinit var batteryText: TextView
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: DynamicGridAdapter
+    private lateinit var tts: android.speech.tts.TextToSpeech
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        tts = android.speech.tts.TextToSpeech(this, this)
+
         initViews()
         setupClock()
         setupDynamicGrid()
         setupBackPressHandler()
+    }
+    
+    override fun onInit(status: Int) {
+        if (status == android.speech.tts.TextToSpeech.SUCCESS) {
+            val result = tts.setLanguage(Locale("pt", "BR"))
+            if (result == android.speech.tts.TextToSpeech.LANG_MISSING_DATA || result == android.speech.tts.TextToSpeech.LANG_NOT_SUPPORTED) {
+                // Falha silenciosa ou log
+            }
+        }
+    }
+    
+    override fun onDestroy() {
+        if (::tts.isInitialized) {
+            tts.stop()
+            tts.shutdown()
+        }
+        super.onDestroy()
     }
 
     private fun setupBackPressHandler() {
@@ -82,14 +102,12 @@ class MainActivity : AppCompatActivity() {
         }
 
         // Configuração da Grade
-        // Assumindo a primeira página por enquanto
         val page = config.gridLayout.pages.firstOrNull()
         val items = page?.items ?: emptyList()
 
         val spanCount = config.gridLayout.columns
         val layoutManager = GridLayoutManager(this, spanCount)
         
-        // Configura spans dinâmicos (botões largos)
         layoutManager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
             override fun getSpanSize(position: Int): Int {
                 return items.getOrNull(position)?.colSpan ?: 1
@@ -105,6 +123,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun handleItemClick(item: GridItem) {
+        // Feedback de Voz
+        tts.speak(item.label, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, null)
+        
+        // Pequeno delay para permitir ouvir o inicio? 
+        // Vamos lançar direto por enquanto para não travar UI.
+        
         when (item.type) {
             ItemType.APP -> {
                 if (item.packageName != null) {
@@ -121,6 +145,9 @@ class MainActivity : AppCompatActivity() {
                     }
                     "SMS" -> {
                         startActivity(Intent(this, SmsActivity::class.java))
+                    }
+                    "SETUP" -> {
+                        startActivity(Intent(this, SetupWizardActivity::class.java))
                     }
                     else -> Toast.makeText(this, "Ação não implementada: ${item.action}", Toast.LENGTH_SHORT).show()
                 }
