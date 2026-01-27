@@ -90,7 +90,7 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
         
         val batteryIntent = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         if (batteryIntent == null) {
-            batteryText.text = "🔋 --"
+            batteryText.text = getString(R.string.battery_unknown)
             batteryText.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
             return
         }
@@ -98,7 +98,7 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
         val level = batteryIntent.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1)
         val scale = batteryIntent.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1)
         if (level < 0 || scale <= 0) {
-            batteryText.text = "🔋 Bateria --"
+            batteryText.text = getString(R.string.battery_unknown)
             batteryText.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
             return
         }
@@ -108,12 +108,18 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
         val batteryPct = (level * 100 / scale)
         val batteryIcon = if (isCharging) "⚡" else "🔋"
         val batteryLabel = when {
-            isCharging -> "Carregando"
-            batteryPct <= 15 -> "Bateria baixa"
-            batteryPct <= 35 -> "Bateria média"
-            else -> "Bateria ok"
+            isCharging -> getString(R.string.battery_charging)
+            batteryPct <= 15 -> getString(R.string.battery_low)
+            batteryPct <= 35 -> getString(R.string.battery_medium)
+            else -> getString(R.string.battery_ok)
         }
-        batteryText.text = "$batteryIcon $batteryLabel • $batteryPct%"
+        batteryText.text = getString(R.string.battery_status_format, batteryIcon, batteryLabel, batteryPct)
+        batteryText.contentDescription = getString(
+            R.string.battery_status_format,
+            "",
+            batteryLabel,
+            batteryPct
+        ).trim()
         val batteryColor = when {
             isCharging -> R.color.accent_yellow
             batteryPct <= 15 -> R.color.error

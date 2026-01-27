@@ -47,6 +47,14 @@
     <!-- Acessibilidade -->
     <string name="app_icon_desc">Ícone do aplicativo</string>
     <string name="back_button">Voltar</string>
+
+    <!-- Bateria -->
+    <string name="battery_unknown">🔋 Bateria --</string>
+    <string name="battery_charging">Carregando</string>
+    <string name="battery_low">Bateria baixa</string>
+    <string name="battery_medium">Bateria média</string>
+    <string name="battery_ok">Bateria ok</string>
+    <string name="battery_status_format">%1$s %2$s • %3$d%%</string>
     
     <!-- Permissões -->
     <string name="permission_required">Permissão necessária</string>
