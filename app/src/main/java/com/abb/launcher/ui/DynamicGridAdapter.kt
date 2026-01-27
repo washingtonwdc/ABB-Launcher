@@ -35,6 +35,7 @@ class DynamicGridAdapter(
         val item = items[position]
 
         holder.label.text = item.label
+        holder.icon.contentDescription = item.label
         
         // Cores
         if (item.backgroundColor != null) {
@@ -72,6 +73,7 @@ class DynamicGridAdapter(
             }
         }
 
+        holder.itemView.contentDescription = item.label
         holder.itemView.setOnClickListener { onItemClick(item) }
     }
 

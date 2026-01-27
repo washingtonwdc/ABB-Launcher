@@ -3,10 +3,12 @@ package com.abb.launcher
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.BatteryManager
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.abb.launcher.model.GridItem
@@ -87,10 +89,27 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
         dateText.text = dateFormat.format(Date()).replaceFirstChar { it.uppercase() }
         
         val batteryIntent = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        val level = batteryIntent?.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1) ?: -1
-        val scale = batteryIntent?.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1) ?: -1
+        if (batteryIntent == null) {
+            batteryText.text = "🔋 --"
+            batteryText.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
+            return
+        }
+
+        val level = batteryIntent.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1)
+        val scale = batteryIntent.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1)
+        val status = batteryIntent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+        val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+            status == BatteryManager.BATTERY_STATUS_FULL
         val batteryPct = if (level >= 0 && scale > 0) (level * 100 / scale) else 0
-        batteryText.text = "🔋 $batteryPct%"
+        val batteryIcon = if (isCharging) "⚡" else "🔋"
+        batteryText.text = "$batteryIcon $batteryPct%"
+        val batteryColor = when {
+            isCharging -> R.color.accent_yellow
+            batteryPct <= 15 -> R.color.error
+            batteryPct <= 35 -> R.color.warning
+            else -> R.color.success
+        }
+        batteryText.setTextColor(ContextCompat.getColor(this, batteryColor))
     }
 
     private fun setupDynamicGrid() {
