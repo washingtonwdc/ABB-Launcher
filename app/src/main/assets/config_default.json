@@ -58,6 +58,22 @@
             "col_span": 2
           },
           {
+            "id": "item_medicine",
+            "type": "shortcut",
+            "label": "Remédios",
+            "action": "MEDICINE",
+            "icon_name": "ic_pill",
+            "background_color_hex": "#0097A7"
+          },
+          {
+            "id": "item_magnifier",
+            "type": "shortcut",
+            "label": "Lupa",
+            "action": "MAGNIFIER",
+            "icon_name": "ic_search",
+            "background_color_hex": "#7B1FA2"
+          },
+          {
             "id": "item_setup",
             "type": "shortcut",
             "label": "Ajustes",

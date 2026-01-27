@@ -3,6 +3,7 @@ package com.abb.launcher.ui
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -12,6 +13,7 @@ import androidx.cardview.widget.CardView
 import androidx.recyclerview.widget.RecyclerView
 import com.abb.launcher.R
 import com.abb.launcher.model.GridItem
+import kotlinx.coroutines.*
 
 class DynamicGridAdapter(
     private val context: Context,
@@ -19,10 +21,18 @@ class DynamicGridAdapter(
     private val onItemClick: (GridItem) -> Unit
 ) : RecyclerView.Adapter<DynamicGridAdapter.ViewHolder>() {
 
+    private val iconCache = mutableMapOf<String, Drawable>()
+    private val adapterScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+
     inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val card: CardView = view.findViewById(R.id.cardContainer)
         val icon: ImageView = view.findViewById(R.id.itemIcon)
         val label: TextView = view.findViewById(R.id.itemLabel)
+    }
+
+    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
+        super.onDetachedFromRecyclerView(recyclerView)
+        adapterScope.cancel()
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -47,32 +57,47 @@ class DynamicGridAdapter(
             holder.card.setCardBackgroundColor(Color.DKGRAY)
         }
 
-        // Ícone (Simplificado - tenta resource local, depois pacote, depois cor)
-        // Em produção, precisaria de um IconLoader robusto/Cache
+        loadIcon(holder, item)
+
+        holder.itemView.setOnClickListener { onItemClick(item) }
+    }
+
+    private fun loadIcon(holder: ViewHolder, item: GridItem) {
+        // 1. Tenta carregar por resource name (Rápido)
         if (item.iconName != null) {
              val resId = context.resources.getIdentifier(item.iconName, "drawable", context.packageName)
              if (resId != 0) {
                  holder.icon.setImageResource(resId)
-             } else {
-                 if (item.packageName != null) {
-                     try {
-                         val icon = context.packageManager.getApplicationIcon(item.packageName)
-                         holder.icon.setImageDrawable(icon)
-                     } catch (e: Exception) {
-                         holder.icon.setImageDrawable(ColorDrawable(Color.TRANSPARENT))
-                     }
-                 }
+                 return
              }
-        } else if (item.packageName != null) {
-            try {
-                val icon = context.packageManager.getApplicationIcon(item.packageName)
-                holder.icon.setImageDrawable(icon)
-            } catch (e: Exception) {
-                holder.icon.setImageDrawable(ColorDrawable(Color.TRANSPARENT))
-            }
         }
 
-        holder.itemView.setOnClickListener { onItemClick(item) }
+        // 2. Se for pacote, usa cache ou carrega async
+        val pkg = item.packageName
+        if (pkg != null) {
+            if (iconCache.containsKey(pkg)) {
+                holder.icon.setImageDrawable(iconCache[pkg])
+            } else {
+                // Placeholder enquanto carrega
+                holder.icon.setImageDrawable(ColorDrawable(Color.TRANSPARENT))
+                
+                adapterScope.launch(Dispatchers.IO) {
+                    try {
+                        val icon = context.packageManager.getApplicationIcon(pkg)
+                        withContext(Dispatchers.Main) {
+                            iconCache[pkg] = icon
+                            // Verifica se o holder ainda aponta para o mesmo item (básico)
+                            // Em um cenário real de scroll rápido, ideal seria verificar tag
+                            holder.icon.setImageDrawable(icon) 
+                        }
+                    } catch (e: Exception) {
+                        // Ignora erro de pacote não encontrado
+                    }
+                }
+            }
+        } else {
+             holder.icon.setImageDrawable(ColorDrawable(Color.TRANSPARENT))
+        }
     }
 
     override fun getItemCount() = items.size

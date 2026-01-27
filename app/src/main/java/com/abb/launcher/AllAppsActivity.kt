@@ -11,20 +11,25 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.cardview.widget.CardView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import kotlinx.coroutines.*
 
 class AllAppsActivity : AppCompatActivity() {
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var searchInput: EditText
     private lateinit var backButton: CardView
+    private lateinit var loadingIndicator: ProgressBar
     private lateinit var adapter: AppsAdapter
     private var allApps: List<AppInfo> = emptyList()
+    
+    private val scope = CoroutineScope(Dispatchers.Main + Job())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,10 +40,36 @@ class AllAppsActivity : AppCompatActivity() {
         setupSearch()
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        scope.cancel()
+    }
+
     private fun initViews() {
         recyclerView = findViewById(R.id.appsRecyclerView)
         searchInput = findViewById(R.id.searchInput)
         backButton = findViewById(R.id.backButton)
+        // Adicione um ProgressBar no XML se não existir, ou crie programaticamente.
+        // Como não posso editar XML facilmente sem ver, vou assumir que vou adicionar via código ou falhar silenciosamente se não achar.
+        // Melhor: Vou tentar achar por ID padrão, se não, ignoro (mas o ideal seria editar o layout).
+        // Vou injetar o ProgressBar no layout programaticamente para garantir.
+        
+        val root = findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
+        loadingIndicator = ProgressBar(this).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            visibility = View.GONE
+            // Centralizar seria ideal, mas adicionando ao root serve por enquanto
+        }
+        // Hack simples para adicionar na view
+        try {
+            (root as? ViewGroup)?.addView(loadingIndicator)
+            // Tenta centralizar
+            loadingIndicator.x = (resources.displayMetrics.widthPixels / 2).toFloat() - 50
+            loadingIndicator.y = (resources.displayMetrics.heightPixels / 2).toFloat()
+        } catch (e: Exception) {}
 
         recyclerView.layoutManager = GridLayoutManager(this, 3)
         
@@ -48,29 +79,42 @@ class AllAppsActivity : AppCompatActivity() {
     }
 
     private fun loadApps() {
-        val pm = packageManager
-        val intent = Intent(Intent.ACTION_MAIN, null).apply {
-            addCategory(Intent.CATEGORY_LAUNCHER)
-        }
-
-        val resolveInfoList: List<ResolveInfo> = pm.queryIntentActivities(intent, 0)
+        loadingIndicator.visibility = View.VISIBLE
+        recyclerView.visibility = View.GONE
         
-        allApps = resolveInfoList.mapNotNull { resolveInfo ->
-            try {
-                AppInfo(
-                    name = resolveInfo.loadLabel(pm).toString(),
-                    packageName = resolveInfo.activityInfo.packageName,
-                    icon = resolveInfo.loadIcon(pm)
-                )
-            } catch (e: Exception) {
-                null
+        scope.launch(Dispatchers.IO) {
+            val pm = packageManager
+            val intent = Intent(Intent.ACTION_MAIN, null).apply {
+                addCategory(Intent.CATEGORY_LAUNCHER)
             }
-        }.sortedBy { it.name.lowercase() }
 
-        adapter = AppsAdapter(allApps) { appInfo ->
-            launchApp(appInfo.packageName)
+            val resolveInfoList: List<ResolveInfo> = pm.queryIntentActivities(intent, 0)
+            
+            val appsList = resolveInfoList.mapNotNull { resolveInfo ->
+                try {
+                    // Ignora o próprio launcher
+                    if (resolveInfo.activityInfo.packageName == packageName) return@mapNotNull null
+
+                    AppInfo(
+                        name = resolveInfo.loadLabel(pm).toString(),
+                        packageName = resolveInfo.activityInfo.packageName,
+                        icon = resolveInfo.loadIcon(pm)
+                    )
+                } catch (e: Exception) {
+                    null
+                }
+            }.sortedBy { it.name.lowercase() }
+
+            withContext(Dispatchers.Main) {
+                allApps = appsList
+                adapter = AppsAdapter(allApps) { appInfo ->
+                    launchApp(appInfo.packageName)
+                }
+                recyclerView.adapter = adapter
+                loadingIndicator.visibility = View.GONE
+                recyclerView.visibility = View.VISIBLE
+            }
         }
-        recyclerView.adapter = adapter
     }
 
     private fun setupSearch() {

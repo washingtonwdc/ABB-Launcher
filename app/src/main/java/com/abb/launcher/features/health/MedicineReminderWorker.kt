@@ -1,0 +1,43 @@
+package com.abb.launcher.features.health
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.work.Worker
+import androidx.work.WorkerParameters
+import com.abb.launcher.R
+
+class MedicineReminderWorker(context: Context, workerParams: WorkerParameters) : Worker(context, workerParams) {
+
+    override fun doWork(): Result {
+        val medName = inputData.getString("MED_NAME") ?: "Remédio"
+        val medDosage = inputData.getString("MED_DOSAGE") ?: ""
+
+        showNotification(medName, medDosage)
+
+        return Result.success()
+    }
+
+    private fun showNotification(name: String, dosage: String) {
+        val manager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val channelId = "medication_channel"
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(channelId, "Medicamentos", NotificationManager.IMPORTANCE_HIGH)
+            manager.createNotificationChannel(channel)
+        }
+
+        val builder = NotificationCompat.Builder(applicationContext, channelId)
+            .setSmallIcon(R.drawable.ic_launcher_foreground) // Use um ícone apropriado se tiver
+            .setContentTitle("Hora do Remédio: $name")
+            .setContentText("Tomar: $dosage")
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+        
+        // TODO: Adicionar PendingIntent para abrir Activity com foto do remédio
+
+        manager.notify(name.hashCode(), builder.build())
+    }
+}

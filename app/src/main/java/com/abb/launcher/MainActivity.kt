@@ -16,7 +16,23 @@ import com.abb.launcher.utils.ConfigLoader
 import java.text.SimpleDateFormat
 import java.util.*
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+
 class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInitListener {
+
+    private val REQUIRED_PERMISSIONS = mutableListOf(
+        Manifest.permission.CALL_PHONE,
+        Manifest.permission.READ_CONTACTS,
+        Manifest.permission.SEND_SMS,
+        Manifest.permission.ACCESS_FINE_LOCATION
+    ).apply {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }.toTypedArray()
 
     private lateinit var clockText: TextView
     private lateinit var dateText: TextView
@@ -36,30 +52,33 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
             setupClock()
             setupDynamicGrid()
             setupBackPressHandler()
+            checkPermissions()
+            startFallDetection()
         } catch (e: Exception) {
             e.printStackTrace()
             Toast.makeText(this, "Erro fatal: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 
-    // ...
-
-    private fun setupDynamicGrid() {
-        val config = ConfigLoader.loadConfig(this)
-        
-        if (config == null) {
-            Toast.makeText(this, "Erro Config JSON", Toast.LENGTH_LONG).show()
-            return
+    private fun checkPermissions() {
+        val missingPermissions = REQUIRED_PERMISSIONS.filter {
+            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
         }
-
-        val page = config.gridLayout.pages.firstOrNull()
-        val items = page?.items ?: emptyList()
-
-        val rawSpan = config.gridLayout.columns
-        val spanCount = if (rawSpan > 0) rawSpan else 2 // Proteção contra 0
         
-        val layoutManager = GridLayoutManager(this, spanCount)
-    
+        if (missingPermissions.isNotEmpty()) {
+            ActivityCompat.requestPermissions(this, missingPermissions.toTypedArray(), 100)
+        }
+    }
+
+    private fun startFallDetection() {
+        val serviceIntent = Intent(this, com.abb.launcher.features.health.FallDetectionService::class.java)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            startForegroundService(serviceIntent)
+        } else {
+            startService(serviceIntent)
+        }
+    }
+
     override fun onInit(status: Int) {
         if (status == android.speech.tts.TextToSpeech.SUCCESS) {
             val result = tts.setLanguage(Locale("pt", "BR"))
@@ -175,9 +194,9 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
                     "SMS" -> {
                         startActivity(Intent(this, SmsActivity::class.java))
                     }
-                    "SETUP" -> {
-                        startActivity(Intent(this, SetupWizardActivity::class.java))
-                    }
+                    "SETUP" -> startActivity(Intent(this, SettingsActivity::class.java))
+                    "MAGNIFIER" -> startActivity(Intent(this, com.abb.launcher.features.tools.MagnifierActivity::class.java))
+                    "MEDICINE" -> startActivity(Intent(this, com.abb.launcher.features.health.MedicineActivity::class.java))
                     else -> Toast.makeText(this, "Ação não implementada: ${item.action}", Toast.LENGTH_SHORT).show()
                 }
             }

@@ -23,6 +23,8 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var brightnessValue: TextView
     private lateinit var volumeValue: TextView
     private lateinit var systemSettingsButton: CardView
+    private lateinit var switchSpam: SwitchCompat
+    private lateinit var switchNotificationReader: SwitchCompat
 
     private var isFlashlightOn = false
 
@@ -32,6 +34,7 @@ class SettingsActivity : AppCompatActivity() {
 
         initViews()
         setupControls()
+        setupExtraFeatures()
     }
 
     private fun initViews() {
@@ -43,6 +46,8 @@ class SettingsActivity : AppCompatActivity() {
         brightnessValue = findViewById(R.id.brightnessValue)
         volumeValue = findViewById(R.id.volumeValue)
         systemSettingsButton = findViewById(R.id.systemSettingsButton)
+        switchSpam = findViewById(R.id.switchSpam)
+        switchNotificationReader = findViewById(R.id.switchNotificationReader)
 
         backButton.setOnClickListener {
             finish()
@@ -60,12 +65,46 @@ class SettingsActivity : AppCompatActivity() {
         setupFlashlight()
     }
 
+    private fun setupExtraFeatures() {
+        val prefs = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+
+        // Spam Shield
+        switchSpam.isChecked = prefs.getBoolean("shield_enabled", false)
+        switchSpam.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit().putBoolean("shield_enabled", isChecked).apply()
+            if (isChecked) {
+                // Request role (API 29+) or warn user
+                Toast.makeText(this, "Bloqueador ativado. Permissão de chamadas pode ser necessária.", Toast.LENGTH_LONG).show()
+                // Ideal: RoleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING)
+            }
+        }
+
+        // Notification Reader
+        switchNotificationReader.isChecked = prefs.getBoolean("notification_reader_enabled", false)
+        switchNotificationReader.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit().putBoolean("notification_reader_enabled", isChecked).apply()
+            if (isChecked) {
+                // Check permission
+                if (!isNotificationServiceEnabled()) {
+                     Toast.makeText(this, "Ative o ABB Launcher nas configurações", Toast.LENGTH_LONG).show()
+                     startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"))
+                }
+            }
+        }
+    }
+
+    private fun isNotificationServiceEnabled(): Boolean {
+        val pkgName = packageName
+        val flat = Settings.Secure.getString(contentResolver, "enabled_notification_listeners")
+        return flat != null && flat.contains(pkgName)
+    }
+
     private fun setupBrightness() {
         try {
             // Verifica permissão para alterar brilho
             if (!Settings.System.canWrite(this)) {
                 brightnessSeekBar.isEnabled = false
-                brightnessValue.text = "Toque para permitir"
+                brightnessValue.text = getString(R.string.tap_to_allow)
                 brightnessSeekBar.setOnClickListener {
                     val intent = Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS)
                     startActivity(intent)
@@ -99,7 +138,7 @@ class SettingsActivity : AppCompatActivity() {
             })
         } catch (e: Exception) {
             brightnessSeekBar.isEnabled = false
-            brightnessValue.text = "Indisponível"
+            brightnessValue.text = getString(R.string.unavailable)
         }
     }
 
@@ -129,7 +168,7 @@ class SettingsActivity : AppCompatActivity() {
             })
         } catch (e: Exception) {
             volumeSeekBar.isEnabled = false
-            volumeValue.text = "Indisponível"
+            volumeValue.text = getString(R.string.unavailable)
         }
     }
 
@@ -138,7 +177,7 @@ class SettingsActivity : AppCompatActivity() {
             // Android 10+ não permite ligar/desligar WiFi programaticamente
             // Abre as configurações de WiFi
             startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))
-            Toast.makeText(this, "Use as configurações do sistema para alterar o Wi-Fi", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.wifi_system_settings_hint), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -155,7 +194,7 @@ class SettingsActivity : AppCompatActivity() {
             cameraManager.setTorchMode(cameraId, turnOn)
             isFlashlightOn = turnOn
         } catch (e: Exception) {
-            Toast.makeText(this, "Não foi possível usar a lanterna", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.error_flashlight), Toast.LENGTH_SHORT).show()
             flashlightSwitch.isChecked = false
         }
     }

@@ -19,12 +19,14 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import kotlinx.coroutines.*
 
 class ContactsActivity : AppCompatActivity() {
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var backButton: CardView
     private lateinit var emptyText: TextView
+    private val scope = CoroutineScope(Dispatchers.Main + Job())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,6 +34,11 @@ class ContactsActivity : AppCompatActivity() {
 
         initViews()
         loadContacts()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        scope.cancel()
     }
 
     private fun initViews() {
@@ -43,6 +50,16 @@ class ContactsActivity : AppCompatActivity() {
 
         backButton.setOnClickListener {
             finish()
+        }
+        
+        // Se clicar no texto de vazio, abre contatos para adicionar
+        emptyText.setOnClickListener {
+            try {
+                val intent = Intent(Intent.ACTION_INSERT, ContactsContract.Contacts.CONTENT_URI)
+                startActivity(intent)
+            } catch (e: Exception) {
+                Toast.makeText(this, getString(R.string.error_open_contacts), Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -57,43 +74,52 @@ class ContactsActivity : AppCompatActivity() {
             return
         }
 
-        val contacts = mutableListOf<Contact>()
-        
-        val cursor: Cursor? = contentResolver.query(
-            ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
-            arrayOf(
-                ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
-                ContactsContract.CommonDataKinds.Phone.NUMBER,
-                ContactsContract.CommonDataKinds.Phone.STARRED
-            ),
-            "${ContactsContract.CommonDataKinds.Phone.STARRED} = 1", // Apenas favoritos
-            null,
-            ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " ASC"
-        )
+        scope.launch(Dispatchers.IO) {
+            val contacts = mutableListOf<Contact>()
+            
+            try {
+                val cursor: Cursor? = contentResolver.query(
+                    ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                    arrayOf(
+                        ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                        ContactsContract.CommonDataKinds.Phone.NUMBER,
+                        ContactsContract.CommonDataKinds.Phone.STARRED
+                    ),
+                    "${ContactsContract.CommonDataKinds.Phone.STARRED} = 1", // Apenas favoritos
+                    null,
+                    ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " ASC"
+                )
 
-        cursor?.use {
-            val nameIndex = it.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
-            val numberIndex = it.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
+                cursor?.use {
+                    val nameIndex = it.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
+                    val numberIndex = it.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
 
-            while (it.moveToNext()) {
-                val name = it.getString(nameIndex) ?: continue
-                val number = it.getString(numberIndex) ?: continue
-                
-                // Evita duplicatas
-                if (contacts.none { c -> c.number.replace(" ", "") == number.replace(" ", "") }) {
-                    contacts.add(Contact(name, number))
+                    while (it.moveToNext()) {
+                        val name = it.getString(nameIndex) ?: continue
+                        val number = it.getString(numberIndex) ?: continue
+                        
+                        // Evita duplicatas
+                        if (contacts.none { c -> c.number.replace(" ", "") == number.replace(" ", "") }) {
+                            contacts.add(Contact(name, number))
+                        }
+                    }
                 }
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
-        }
 
-        if (contacts.isEmpty()) {
-            emptyText.visibility = View.VISIBLE
-            recyclerView.visibility = View.GONE
-        } else {
-            emptyText.visibility = View.GONE
-            recyclerView.visibility = View.VISIBLE
-            recyclerView.adapter = ContactsAdapter(contacts) { contact ->
-                makeCall(contact.number)
+            withContext(Dispatchers.Main) {
+                if (contacts.isEmpty()) {
+                    emptyText.text = getString(R.string.msg_add_favorites)
+                    emptyText.visibility = View.VISIBLE
+                    recyclerView.visibility = View.GONE
+                } else {
+                    emptyText.visibility = View.GONE
+                    recyclerView.visibility = View.VISIBLE
+                    recyclerView.adapter = ContactsAdapter(contacts) { contact ->
+                        makeCall(contact.number)
+                    }
+                }
             }
         }
     }
@@ -120,7 +146,7 @@ class ContactsActivity : AppCompatActivity() {
             && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             loadContacts()
         } else {
-            Toast.makeText(this, "Permissão necessária para ver contatos", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.permission_contacts), Toast.LENGTH_LONG).show()
         }
     }
 

@@ -51,8 +51,42 @@
     <!-- Permissões -->
     <string name="permission_required">Permissão necessária</string>
     <string name="permission_contacts">Permissão necessária para ver contatos</string>
+    <string name="permission_call">Permissão necessária para fazer chamadas</string>
+    <string name="permission_sms">Permissão necessária para enviar SMS</string>
+    <string name="msg_sms_sent">SMS de Emergência Enviado!</string>
     
-    <!-- Erros -->
+    <!-- Erros e Avisos -->
     <string name="error_flashlight">Não foi possível usar a lanterna</string>
     <string name="error_location">Localização não disponível</string>
+    <string name="error_open_contacts">Não foi possível abrir contatos</string>
+    <string name="error_call_failed">Erro ao realizar chamada</string>
+    <string name="error_enter_number">Digite um número</string>
+    <string name="msg_add_favorites">Nenhum favorito encontrado.\nToque aqui para adicionar.</string>
+    <string name="msg_no_contacts_config">SEM CONTATOS</string>
+    <string name="msg_config_json">Configure contatos no arquivo JSON</string>
+    <string name="msg_sending_sos">ENVIANDO...</string>
+    <string name="msg_sos_link">SOS! Preciso de ajuda. Estou aqui: https://maps.google.com/?q=</string>
+    <string name="status_gps_fetching">Obtendo GPS...</string>
+    <string name="status_gps_sent_cache">Localização enviada (Cache)</string>
+    <string name="status_gps_sent_fresh">Localização enviada (GPS Preciso)</string>
+    <string name="status_sos_no_location">PEDIDO DE AJUDA! (Sem localização)</string>
+    <string name="status_sos_gps_error">PEDIDO DE AJUDA! (Erro GPS)</string>
+    
+    <!-- Settings & Setup -->
+    <string name="tap_to_allow">Toque para permitir</string>
+    <string name="unavailable">Indisponível</string>
+    <string name="wifi_system_settings_hint">Use as configurações do sistema para alterar o Wi-Fi</string>
+    <string name="permission_denied_number">Permissão negada. Não será possível obter o número.</string>
+    <string name="profile_applied">Perfil IA Aplicado!</string>
+    <string name="error_saving">Erro ao salvar</string>
+    <string name="selected_prefix">Selecionado: </string>
+    <string name="error_number_not_found">Número não encontrado para este contato</string>
+    <string name="sos_end">ENCERRAR</string>
+    
+    <!-- Grid Labels -->
+    <string name="sos_label">SOS</string>
+    <string name="apps_label">Apps</string>
+    <string name="setup_label">Configurar</string>
+    <string name="magnifier_label">Lupa</string>
+    <string name="medicine_label">Remédios</string>
 </resources>

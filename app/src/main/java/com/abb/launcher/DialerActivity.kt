@@ -53,6 +53,14 @@ class DialerActivity : AppCompatActivity() {
                     val digit = view.text.toString()
                     appendDigit(digit)
                 }
+                
+                // Suporte ao "+" no 0
+                if (view.text == "0") {
+                    view.setOnLongClickListener {
+                        appendDigit("+")
+                        true
+                    }
+                }
             }
         }
     }
@@ -75,7 +83,7 @@ class DialerActivity : AppCompatActivity() {
             if (number.isNotEmpty()) {
                 makeCall(number)
             } else {
-                Toast.makeText(this, "Digite um número", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.error_enter_number), Toast.LENGTH_SHORT).show()
             }
         }
     }

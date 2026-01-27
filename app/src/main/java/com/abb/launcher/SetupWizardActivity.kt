@@ -35,7 +35,7 @@ class SetupWizardActivity : AppCompatActivity() {
         if (isGranted) {
             pickContactLauncher.launch(null)
         } else {
-            Toast.makeText(this, "Permissão negada. Não será possível obter o número.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.permission_denied_number), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -60,12 +60,12 @@ class SetupWizardActivity : AppCompatActivity() {
             val config = generateAiConfig(isLowVision, hasTremor)
             
             if (ConfigLoader.saveConfig(this, config)) {
-                Toast.makeText(this, "Perfil IA Aplicado!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.profile_applied), Toast.LENGTH_SHORT).show()
                 val intent = Intent(this, MainActivity::class.java)
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 startActivity(intent)
             } else {
-                Toast.makeText(this, "Erro ao salvar", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.error_saving), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -106,9 +106,9 @@ class SetupWizardActivity : AppCompatActivity() {
 
         if (number != null) {
             selectedSosNumber = number
-            selectedContactText.text = "Selecionado: $number"
+            selectedContactText.text = "${getString(R.string.selected_prefix)}$number"
         } else {
-            Toast.makeText(this, "Número não encontrado para este contato", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.error_number_not_found), Toast.LENGTH_LONG).show()
         }
     }
     
@@ -138,18 +138,22 @@ class SetupWizardActivity : AppCompatActivity() {
         val sosContacts = if (selectedSosNumber != null) listOf(selectedSosNumber!!) else listOf("123456")
 
         if (columns == 1) {
-             items.add(GridItem("phone", ItemType.SHORTCUT, "TELEFONE", "ic_phone", null, "DIALER", 1, 1, "#2E7D32"))
-             items.add(GridItem("sos", ItemType.SHORTCUT, "SOS", "ic_sos", null, "SOS", 1, 1, "#D32F2F"))
-             items.add(GridItem("sms", ItemType.SHORTCUT, "MENSAGENS", "ic_message", null, "SMS", 1, 1, "#FFA000"))
-             items.add(GridItem("apps", ItemType.SHORTCUT, "APPS", "ic_apps", null, "ALL_APPS", 1, 1, "#424242"))
-             items.add(GridItem("setup", ItemType.SHORTCUT, "CONFIGURAR", "ic_settings", null, "SETUP", 1, 1, "#607D8B"))
+             items.add(GridItem("phone", ItemType.SHORTCUT, getString(R.string.phone).uppercase(), "ic_phone", null, "DIALER", 1, 1, "#2E7D32"))
+             items.add(GridItem("sos", ItemType.SHORTCUT, getString(R.string.sos_label), "ic_sos", null, "SOS", 1, 1, "#D32F2F"))
+             items.add(GridItem("sms", ItemType.SHORTCUT, getString(R.string.messages).uppercase(), "ic_message", null, "SMS", 1, 1, "#FFA000"))
+             items.add(GridItem("apps", ItemType.SHORTCUT, getString(R.string.apps_label).uppercase(), "ic_apps", null, "ALL_APPS", 1, 1, "#424242"))
+             items.add(GridItem("magnifier", ItemType.SHORTCUT, getString(R.string.magnifier_label).uppercase(), "ic_search", null, "MAGNIFIER", 1, 1, "#7B1FA2"))
+             items.add(GridItem("medicine", ItemType.SHORTCUT, getString(R.string.medicine_label).uppercase(), "ic_pill", null, "MEDICINE", 1, 1, "#0097A7"))
+             items.add(GridItem("setup", ItemType.SHORTCUT, getString(R.string.setup_label).uppercase(), "ic_settings", null, "SETUP", 1, 1, "#607D8B"))
         } else {
-             items.add(GridItem("phone", ItemType.SHORTCUT, "Telefone", "ic_phone", null, "DIALER", 1, 1, "#2E7D32"))
-             items.add(GridItem("whatsapp", ItemType.APP, "WhatsApp", null, "com.whatsapp", null, 1, 1, "#25D366"))
-             items.add(GridItem("sms", ItemType.SHORTCUT, "Mensagens", "ic_message", null, "SMS", 1, 1, "#FFA000"))
-             items.add(GridItem("apps", ItemType.SHORTCUT, "Apps", "ic_apps", null, "ALL_APPS", 1, 1, "#424242"))
-             items.add(GridItem("sos", ItemType.SHORTCUT, "SOS", "ic_sos", null, "SOS", 1, 2, "#D32F2F"))
-             items.add(GridItem("setup", ItemType.SHORTCUT, "Configurar", "ic_settings", null, "SETUP", 1, 2, "#607D8B"))
+             items.add(GridItem("phone", ItemType.SHORTCUT, getString(R.string.phone), "ic_phone", null, "DIALER", 1, 1, "#2E7D32"))
+             items.add(GridItem("whatsapp", ItemType.APP, getString(R.string.whatsapp), null, "com.whatsapp", null, 1, 1, "#25D366"))
+             items.add(GridItem("medicine", ItemType.SHORTCUT, getString(R.string.medicine_label), "ic_pill", null, "MEDICINE", 1, 1, "#0097A7"))
+             items.add(GridItem("magnifier", ItemType.SHORTCUT, getString(R.string.magnifier_label), "ic_search", null, "MAGNIFIER", 1, 1, "#7B1FA2"))
+             items.add(GridItem("sms", ItemType.SHORTCUT, getString(R.string.messages), "ic_message", null, "SMS", 1, 1, "#FFA000"))
+             items.add(GridItem("apps", ItemType.SHORTCUT, getString(R.string.apps_label), "ic_apps", null, "ALL_APPS", 1, 1, "#424242"))
+             items.add(GridItem("sos", ItemType.SHORTCUT, getString(R.string.sos_label), "ic_sos", null, "SOS", 1, 2, "#D32F2F"))
+             items.add(GridItem("setup", ItemType.SHORTCUT, getString(R.string.setup_label), "ic_settings", null, "SETUP", 1, 2, "#607D8B"))
         }
 
         return LauncherConfig(
