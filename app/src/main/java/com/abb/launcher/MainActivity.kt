@@ -27,15 +27,38 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        try {
+            setContentView(R.layout.activity_main)
 
-        tts = android.speech.tts.TextToSpeech(this, this)
+            tts = android.speech.tts.TextToSpeech(this, this)
 
-        initViews()
-        setupClock()
-        setupDynamicGrid()
-        setupBackPressHandler()
+            initViews()
+            setupClock()
+            setupDynamicGrid()
+            setupBackPressHandler()
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Toast.makeText(this, "Erro fatal: ${e.message}", Toast.LENGTH_LONG).show()
+        }
     }
+
+    // ...
+
+    private fun setupDynamicGrid() {
+        val config = ConfigLoader.loadConfig(this)
+        
+        if (config == null) {
+            Toast.makeText(this, "Erro Config JSON", Toast.LENGTH_LONG).show()
+            return
+        }
+
+        val page = config.gridLayout.pages.firstOrNull()
+        val items = page?.items ?: emptyList()
+
+        val rawSpan = config.gridLayout.columns
+        val spanCount = if (rawSpan > 0) rawSpan else 2 // Proteção contra 0
+        
+        val layoutManager = GridLayoutManager(this, spanCount)
     
     override fun onInit(status: Int) {
         if (status == android.speech.tts.TextToSpeech.SUCCESS) {
@@ -94,32 +117,38 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
     }
 
     private fun setupDynamicGrid() {
-        val config = ConfigLoader.loadConfig(this)
-        
-        if (config == null) {
-            Toast.makeText(this, "Erro ao carregar configuração", Toast.LENGTH_LONG).show()
-            return
-        }
-
-        // Configuração da Grade
-        val page = config.gridLayout.pages.firstOrNull()
-        val items = page?.items ?: emptyList()
-
-        val spanCount = config.gridLayout.columns
-        val layoutManager = GridLayoutManager(this, spanCount)
-        
-        layoutManager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-            override fun getSpanSize(position: Int): Int {
-                return items.getOrNull(position)?.colSpan ?: 1
+        try {
+            val config = ConfigLoader.loadConfig(this)
+            
+            if (config == null) {
+                // Fallback visual se config falhar
+                return
             }
-        }
 
-        recyclerView.layoutManager = layoutManager
-        
-        adapter = DynamicGridAdapter(this, items) { item ->
-            handleItemClick(item)
+            val page = config.gridLayout.pages.firstOrNull()
+            val items = page?.items ?: emptyList()
+
+            val rawSpan = config.gridLayout.columns
+            val spanCount = if (rawSpan > 0) rawSpan else 2
+
+            val layoutManager = GridLayoutManager(this, spanCount)
+            
+            layoutManager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+                override fun getSpanSize(position: Int): Int {
+                    val itemSpan = items.getOrNull(position)?.colSpan ?: 1
+                    return if (itemSpan <= spanCount) itemSpan else spanCount // Proteção
+                }
+            }
+
+            recyclerView.layoutManager = layoutManager
+            
+            adapter = DynamicGridAdapter(this, items) { item ->
+                handleItemClick(item)
+            }
+            recyclerView.adapter = adapter
+        } catch (e: Exception) {
+            Toast.makeText(this, "Erro Grid: ${e.message}", Toast.LENGTH_SHORT).show()
         }
-        recyclerView.adapter = adapter
     }
 
     private fun handleItemClick(item: GridItem) {
