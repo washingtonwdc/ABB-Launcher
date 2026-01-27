@@ -97,12 +97,23 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
 
         val level = batteryIntent.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1)
         val scale = batteryIntent.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1)
+        if (level < 0 || scale <= 0) {
+            batteryText.text = "🔋 Bateria --"
+            batteryText.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
+            return
+        }
         val status = batteryIntent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
         val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
             status == BatteryManager.BATTERY_STATUS_FULL
-        val batteryPct = if (level >= 0 && scale > 0) (level * 100 / scale) else 0
+        val batteryPct = (level * 100 / scale)
         val batteryIcon = if (isCharging) "⚡" else "🔋"
-        batteryText.text = "$batteryIcon $batteryPct%"
+        val batteryLabel = when {
+            isCharging -> "Carregando"
+            batteryPct <= 15 -> "Bateria baixa"
+            batteryPct <= 35 -> "Bateria média"
+            else -> "Bateria ok"
+        }
+        batteryText.text = "$batteryIcon $batteryLabel • $batteryPct%"
         val batteryColor = when {
             isCharging -> R.color.accent_yellow
             batteryPct <= 15 -> R.color.error

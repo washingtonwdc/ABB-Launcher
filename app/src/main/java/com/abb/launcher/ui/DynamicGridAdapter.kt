@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.cardview.widget.CardView
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.abb.launcher.R
 import com.abb.launcher.model.GridItem
@@ -38,14 +39,15 @@ class DynamicGridAdapter(
         holder.icon.contentDescription = item.label
         
         // Cores
+        val fallbackColor = ContextCompat.getColor(context, R.color.card_background)
         if (item.backgroundColor != null) {
             try {
                 holder.card.setCardBackgroundColor(Color.parseColor(item.backgroundColor))
             } catch (e: Exception) {
-                holder.card.setCardBackgroundColor(Color.DKGRAY)
+                holder.card.setCardBackgroundColor(fallbackColor)
             }
         } else {
-            holder.card.setCardBackgroundColor(Color.DKGRAY)
+            holder.card.setCardBackgroundColor(fallbackColor)
         }
 
         // Ícone (Simplificado - tenta resource local, depois pacote, depois cor)
