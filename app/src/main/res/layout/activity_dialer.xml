@@ -3,16 +3,38 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/background_primary"
+    android:background="@color/slate_100"
     android:padding="16dp">
+
+    <!-- Header com SOS -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp">
+        
+        <Button
+            android:id="@+id/sosButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:backgroundTint="@color/emergency_red"
+            android:text="SOS"
+            android:textColor="@android:color/white"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:padding="12dp" />
+    </RelativeLayout>
 
     <!-- Visor do Número -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="0.2"
-        android:gravity="center"
-        android:orientation="horizontal">
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_dialer_display"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="16dp"
+        android:layout_marginBottom="24dp">
 
         <TextView
             android:id="@+id/digitsDisplay"
@@ -20,9 +42,10 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text=""
-            android:textSize="48sp"
-            android:textColor="@color/text_primary"
-            android:gravity="center"
+            android:textSize="40sp"
+            android:textStyle="bold"
+            android:textColor="@color/black"
+            android:gravity="start|center_vertical"
             android:maxLines="1"
             android:ellipsize="start" />
 
@@ -32,7 +55,7 @@
             android:layout_height="64dp"
             android:src="@drawable/ic_backspace"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:tint="@color/sos_red"
+            android:tint="@color/black"
             android:contentDescription="Apagar" />
     </LinearLayout>
 
@@ -40,11 +63,12 @@
     <GridLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="0.6"
+        android:layout_weight="1"
         android:columnCount="3"
-        android:rowCount="4"
+        android:rowCount="5"
         android:alignmentMode="alignMargins"
-        android:columnOrderPreserved="false">
+        android:columnOrderPreserved="false"
+        android:padding="8dp">
 
         <!-- Linha 1 -->
         <Button style="@style/DialpadButton" android:text="1" android:tag="1"/>
@@ -65,26 +89,60 @@
         <Button style="@style/DialpadButton" android:text="*" android:tag="*"/>
         <Button style="@style/DialpadButton" android:text="0" android:tag="0"/>
         <Button style="@style/DialpadButton" android:text="#" android:tag="#"/>
+        
+        <!-- Linha 5 (Funções) -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
+            android:layout_margin="4dp"
+            android:background="@drawable/bg_dialpad_button_blue"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:clickable="true"
+            android:focusable="true"
+            android:id="@+id/addContactButton">
+            
+            <ImageView
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:src="@drawable/ic_person_add"
+                android:tint="@android:color/white" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ADD"
+                android:textColor="@android:color/white"
+                android:textSize="12sp"
+                android:textStyle="bold"/>
+        </LinearLayout>
+        
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_columnWeight="1"
+            android:layout_rowWeight="1" />
+            
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
+            android:layout_margin="4dp"
+            android:background="@drawable/bg_dialpad_button_green"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:id="@+id/callButton">
+            
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@drawable/ic_call"
+                android:tint="@android:color/white" />
+        </LinearLayout>
 
     </GridLayout>
-
-    <!-- Botão Ligar -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="0.2"
-        android:gravity="center">
-
-        <androidx.appcompat.widget.AppCompatButton
-            android:id="@+id/callButton"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:text="LIGAR"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="@color/button_green"
-            android:layout_margin="8dp"/>
-    </LinearLayout>
 
 </LinearLayout>

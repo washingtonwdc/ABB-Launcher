@@ -1,85 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/background_primary"
-    android:padding="16dp">
+    android:background="@color/background_light"
+    android:padding="24dp">
 
-    <!-- Cabeçalho -->
+    <!-- Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:layout_marginBottom="16dp">
-
-        <!-- Botão Voltar -->
-        <androidx.cardview.widget.CardView
-            android:id="@+id/backButton"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            app:cardCornerRadius="32dp"
-            app:cardElevation="4dp"
-            app:cardBackgroundColor="@color/card_background">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:text="←"
-                android:textSize="32sp"
-                android:textColor="@color/text_primary"
-                android:gravity="center" />
-
-        </androidx.cardview.widget.CardView>
-
-        <!-- Título -->
+        android:orientation="vertical"
+        android:layout_marginBottom="24dp">
+        
         <TextView
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Todos os Apps"
-            android:textSize="28sp"
-            android:textColor="@color/text_primary"
+            android:text="Aplicativos"
+            android:textSize="36sp"
             android:textStyle="bold"
-            android:gravity="center"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="64dp" />
+            android:textColor="@color/text_primary"
+            android:layout_marginBottom="24dp" />
 
+        <!-- Search Bar -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+            
+            <EditText
+                android:id="@+id/searchBox"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:background="@drawable/bg_search_bar"
+                android:hint="Pesquisar apps..."
+                android:paddingStart="64dp"
+                android:paddingEnd="24dp"
+                android:textSize="20sp"
+                android:inputType="text"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/slate_500" />
+                
+            <ImageView
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:src="@drawable/ic_search"
+                android:layout_gravity="center_vertical|start"
+                android:layout_marginStart="20dp"
+                android:tint="@color/slate_500" />
+        </FrameLayout>
     </LinearLayout>
 
-    <!-- Campo de Busca -->
-    <androidx.cardview.widget.CardView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="4dp"
-        app:cardBackgroundColor="@color/card_background"
-        android:layout_marginBottom="16dp">
-
-        <EditText
-            android:id="@+id/searchInput"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="🔍  Buscar app..."
-            android:textSize="20sp"
-            android:textColor="@color/text_primary"
-            android:textColorHint="@color/text_secondary"
-            android:background="@android:color/transparent"
-            android:padding="20dp"
-            android:inputType="text"
-            android:imeOptions="actionSearch" />
-
-    </androidx.cardview.widget.CardView>
-
-    <!-- Lista de Apps -->
     <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/appsRecyclerView"
+        android:id="@+id/recyclerView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
         android:paddingBottom="16dp" />
+
+    <Button
+        android:id="@+id/backButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Voltar"
+        android:textSize="18sp"
+        android:padding="16dp"
+        android:visibility="gone" /> 
 
 </LinearLayout>

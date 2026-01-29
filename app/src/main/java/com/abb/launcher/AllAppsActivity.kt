@@ -23,8 +23,8 @@ import kotlinx.coroutines.*
 class AllAppsActivity : AppCompatActivity() {
 
     private lateinit var recyclerView: RecyclerView
-    private lateinit var searchInput: EditText
-    private lateinit var backButton: CardView
+    private lateinit var searchBox: EditText
+    private lateinit var backButton: android.widget.Button
     private lateinit var loadingIndicator: ProgressBar
     private lateinit var adapter: AppsAdapter
     private var allApps: List<AppInfo> = emptyList()
@@ -46,14 +46,11 @@ class AllAppsActivity : AppCompatActivity() {
     }
 
     private fun initViews() {
-        recyclerView = findViewById(R.id.appsRecyclerView)
-        searchInput = findViewById(R.id.searchInput)
+        recyclerView = findViewById(R.id.recyclerView)
+        searchBox = findViewById(R.id.searchBox)
         backButton = findViewById(R.id.backButton)
-        // Adicione um ProgressBar no XML se não existir, ou crie programaticamente.
-        // Como não posso editar XML facilmente sem ver, vou assumir que vou adicionar via código ou falhar silenciosamente se não achar.
-        // Melhor: Vou tentar achar por ID padrão, se não, ignoro (mas o ideal seria editar o layout).
-        // Vou injetar o ProgressBar no layout programaticamente para garantir.
         
+        // Setup simple loading indicator
         val root = findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
         loadingIndicator = ProgressBar(this).apply {
             layoutParams = ViewGroup.LayoutParams(
@@ -61,17 +58,14 @@ class AllAppsActivity : AppCompatActivity() {
                 ViewGroup.LayoutParams.WRAP_CONTENT
             )
             visibility = View.GONE
-            // Centralizar seria ideal, mas adicionando ao root serve por enquanto
         }
-        // Hack simples para adicionar na view
+        
         try {
             (root as? ViewGroup)?.addView(loadingIndicator)
-            // Tenta centralizar
             loadingIndicator.x = (resources.displayMetrics.widthPixels / 2).toFloat() - 50
             loadingIndicator.y = (resources.displayMetrics.heightPixels / 2).toFloat()
         } catch (e: Exception) {}
 
-        // Use LinearLayoutManager for a simplified list view (better for seniors)
         recyclerView.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
         
         backButton.setOnClickListener {
@@ -119,7 +113,7 @@ class AllAppsActivity : AppCompatActivity() {
     }
 
     private fun setupSearch() {
-        searchInput.addTextChangedListener(object : TextWatcher {
+        searchBox.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
@@ -157,12 +151,23 @@ class AllAppsActivity : AppCompatActivity() {
     inner class AppsAdapter(
         private var apps: List<AppInfo>,
         private val onClick: (AppInfo) -> Unit
-    ) : RecyclerView.Adapter<AppsAdapter.ViewHolder>() {
+    ) : androidx.recyclerview.widget.ListAdapter<AppInfo, AppsAdapter.ViewHolder>(DiffCallback()) {
+
+        init {
+            submitList(apps)
+        }
 
         inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-            val card: CardView = view.findViewById(R.id.appCard)
             val icon: ImageView = view.findViewById(R.id.appIcon)
             val name: TextView = view.findViewById(R.id.appName)
+            init {
+                view.setOnClickListener {
+                    val position = bindingAdapterPosition
+                    if (position != RecyclerView.NO_POSITION) {
+                        onClick(getItem(position))
+                    }
+                }
+            }
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -172,17 +177,23 @@ class AllAppsActivity : AppCompatActivity() {
         }
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-            val app = apps[position]
+            val app = getItem(position)
             holder.icon.setImageDrawable(app.icon)
             holder.name.text = app.name
-            holder.card.setOnClickListener { onClick(app) }
         }
 
-        override fun getItemCount() = apps.size
-
         fun updateList(newApps: List<AppInfo>) {
-            apps = newApps
-            notifyDataSetChanged()
+            submitList(newApps)
+        }
+    }
+
+    private class DiffCallback : androidx.recyclerview.widget.DiffUtil.ItemCallback<AppInfo>() {
+        override fun areItemsTheSame(oldItem: AppInfo, newItem: AppInfo): Boolean {
+            return oldItem.packageName == newItem.packageName
+        }
+
+        override fun areContentsTheSame(oldItem: AppInfo, newItem: AppInfo): Boolean {
+            return oldItem.name == newItem.name
         }
     }
 }

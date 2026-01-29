@@ -36,6 +36,7 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
 
     private lateinit var clockText: TextView
     private lateinit var dateText: TextView
+    private lateinit var yearText: TextView
     private lateinit var batteryText: TextView
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: DynamicGridAdapter
@@ -121,6 +122,7 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
     private fun initViews() {
         clockText = findViewById(R.id.clockText)
         dateText = findViewById(R.id.dateText)
+        yearText = findViewById(R.id.yearText)
         batteryText = findViewById(R.id.batteryText)
         recyclerView = findViewById(R.id.appsRecyclerView)
     }
@@ -138,15 +140,17 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
     private fun updateClock() {
         val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
         val dateFormat = SimpleDateFormat("EEEE, dd 'de' MMMM", Locale("pt", "BR"))
+        val yearFormat = SimpleDateFormat("yyyy", Locale.getDefault())
         
         clockText.text = timeFormat.format(Date())
-        dateText.text = dateFormat.format(Date()).replaceFirstChar { it.uppercase() }
+        dateText.text = dateFormat.format(Date()).uppercase()
+        yearText.text = yearFormat.format(Date())
         
         val batteryIntent = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val level = batteryIntent?.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1) ?: -1
         val scale = batteryIntent?.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1) ?: -1
         val batteryPct = if (level >= 0 && scale > 0) (level * 100 / scale) else 0
-        batteryText.text = "🔋 $batteryPct%"
+        batteryText.text = "$batteryPct%"
     }
 
     private fun setupDynamicGrid() {
