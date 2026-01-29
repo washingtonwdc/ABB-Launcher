@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.provider.ContactsContract
 import android.view.View
 import android.widget.Button
 import android.widget.ImageButton
@@ -13,7 +14,6 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import androidx.core.view.children
 import android.widget.GridLayout
 
 class DialerActivity : AppCompatActivity() {
@@ -21,6 +21,8 @@ class DialerActivity : AppCompatActivity() {
     private lateinit var digitsDisplay: TextView
     private lateinit var backspaceButton: ImageButton
     private lateinit var callButton: View
+    private lateinit var addContactButton: View
+    private lateinit var sosButton: Button
     private lateinit var gridLayout: GridLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,19 +38,17 @@ class DialerActivity : AppCompatActivity() {
         digitsDisplay = findViewById(R.id.digitsDisplay)
         backspaceButton = findViewById(R.id.backspaceButton)
         callButton = findViewById(R.id.callButton)
-        // O GridLayout é o segundo filho do LinearLayout raiz, ou podemos usar findViewById se tivesse ID
-        // Mas vamos buscar pelos botões depois
-        val root = findViewById<View>(android.R.id.content) as android.view.ViewGroup
-        val linear = root.getChildAt(0) as android.view.ViewGroup
-        // Assumindo estrutura do XML: Linear -> [Linear(Display), GridLayout(Keys), Linear(Call)]
-        gridLayout = linear.getChildAt(1) as GridLayout
+        addContactButton = findViewById(R.id.addContactButton)
+        sosButton = findViewById(R.id.sosButton)
+        gridLayout = findViewById(R.id.dialpadGrid)
     }
 
     private fun setupKeypad() {
-        // Itera sobre os filhos do GridLayout para encontrar Botões
+        // Itera sobre os filhos do GridLayout para encontrar Botões numéricos
         for (i in 0 until gridLayout.childCount) {
             val view = gridLayout.getChildAt(i)
-            if (view is Button) {
+            // Filtra apenas botões padrão (ignora os layouts de função Add/Call)
+            if (view is Button && view.id != R.id.sosButton) {
                 view.setOnClickListener {
                     val digit = view.text.toString()
                     appendDigit(digit)
@@ -85,6 +85,18 @@ class DialerActivity : AppCompatActivity() {
             } else {
                 Toast.makeText(this, getString(R.string.error_enter_number), Toast.LENGTH_SHORT).show()
             }
+        }
+
+        addContactButton.setOnClickListener {
+            val number = digitsDisplay.text.toString()
+            val intent = Intent(Intent.ACTION_INSERT)
+            intent.type = ContactsContract.Contacts.CONTENT_TYPE
+            intent.putExtra(ContactsContract.Intents.Insert.PHONE, number)
+            startActivity(intent)
+        }
+
+        sosButton.setOnClickListener {
+            startActivity(Intent(this, SOSActivity::class.java))
         }
     }
 

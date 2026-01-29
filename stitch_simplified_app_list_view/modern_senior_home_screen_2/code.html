@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Tela Inicial para Idosos</title>
+<title>Tela Inicial Grade 2x4 com WhatsApp</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
@@ -16,12 +16,14 @@
             background-color: var(--bg-soft-gray);
         }
         .app-button {
-            @apply flex flex-col items-center justify-center rounded-[2.5rem] border-[5px] transition-transform active:scale-95 shadow-sm;
-            aspect-ratio: 1 / 1;
+            @apply flex flex-col items-center justify-center rounded-[2.5rem] border-[5px] transition-transform active:scale-95 shadow-sm w-full h-full min-h-[140px];
         }
         .material-symbols-outlined {
-            font-size: 4.5rem !important;
+            font-size: 4rem !important;
             font-variation-settings: 'FILL' 1, 'wght' 700, 'GRAD' 0, 'opsz' 48;
+        }
+        .whatsapp-icon-custom {
+            color: #25D366;
         }
     </style>
 <script>
@@ -43,59 +45,60 @@
   </style>
   </head>
 <body class="flex items-center justify-center min-h-screen p-4">
-<div class="w-full max-w-[430px] h-[880px] bg-soft-gray dark:bg-slate-900 shadow-2xl overflow-hidden relative border-[12px] border-slate-800 rounded-[3.5rem] flex flex-col">
-<header class="p-8 pb-4">
-<div class="flex justify-between items-center mb-6">
-<div class="flex items-center gap-2 bg-white/80 dark:bg-slate-800 px-4 py-2 rounded-full shadow-sm">
-<span class="material-symbols-outlined text-green-600 !text-3xl">battery_very_low</span>
-<span class="font-black text-2xl text-slate-800 dark:text-white">98%</span>
+<div class="w-full max-w-[430px] h-[932px] bg-soft-gray dark:bg-slate-900 shadow-2xl overflow-hidden relative border-[12px] border-slate-800 rounded-[3.5rem] flex flex-col">
+<header class="p-6 pb-2">
+<div class="flex justify-between items-center mb-4">
+<div class="flex items-center gap-2 bg-white/80 dark:bg-slate-800 px-4 py-1.5 rounded-full shadow-sm">
+<span class="material-symbols-outlined text-green-600 !text-2xl">battery_full</span>
+<span class="font-black text-xl text-slate-800 dark:text-white">98%</span>
 </div>
-<button class="p-3 bg-white/80 dark:bg-slate-800 rounded-full shadow-sm" onclick="document.documentElement.classList.toggle('dark')">
-<span class="material-symbols-outlined !text-2xl dark:hidden text-slate-800">dark_mode</span>
-<span class="material-symbols-outlined !text-2xl hidden dark:block text-white">light_mode</span>
+<button class="p-2.5 bg-white/80 dark:bg-slate-800 rounded-full shadow-sm" onclick="document.documentElement.classList.toggle('dark')">
+<span class="material-symbols-outlined !text-xl dark:hidden text-slate-800">dark_mode</span>
+<span class="material-symbols-outlined !text-xl hidden dark:block text-white">light_mode</span>
 </button>
 </div>
 <div class="flex flex-col items-center text-center">
-<span class="text-7xl font-black text-slate-900 dark:text-white tracking-tight mb-2">10:42</span>
-<div class="flex flex-col items-center">
-<span class="text-2xl font-black text-blue-600 dark:text-blue-400 uppercase tracking-widest">QUA 24 DE FEVEREIRO</span>
-<span class="text-xl font-bold text-slate-500 dark:text-slate-400 uppercase">2024</span>
-</div>
+<span class="text-7xl font-black text-slate-900 dark:text-white tracking-tight mb-1">10:42</span>
+<span class="text-xl font-black text-blue-600 dark:text-blue-400 uppercase tracking-widest">QUA 24 DE FEVEREIRO</span>
 </div>
 </header>
-<main class="flex-1 p-6">
-<div class="grid grid-cols-2 gap-5">
+<main class="flex-1 p-5 overflow-y-auto">
+<div class="grid grid-cols-2 gap-4 h-full">
 <button class="app-button border-green-600 bg-white dark:bg-slate-800 text-green-600">
 <span class="material-symbols-outlined">call</span>
-<span class="text-xl font-black mt-2 uppercase tracking-tighter">Telefone</span>
+<span class="text-lg font-black mt-1 uppercase tracking-tighter">Telefone</span>
 </button>
-<button class="app-button border-red-600 bg-white dark:bg-slate-800 text-red-600">
-<span class="material-symbols-outlined">mail</span>
-<span class="text-xl font-black mt-2 uppercase tracking-tighter">Mensagens</span>
+<button class="app-button border-yellow-400 bg-white dark:bg-slate-800 text-yellow-500">
+<span class="material-symbols-outlined">flashlight_on</span>
+<span class="text-lg font-black mt-1 uppercase tracking-tighter">Lanterna</span>
 </button>
 <button class="app-button border-orange-500 bg-white dark:bg-slate-800 text-orange-500">
 <span class="material-symbols-outlined">photo_camera</span>
-<span class="text-xl font-black mt-2 uppercase tracking-tighter">Câmera</span>
+<span class="text-lg font-black mt-1 uppercase tracking-tighter">Câmera</span>
 </button>
 <button class="app-button border-blue-600 bg-white dark:bg-slate-800 text-blue-600">
 <span class="material-symbols-outlined">image</span>
-<span class="text-xl font-black mt-2 uppercase tracking-tighter">Galeria</span>
+<span class="text-lg font-black mt-1 uppercase tracking-tighter">Galeria</span>
+</button>
+<button class="app-button border-[#25D366] bg-white dark:bg-slate-800 text-[#25D366]">
+<span class="material-symbols-outlined !fill-1">chat</span>
+<span class="text-lg font-black mt-1 uppercase tracking-tighter">WhatsApp</span>
 </button>
 <button class="app-button border-red-800 bg-red-600 text-white shadow-lg active:bg-red-900">
-<span class="text-6xl font-black tracking-tighter">SOS</span>
+<span class="text-5xl font-black tracking-tighter">SOS</span>
 </button>
-<button class="app-button border-slate-800 dark:border-slate-400 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
-<div class="grid grid-cols-2 gap-1.5 mb-2">
-<div class="w-5 h-5 rounded-md bg-purple-500"></div>
-<div class="w-5 h-5 rounded-md bg-pink-500"></div>
-<div class="w-5 h-5 rounded-md bg-yellow-400"></div>
-<div class="w-5 h-5 rounded-md bg-cyan-400"></div>
+<button class="app-button col-span-2 border-slate-900 bg-slate-900 dark:border-slate-400 dark:bg-slate-800 text-white flex-row gap-6">
+<div class="grid grid-cols-2 gap-1">
+<div class="w-4 h-4 rounded bg-purple-500"></div>
+<div class="w-4 h-4 rounded bg-pink-500"></div>
+<div class="w-4 h-4 rounded bg-yellow-400"></div>
+<div class="w-4 h-4 rounded bg-cyan-400"></div>
 </div>
-<span class="text-xl font-black uppercase tracking-tighter">Apps</span>
+<span class="text-2xl font-black uppercase tracking-[0.2em]">Apps</span>
 </button>
 </div>
 </main>
-<footer class="h-10 flex justify-center items-center">
+<footer class="h-8 flex justify-center items-center pb-2">
 <div class="w-32 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full"></div>
 </footer>
 </div>
