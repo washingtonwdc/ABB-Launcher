@@ -40,6 +40,7 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: DynamicGridAdapter
     private lateinit var tts: android.speech.tts.TextToSpeech
+    private var batteryReceiver: com.abb.launcher.features.monitor.BatteryReceiver? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,6 +48,11 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
             setContentView(R.layout.activity_main)
 
             tts = android.speech.tts.TextToSpeech(this, this)
+            
+            // Register Battery Receiver dynamically
+            batteryReceiver = com.abb.launcher.features.monitor.BatteryReceiver()
+            val filter = android.content.IntentFilter(Intent.ACTION_BATTERY_LOW)
+            registerReceiver(batteryReceiver, filter)
 
             initViews()
             setupClock()
@@ -92,6 +98,14 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
         if (::tts.isInitialized) {
             tts.stop()
             tts.shutdown()
+        }
+        
+        if (batteryReceiver != null) {
+            try {
+                unregisterReceiver(batteryReceiver)
+            } catch (e: IllegalArgumentException) {
+                // Ignore if not registered
+            }
         }
         super.onDestroy()
     }

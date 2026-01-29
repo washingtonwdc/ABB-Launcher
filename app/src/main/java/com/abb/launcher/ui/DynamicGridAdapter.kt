@@ -22,6 +22,7 @@ class DynamicGridAdapter(
 ) : RecyclerView.Adapter<DynamicGridAdapter.ViewHolder>() {
 
     private val iconCache = mutableMapOf<String, Drawable>()
+    private val resourceCache = mutableMapOf<String, Int>()
     private val adapterScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
     inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -63,9 +64,14 @@ class DynamicGridAdapter(
     }
 
     private fun loadIcon(holder: ViewHolder, item: GridItem) {
+        // Reset tag to avoid wrong icon
+        holder.icon.tag = null
+
         // 1. Tenta carregar por resource name (Rápido)
         if (item.iconName != null) {
-             val resId = context.resources.getIdentifier(item.iconName, "drawable", context.packageName)
+             val resId = resourceCache.getOrPut(item.iconName) {
+                 context.resources.getIdentifier(item.iconName, "drawable", context.packageName)
+             }
              if (resId != 0) {
                  holder.icon.setImageResource(resId)
                  return
@@ -75,6 +81,8 @@ class DynamicGridAdapter(
         // 2. Se for pacote, usa cache ou carrega async
         val pkg = item.packageName
         if (pkg != null) {
+            holder.icon.tag = pkg // Mark view holder with current package
+            
             if (iconCache.containsKey(pkg)) {
                 holder.icon.setImageDrawable(iconCache[pkg])
             } else {
@@ -86,9 +94,10 @@ class DynamicGridAdapter(
                         val icon = context.packageManager.getApplicationIcon(pkg)
                         withContext(Dispatchers.Main) {
                             iconCache[pkg] = icon
-                            // Verifica se o holder ainda aponta para o mesmo item (básico)
-                            // Em um cenário real de scroll rápido, ideal seria verificar tag
-                            holder.icon.setImageDrawable(icon) 
+                            // Verify tag to ensure holder is still bound to this package
+                            if (holder.icon.tag == pkg) {
+                                holder.icon.setImageDrawable(icon)
+                            }
                         }
                     } catch (e: Exception) {
                         // Ignora erro de pacote não encontrado

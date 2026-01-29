@@ -44,38 +44,33 @@ class SOSActivity : AppCompatActivity() {
 
         initViews()
 
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+
         if (intent.getBooleanExtra("AUTO_SOS", false)) {
             statusTitle.text = "⚠️ QUEDA DETECTADA! ⚠️"
             // Opcional: Vibração imediata para chamar atenção
         }
         
-        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
-
         val config = ConfigLoader.loadConfig(this)
         val sosConfig = config?.sosConfiguration
         val contacts = sosConfig?.contacts ?: emptyList()
+        val isAutoSos = intent.getBooleanExtra("AUTO_SOS", false)
 
-        // Permitir configurar se lista vazia (mock: adiciona um dummy se vazio no json só pra teste, 
-        // ou avisa que precisa configurar)
-        // Para este MVP vamos assumir que o usuário deve configurar.
-        // Se clicar no botão oculto de config, abre sms activity para adicionar? 
-        // Vamos focar no fluxo principal.
-        
         if (contacts.isEmpty()) {
             statusTitle.text = getString(R.string.msg_no_contacts_config)
             countdownText.text = "!"
-            cancelButton.text = getString(R.string.sos_cancel) // Usando string existente, se tiver, ou "VOLTAR" se criar nova. Mas "sos_cancel" é "Cancelar". Talvez "VOLTAR" seja melhor.
-            // Vou usar hardcoded "VOLTAR" se não tiver string, mas como estou padronizando...
-            // "sos_cancel" é "Cancelar". Aqui seria "VOLTAR".
-            // Vou manter o texto "VOLTAR" hardcoded por hora ou criar string se for muito pedante.
-            // Melhor: criar string genérica "back_button" se não tiver. Já tem "back_button" no strings.xml
             cancelButton.text = getString(R.string.back_button).uppercase() 
             cancelButton.setOnClickListener { finish() }
             locationStatus.text = getString(R.string.msg_config_json)
             return
         }
 
-        startEmergencyCountdown(contacts)
+        if (isAutoSos) {
+            statusTitle.text = getString(R.string.fall_detected_title)
+            triggerEmergencyActions(contacts)
+        } else {
+            startEmergencyCountdown(contacts)
+        }
     }
 
     private fun initViews() {

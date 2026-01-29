@@ -153,13 +153,7 @@
             android:screenOrientation="portrait"
             android:parentActivityName=".MainActivity" />
 
-        <!-- BatteryReceiver - Monitor de Bateria -->
-        <receiver android:name=".features.monitor.BatteryReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.BATTERY_LOW" />
-            </intent-filter>
-        </receiver>
+
 
         <!-- RemoteConfigReceiver - Configuração via SMS -->
         <receiver android:name=".features.remote.RemoteConfigReceiver"

@@ -89,4 +89,5 @@
     <string name="setup_label">Configurar</string>
     <string name="magnifier_label">Lupa</string>
     <string name="medicine_label">Remédios</string>
+    <string name="fall_detected_title">⚠️ QUEDA DETECTADA! ⚠️</string>
 </resources>

@@ -24,7 +24,7 @@ class BatteryReceiver : BroadcastReceiver() {
         
         if (sosContacts.isNotEmpty()) {
             val primaryContact = sosContacts[0]
-            val number = primaryContact.number
+            val number = primaryContact
             
             try {
                 val smsManager = context.getSystemService(SmsManager::class.java)
