@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Lista de Mensagens Acessível</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style type="text/tailwindcss">
+        :root {
+            --bg-soft-gray: #F3F4F6;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            background-color: var(--bg-soft-gray);
+        }
+        .message-item {
+            @apply flex items-center bg-white dark:bg-slate-800 p-5 rounded-[2rem] border-[4px] border-transparent active:border-blue-500 transition-all shadow-sm mb-4;
+        }
+        .nav-button {
+            @apply flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-bold;
+        }
+        .nav-button.active {
+            @apply text-blue-600 dark:text-blue-400;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 1, 'wght' 700, 'GRAD' 0, 'opsz' 48;
+        }
+    </style>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "soft-gray": "#F3F4F6",
+                    }
+                },
+            },
+        };
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="flex items-center justify-center min-h-screen p-4">
+<div class="w-full max-w-[430px] h-[880px] bg-soft-gray dark:bg-slate-900 shadow-2xl overflow-hidden relative border-[12px] border-slate-800 rounded-[3.5rem] flex flex-col">
+<header class="px-8 pt-6 pb-2">
+<div class="flex justify-between items-center mb-6">
+<div class="flex items-center gap-2 bg-white/80 dark:bg-slate-800 px-4 py-2 rounded-full shadow-sm">
+<span class="material-symbols-outlined text-green-600 !text-2xl">battery_very_low</span>
+<span class="font-black text-xl text-slate-800 dark:text-white">98%</span>
+</div>
+<div class="text-xl font-bold text-slate-800 dark:text-white">10:45</div>
+</div>
+<h1 class="text-4xl font-black text-slate-900 dark:text-white mb-4 tracking-tight">MENSAGENS</h1>
+<button class="w-full bg-blue-600 text-white py-6 rounded-3xl flex items-center justify-center gap-3 shadow-lg active:scale-95 transition-transform mb-4">
+<span class="material-symbols-outlined !text-4xl">add_circle</span>
+<span class="text-2xl font-black uppercase tracking-tight">+ NOVA MENSAGEM</span>
+</button>
+</header>
+<main class="flex-1 overflow-y-auto px-6 pb-24">
+<div class="message-item">
+<div class="w-20 h-20 rounded-full bg-blue-100 flex items-center justify-center overflow-hidden border-2 border-slate-200">
+<span class="material-symbols-outlined text-blue-600 !text-5xl">person</span>
+</div>
+<div class="flex-1 ml-5">
+<h2 class="text-2xl font-black text-slate-900 dark:text-white uppercase leading-tight">FILHO RICARDO</h2>
+<p class="text-lg font-bold text-slate-600 dark:text-slate-400 line-clamp-1">Oi pai, você já almoçou hoje?</p>
+</div>
+<span class="material-symbols-outlined text-slate-300 !text-4xl ml-2">chevron_right</span>
+</div>
+<div class="message-item">
+<div class="w-20 h-20 rounded-full bg-pink-100 flex items-center justify-center overflow-hidden border-2 border-slate-200">
+<span class="material-symbols-outlined text-pink-600 !text-5xl">person</span>
+</div>
+<div class="flex-1 ml-5">
+<h2 class="text-2xl font-black text-slate-900 dark:text-white uppercase leading-tight">NETA MARINA</h2>
+<p class="text-lg font-bold text-slate-600 dark:text-slate-400 line-clamp-1">Vovô, te amo! Até domingo!</p>
+</div>
+<span class="material-symbols-outlined text-slate-300 !text-4xl ml-2">chevron_right</span>
+</div>
+<div class="message-item border-l-[10px] border-l-red-500">
+<div class="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center overflow-hidden border-2 border-slate-200">
+<span class="material-symbols-outlined text-green-600 !text-5xl">person</span>
+</div>
+<div class="flex-1 ml-5">
+<div class="flex items-center gap-2">
+<h2 class="text-2xl font-black text-slate-900 dark:text-white uppercase leading-tight">DRA. ANA</h2>
+<div class="w-3 h-3 bg-red-500 rounded-full"></div>
+</div>
+<p class="text-lg font-bold text-slate-900 dark:text-white line-clamp-1">Sua consulta está confirmada.</p>
+</div>
+<span class="material-symbols-outlined text-blue-600 !text-4xl ml-2">chat_bubble</span>
+</div>
+<div class="message-item">
+<div class="w-20 h-20 rounded-full bg-orange-100 flex items-center justify-center overflow-hidden border-2 border-slate-200">
+<span class="material-symbols-outlined text-orange-600 !text-5xl">person</span>
+</div>
+<div class="flex-1 ml-5">
+<h2 class="text-2xl font-black text-slate-900 dark:text-white uppercase leading-tight">VIZINHO JOSÉ</h2>
+<p class="text-lg font-bold text-slate-600 dark:text-slate-400 line-clamp-1">Bom dia! A encomenda chegou.</p>
+</div>
+<span class="material-symbols-outlined text-slate-300 !text-4xl ml-2">chevron_right</span>
+</div>
+</main>
+<nav class="absolute bottom-0 left-0 right-0 bg-white dark:bg-slate-800 border-t-4 border-slate-200 dark:border-slate-700 px-8 pt-4 pb-10 flex justify-between items-center">
+<button class="nav-button" onclick="window.location.reload()">
+<span class="material-symbols-outlined !text-4xl">home</span>
+<span class="text-sm font-black uppercase">INÍCIO</span>
+</button>
+<button class="nav-button">
+<span class="material-symbols-outlined !text-4xl">call</span>
+<span class="text-sm font-black uppercase">TELEFONE</span>
+</button>
+<button class="nav-button active">
+<span class="material-symbols-outlined !text-4xl">chat</span>
+<span class="text-sm font-black uppercase">MENSAGENS</span>
+</button>
+<button class="nav-button">
+<span class="material-symbols-outlined !text-4xl">settings</span>
+<span class="text-sm font-black uppercase">AJUSTES</span>
+</button>
+</nav>
+<div class="absolute bottom-2 left-1/2 -translate-x-1/2 w-32 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full"></div>
+</div>
+
+</body></html>

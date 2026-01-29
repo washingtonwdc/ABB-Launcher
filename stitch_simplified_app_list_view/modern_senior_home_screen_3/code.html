@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Contatos Favoritos Acessíveis</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style type="text/tailwindcss">
+        :root {
+            --bg-soft-gray: #F3F4F6;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            background-color: var(--bg-soft-gray);
+        }
+        .contact-button {
+            @apply flex flex-col items-center justify-center rounded-[2.5rem] border-[5px] bg-white dark:bg-slate-800 transition-transform active:scale-95 shadow-sm relative overflow-hidden;
+            aspect-ratio: 1 / 1;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 1, 'wght' 700, 'GRAD' 0, 'opsz' 48;
+        }
+        .photo-container {
+            @apply w-28 h-28 rounded-full border-4 border-slate-100 dark:border-slate-700 overflow-hidden mb-2;
+        }
+    </style>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "soft-gray": "#F3F4F6",
+                    }
+                },
+            },
+        };
+    </script>
+<style>
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="flex items-center justify-center min-h-screen p-4">
+<div class="w-full max-w-[430px] h-[880px] bg-soft-gray dark:bg-slate-900 shadow-2xl overflow-hidden relative border-[12px] border-slate-800 rounded-[3.5rem] flex flex-col">
+<header class="p-8 pb-4">
+<div class="flex justify-between items-center mb-4">
+<div class="flex items-center gap-2 bg-white/80 dark:bg-slate-800 px-4 py-2 rounded-full shadow-sm">
+<span class="material-symbols-outlined text-green-600 !text-2xl">battery_full</span>
+<span class="font-black text-xl text-slate-800 dark:text-white">98%</span>
+</div>
+<button class="p-3 bg-white/80 dark:bg-slate-800 rounded-full shadow-sm" onclick="document.documentElement.classList.toggle('dark')">
+<span class="material-symbols-outlined !text-2xl dark:hidden text-slate-800">dark_mode</span>
+<span class="material-symbols-outlined !text-2xl hidden dark:block text-white">light_mode</span>
+</button>
+</div>
+<h1 class="text-5xl font-black text-slate-900 dark:text-white text-center tracking-tighter">FAVORITOS</h1>
+</header>
+<main class="flex-1 p-6 overflow-y-auto">
+<div class="grid grid-cols-2 gap-5">
+<button class="contact-button border-blue-500">
+<div class="photo-container">
+<img alt="Filho Ricardo" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmXwuVPJJxHmMN2vP9DPmrwwYI0yG7Ya3ztfH5i35BjJoT6RnkMEuUUC13W0rPsewn56TzA-vBD11fYcBI0wcEQXaPEkYOk1r-FFdNn1-g3i78gImLmyn7HQjRHbUS0S3F8291gvGlvdBIiGd_vKWyuK3TyE47GDtm8rrMX5NbuDZ60qBcFNJOyf4HnSaeOpaTcvfRkT0uVvtYvHet5Oz2iTAsRxIwMRCcOSUzOQcoBUBxE6QmZJYPHfB5crKwKUoo-uTUh4H8neqv"/>
+</div>
+<span class="text-xl font-black text-slate-800 dark:text-white uppercase leading-none">FILHO RICARDO</span>
+<div class="absolute top-3 right-3 bg-green-500 rounded-full p-1 border-2 border-white">
+<span class="material-symbols-outlined text-white !text-2xl">call</span>
+</div>
+</button>
+<button class="contact-button border-pink-500">
+<div class="photo-container">
+<img alt="Maria" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAEZoyesdb_8tD-tk4wtfum76fqXCct-IQs-JlLI6EMQeCDu7rubi3FyGh4NN_AmusvdCA__TdM_jUsJsvFkq67YTY_-VOBtQz_W2qsyArTVrysYUR51BaJx5ZQc0WIAL16Baw3HsovNu0JMTgGfoHtX_A-qUk3bXQIcPt49PnioSBaDdlznlSQuuD-OSYmaV00IoF6B_C0BfvF1Z_m2kkYlQ0UDypTgMsgItSvyT7MQmy6K20r_xUaW58bsLbpzKnVWzGNTAilvsvf"/>
+</div>
+<span class="text-xl font-black text-slate-800 dark:text-white uppercase leading-none">MARIA</span>
+<div class="absolute top-3 right-3 bg-green-500 rounded-full p-1 border-2 border-white">
+<span class="material-symbols-outlined text-white !text-2xl">call</span>
+</div>
+</button>
+<button class="contact-button border-green-500">
+<div class="photo-container">
+<img alt="Dr. Silva" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBvDC1obZGkyhqqnRp_lWXo6ZmY8feCKfipLqQ-_STT1GPQhTJbaIqgca10-qHO1_iVMpCDDDwgmYbMM0r0FNQrQK5QysnAk707ZP5qRljj1amPE9GAh_yQYmK0XdFnqouKbWUyiCSg-nV7STASkDdlDb5RrSria0-IwzfDCVpXAkmS1E5X7ixLuHtNubgZsx0lJNtqHqR_e3pBTqFVV7cJwqUahuGWilydhflbSILvP9J_pQzQDJB3qvbgCJzf1Qj-cZ-2QFLMicgk"/>
+</div>
+<span class="text-xl font-black text-slate-800 dark:text-white uppercase leading-none">DR. SILVA</span>
+<div class="absolute top-3 right-3 bg-green-500 rounded-full p-1 border-2 border-white">
+<span class="material-symbols-outlined text-white !text-2xl">call</span>
+</div>
+</button>
+<button class="contact-button border-purple-500">
+<div class="photo-container">
+<img alt="Luísa" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDdib9spt_UUvmQFEf_oUo01l8jokQ2npuZ4f4geeFypkcEp4jfeV4ekcb-tO_I0xXtTaylw9q8WcxeajDDXW0mvUhnp0CsvzZ1PpGAcbsykH8pSxIjuMTHEIJSnYQGSzQ2_QmRdILXarvxi9I0w3sP3j89XxDOB4sFgFBe5gZWY_XHmWSOreQvHgcfl8uOdSzO69ZKFANFqojsRpcUDP1zE67KOa1dpaSf7r3e3o7Mwrbg4x7W6GU-Hozqyzto3RBmKv3TEaCytB94"/>
+</div>
+<span class="text-xl font-black text-slate-800 dark:text-white uppercase leading-none">LUÍSA</span>
+<div class="absolute top-3 right-3 bg-green-500 rounded-full p-1 border-2 border-white">
+<span class="material-symbols-outlined text-white !text-2xl">call</span>
+</div>
+</button>
+</div>
+</main>
+<nav class="bg-white dark:bg-slate-800 border-t-2 border-slate-200 dark:border-slate-700 px-4 pt-4 pb-8">
+<div class="grid grid-cols-4 gap-2">
+<button class="flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400">
+<span class="material-symbols-outlined !text-3xl">home</span>
+<span class="text-xs font-bold uppercase">Início</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-blue-600 dark:text-blue-400">
+<span class="material-symbols-outlined !text-3xl">star</span>
+<span class="text-xs font-black uppercase">Favoritos</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400">
+<span class="material-symbols-outlined !text-3xl">person</span>
+<span class="text-xs font-bold uppercase">Contatos</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400">
+<span class="material-symbols-outlined !text-3xl">settings</span>
+<span class="text-xs font-bold uppercase">Ajustes</span>
+</button>
+</div>
+<div class="mt-4 flex justify-center">
+<div class="w-32 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full"></div>
+</div>
+</nav>
+</div>
+
+</body></html>

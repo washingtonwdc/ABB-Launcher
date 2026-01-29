@@ -71,7 +71,8 @@ class AllAppsActivity : AppCompatActivity() {
             loadingIndicator.y = (resources.displayMetrics.heightPixels / 2).toFloat()
         } catch (e: Exception) {}
 
-        recyclerView.layoutManager = GridLayoutManager(this, 3)
+        // Use LinearLayoutManager for a simplified list view (better for seniors)
+        recyclerView.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
         
         backButton.setOnClickListener {
             finish()
