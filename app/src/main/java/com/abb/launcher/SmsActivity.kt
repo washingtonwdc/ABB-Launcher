@@ -22,7 +22,7 @@ class SmsActivity : AppCompatActivity() {
                 smsIntent.type = "vnd.android-dir/mms-sms"
                 startActivity(smsIntent)
             } catch (e2: Exception) {
-                Toast.makeText(this, "Não foi possível abrir o app de Mensagens", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.error_open_messages_app), Toast.LENGTH_SHORT).show()
             }
         }
         finish()

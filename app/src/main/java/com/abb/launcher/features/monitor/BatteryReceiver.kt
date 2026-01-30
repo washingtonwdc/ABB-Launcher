@@ -35,10 +35,10 @@ class BatteryReceiver : BroadcastReceiver() {
                     return
                 }
                 val smsManager = context.getSystemService(SmsManager::class.java)
-                val message = "ABB Launcher Alerta: A bateria do usuário está abaixo de 15%. Por favor, verifique."
+                val message = context.getString(com.abb.launcher.R.string.battery_low_sms)
                 
                 smsManager.sendTextMessage(number, null, message, null, null)
-                Toast.makeText(context, "Bateria fraca. Cuidador notificado via SMS.", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, context.getString(com.abb.launcher.R.string.battery_low_toast), Toast.LENGTH_LONG).show()
             } catch (e: Exception) {
                 Log.e("BatteryReceiver", "Erro ao enviar SMS de bateria: ${e.message}")
             }

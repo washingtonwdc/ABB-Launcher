@@ -45,17 +45,17 @@ class CallActivity : AppCompatActivity() {
     private fun updateUI(call: Call) {
         // Tenta pegar nome ou info
         /* Info extraction is complex, using generic for now */
-        infoText.text = "Chamada..." 
+        infoText.text = getString(R.string.call_info_generic)
         
         @Suppress("DEPRECATION")
         if (call.state == Call.STATE_RINGING) {
-            statusText.text = "RECEBENDO CHAMADA"
+            statusText.text = getString(R.string.call_status_ringing)
             btnAnswer.visibility = View.VISIBLE
-            btnReject.text = "REJEITAR"
+            btnReject.text = getString(R.string.call_action_reject)
         } else {
-            statusText.text = "EM CHAMADA"
+            statusText.text = getString(R.string.call_status_in_progress)
             btnAnswer.visibility = View.GONE // Esconde atender
-            btnReject.text = "DESLIGAR"
+            btnReject.text = getString(R.string.call_action_hangup)
             btnReject.setBackgroundColor(getColor(R.color.sos_red))
         }
     }

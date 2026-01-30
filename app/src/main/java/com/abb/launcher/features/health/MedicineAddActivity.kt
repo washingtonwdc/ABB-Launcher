@@ -45,7 +45,7 @@ class MedicineAddActivity : AppCompatActivity() {
         if (isGranted) {
             dispatchTakePictureIntent()
         } else {
-            Toast.makeText(this, "Permissão de câmera necessária", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.permission_camera_required), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -73,7 +73,7 @@ class MedicineAddActivity : AppCompatActivity() {
             TimePickerDialog(this, { _, hour, minute ->
                 selectedHour = hour
                 selectedMinute = minute
-                textTime.text = String.format("Horário: %02d:%02d", hour, minute)
+                textTime.text = getString(R.string.medicine_time_format, hour, minute)
             }, calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE), true).show()
         }
 
@@ -98,7 +98,7 @@ class MedicineAddActivity : AppCompatActivity() {
         val photoFile: File? = try {
             createImageFile()
         } catch (ex: IOException) {
-            Toast.makeText(this, "Erro ao criar arquivo de imagem", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.error_create_image_file), Toast.LENGTH_SHORT).show()
             null
         }
 
@@ -131,7 +131,7 @@ class MedicineAddActivity : AppCompatActivity() {
         val dosage = editDosage.text.toString()
 
         if (name.isEmpty() || dosage.isEmpty() || selectedHour == -1) {
-            Toast.makeText(this, "Preencha todos os campos", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.error_fill_all_fields), Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -146,7 +146,7 @@ class MedicineAddActivity : AppCompatActivity() {
         MedicineRepository.saveMedicine(this, medicine)
         scheduleNotification(medicine)
 
-        Toast.makeText(this, "Medicamento Salvo!", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.medicine_saved), Toast.LENGTH_SHORT).show()
         finish()
     }
 

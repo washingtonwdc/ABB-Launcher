@@ -17,7 +17,7 @@ import androidx.core.app.ActivityCompat
 class MedicineReminderWorker(context: Context, workerParams: WorkerParameters) : Worker(context, workerParams) {
 
     override fun doWork(): Result {
-        val medName = inputData.getString("MED_NAME") ?: "Remédio"
+        val medName = inputData.getString("MED_NAME") ?: applicationContext.getString(R.string.medicine_default_name)
         val medDosage = inputData.getString("MED_DOSAGE") ?: ""
 
         showNotification(medName, medDosage)
@@ -38,14 +38,18 @@ class MedicineReminderWorker(context: Context, workerParams: WorkerParameters) :
         val channelId = "medication_channel"
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(channelId, "Medicamentos", NotificationManager.IMPORTANCE_HIGH)
+            val channel = NotificationChannel(
+                channelId,
+                applicationContext.getString(R.string.medicine_channel_name),
+                NotificationManager.IMPORTANCE_HIGH
+            )
             manager.createNotificationChannel(channel)
         }
 
         val builder = NotificationCompat.Builder(applicationContext, channelId)
             .setSmallIcon(R.drawable.ic_launcher_foreground) // Use um ícone apropriado se tiver
-            .setContentTitle("Hora do Remédio: $name")
-            .setContentText("Tomar: $dosage")
+            .setContentTitle(applicationContext.getString(R.string.medicine_notification_title, name))
+            .setContentText(applicationContext.getString(R.string.medicine_notification_text, dosage))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
         

@@ -8,6 +8,7 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.speech.tts.TextToSpeech
 import android.util.Log
+import com.abb.launcher.R
 import java.util.Locale
 
 class NotificationReaderService : NotificationListenerService(), TextToSpeech.OnInitListener {
@@ -56,7 +57,7 @@ class NotificationReaderService : NotificationListenerService(), TextToSpeech.On
         if (text.isNotEmpty()) {
             val appName = getAppName(packageName)
             // "Mensagem de WhatsApp. João disse: Olá tudo bem?"
-            val speech = "Mensagem de $appName. $title disse: $text"
+            val speech = getString(R.string.notification_reader_speech, appName, title, text)
             
             // Não falar se estiver em chamada (opcional, requer verificação de estado)
             tts?.speak(speech, TextToSpeech.QUEUE_ADD, null, "NotificationID")
@@ -69,7 +70,7 @@ class NotificationReaderService : NotificationListenerService(), TextToSpeech.On
             val info = pm.getApplicationInfo(packageName, 0)
             pm.getApplicationLabel(info).toString()
         } catch (e: Exception) {
-            "Aplicativo"
+            getString(R.string.notification_reader_fallback_app)
         }
     }
 }

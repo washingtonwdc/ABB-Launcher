@@ -79,7 +79,7 @@ class DialerActivity : AppCompatActivity() {
             if (intent.resolveActivity(packageManager) != null) {
                 startActivity(intent)
             } else {
-                Toast.makeText(this, "App de contatos não encontrado", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.error_contacts_app_not_found), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -101,7 +101,7 @@ class DialerActivity : AppCompatActivity() {
                 ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.CALL_PHONE), 1)
             }
         } else {
-            Toast.makeText(this, "Digite um número", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.error_enter_number), Toast.LENGTH_SHORT).show()
         }
     }
 }

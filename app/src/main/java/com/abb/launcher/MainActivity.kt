@@ -64,7 +64,7 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
             startFallDetection()
         } catch (e: Exception) {
             e.printStackTrace()
-            Toast.makeText(this, "Erro fatal: ${e.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.error_fatal, e.message), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -182,7 +182,7 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
             }
             recyclerView.adapter = adapter
         } catch (e: Exception) {
-            Toast.makeText(this, "Erro Grid: ${e.message}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.error_grid, e.message), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -221,7 +221,7 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
                         if (intent.resolveActivity(packageManager) != null) {
                             startActivity(intent)
                         } else {
-                            Toast.makeText(this, "Câmera não encontrada", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this, getString(R.string.error_camera_not_found), Toast.LENGTH_SHORT).show()
                         }
                     }
                     "GALLERY" -> {
@@ -236,11 +236,11 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
                              if (intentView.resolveActivity(packageManager) != null) {
                                  startActivity(intentView)
                              } else {
-                                 Toast.makeText(this, "Galeria não encontrada", Toast.LENGTH_SHORT).show()
+                                 Toast.makeText(this, getString(R.string.error_gallery_not_found), Toast.LENGTH_SHORT).show()
                              }
                          }
                     }
-                    else -> Toast.makeText(this, "Ação não implementada: ${item.action}", Toast.LENGTH_SHORT).show()
+                    else -> Toast.makeText(this, getString(R.string.error_action_not_implemented, item.action), Toast.LENGTH_SHORT).show()
                 }
             }
             else -> {}
@@ -253,10 +253,10 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
             if (intent != null) {
                 startActivity(intent)
             } else {
-                Toast.makeText(this, "App não instalado: $packageName", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.error_app_not_installed, packageName), Toast.LENGTH_SHORT).show()
             }
         } catch (e: Exception) {
-            Toast.makeText(this, "Erro ao abrir app", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.error_open_app), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -267,10 +267,10 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
             isFlashlightOn = !isFlashlightOn
             cameraManager.setTorchMode(cameraId, isFlashlightOn)
             
-            val status = if (isFlashlightOn) "Ligada" else "Desligada"
-            Toast.makeText(this, "Lanterna $status", Toast.LENGTH_SHORT).show()
+            val status = if (isFlashlightOn) getString(R.string.flashlight_status_on) else getString(R.string.flashlight_status_off)
+            Toast.makeText(this, getString(R.string.flashlight_status, status), Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
-            Toast.makeText(this, "Erro na lanterna: ${e.message}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.error_flashlight_details, e.message), Toast.LENGTH_SHORT).show()
             isFlashlightOn = false
         }
     }

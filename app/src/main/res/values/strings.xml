@@ -82,6 +82,85 @@
     <string name="selected_prefix">Selecionado: </string>
     <string name="error_number_not_found">Número não encontrado para este contato</string>
     <string name="sos_end">ENCERRAR</string>
+    <string name="sos_sending_help">ENVIANDO SOCORRO</string>
+    <string name="sos_sending_family">Enviando alertas para a família...</string>
+    <string name="sos_sharing_location">Compartilhando localização...</string>
+    <string name="sos_location_searching">Buscando Localização...</string>
+    <string name="sos_cancel_action">CANCELAR</string>
+
+    <!-- Main -->
+    <string name="error_fatal">Erro fatal: %1$s</string>
+    <string name="error_grid">Erro Grid: %1$s</string>
+    <string name="error_camera_not_found">Câmera não encontrada</string>
+    <string name="error_gallery_not_found">Galeria não encontrada</string>
+    <string name="error_action_not_implemented">Ação não implementada: %1$s</string>
+    <string name="error_app_not_installed">App não instalado: %1$s</string>
+    <string name="error_open_app">Erro ao abrir app</string>
+    <string name="flashlight_status">Lanterna %1$s</string>
+    <string name="flashlight_status_on">Ligada</string>
+    <string name="flashlight_status_off">Desligada</string>
+    <string name="error_flashlight_details">Erro na lanterna: %1$s</string>
+
+    <!-- Settings -->
+    <string name="spam_shield_enabled_warning">Bloqueador ativado. Permissão de chamadas pode ser necessária.</string>
+    <string name="notification_reader_enable_hint">Ative o ABB Launcher nas configurações</string>
+
+    <!-- Dialer -->
+    <string name="error_contacts_app_not_found">App de contatos não encontrado</string>
+
+    <!-- SMS -->
+    <string name="error_open_messages_app">Não foi possível abrir o app de Mensagens</string>
+
+    <!-- Call -->
+    <string name="call_info_generic">Chamada...</string>
+    <string name="call_status_ringing">RECEBENDO CHAMADA</string>
+    <string name="call_status_in_progress">EM CHAMADA</string>
+    <string name="call_action_reject">REJEITAR</string>
+    <string name="call_action_hangup">DESLIGAR</string>
+
+    <!-- Medicine -->
+    <string name="permission_camera_required">Permissão de câmera necessária.</string>
+    <string name="medicine_time_format">Horário: %1$02d:%2$02d</string>
+    <string name="error_create_image_file">Erro ao criar arquivo de imagem</string>
+    <string name="error_fill_all_fields">Preencha todos os campos</string>
+    <string name="medicine_saved">Medicamento Salvo!</string>
+    <string name="medicine_default_name">Remédio</string>
+    <string name="medicine_channel_name">Medicamentos</string>
+    <string name="medicine_notification_title">Hora do Remédio: %1$s</string>
+    <string name="medicine_notification_text">Tomar: %1$s</string>
+
+    <!-- Fall detection -->
+    <string name="fall_detection_channel_name">Detecção de Queda</string>
+    <string name="fall_detection_notification_title">Monitoramento de Queda Ativo</string>
+    <string name="fall_detection_notification_text">O ABB Launcher está protegendo você.</string>
+    <string name="fall_detected_toast">Queda Detectada! Iniciando SOS...</string>
+
+    <!-- Notification reader -->
+    <string name="notification_reader_fallback_app">Aplicativo</string>
+    <string name="notification_reader_speech">Mensagem de %1$s. %2$s disse: %3$s</string>
+
+    <!-- Remote config -->
+    <string name="remote_command_unknown">Comando desconhecido: %1$s</string>
+    <string name="remote_error_invalid_number">Erro: Número inválido.</string>
+    <string name="remote_config_updated">Configuração atualizada! Novo SOS: %1$s</string>
+    <string name="remote_config_save_error">Erro ao salvar configuração.</string>
+    <string name="remote_status_header">ABB Status:\nBateria: %1$d%%</string>
+    <string name="remote_status_location">Loc: https://maps.google.com/?q=%1$s,%2$s</string>
+    <string name="remote_status_location_unavailable">Loc: Indisponível (GPS)</string>
+    <string name="remote_status_location_error">Loc: Erro ao obter</string>
+    <string name="remote_status_location_no_permission">Loc: Sem permissão</string>
+
+    <!-- Battery -->
+    <string name="battery_low_sms">ABB Launcher Alerta: A bateria do usuário está abaixo de 15%. Por favor, verifique.</string>
+    <string name="battery_low_toast">Bateria fraca. Cuidador notificado via SMS.</string>
+
+    <!-- Magnifier -->
+    <string name="magnifier_flashlight_on">LANTERNA: ON</string>
+    <string name="magnifier_flashlight_off">LANTERNA: OFF</string>
+    <string name="error_start_camera">Erro ao iniciar câmera</string>
+
+    <!-- Setup -->
+    <string name="sos_message_template">Preciso de ajuda!</string>
     
     <!-- Grid Labels -->
     <string name="sos_label">SOS</string>
