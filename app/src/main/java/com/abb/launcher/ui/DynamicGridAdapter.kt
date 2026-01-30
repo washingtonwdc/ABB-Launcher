@@ -1,6 +1,7 @@
 package com.abb.launcher.ui
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
@@ -9,10 +10,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.cardview.widget.CardView
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.abb.launcher.R
 import com.abb.launcher.model.GridItem
+import com.abb.launcher.model.ItemType
+import com.google.android.material.card.MaterialCardView
 import kotlinx.coroutines.*
 
 class DynamicGridAdapter(

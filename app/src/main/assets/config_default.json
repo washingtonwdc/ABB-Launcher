@@ -12,7 +12,7 @@
     "high_contrast_colors": true
   },
   "grid_layout": {
-    "rows": 4,
+    "rows": 6,
     "columns": 2,
     "pages": [
       {
@@ -66,6 +66,14 @@
             "background_color_hex": "#0097A7"
           },
           {
+            "id": "item_flashlight",
+            "type": "shortcut",
+            "label": "Lanterna",
+            "action": "FLASHLIGHT",
+            "icon_name": "ic_flashlight",
+            "background_color_hex": "#FBC02D"
+          },
+          {
             "id": "item_magnifier",
             "type": "shortcut",
             "label": "Lupa",
@@ -74,13 +82,29 @@
             "background_color_hex": "#7B1FA2"
           },
           {
+            "id": "item_camera",
+            "type": "shortcut",
+            "label": "Câmera",
+            "action": "CAMERA",
+            "icon_name": "ic_camera",
+            "background_color_hex": "#455A64"
+          },
+          {
+            "id": "item_gallery",
+            "type": "shortcut",
+            "label": "Galeria",
+            "action": "GALLERY",
+            "icon_name": "ic_gallery",
+            "background_color_hex": "#EF6C00"
+          },
+          {
             "id": "item_setup",
             "type": "shortcut",
             "label": "Ajustes",
             "action": "SETUP",
             "icon_name": "ic_settings",
             "background_color_hex": "#607D8B",
-            "col_span": 2
+            "col_span": 1
           }
         ]
       }

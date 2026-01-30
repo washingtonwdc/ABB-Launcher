@@ -36,7 +36,7 @@
                 <ImageView
                     android:layout_width="32dp"
                     android:layout_height="32dp"
-                    android:src="@drawable/ic_settings" 
+                    android:src="@drawable/ic_search" 
                     app:tint="#FFFFFF" />
                     <!-- Placeholder icon, assuming generic zoom icon -->
 
@@ -52,7 +52,7 @@
                 <ImageView
                     android:layout_width="48dp"
                     android:layout_height="48dp"
-                    android:src="@drawable/ic_settings"
+                    android:src="@drawable/ic_search"
                     app:tint="#FFFFFF" 
                     android:scaleX="1.5"
                     android:scaleY="1.5"/>

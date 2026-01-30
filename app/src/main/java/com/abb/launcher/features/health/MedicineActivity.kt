@@ -12,6 +12,7 @@ class MedicineActivity : AppCompatActivity() {
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var fabAdd: FloatingActionButton
+    private lateinit var backButton: android.view.View
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -19,11 +20,16 @@ class MedicineActivity : AppCompatActivity() {
 
         recyclerView = findViewById(R.id.recyclerMedicines)
         fabAdd = findViewById(R.id.fabAddMedicine)
+        backButton = findViewById(R.id.backButton)
 
         recyclerView.layoutManager = LinearLayoutManager(this)
 
         fabAdd.setOnClickListener {
             startActivity(Intent(this, MedicineAddActivity::class.java))
+        }
+
+        backButton.setOnClickListener {
+            finish()
         }
     }
 

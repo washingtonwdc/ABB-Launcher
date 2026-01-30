@@ -81,14 +81,6 @@ class AllAppsActivity : AppCompatActivity() {
         } catch (e: Exception) {}
 
         recyclerView.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
-        
-        backButton.setOnClickListener {
-            finish()
-        }
-        
-        backButton.setOnClickListener {
-            finish()
-        }
     }
 
     private fun loadApps() {
