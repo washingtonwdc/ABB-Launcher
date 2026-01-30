@@ -42,6 +42,7 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
     private lateinit var adapter: DynamicGridAdapter
     private lateinit var tts: android.speech.tts.TextToSpeech
     private var batteryReceiver: com.abb.launcher.features.monitor.BatteryReceiver? = null
+    private var isFlashlightOn = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -122,7 +123,6 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
     private fun initViews() {
         clockText = findViewById(R.id.clockText)
         dateText = findViewById(R.id.dateText)
-        yearText = findViewById(R.id.yearText)
         batteryText = findViewById(R.id.batteryText)
         recyclerView = findViewById(R.id.appsRecyclerView)
     }
@@ -144,7 +144,6 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
         
         clockText.text = timeFormat.format(Date())
         dateText.text = dateFormat.format(Date()).uppercase()
-        yearText.text = yearFormat.format(Date())
         
         val batteryIntent = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val level = batteryIntent?.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1) ?: -1
@@ -214,7 +213,34 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
                     }
                     "SETUP" -> startActivity(Intent(this, SettingsActivity::class.java))
                     "MAGNIFIER" -> startActivity(Intent(this, com.abb.launcher.features.tools.MagnifierActivity::class.java))
+                    "FLASHLIGHT" -> {
+                         toggleFlashlight()
+                    }
                     "MEDICINE" -> startActivity(Intent(this, com.abb.launcher.features.health.MedicineActivity::class.java))
+                    "CAMERA" -> {
+                        val intent = Intent(android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
+                        if (intent.resolveActivity(packageManager) != null) {
+                            startActivity(intent)
+                        } else {
+                            Toast.makeText(this, "Câmera não encontrada", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                    "GALLERY" -> {
+                         val intent = Intent(Intent.ACTION_MAIN)
+                         intent.addCategory(Intent.CATEGORY_APP_GALLERY)
+                         if (intent.resolveActivity(packageManager) != null) {
+                             startActivity(intent)
+                         } else {
+                             // Fallback
+                             val intentView = Intent(Intent.ACTION_VIEW)
+                             intentView.type = "image/*"
+                             if (intentView.resolveActivity(packageManager) != null) {
+                                 startActivity(intentView)
+                             } else {
+                                 Toast.makeText(this, "Galeria não encontrada", Toast.LENGTH_SHORT).show()
+                             }
+                         }
+                    }
                     else -> Toast.makeText(this, "Ação não implementada: ${item.action}", Toast.LENGTH_SHORT).show()
                 }
             }
@@ -232,6 +258,21 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
             }
         } catch (e: Exception) {
             Toast.makeText(this, "Erro ao abrir app", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun toggleFlashlight() {
+        try {
+            val cameraManager = getSystemService(android.content.Context.CAMERA_SERVICE) as android.hardware.camera2.CameraManager
+            val cameraId = cameraManager.cameraIdList[0]
+            isFlashlightOn = !isFlashlightOn
+            cameraManager.setTorchMode(cameraId, isFlashlightOn)
+            
+            val status = if (isFlashlightOn) "Ligada" else "Desligada"
+            Toast.makeText(this, "Lanterna $status", Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Erro na lanterna: ${e.message}", Toast.LENGTH_SHORT).show()
+            isFlashlightOn = false
         }
     }
 }

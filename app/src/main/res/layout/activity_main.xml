@@ -24,7 +24,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:background="@drawable/bg_dialer_display"
+                android:background="@drawable/bg_home_header_pill"
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp"
                 android:paddingTop="4dp"
@@ -55,38 +55,22 @@
             android:gravity="center"
             android:text="12:00"
             android:textColor="@color/slate_900"
-            android:textSize="80sp"
+            android:textSize="96sp"
             android:textStyle="bold"
             android:letterSpacing="-0.05"
-            android:layout_marginBottom="4dp" />
+            android:layout_marginBottom="0dp" />
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/dateText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center">
-
-            <TextView
-                android:id="@+id/dateText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="QUA 24 DE FEVEREIRO"
-                android:textColor="@color/primary_blue"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.1"
-                android:textAllCaps="true"/>
-
-            <TextView
-                android:id="@+id/yearText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="2024"
-                android:textColor="@color/slate_500"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.1"/>
-        </LinearLayout>
+            android:gravity="center"
+            android:text="QUA 24 DE FEVEREIRO"
+            android:textColor="@color/primary_blue"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.2"
+            android:textAllCaps="true"/>
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView

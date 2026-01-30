@@ -26,7 +26,7 @@ class DynamicGridAdapter(
     private val adapterScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
     inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val card: CardView = view.findViewById(R.id.cardContainer)
+        val card: MaterialCardView = view.findViewById(R.id.cardContainer)
         val icon: ImageView = view.findViewById(R.id.itemIcon)
         val label: TextView = view.findViewById(R.id.itemLabel)
     }
@@ -47,15 +47,30 @@ class DynamicGridAdapter(
 
         holder.label.text = item.label
         
-        // Cores
-        if (item.backgroundColor != null) {
-            try {
-                holder.card.setCardBackgroundColor(Color.parseColor(item.backgroundColor))
-            } catch (e: Exception) {
-                holder.card.setCardBackgroundColor(Color.DKGRAY)
-            }
+        // Cores e Estilo "Modern Senior"
+        val colorHex = item.backgroundColor ?: "#000000"
+        val color = try {
+            Color.parseColor(colorHex)
+        } catch (e: Exception) {
+            Color.BLACK
+        }
+
+        // Logic: Shortcuts (System Actions) are Solid Color. Apps are White Cards with Original Icons.
+        val isShortcut = item.type == ItemType.SHORTCUT
+
+        if (isShortcut) {
+            // Estilo Sólido (Fundo colorido, Texto Branco)
+            holder.card.setCardBackgroundColor(color)
+            holder.card.strokeWidth = 0
+            holder.label.setTextColor(Color.WHITE)
+            holder.icon.imageTintList = ColorStateList.valueOf(Color.WHITE)
         } else {
-            holder.card.setCardBackgroundColor(Color.DKGRAY)
+            // Estilo App (Fundo Branco, Icone Original)
+            holder.card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.white))
+            holder.card.strokeWidth = 0
+            
+            holder.label.setTextColor(ContextCompat.getColor(context, R.color.slate_900))
+            holder.icon.imageTintList = null // Mantém cores originais do ícone
         }
 
         loadIcon(holder, item)

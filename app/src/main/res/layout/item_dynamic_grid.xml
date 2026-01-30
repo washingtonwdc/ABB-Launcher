@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="8dp"
-    app:cardCornerRadius="32dp"
+    app:cardCornerRadius="40dp"
     app:cardElevation="2dp"
     app:strokeWidth="5dp"
     app:strokeColor="@color/slate_200">

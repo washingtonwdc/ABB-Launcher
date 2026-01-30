@@ -16,17 +16,33 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.telephony.SmsManager
+import android.view.View
 import android.view.WindowManager
+import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.app.ActivityCompat
 import com.abb.launcher.utils.ConfigLoader
 import com.google.android.gms.location.*
 
 class SOSActivity : AppCompatActivity() {
 
+    // Views Containers
+    private lateinit var sosMenuContainer: ConstraintLayout
+    private lateinit var sosActiveContainer: LinearLayout
+
+    // Menu Views
+    private lateinit var btnBack: LinearLayout
+    private lateinit var btnSosCall: FrameLayout
+    private lateinit var btnNotifyFamily: LinearLayout
+    private lateinit var btnShareLocation: LinearLayout
+    private lateinit var textBatteryLevel: TextView
+
+    // Active Views
     private lateinit var statusTitle: TextView
     private lateinit var countdownText: TextView
     private lateinit var cancelButton: AppCompatButton
@@ -35,6 +51,7 @@ class SOSActivity : AppCompatActivity() {
     private var countDownTimer: CountDownTimer? = null
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private var isEmergencyTriggered = false
+    private var contacts: List<String> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,55 +59,113 @@ class SOSActivity : AppCompatActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContentView(R.layout.activity_sos)
 
-        initViews()
-
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
-
-        if (intent.getBooleanExtra("AUTO_SOS", false)) {
-            statusTitle.text = "⚠️ QUEDA DETECTADA! ⚠️"
-            // Opcional: Vibração imediata para chamar atenção
-        }
         
         val config = ConfigLoader.loadConfig(this)
         val sosConfig = config?.sosConfiguration
-        val contacts = sosConfig?.contacts ?: emptyList()
+        contacts = sosConfig?.contacts ?: emptyList()
+
+        initViews()
+        updateBatteryLevel()
+
         val isAutoSos = intent.getBooleanExtra("AUTO_SOS", false)
 
         if (contacts.isEmpty()) {
-            statusTitle.text = getString(R.string.msg_no_contacts_config)
-            countdownText.text = "!"
-            cancelButton.text = getString(R.string.back_button).uppercase() 
-            cancelButton.setOnClickListener { finish() }
-            locationStatus.text = getString(R.string.msg_config_json)
-            return
+            Toast.makeText(this, getString(R.string.msg_no_contacts_config), Toast.LENGTH_LONG).show()
         }
 
         if (isAutoSos) {
+            showActiveState()
             statusTitle.text = getString(R.string.fall_detected_title)
-            triggerEmergencyActions(contacts)
+            startEmergencyCountdown()
         } else {
-            startEmergencyCountdown(contacts)
+            showMenuState()
         }
     }
 
     private fun initViews() {
+        // Containers
+        sosMenuContainer = findViewById(R.id.sosMenuContainer)
+        sosActiveContainer = findViewById(R.id.sosActiveContainer)
+
+        // Menu
+        btnBack = findViewById(R.id.btnBack)
+        btnSosCall = findViewById(R.id.btnSosCall)
+        btnNotifyFamily = findViewById(R.id.btnNotifyFamily)
+        btnShareLocation = findViewById(R.id.btnShareLocation)
+        textBatteryLevel = findViewById(R.id.textBatteryLevel)
+
+        // Active
         statusTitle = findViewById(R.id.statusTitle)
         countdownText = findViewById(R.id.countdownText)
         cancelButton = findViewById(R.id.cancelButton)
         locationStatus = findViewById(R.id.locationStatus)
         
+        // Listeners
+        btnBack.setOnClickListener { finish() }
+        
+        btnSosCall.setOnClickListener {
+            if (contacts.isEmpty()) {
+                Toast.makeText(this, getString(R.string.msg_no_contacts_config), Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+            showActiveState()
+            statusTitle.text = "ENVIANDO SOCORRO"
+            startEmergencyCountdown()
+        }
+
+        btnNotifyFamily.setOnClickListener {
+            if (contacts.isEmpty()) {
+                Toast.makeText(this, getString(R.string.msg_no_contacts_config), Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+            Toast.makeText(this, "Enviando alertas para a família...", Toast.LENGTH_SHORT).show()
+            getLocationAndSendSms(contacts)
+        }
+
+        btnShareLocation.setOnClickListener {
+             if (contacts.isEmpty()) {
+                Toast.makeText(this, getString(R.string.msg_no_contacts_config), Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+            Toast.makeText(this, "Compartilhando localização...", Toast.LENGTH_SHORT).show()
+            getLocationAndSendSms(contacts)
+        }
+
         cancelButton.setOnClickListener {
             cancelEmergency()
         }
     }
 
+    private fun updateBatteryLevel() {
+        val batteryManager = getSystemService(Context.BATTERY_SERVICE) as android.os.BatteryManager
+        val level = batteryManager.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        textBatteryLevel.text = "$level%"
+    }
+
+    private fun showMenuState() {
+        sosMenuContainer.visibility = View.VISIBLE
+        sosActiveContainer.visibility = View.GONE
+    }
+
+    private fun showActiveState() {
+        sosMenuContainer.visibility = View.GONE
+        sosActiveContainer.visibility = View.VISIBLE
+    }
+
     private fun cancelEmergency() {
         countDownTimer?.cancel()
         isEmergencyTriggered = false
-        finish()
+        // Return to menu instead of finishing
+        showMenuState()
+        // Reset texts
+        countdownText.text = "5"
+        statusTitle.text = "ENVIANDO SOCORRO"
+        locationStatus.text = "Buscando Localização..."
+        cancelButton.text = "CANCELAR"
     }
 
-    private fun startEmergencyCountdown(contacts: List<String>) {
+    private fun startEmergencyCountdown() {
         val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val vibratorManager = getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
             vibratorManager.defaultVibrator
@@ -222,7 +297,10 @@ class SOSActivity : AppCompatActivity() {
         }
         
         if (sentCount > 0) {
-            Toast.makeText(this, getString(R.string.msg_sms_sent), Toast.LENGTH_LONG).show()
+            // Only show toast if we are not in the active emergency state (avoid clutter)
+            if (sosMenuContainer.visibility == View.VISIBLE) {
+                 Toast.makeText(this, getString(R.string.msg_sms_sent), Toast.LENGTH_LONG).show()
+            }
         }
     }
 

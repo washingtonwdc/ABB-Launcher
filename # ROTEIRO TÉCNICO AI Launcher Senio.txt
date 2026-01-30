@@ -1,0 +1,1217 @@
+# ROTEIRO TÉCNICO: AI Launcher Senior Android
+
+**Objetivo:** Criar um aplicativo Android nativo (Kotlin + Jetpack Compose) que substitua o launcher padrão, otimizado para acessibilidade de idosos com botões grandes, alto contraste e funções essenciais.
+
+---
+
+## **FASE 1: SETUP E ARQUITETURA**
+
+### 1.1 Configuração do Projeto
+```kotlin
+// build.gradle.kts (Module: app)
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("com.google.devtools.ksp") // Para Room
+}
+
+dependencies {
+    implementation("androidx.core:core-ktx:1.12.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
+    implementation("androidx.activity:activity-compose:1.8.2")
+    
+    // Compose BOM
+    implementation(platform("androidx.compose:compose-bom:2024.02.00"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
+    
+    // Navegação
+    implementation("androidx.navigation:navigation-compose:2.7.7")
+    
+    // ViewModel
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")
+    
+    // Room (para contatos favoritos offline)
+    implementation("androidx.room:room-runtime:2.6.1")
+    ksp("androidx.room:room-compiler:2.6.1")
+    implementation("androidx.room:room-ktx:2.6.1")
+    
+    // Coil (imagens)
+    implementation("io.coil-kt:coil-compose:2.5.0")
+    
+    // Permissões
+    implementation("com.google.accompanist:accompanist-permissions:0.32.0")
+    
+    // CameraX (para funcionalidade de lanterna/câmera)
+    implementation("androidx.camera:camera-camera2:1.3.1")
+}
+```
+
+### 1.2 Manifest.xml (Crítico para Launcher)
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Permissões Essenciais -->
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.FLASHLIGHT" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-feature android:name="android.hardware.camera.flash" android:required="false"/>
+
+    <application
+        android:name=".LauncherApplication"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.SeniorLauncher">
+
+        <!-- Atividade Principal como Launcher -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:clearTaskOnLaunch="true"
+            android:stateNotNeeded="true"
+            android:windowSoftInputMode="adjustPan"
+            android:screenOrientation="portrait">
+            
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <!-- Categoria HOME obrigatória para substituir launcher -->
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.MONKEY" />
+            </intent-filter>
+        </activity>
+        
+        <!-- Serviço para manter launcher ativo (opcional) -->
+        <service android:name=".service.LauncherAccessibilityService"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
+```
+
+---
+
+## **FASE 2: MODELAGEM DE DADOS**
+
+### 2.1 Entidades Room
+```kotlin
+// data/model/Contact.kt
+@Entity(tableName = "contacts")
+data class Contact(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val phoneNumber: String,
+    val photoUri: String? = null,
+    val isFavorite: Boolean = false,
+    val category: ContactCategory = ContactCategory.FAMILY,
+    val color: Long // Para borda colorida (Color.Blue.toLong())
+)
+
+enum class ContactCategory {
+    FAMILY, DOCTOR, FRIEND, EMERGENCY
+}
+
+// data/model/AppInfo.kt (para drawer de apps)
+data class AppInfo(
+    val packageName: String,
+    val appName: String,
+    val icon: Drawable?,
+    val isSystemApp: Boolean
+)
+
+// data/model/Message.kt
+data class Message(
+    val id: Long,
+    val contactName: String,
+    val phoneNumber: String,
+    val preview: String,
+    val timestamp: Long,
+    val isRead: Boolean,
+    val hasAttachment: Boolean = false
+)
+```
+
+### 2.2 ViewModels Compartilhados
+```kotlin
+// viewmodel/HomeViewModel.kt
+class HomeViewModel(application: Application) : AndroidViewModel(application) {
+    private val _batteryLevel = mutableStateOf(100)
+    val batteryLevel: State<Int> = _batteryLevel
+    
+    private val _currentTime = mutableStateOf(System.currentTimeMillis())
+    val currentTime: State<Long> = _currentTime
+    
+    // Atualização periódica de hora/bateria
+    init {
+        viewModelScope.launch {
+            while(true) {
+                _currentTime.value = System.currentTimeMillis()
+                updateBattery()
+                delay(60000) // Atualiza a cada minuto
+            }
+        }
+    }
+    
+    private fun updateBattery() {
+        val batteryStatus = getApplication<Application>().registerReceiver(null,
+            IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+        )
+        val level = batteryStatus?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: 0
+        val scale = batteryStatus?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: 100
+        _batteryLevel.value = (level * 100 / scale)
+    }
+}
+```
+
+---
+
+## **FASE 3: COMPONENTES UI REUTILIZÁVEIS**
+
+### 3.1 Design System (Acessibilidade First)
+```kotlin
+// ui/components/SeniorDesignSystem.kt
+
+object SeniorColors {
+    val PhoneGreen = Color(0xFF4CAF50)
+    val FlashlightYellow = Color(0xFFFFC107)
+    val CameraOrange = Color(0xFFFF9800)
+    val GalleryBlue = Color(0xFF2196F3)
+    val WhatsAppGreen = Color(0xFF25D366)
+    val EmergencyRed = Color(0xFFD32F2F)
+    val BackgroundGray = Color(0xFFF5F5F5)
+    val TextDark = Color(0xFF212121)
+}
+
+// Botão Grande Padrão (mínimo 72dp toque)
+@Composable
+fun BigActionButton(
+    icon: ImageVector,
+    label: String,
+    containerColor: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+            .size(140.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .background(containerColor)
+            .clickable(onClick = onClick)
+            .padding(16.dp),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(48.dp),
+            tint = if (containerColor == SeniorColors.EmergencyRed) Color.White else Color.DarkGray
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = label,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color = if (containerColor == SeniorColors.EmergencyRed) Color.White else Color.DarkGray,
+            textAlign = TextAlign.Center,
+            maxLines = 2
+        )
+    }
+}
+
+// Card de Contato com Foto
+@Composable
+fun ContactCard(
+    contact: Contact,
+    onCall: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val borderColor = Color(contact.color)
+    
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+            .width(160.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .background(Color.White)
+            .border(4.dp, borderColor, RoundedCornerShape(20.dp))
+            .padding(12.dp)
+            .clickable(onClick = onCall)
+    ) {
+        Box(contentAlignment = Alignment.BottomEnd) {
+            // Foto
+            if (contact.photoUri != null) {
+                AsyncImage(
+                    model = contact.photoUri,
+                    contentDescription = "Foto de ${contact.name}",
+                    modifier = Modifier
+                        .size(100.dp)
+                        .clip(CircleShape),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Default.Person,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(100.dp)
+                        .background(Color.LightGray, CircleShape)
+                        .padding(20.dp)
+                )
+            }
+            
+            // Ícone de telefone flutuante
+            Icon(
+                imageVector = Icons.Default.Phone,
+                contentDescription = "Ligar",
+                tint = Color.White,
+                modifier = Modifier
+                    .size(36.dp)
+                    .background(SeniorColors.PhoneGreen, CircleShape)
+                    .padding(8.dp)
+                    .offset(x = 4.dp, y = 4.dp)
+            )
+        }
+        
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = contact.name.uppercase(),
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+// Bottom Navigation Customizada
+@Composable
+fun SeniorBottomNav(
+    selectedItem: Int,
+    onItemSelected: (Int) -> Unit,
+    items: List<NavItem>
+) {
+    NavigationBar(
+        containerColor = Color.White,
+        tonalElevation = 8.dp
+    ) {
+        items.forEachIndexed { index, item ->
+            NavigationBarItem(
+                icon = { Icon(item.icon, contentDescription = item.label) },
+                label = { 
+                    Text(
+                        item.label.uppercase(),
+                        fontSize = 12.sp,
+                        fontWeight = if (selectedItem == index) FontWeight.Bold else FontWeight.Normal
+                    )
+                },
+                selected = selectedItem == index,
+                onClick = { onItemSelected(index) },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = Color(0xFF1976D2),
+                    selectedTextColor = Color(0xFF1976D2),
+                    indicatorColor = Color(0xFFE3F2FD)
+                )
+            )
+        }
+    }
+}
+```
+
+---
+
+## **FASE 4: IMPLEMENTAÇÃO DAS TELAS**
+
+### 4.1 Tela Inicial (Home Screen)
+```kotlin
+// ui/screens/HomeScreen.kt
+@Composable
+fun HomeScreen(
+    navController: NavController,
+    viewModel: HomeViewModel = hiltViewModel()
+) {
+    val time by viewModel.currentTime
+    val battery by viewModel.batteryLevel
+    val context = LocalContext.current
+    
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(SeniorColors.BackgroundGray)
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Header: Battery + Night Mode
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            BatteryIndicator(battery)
+            NightModeToggle()
+        }
+        
+        Spacer(modifier = Modifier.height(16.dp))
+        
+        // Relógio Grande
+        ClockDisplay(time)
+        
+        // Data
+        Text(
+            text = formatDateFull(time),
+            fontSize = 20.sp,
+            color = Color(0xFF1565C0),
+            fontWeight = FontWeight.Medium,
+            letterSpacing = 1.sp
+        )
+        
+        Spacer(modifier = Modifier.height(32.dp))
+        
+        // Grid de Ações (3x2)
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.weight(1f)
+        ) {
+            item {
+                BigActionButton(
+                    icon = Icons.Default.Phone,
+                    label = "TELEFONE",
+                    containerColor = SeniorColors.PhoneGreen,
+                    onClick = { navController.navigate("dialer") }
+                )
+            }
+            item {
+                BigActionButton(
+                    icon = Icons.Default.FlashlightOn,
+                    label = "LANTERNA",
+                    containerColor = SeniorColors.FlashlightYellow,
+                    onClick = { toggleFlashlight(context) }
+                )
+            }
+            item {
+                BigActionButton(
+                    icon = Icons.Default.CameraAlt,
+                    label = "CÂMERA",
+                    containerColor = SeniorColors.CameraOrange,
+                    onClick = { openCameraApp(context) }
+                )
+            }
+            item {
+                BigActionButton(
+                    icon = Icons.Default.Photo,
+                    label = "GALERIA",
+                    containerColor = SeniorColors.GalleryBlue,
+                    onClick = { openGalleryApp(context) }
+                )
+            }
+            item {
+                BigActionButton(
+                    icon = Icons.Default.Message, // Ou ícone do WhatsApp
+                    label = "WHATSAPP",
+                    containerColor = SeniorColors.WhatsAppGreen,
+                    onClick = { openWhatsApp(context) }
+                )
+            }
+            item {
+                BigActionButton(
+                    icon = Icons.Default.Warning,
+                    label = "SOS",
+                    containerColor = SeniorColors.EmergencyRed,
+                    onClick = { navController.navigate("emergency") }
+                )
+            }
+        }
+        
+        Spacer(modifier = Modifier.height(16.dp))
+        
+        // Botão Apps (Drawer)
+        Button(
+            onClick = { navController.navigate("apps") },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(80.dp),
+            shape = RoundedCornerShape(24.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1A237E))
+        ) {
+            Icon(
+                imageVector = Icons.Default.Apps,
+                contentDescription = null,
+                modifier = Modifier.size(32.dp)
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Text("APPS", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+// Helper para lanterna
+fun toggleFlashlight(context: Context) {
+    try {
+        val cameraManager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
+        val cameraId = cameraManager.cameraIdList[0]
+        // Necessário manter estado (simplificado aqui)
+        cameraManager.setTorchMode(cameraId, true) 
+    } catch (e: Exception) {
+        Toast.makeText(context, "Lanterna não disponível", Toast.LENGTH_SHORT).show()
+    }
+}
+```
+
+### 4.2 Tela de Emergência (SOS)
+```kotlin
+// ui/screens/EmergencyScreen.kt
+@Composable
+fun EmergencyScreen(
+    navController: NavController,
+    viewModel: EmergencyViewModel = hiltViewModel()
+) {
+    val context = LocalContext.current
+    var showConfirmDialog by remember { mutableStateOf(false) }
+    
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(SeniorColors.EmergencyRed)
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Header
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            OutlinedButton(
+                onClick = { navController.popBackStack() },
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = Color.White
+                ),
+                border = ButtonDefaults.outlinedButtonBorder.copy(
+                    brush = SolidColor(Color.White)
+                )
+            ) {
+                Icon(Icons.Default.Close, contentDescription = "Voltar")
+                Spacer(modifier = Modifier.width(4.dp))
+                Text("VOLTAR", fontSize = 18.sp)
+            }
+            
+            BatteryIndicator(
+                level = 98, // Passar do ViewModel
+                color = Color.White
+            )
+        }
+        
+        Spacer(modifier = Modifier.height(32.dp))
+        
+        Text(
+            "EMERGÊNCIA",
+            fontSize = 42.sp,
+            fontWeight = FontWeight.Black,
+            color = Color.White,
+            letterSpacing = 2.sp
+        )
+        
+        Text(
+            "TOQUE NO BOTÃO ABAIXO",
+            fontSize = 18.sp,
+            color = Color.White.copy(alpha = 0.9f)
+        )
+        
+        Spacer(modifier = Modifier.height(48.dp))
+        
+        // Botão Principal Gigante
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(280.dp)
+                .clip(CircleShape)
+                .background(Color.White)
+                .clickable { showConfirmDialog = true }
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(
+                    imageVector = Icons.Default.MedicalServices, // Asterisco médico
+                    contentDescription = null,
+                    tint = SeniorColors.EmergencyRed,
+                    modifier = Modifier.size(80.dp)
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    "LIGAR PARA",
+                    fontSize = 20.sp,
+                    color = SeniorColors.EmergencyRed,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    "EMERGÊNCIA",
+                    fontSize = 28.sp,
+                    color = SeniorColors.EmergencyRed,
+                    fontWeight = FontWeight.Black
+                )
+                Text(
+                    "(192)",
+                    fontSize = 32.sp,
+                    color = SeniorColors.EmergencyRed,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+        
+        Spacer(modifier = Modifier.height(48.dp))
+        
+        // Botões Secundários
+        EmergencySecondaryButton(
+            icon = Icons.Default.People,
+            label = "AVISAR FAMÍLIA",
+            onClick = { notifyFamily(context) }
+        )
+        
+        Spacer(modifier = Modifier.height(16.dp))
+        
+        EmergencySecondaryButton(
+            icon = Icons.Default.LocationOn,
+            label = "VER MINHA LOCALIZAÇÃO",
+            onClick = { shareLocation(context) }
+        )
+        
+        if (showConfirmDialog) {
+            EmergencyConfirmDialog(
+                onConfirm = {
+                    makeEmergencyCall(context, "192")
+                    showConfirmDialog = false
+                },
+                onDismiss = { showConfirmDialog = false }
+            )
+        }
+    }
+}
+
+fun makeEmergencyCall(context: Context, number: String) {
+    val intent = Intent(Intent.ACTION_CALL).apply {
+        data = "tel:$number".toUri()
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK
+    }
+    if (ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) 
+        == PackageManager.PERMISSION_GRANTED) {
+        context.startActivity(intent)
+    }
+}
+```
+
+### 4.3 Discador (Dialer)
+```kotlin
+// ui/screens/DialerScreen.kt
+@Composable
+fun DialerScreen(navController: NavController) {
+    var phoneNumber by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(SeniorColors.BackgroundGray)
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Botão SOS Flutuante (topo direito)
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopEnd) {
+            FilledIconButton(
+                onClick = { navController.navigate("emergency") },
+                modifier = Modifier.size(64.dp),
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = SeniorColors.EmergencyRed
+                )
+            ) {
+                Text(
+                    "SOS",
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp
+                )
+            }
+        }
+        
+        Spacer(modifier = Modifier.height(24.dp))
+        
+        // Display do número
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(100.dp),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 24.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = phoneNumber.ifEmpty { " " },
+                    fontSize = 48.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = SeniorColors.TextDark,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                
+                if (phoneNumber.isNotEmpty()) {
+                    IconButton(
+                        onClick = { phoneNumber = phoneNumber.dropLast(1) },
+                        modifier = Modifier.size(56.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Backspace,
+                            contentDescription = "Apagar",
+                            modifier = Modifier.size(32.dp),
+                            tint = Color.Gray
+                        )
+                    }
+                }
+            }
+        }
+        
+        Spacer(modifier = Modifier.height(24.dp))
+        
+        // Teclado Numérico
+        DialPad(
+            onNumberClick = { digit ->
+                if (phoneNumber.length < 15) phoneNumber += digit
+            },
+            onCallClick = {
+                if (phoneNumber.isNotEmpty()) {
+                    makeCall(context, phoneNumber)
+                }
+            },
+            onAddContactClick = {
+                navController.navigate("add_contact/$phoneNumber")
+            }
+        )
+    }
+}
+
+@Composable
+fun DialPad(
+    onNumberClick: (String) -> Unit,
+    onCallClick: () -> Unit,
+    onAddContactClick: () -> Unit
+) {
+    val buttons = listOf(
+        listOf("1", "2", "3"),
+        listOf("4", "5", "6"),
+        listOf("7", "8", "9"),
+        listOf("*", "0", "#")
+    )
+    
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        buttons.forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                row.forEach { digit ->
+                    DialButton(
+                        text = digit,
+                        onClick = { onNumberClick(digit) }
+                    )
+                }
+            }
+        }
+        
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
+            // Adicionar Contato
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Button(
+                    onClick = onAddContactClick,
+                    modifier = Modifier.size(80.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = SeniorColors.GalleryBlue
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.PersonAdd,
+                        contentDescription = "Adicionar",
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
+                Text(
+                    "ADICIONAR\nCONTATO",
+                    fontSize = 12.sp,
+                    textAlign = TextAlign.Center,
+                    fontWeight = FontWeight.Bold,
+                    lineHeight = 14.sp
+                )
+            }
+            
+            // Botão Chamar (Verde Grande)
+            Button(
+                onClick = onCallClick,
+                modifier = Modifier.size(100.dp),
+                shape = RoundedCornerShape(28.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = SeniorColors.PhoneGreen
+                )
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Phone,
+                    contentDescription = "Chamar",
+                    modifier = Modifier.size(48.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun DialButton(text: String, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier.size(90.dp),
+        shape = RoundedCornerShape(24.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = Color.White),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+    ) {
+        Text(
+            text = text,
+            fontSize = 32.sp,
+            fontWeight = FontWeight.Bold,
+            color = SeniorColors.TextDark
+        )
+    }
+}
+```
+
+### 4.4 Favoritos e Mensagens
+```kotlin
+// ui/screens/FavoritesScreen.kt
+@Composable
+fun FavoritesScreen(navController: NavController) {
+    val contacts = remember { /* fetch favorites from DB */ }
+    
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(SeniorColors.BackgroundGray)
+            .padding(16.dp)
+    ) {
+        Text(
+            "FAVORITOS",
+            fontSize = 36.sp,
+            fontWeight = FontWeight.Black,
+            color = SeniorColors.TextDark,
+            modifier = Modifier.padding(bottom = 24.dp)
+        )
+        
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            items(contacts) { contact ->
+                ContactCard(
+                    contact = contact,
+                    onCall = { makeCall(context, contact.phoneNumber) }
+                )
+            }
+        }
+    }
+}
+
+// ui/screens/MessagesScreen.kt
+@Composable
+fun MessagesScreen(navController: NavController) {
+    Column(Modifier.fillMaxSize().background(SeniorColors.BackgroundGray)) {
+        // Header
+        Text("MENSAGENS", fontSize = 36.sp, fontWeight = FontWeight.Black)
+        
+        // Botão Nova Mensagem
+        Button(
+            onClick = { navController.navigate("new_message") },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(80.dp)
+                .padding(16.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = SeniorColors.GalleryBlue)
+        ) {
+            Icon(Icons.Default.Add, contentDescription = null)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("+ NOVA MENSAGEM", fontSize = 20.sp)
+        }
+        
+        // Lista de conversas
+        LazyColumn {
+            items(messages) { msg ->
+                MessageItem(
+                    message = msg,
+                    onClick = { navController.navigate("chat/${msg.id}") }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun MessageItem(message: Message, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(20.dp)
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Avatar colorido
+            Box(
+                modifier = Modifier
+                    .size(60.dp)
+                    .background(
+                        color = if (message.contactName.startsWith("DR")) 
+                            Color(0xFFE8F5E9) else Color(0xFFE3F2FD),
+                        shape = CircleShape
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Person,
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp),
+                    tint = if (message.contactName.startsWith("DR")) 
+                        Color(0xFF2E7D32) else Color(0xFF1565C0)
+                )
+            }
+            
+            Spacer(modifier = Modifier.width(16.dp))
+            
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = message.contactName,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = message.preview,
+                    fontSize = 16.sp,
+                    color = Color.Gray,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            
+            if (!message.isRead) {
+                Box(
+                    modifier = Modifier
+                        .size(12.dp)
+                        .background(SeniorColors.EmergencyRed, CircleShape)
+                )
+            }
+            
+            Icon(Icons.Default.ChevronRight, contentDescription = null)
+        }
+    }
+}
+```
+
+### 4.5 Drawer de Apps
+```kotlin
+// ui/screens/AppsDrawerScreen.kt
+@Composable
+fun AppsDrawerScreen(navController: NavController) {
+    val context = LocalContext.current
+    val apps = remember { getInstalledApps(context) }
+    var searchQuery by remember { mutableStateOf("") }
+    
+    val filteredApps = apps.filter { 
+        it.appName.contains(searchQuery, ignoreCase = true) 
+    }
+    
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.White)
+            .padding(16.dp)
+    ) {
+        Text(
+            "Aplicativos",
+            fontSize = 32.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(bottom = 16.dp)
+        )
+        
+        // Barra de Pesquisa
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = { searchQuery = it },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(70.dp),
+            placeholder = { Text("Pesquisar apps...", fontSize = 20.sp) },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+            shape = RoundedCornerShape(16.dp),
+            textStyle = TextStyle(fontSize = 20.sp)
+        )
+        
+        Spacer(modifier = Modifier.height(16.dp))
+        
+        LazyColumn {
+            items(filteredApps) { app ->
+                AppListItem(app = app, onClick = {
+                    launchApp(context, app.packageName)
+                })
+            }
+        }
+    }
+}
+
+@Composable
+fun AppListItem(app: AppInfo, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp)
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFF8F9FA))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            app.icon?.let { drawable ->
+                Image(
+                    bitmap = drawable.toBitmap().asImageBitmap(),
+                    contentDescription = null,
+                    modifier = Modifier.size(56.dp)
+                )
+            } ?: Icon(Icons.Default.Apps, contentDescription = null, modifier = Modifier.size(56.dp))
+            
+            Spacer(modifier = Modifier.width(16.dp))
+            
+            Text(
+                text = app.appName,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.weight(1f)
+            )
+            
+            Icon(Icons.Default.ChevronRight, contentDescription = null)
+        }
+    }
+}
+```
+
+---
+
+## **FASE 5: NAVEGAÇÃO E INTEGRAÇÃO**
+
+### 5.1 Setup do NavHost
+```kotlin
+// MainActivity.kt
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        
+        // Impede saída acidental com botão back
+        onBackPressedDispatcher.addCallback(this) {
+            // Não faz nada - launcher não deve fechar com back
+        }
+        
+        setContent {
+            SeniorLauncherTheme {
+                val navController = rememberNavController()
+                
+                Scaffold(
+                    bottomBar = {
+                        // Mostrar bottom nav apenas em telas específicas
+                        val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
+                        if (currentRoute in listOf("home", "favorites", "contacts", "settings")) {
+                            SeniorBottomNav(
+                                selectedItem = getSelectedIndex(currentRoute),
+                                onItemSelected = { index ->
+                                    navigateToIndex(navController, index)
+                                },
+                                items = listOf(
+                                    NavItem("Início", Icons.Default.Home),
+                                    NavItem("Favoritos", Icons.Default.Star),
+                                    NavItem("Contatos", Icons.Default.People),
+                                    NavItem("Ajustes", Icons.Default.Settings)
+                                )
+                            )
+                        }
+                    }
+                ) { padding ->
+                    NavHost(
+                        navController = navController,
+                        startDestination = "home",
+                        modifier = Modifier.padding(padding)
+                    ) {
+                        composable("home") { HomeScreen(navController) }
+                        composable("dialer") { DialerScreen(navController) }
+                        composable("emergency") { EmergencyScreen(navController) }
+                        composable("favorites") { FavoritesScreen(navController) }
+                        composable("messages") { MessagesScreen(navController) }
+                        composable("apps") { AppsDrawerScreen(navController) }
+                        composable("settings") { SettingsScreen(navController) }
+                        composable("chat/{messageId}") { backStackEntry ->
+                            ChatScreen(backStackEntry.arguments?.getString("messageId") ?: "")
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    override fun onResume() {
+        super.onResume()
+        // Esconder barra de navegação do sistema (immersive mode)
+        window.insetsController?.hide(android.view.WindowInsets.Type.navigationBars())
+    }
+}
+```
+
+### 5.2 Gerenciamento de Permissões
+```kotlin
+// permissions/PermissionManager.kt
+@Composable
+fun RequestCriticalPermissions() {
+    val permissions = rememberMultiplePermissionsState(
+        permissions = listOf(
+            Manifest.permission.CALL_PHONE,
+            Manifest.permission.READ_CONTACTS,
+            Manifest.permission.CAMERA,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.SEND_SMS
+        )
+    )
+    
+    LaunchedEffect(Unit) {
+        permissions.launchMultiplePermissionRequest()
+    }
+    
+    if (permissions.allPermissionsGranted) {
+        // Prosseguir com app
+    } else {
+        PermissionRationaleScreen(onRetry = { permissions.launchMultiplePermissionRequest() })
+    }
+}
+```
+
+---
+
+## **FASE 6: OTIMIZAÇÕES DE ACESSIBILIDADE**
+
+### 6.1 Configurações Especiais
+```kotlin
+// accessibility/AccessibilityConfig.kt
+object AccessibilityConfig {
+    // Tamanhos de fonte grandes por padrão
+    val Typography = Typography(
+        displayLarge = TextStyle(fontSize = 48.sp, fontWeight = FontWeight.Bold),
+        headlineLarge = TextStyle(fontSize = 32.sp, fontWeight = FontWeight.Bold),
+        titleLarge = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.Medium),
+        bodyLarge = TextStyle(fontSize = 20.sp),
+        labelLarge = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Medium)
+    )
+    
+    // Áreas de toque mínimas (72dp conforme Material You para acessibilidade)
+    val MinTouchTarget = 72.dp
+    
+    // Alto contraste
+    val HighContrastColors = lightColorScheme(
+        primary = Color(0xFF1565C0),
+        onPrimary = Color.White,
+        secondary = Color(0xFF388E3C),
+        surface = Color.White,
+        onSurface = Color.Black,
+        error = Color(0xFFD32F2F)
+    )
+    
+    // Talkback descrições ricas
+    fun getContentDescription(action: String): String = when(action) {
+        "sos" -> "Botão de emergência. Toque duas vezes para ligar para 192."
+        "phone" -> "Telefone. Toque para abrir o discador."
+        "flashlight" -> "Lanterna. Toque para ligar ou desligar a luz."
+        else -> action
+    }
+}
+```
+
+### 6.2 Prevenção de Saída Acidental
+```kotlin
+// Impede que o usuário saia do launcher acidentalmente
+fun Modifier.preventAccidentalExit(): Modifier = composed {
+    pointerInput(Unit) {
+        detectTapGestures(
+            onLongPress = { /* Do nothing - bloqueia menu de contexto */ }
+        )
+    }
+}
+```
+
+---
+
+## **FASE 7: BUILD E DEPLOY**
+
+### 7.1 Assinatura e Configuração Final
+1. **Gerar APK/AAB** com targetSdk 34 (Android 14)
+2. **Testar em tablet e celular** (layout adaptativo)
+3. **Verificar comportamento** ao receber chamada real (o launcher deve mostrar interface nativa de chamada)
+4. **Configurar como Launcher Padrão**:
+   - Settings > Apps > Default Apps > Home App > Selecionar "Senior Launcher"
+
+### 7.2 Checklist de Segurança
+- [ ] Permissão `SYSTEM_ALERT_WINDOW` se necessário para mostrar sobre outras apps
+- [ ] Tratamento de exceção quando WhatsApp não instalado (redirecionar para Play Store)
+- [ ] Fallback para câmera nativa se CameraX falhar
+- [ ] Sincronização de contatos em thread background (não bloquear UI)
+- [ ] Criptografia de dados sensíveis (SharedPreferences criptografado)
+
+---
+
+## **PROMPTS ESPECÍFICOS PARA IA GERAR CÓDIGO**
+
+Use estes prompts sequenciais com a IA:
+
+**Prompt 1:** "Crie o arquivo `AndroidManifest.xml` completo para um launcher Android que substitui a tela inicial, com todas as permissões necessárias para chamadas, SMS, câmera e localização."
+
+**Prompt 2:** "Implemente em Jetpack Compose uma tela `HomeScreen` com: relógio digital grande (fonte 48sp), indicador de bateria, grid 2x3 de botões coloridos grandes (mínimo 140dp) para Telefone, Lanterna, Câmera, Galeria, WhatsApp e SOS."
+
+**Prompt 3:** "Crie o componente `DialerScreen` com teclado numérico customizado (botões 90dp), display mostrando número digitado, botão backspace e botões 'Adicionar Contato' (azul) e 'Chamar' (verde grande)."
+
+**Prompt 4:** "Implemente a `EmergencyScreen` com fundo vermelho (#D32F2F), botão circular branco gigante (280dp) no centro com asterisco vermelho e texto 'LIGAR PARA EMERGÊNCIA (192)', e botões secundários 'Avisar Família' e 'Ver Localização'."
+
+**Prompt 5:** "Crie o sistema de navegação inferior com 4 itens: Início, Favoritos, Contatos, Ajustes, usando NavigationBar do Material3 com ícones e labels em maiúsculas."
+
+---
+
+Este roteiro fornece a arquitetura completa. Cada seção pode ser expandida conforme necessidade de funcionalidades adicionais (como calendário de remédios ou botão de pânico por hardware).

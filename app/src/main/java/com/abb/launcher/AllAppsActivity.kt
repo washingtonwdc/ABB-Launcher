@@ -23,7 +23,7 @@ class AllAppsActivity : AppCompatActivity() {
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var searchBox: EditText
-    private lateinit var backButton: android.widget.Button
+    // private lateinit var backButton: android.widget.Button // Removed
     private lateinit var loadingIndicator: ProgressBar
     private lateinit var adapter: AppsAdapter
     private var allApps: List<AppInfo> = emptyList()
@@ -47,7 +47,22 @@ class AllAppsActivity : AppCompatActivity() {
     private fun initViews() {
         recyclerView = findViewById(R.id.recyclerView)
         searchBox = findViewById(R.id.searchBox)
-        backButton = findViewById(R.id.backButton)
+        
+        findViewById<View>(R.id.navButtonHome).setOnClickListener {
+            finish() // Volta para Home
+        }
+
+        findViewById<View>(R.id.navButtonApps).setOnClickListener {
+            // Já estamos na tela de Apps, talvez rolar para o topo?
+            recyclerView.smoothScrollToPosition(0)
+        }
+
+        findViewById<View>(R.id.navButtonContacts).setOnClickListener {
+            // Abre a tela de Contatos Favoritos
+            val intent = Intent(this, ContactsActivity::class.java)
+            startActivity(intent)
+            finish()
+        }
         
         // Setup simple loading indicator
         val root = findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
@@ -66,6 +81,10 @@ class AllAppsActivity : AppCompatActivity() {
         } catch (e: Exception) {}
 
         recyclerView.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
+        
+        backButton.setOnClickListener {
+            finish()
+        }
         
         backButton.setOnClickListener {
             finish()
@@ -147,6 +166,24 @@ class AllAppsActivity : AppCompatActivity() {
         val icon: android.graphics.drawable.Drawable
     )
 
+    private fun getAppColor(name: String): Int {
+        return when {
+            name.contains("Relógio", true) || name.contains("Clock", true) -> android.graphics.Color.parseColor("#F97316") // Orange
+            name.contains("Config", true) || name.contains("Setting", true) -> android.graphics.Color.parseColor("#475569") // Slate 600
+            name.contains("Calen", true) -> android.graphics.Color.parseColor("#F87171") // Red 400
+            name.contains("Galeria", true) || name.contains("Gallery", true) || name.contains("Photos", true) -> android.graphics.Color.parseColor("#A855F7") // Purple 500
+            name.contains("Contato", true) || name.contains("Contact", true) -> android.graphics.Color.parseColor("#3B82F6") // Blue 500
+            name.contains("Câmera", true) || name.contains("Camera", true) -> android.graphics.Color.parseColor("#F43F5E") // Rose 500
+            name.contains("Mensagem", true) || name.contains("Message", true) || name.contains("SMS", true) -> android.graphics.Color.parseColor("#6366F1") // Indigo 500
+            else -> {
+                val colors = listOf(
+                    "#F97316", "#475569", "#F87171", "#A855F7", "#3B82F6", "#F43F5E", "#6366F1", "#10B981", "#EAB308"
+                )
+                android.graphics.Color.parseColor(colors[Math.abs(name.hashCode()) % colors.size])
+            }
+        }
+    }
+
     inner class AppsAdapter(
         private var apps: List<AppInfo>,
         private val onClick: (AppInfo) -> Unit
@@ -159,14 +196,7 @@ class AllAppsActivity : AppCompatActivity() {
         inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
             val icon: ImageView = view.findViewById(R.id.appIcon)
             val name: TextView = view.findViewById(R.id.appName)
-            init {
-                view.setOnClickListener {
-                    val position = bindingAdapterPosition
-                    if (position != RecyclerView.NO_POSITION) {
-                        onClick(getItem(position))
-                    }
-                }
-            }
+            val iconContainer: CardView = view.findViewById(R.id.iconContainer)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -179,6 +209,9 @@ class AllAppsActivity : AppCompatActivity() {
             val app = getItem(position)
             holder.icon.setImageDrawable(app.icon)
             holder.name.text = app.name
+            holder.iconContainer.setCardBackgroundColor(getAppColor(app.name))
+            
+            holder.itemView.setOnClickListener { onClick(app) }
         }
 
         fun updateList(newApps: List<AppInfo>) {

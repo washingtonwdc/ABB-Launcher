@@ -3,4 +3,5 @@
     <solid android:color="@color/slate_50" />
     <corners android:radius="40dp" />
     <stroke android:width="2dp" android:color="@color/slate_200" />
+    <padding android:left="24dp" android:right="24dp" android:top="24dp" android:bottom="24dp" />
 </shape>

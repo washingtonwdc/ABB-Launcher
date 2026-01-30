@@ -5,137 +5,103 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
-import android.provider.ContactsContract
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
-import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import android.widget.GridLayout
+import java.text.SimpleDateFormat
+import java.util.*
 
 class DialerActivity : AppCompatActivity() {
 
     private lateinit var digitsDisplay: TextView
-    private lateinit var backspaceButton: ImageButton
-    private lateinit var callButton: View
-    private lateinit var addContactButton: View
-    private lateinit var sosButton: Button
-    private lateinit var gridLayout: GridLayout
+    private lateinit var headerTime: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_dialer)
 
-        initViews()
-        setupKeypad()
+        digitsDisplay = findViewById(R.id.digitsDisplay)
+        headerTime = findViewById(R.id.headerTime)
+
+        setupClock()
+        setupDialpad()
         setupActions()
     }
 
-    private fun initViews() {
-        digitsDisplay = findViewById(R.id.digitsDisplay)
-        backspaceButton = findViewById(R.id.backspaceButton)
-        callButton = findViewById(R.id.callButton)
-        addContactButton = findViewById(R.id.addContactButton)
-        sosButton = findViewById(R.id.sosButton)
-        gridLayout = findViewById(R.id.dialpadGrid)
+    private fun setupClock() {
+        val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+        headerTime.text = timeFormat.format(Date())
     }
 
-    private fun setupKeypad() {
-        // Itera sobre os filhos do GridLayout para encontrar Botões numéricos
-        for (i in 0 until gridLayout.childCount) {
-            val view = gridLayout.getChildAt(i)
-            // Filtra apenas botões padrão (ignora os layouts de função Add/Call)
-            if (view is Button && view.id != R.id.sosButton) {
+    private fun setupDialpad() {
+        val parent = findViewById<ViewGroup>(R.id.dialpadGrid)
+        for (i in 0 until parent.childCount) {
+            val view = parent.getChildAt(i)
+            // Os botões numéricos têm tags (0-9, *, #)
+            if (view is TextView && view.tag != null) { // AppCompatButton é TextView
                 view.setOnClickListener {
-                    val digit = view.text.toString()
-                    appendDigit(digit)
-                }
-                
-                // Suporte ao "+" no 0
-                if (view.text == "0") {
-                    view.setOnLongClickListener {
-                        appendDigit("+")
-                        true
-                    }
+                    appendDigit(view.tag.toString())
                 }
             }
         }
     }
 
     private fun setupActions() {
-        backspaceButton.setOnClickListener {
-            val current = digitsDisplay.text.toString()
-            if (current.isNotEmpty()) {
-                digitsDisplay.text = current.substring(0, current.length - 1)
+        findViewById<View>(R.id.backspaceButton).setOnClickListener {
+            val text = digitsDisplay.text.toString()
+            if (text.isNotEmpty()) {
+                digitsDisplay.text = text.substring(0, text.length - 1)
             }
         }
 
-        backspaceButton.setOnLongClickListener {
+        findViewById<View>(R.id.backspaceButton).setOnLongClickListener {
             digitsDisplay.text = ""
             true
         }
 
-        callButton.setOnClickListener {
-            val number = digitsDisplay.text.toString()
-            if (number.isNotEmpty()) {
-                makeCall(number)
-            } else {
-                Toast.makeText(this, getString(R.string.error_enter_number), Toast.LENGTH_SHORT).show()
-            }
+        findViewById<View>(R.id.callButton).setOnClickListener {
+            makeCall()
         }
 
-        addContactButton.setOnClickListener {
-            val number = digitsDisplay.text.toString()
+        findViewById<View>(R.id.sosButton).setOnClickListener {
+             startActivity(Intent(this, SOSActivity::class.java))
+        }
+        
+        findViewById<View>(R.id.addContactButton).setOnClickListener {
             val intent = Intent(Intent.ACTION_INSERT)
-            intent.type = ContactsContract.Contacts.CONTENT_TYPE
-            intent.putExtra(ContactsContract.Intents.Insert.PHONE, number)
-            startActivity(intent)
-        }
-
-        sosButton.setOnClickListener {
-            startActivity(Intent(this, SOSActivity::class.java))
+            intent.type = android.provider.ContactsContract.Contacts.CONTENT_TYPE
+            intent.putExtra(android.provider.ContactsContract.Intents.Insert.PHONE, digitsDisplay.text.toString())
+            if (intent.resolveActivity(packageManager) != null) {
+                startActivity(intent)
+            } else {
+                Toast.makeText(this, "App de contatos não encontrado", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
     private fun appendDigit(digit: String) {
-        val current = digitsDisplay.text.toString()
-        if (current.length < 20) { // Limite razoável
-            digitsDisplay.text = current + digit
+        if (digitsDisplay.text.length < 20) {
+            digitsDisplay.append(digit)
         }
     }
 
-    private fun makeCall(number: String) {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) 
-            == PackageManager.PERMISSION_GRANTED) {
-            
-            // Codifica # como %23 para URI parse correto
-            val encodedNumber = number.replace("#", "%23")
-            val intent = Intent(Intent.ACTION_CALL, Uri.parse("tel:$encodedNumber"))
-            startActivity(intent)
-        } else {
-            ActivityCompat.requestPermissions(
-                this,
-                arrayOf(Manifest.permission.CALL_PHONE),
-                100
-            )
-        }
-    }
-
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == 100 && grantResults.isNotEmpty() 
-            && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-            val number = digitsDisplay.text.toString()
-            if (number.isNotEmpty()) {
-                makeCall(number)
+    private fun makeCall() {
+        val number = digitsDisplay.text.toString()
+        if (number.isNotEmpty()) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
+                val intent = Intent(Intent.ACTION_CALL)
+                intent.data = Uri.parse("tel:$number")
+                startActivity(intent)
+            } else {
+                ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.CALL_PHONE), 1)
             }
+        } else {
+            Toast.makeText(this, "Digite um número", Toast.LENGTH_SHORT).show()
         }
     }
 }

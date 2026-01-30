@@ -146,14 +146,13 @@ class SetupWizardActivity : AppCompatActivity() {
              items.add(GridItem("medicine", ItemType.SHORTCUT, getString(R.string.medicine_label).uppercase(), "ic_pill", null, "MEDICINE", 1, 1, "#0097A7"))
              items.add(GridItem("setup", ItemType.SHORTCUT, getString(R.string.setup_label).uppercase(), "ic_settings", null, "SETUP", 1, 1, "#607D8B"))
         } else {
-             items.add(GridItem("phone", ItemType.SHORTCUT, getString(R.string.phone), "ic_phone", null, "DIALER", 1, 1, "#2E7D32"))
+             items.add(GridItem("phone", ItemType.SHORTCUT, getString(R.string.phone), "ic_phone", null, "DIALER", 1, 1, "#16A34A")) // Green 600
+             items.add(GridItem("flashlight", ItemType.SHORTCUT, "Lanterna", "ic_flashlight_on", null, "FLASHLIGHT", 1, 1, "#EAB308")) // Yellow 500
+             items.add(GridItem("camera", ItemType.SHORTCUT, "Câmera", "ic_photo_camera", null, "CAMERA", 1, 1, "#F97316")) // Orange 500
+             items.add(GridItem("gallery", ItemType.SHORTCUT, "Galeria", "ic_image", null, "GALLERY", 1, 1, "#2563EB")) // Blue 600
              items.add(GridItem("whatsapp", ItemType.APP, getString(R.string.whatsapp), null, "com.whatsapp", null, 1, 1, "#25D366"))
-             items.add(GridItem("medicine", ItemType.SHORTCUT, getString(R.string.medicine_label), "ic_pill", null, "MEDICINE", 1, 1, "#0097A7"))
-             items.add(GridItem("magnifier", ItemType.SHORTCUT, getString(R.string.magnifier_label), "ic_search", null, "MAGNIFIER", 1, 1, "#7B1FA2"))
-             items.add(GridItem("sms", ItemType.SHORTCUT, getString(R.string.messages), "ic_message", null, "SMS", 1, 1, "#FFA000"))
-             items.add(GridItem("apps", ItemType.SHORTCUT, getString(R.string.apps_label), "ic_apps", null, "ALL_APPS", 1, 1, "#424242"))
-             items.add(GridItem("sos", ItemType.SHORTCUT, getString(R.string.sos_label), "ic_sos", null, "SOS", 1, 2, "#D32F2F"))
-             items.add(GridItem("setup", ItemType.SHORTCUT, getString(R.string.setup_label), "ic_settings", null, "SETUP", 1, 2, "#607D8B"))
+             items.add(GridItem("sos", ItemType.SHORTCUT, getString(R.string.sos_label), "ic_sos", null, "SOS", 1, 1, "#DC2626")) // Red 600
+             items.add(GridItem("apps", ItemType.SHORTCUT, getString(R.string.apps_label), "ic_apps", null, "ALL_APPS", 1, 2, "#0F172A")) // Slate 900
         }
 
         return LauncherConfig(

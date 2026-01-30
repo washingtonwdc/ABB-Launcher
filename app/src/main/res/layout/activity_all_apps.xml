@@ -4,23 +4,32 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@color/background_light"
-    android:padding="24dp">
+    android:padding="0dp">
 
-    <!-- Header -->
+    <!-- Header Fixo -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:layout_marginBottom="24dp">
+        android:background="@color/white"
+        android:padding="24dp"
+        android:elevation="4dp">
         
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Aplicativos"
-            android:textSize="36sp"
-            android:textStyle="bold"
-            android:textColor="@color/text_primary"
-            android:layout_marginBottom="24dp" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="24dp">
+            
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Aplicativos"
+                android:textSize="40sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_primary" />
+        </LinearLayout>
 
         <!-- Search Bar -->
         <FrameLayout
@@ -30,23 +39,25 @@
             <EditText
                 android:id="@+id/searchBox"
                 android:layout_width="match_parent"
-                android:layout_height="64dp"
+                android:layout_height="72dp"
                 android:background="@drawable/bg_search_bar"
                 android:hint="Pesquisar apps..."
-                android:paddingStart="64dp"
+                android:paddingStart="72dp"
                 android:paddingEnd="24dp"
-                android:textSize="20sp"
+                android:textSize="24sp"
+                android:textStyle="bold"
                 android:inputType="text"
                 android:textColor="@color/text_primary"
                 android:textColorHint="@color/slate_500" />
                 
             <ImageView
-                android:layout_width="32dp"
-                android:layout_height="32dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:src="@drawable/ic_search"
                 android:layout_gravity="center_vertical|start"
-                android:layout_marginStart="20dp"
-                android:tint="@color/slate_500" />
+                android:layout_marginStart="24dp"
+                app:tint="@color/slate_500"
+                xmlns:app="http://schemas.android.com/apk/res-auto"/>
         </FrameLayout>
     </LinearLayout>
 
@@ -56,15 +67,117 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:paddingBottom="16dp" />
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="24dp"
+        android:paddingBottom="100dp" />
 
-    <Button
-        android:id="@+id/backButton"
+    <!-- Navigation Bar (Simulada) -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Voltar"
-        android:textSize="18sp"
-        android:padding="16dp"
-        android:visibility="gone" /> 
+        android:orientation="horizontal"
+        android:background="@color/white"
+        android:paddingTop="16dp"
+        android:paddingBottom="40dp"
+        android:elevation="16dp"
+        android:gravity="center">
+
+        <!-- Active State: Apps -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:id="@+id/navButtonApps">
+            
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_nav_item_active"
+                android:padding="16dp">
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@drawable/ic_apps"
+                    app:tint="@color/white"
+                    xmlns:app="http://schemas.android.com/apk/res-auto"/>
+            </FrameLayout>
+            
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Apps"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="@color/primary_blue"
+                android:layout_marginTop="4dp"/>
+        </LinearLayout>
+
+        <!-- Inactive State: Home -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:id="@+id/navButtonHome"
+            android:clickable="true"
+            android:focusable="true">
+            
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="16dp">
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@drawable/ic_launcher_foreground"
+                    app:tint="@color/slate_500"
+                    xmlns:app="http://schemas.android.com/apk/res-auto"/>
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Início"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="@color/slate_500"
+                android:layout_marginTop="4dp"/>
+        </LinearLayout>
+
+        <!-- Inactive State: Contacts -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:id="@+id/navButtonContacts"
+            android:clickable="true"
+            android:focusable="true">
+            
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="16dp">
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@drawable/ic_contacts"
+                    app:tint="@color/slate_500"
+                    xmlns:app="http://schemas.android.com/apk/res-auto"/>
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Contatos"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="@color/slate_500"
+                android:layout_marginTop="4dp"/>
+        </LinearLayout>
+
+    </LinearLayout>
 
 </LinearLayout>
