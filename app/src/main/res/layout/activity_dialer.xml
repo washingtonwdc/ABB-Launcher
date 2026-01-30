@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -36,19 +37,19 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/ic_signal_cellular"
-                android:tint="@android:color/black"
+                app:tint="@android:color/black"
                 android:layout_marginEnd="8dp"/>
             <ImageView
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/ic_wifi"
-                android:tint="@android:color/black"
+                app:tint="@android:color/black"
                 android:layout_marginEnd="8dp"/>
             <ImageView
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/ic_battery_full"
-                android:tint="@android:color/black"/>
+                app:tint="@android:color/black"/>
         </LinearLayout>
     </LinearLayout>
 
@@ -108,7 +109,7 @@
             android:layout_height="64dp"
             android:src="@drawable/ic_backspace"
             android:background="@drawable/bg_dialer_backspace"
-            android:tint="@color/black"
+            app:tint="@color/black"
             android:padding="16dp"
             android:contentDescription="Apagar" />
     </LinearLayout>
@@ -164,7 +165,7 @@
                 android:layout_width="32dp"
                 android:layout_height="32dp"
                 android:src="@drawable/ic_person_add"
-                android:tint="@android:color/white"
+                app:tint="@android:color/white"
                 android:layout_marginBottom="4dp"/>
             <TextView
                 android:layout_width="wrap_content"
@@ -200,7 +201,7 @@
                 android:layout_width="56dp"
                 android:layout_height="56dp"
                 android:src="@drawable/ic_call"
-                android:tint="@android:color/white"/>
+                app:tint="@android:color/white"/>
         </LinearLayout>
 
     </GridLayout>

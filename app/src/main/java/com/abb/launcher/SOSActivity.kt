@@ -48,6 +48,7 @@ class SOSActivity : AppCompatActivity() {
     private lateinit var cancelButton: AppCompatButton
     private lateinit var locationStatus: TextView
     
+    private lateinit var audioManager: AudioManager
     private var countDownTimer: CountDownTimer? = null
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private var isEmergencyTriggered = false
@@ -60,6 +61,7 @@ class SOSActivity : AppCompatActivity() {
         setContentView(R.layout.activity_sos)
 
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+        audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         
         val config = ConfigLoader.loadConfig(this)
         val sosConfig = config?.sosConfiguration
@@ -80,6 +82,13 @@ class SOSActivity : AppCompatActivity() {
             startEmergencyCountdown()
         } else {
             showMenuState()
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            audioManager.clearCommunicationDevice()
         }
     }
 
@@ -311,9 +320,17 @@ class SOSActivity : AppCompatActivity() {
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
             try {
                 // Ativar Viva Voz
-                val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
                 audioManager.mode = AudioManager.MODE_IN_CALL
-                audioManager.isSpeakerphoneOn = true
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    val devices = audioManager.availableCommunicationDevices
+                    val speakerDevice = devices.find { it.type == android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
+                    if (speakerDevice != null) {
+                        audioManager.setCommunicationDevice(speakerDevice)
+                    }
+                } else {
+                    @Suppress("DEPRECATION")
+                    audioManager.isSpeakerphoneOn = true
+                }
     
                 val intent = Intent(Intent.ACTION_CALL)
                 intent.data = Uri.parse("tel:$number")

@@ -33,6 +33,7 @@ class CallActivity : AppCompatActivity() {
         }
 
         CallManager.currentCall.observe(this) { call ->
+            @Suppress("DEPRECATION")
             if (call == null || call.state == Call.STATE_DISCONNECTED) {
                 finish()
             } else {
@@ -46,6 +47,7 @@ class CallActivity : AppCompatActivity() {
         /* Info extraction is complex, using generic for now */
         infoText.text = "Chamada..." 
         
+        @Suppress("DEPRECATION")
         if (call.state == Call.STATE_RINGING) {
             statusText.text = "RECEBENDO CHAMADA"
             btnAnswer.visibility = View.VISIBLE

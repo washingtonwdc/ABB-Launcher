@@ -173,7 +173,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun setupWifi() {
-        wifiSwitch.setOnCheckedChangeListener { _, isChecked ->
+        wifiSwitch.setOnCheckedChangeListener { _, _ ->
             // Android 10+ não permite ligar/desligar WiFi programaticamente
             // Abre as configurações de WiFi
             startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))

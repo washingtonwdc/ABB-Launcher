@@ -140,7 +140,6 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
     private fun updateClock() {
         val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
         val dateFormat = SimpleDateFormat("EEEE, dd 'de' MMMM", Locale("pt", "BR"))
-        val yearFormat = SimpleDateFormat("yyyy", Locale.getDefault())
         
         clockText.text = timeFormat.format(Date())
         dateText.text = dateFormat.format(Date()).uppercase()

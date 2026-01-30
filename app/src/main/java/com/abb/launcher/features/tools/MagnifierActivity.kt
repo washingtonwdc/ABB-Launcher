@@ -106,7 +106,7 @@ class MagnifierActivity : AppCompatActivity() {
     private fun setupZoom() {
         camera?.let { cam ->
             val zoomState = cam.cameraInfo.zoomState
-            zoomState.observe(this) { state ->
+            zoomState.observe(this) { _ ->
                 // Opcional: atualizar UI se zoom mudar externamente
             }
 

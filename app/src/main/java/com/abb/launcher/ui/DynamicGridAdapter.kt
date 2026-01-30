@@ -81,6 +81,7 @@ class DynamicGridAdapter(
         holder.itemView.setOnClickListener { onItemClick(item) }
     }
 
+    @android.annotation.SuppressLint("DiscouragedApi")
     private fun loadIcon(holder: ViewHolder, item: GridItem) {
         // Reset tag to avoid wrong icon
         holder.icon.tag = null
