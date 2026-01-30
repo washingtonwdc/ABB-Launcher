@@ -94,6 +94,15 @@ ABB/
 ```
 O APK será gerado em `app/build/outputs/apk/debug/`.
 
+### 🧩 Solução de Problemas (SDK Android)
+Se o Gradle falhar com erro **"SDK location not found"**, configure o caminho do SDK Android:
+- **Variável de ambiente**: defina `ANDROID_HOME` (ou `ANDROID_SDK_ROOT`) apontando para o diretório do SDK.
+- **Arquivo `local.properties`**: crie na raiz do projeto com o conteúdo:
+  ```properties
+  sdk.dir=/caminho/para/Android/Sdk
+  ```
+Depois disso, execute novamente `./gradlew assembleDebug`.
+
 ## 👨‍💻 Melhorias Recentes (Changelog)
 
 - **Performance**: Migração para **Kotlin Coroutines** no carregamento de apps e ícones (`AllAppsActivity`, `DynamicGridAdapter`).
