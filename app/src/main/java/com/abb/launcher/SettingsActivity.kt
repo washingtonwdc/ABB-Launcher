@@ -2,6 +2,7 @@ package com.abb.launcher
 
 import android.content.Context
 import android.content.Intent
+import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.media.AudioManager
 import android.os.Bundle
@@ -190,7 +191,15 @@ class SettingsActivity : AppCompatActivity() {
     private fun toggleFlashlight(turnOn: Boolean) {
         try {
             val cameraManager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
-            val cameraId = cameraManager.cameraIdList[0]
+            val cameraId = cameraManager.cameraIdList.firstOrNull { id ->
+                val characteristics = cameraManager.getCameraCharacteristics(id)
+                characteristics.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+            }
+            if (cameraId == null) {
+                Toast.makeText(this, getString(R.string.error_flashlight), Toast.LENGTH_SHORT).show()
+                flashlightSwitch.isChecked = false
+                return
+            }
             cameraManager.setTorchMode(cameraId, turnOn)
             isFlashlightOn = turnOn
         } catch (e: Exception) {

@@ -18,6 +18,7 @@ import java.util.*
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.hardware.camera2.CameraCharacteristics
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 
@@ -263,7 +264,14 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
     private fun toggleFlashlight() {
         try {
             val cameraManager = getSystemService(android.content.Context.CAMERA_SERVICE) as android.hardware.camera2.CameraManager
-            val cameraId = cameraManager.cameraIdList[0]
+            val cameraId = cameraManager.cameraIdList.firstOrNull { id ->
+                val characteristics = cameraManager.getCameraCharacteristics(id)
+                characteristics.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+            }
+            if (cameraId == null) {
+                Toast.makeText(this, getString(R.string.error_flashlight), Toast.LENGTH_SHORT).show()
+                return
+            }
             isFlashlightOn = !isFlashlightOn
             cameraManager.setTorchMode(cameraId, isFlashlightOn)
             
