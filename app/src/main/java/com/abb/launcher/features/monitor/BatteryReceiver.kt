@@ -3,9 +3,11 @@ package com.abb.launcher.features.monitor
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.telephony.SmsManager
 import android.util.Log
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import com.abb.launcher.utils.ConfigLoader
 
 class BatteryReceiver : BroadcastReceiver() {
@@ -27,6 +29,11 @@ class BatteryReceiver : BroadcastReceiver() {
             val number = primaryContact
             
             try {
+                if (ContextCompat.checkSelfPermission(context, android.Manifest.permission.SEND_SMS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                    Log.w("BatteryReceiver", "Permissão SEND_SMS não concedida.")
+                    return
+                }
                 val smsManager = context.getSystemService(SmsManager::class.java)
                 val message = "ABB Launcher Alerta: A bateria do usuário está abaixo de 15%. Por favor, verifique."
                 

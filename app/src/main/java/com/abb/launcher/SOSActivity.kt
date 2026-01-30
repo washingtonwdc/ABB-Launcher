@@ -187,6 +187,7 @@ class SOSActivity : AppCompatActivity() {
                     sendSmsToAll(contacts, createMessage(location))
                     locationStatus.text = getString(R.string.status_gps_sent_fresh)
                 }
+                fusedLocationClient.removeLocationUpdates(this)
             }
         }
         

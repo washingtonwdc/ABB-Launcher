@@ -3,11 +3,13 @@ package com.abb.launcher.features.remote
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.location.Location
 import android.os.BatteryManager
 import android.provider.Telephony
 import android.telephony.SmsManager
 import android.util.Log
+import androidx.core.content.ContextCompat
 import com.abb.launcher.utils.ConfigLoader
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
@@ -23,7 +25,11 @@ class RemoteConfigReceiver : BroadcastReceiver() {
                 val sender = sms.originatingAddress ?: continue
                 
                 if (body.startsWith("ABB_CMD:")) {
-                    handleCommand(context, sender, body.substring("ABB_CMD:".length).trim())
+                    if (isAuthorizedSender(context, sender)) {
+                        handleCommand(context, sender, body.substring("ABB_CMD:".length).trim())
+                    } else {
+                        Log.w("RemoteConfig", "Remetente não autorizado: $sender")
+                    }
                 }
             }
         }
@@ -94,10 +100,27 @@ class RemoteConfigReceiver : BroadcastReceiver() {
 
     private fun sendSms(context: Context, number: String, message: String) {
         try {
+            if (ContextCompat.checkSelfPermission(context, android.Manifest.permission.SEND_SMS)
+                != PackageManager.PERMISSION_GRANTED) {
+                Log.w("RemoteConfig", "Permissão SEND_SMS não concedida.")
+                return
+            }
             val smsManager = context.getSystemService(SmsManager::class.java)
             smsManager.sendTextMessage(number, null, message, null, null)
         } catch (e: Exception) {
             Log.e("RemoteConfig", "Erro ao enviar SMS: ${e.message}")
         }
+    }
+
+    private fun isAuthorizedSender(context: Context, sender: String): Boolean {
+        val config = ConfigLoader.loadConfig(context)
+        val sosContacts = config?.sosConfiguration?.contacts ?: emptyList()
+        if (sosContacts.isEmpty()) return false
+        val normalizedSender = normalizePhone(sender)
+        return sosContacts.any { normalizePhone(it) == normalizedSender }
+    }
+
+    private fun normalizePhone(number: String): String {
+        return number.filter { it.isDigit() }
     }
 }
