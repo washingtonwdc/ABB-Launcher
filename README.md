@@ -101,7 +101,12 @@ Se o Gradle falhar com erro **"SDK location not found"**, configure o caminho do
   ```properties
   sdk.dir=/caminho/para/Android/Sdk
   ```
-Depois disso, execute novamente `./gradlew assembleDebug`.
+- **Caminhos padrão do SDK** (ajuste conforme o seu sistema):
+  - **Windows**: `C:\\Users\\<seu-usuario>\\AppData\\Local\\Android\\Sdk`
+  - **macOS**: `~/Library/Android/sdk`
+  - **Linux**: `~/Android/Sdk`
+
+Depois disso, execute novamente `./gradlew assembleDebug` (ou `gradlew.bat assembleDebug` no Windows).
 
 ## 👨‍💻 Melhorias Recentes (Changelog)
 
