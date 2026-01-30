@@ -22,7 +22,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="12:45"
+            android:text="@string/placeholder_time"
             android:textColor="@android:color/black"
             android:textSize="20sp"
             android:textStyle="bold" />
@@ -38,18 +38,21 @@
                 android:layout_height="24dp"
                 android:src="@drawable/ic_signal_cellular"
                 app:tint="@android:color/black"
-                android:layout_marginEnd="8dp"/>
+                android:layout_marginEnd="8dp"
+                android:contentDescription="@null"/>
             <ImageView
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/ic_wifi"
                 app:tint="@android:color/black"
-                android:layout_marginEnd="8dp"/>
+                android:layout_marginEnd="8dp"
+                android:contentDescription="@null"/>
             <ImageView
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/ic_battery_full"
-                app:tint="@android:color/black"/>
+                app:tint="@android:color/black"
+                android:contentDescription="@null"/>
         </LinearLayout>
     </LinearLayout>
 
@@ -66,7 +69,7 @@
             android:layout_height="wrap_content"
             android:layout_alignParentEnd="true"
             android:background="@drawable/bg_sos_button_small"
-            android:text="SOS"
+            android:text="@string/sos_label"
             android:textColor="@android:color/white"
             android:textSize="20sp"
             android:textStyle="bold"
@@ -111,7 +114,7 @@
             android:background="@drawable/bg_dialer_backspace"
             app:tint="@color/black"
             android:padding="16dp"
-            android:contentDescription="Apagar" />
+            android:contentDescription="@string/desc_backspace" />
     </LinearLayout>
 
     <!-- Keypad Grid -->
@@ -127,24 +130,24 @@
         android:padding="0dp">
 
         <!-- Row 1 -->
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="1" android:tag="1"/>
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="2" android:tag="2"/>
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="3" android:tag="3"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="@string/dialpad_1" android:tag="1"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="@string/dialpad_2" android:tag="2"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="@string/dialpad_3" android:tag="3"/>
 
         <!-- Row 2 -->
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="4" android:tag="4"/>
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="5" android:tag="5"/>
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="6" android:tag="6"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="@string/dialpad_4" android:tag="4"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="@string/dialpad_5" android:tag="5"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="@string/dialpad_6" android:tag="6"/>
 
         <!-- Row 3 -->
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="7" android:tag="7"/>
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="8" android:tag="8"/>
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="9" android:tag="9"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="@string/dialpad_7" android:tag="7"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="@string/dialpad_8" android:tag="8"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="@string/dialpad_9" android:tag="9"/>
 
         <!-- Row 4 -->
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="*" android:tag="*"/>
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="0" android:tag="0"/>
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="#" android:tag="#"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="@string/dialpad_star" android:tag="*"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="@string/dialpad_0" android:tag="0"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="@string/dialpad_hash" android:tag="#"/>
         
         <!-- Row 5 (Functions) -->
         <LinearLayout
@@ -166,11 +169,12 @@
                 android:layout_height="32dp"
                 android:src="@drawable/ic_person_add"
                 app:tint="@android:color/white"
-                android:layout_marginBottom="4dp"/>
+                android:layout_marginBottom="4dp"
+                android:contentDescription="@string/desc_add_contact"/>
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="ADICIONAR\nCONTATO"
+                android:text="@string/dialer_add_contact"
                 android:textColor="@android:color/white"
                 android:textSize="10sp"
                 android:textStyle="bold"
@@ -201,7 +205,8 @@
                 android:layout_width="56dp"
                 android:layout_height="56dp"
                 android:src="@drawable/ic_call"
-                app:tint="@android:color/white"/>
+                app:tint="@android:color/white"
+                android:contentDescription="@string/desc_call"/>
         </LinearLayout>
 
     </GridLayout>

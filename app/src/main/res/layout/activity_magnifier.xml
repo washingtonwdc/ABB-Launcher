@@ -64,7 +64,7 @@
                 android:layout_height="64dp"
                 android:layout_marginTop="16dp"
                 android:backgroundTint="#FF9800"
-                android:text="LANTERNA: OFF"
+                android:text="@string/magnifier_flashlight_off"
                 android:textColor="#FFFFFF"
                 android:textSize="20sp"
                 android:textStyle="bold" />
@@ -80,6 +80,7 @@
         android:background="@drawable/circle_green"
         android:backgroundTint="#D32F2F"
         android:src="@drawable/ic_backspace"
+        android:contentDescription="@string/desc_back"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:tint="#FFFFFF" />

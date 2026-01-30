@@ -18,7 +18,7 @@
         <TextView
             android:layout_width="0dp"
             android:layout_weight="1"
-            android:text="Nova Mensagem"
+            android:text="@string/sms_new_message"
             android:textColor="@color/text_primary"
             android:textSize="28sp"
             android:textStyle="bold"/>
@@ -29,7 +29,7 @@
             android:layout_height="64dp"
             android:src="@drawable/ic_contacts"
             android:background="@drawable/circle_green"
-            android:contentDescription="Selecionar Contato"
+            android:contentDescription="@string/desc_select_contact"
             android:elevation="4dp"/>
     </LinearLayout>
 
@@ -37,7 +37,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Para:"
+        android:text="@string/sms_to_label"
         android:textColor="@color/text_secondary"
         android:textSize="18sp"/>
         
@@ -49,7 +49,7 @@
         android:textColor="@color/text_primary"
         android:textSize="24sp"
         android:inputType="phone"
-        android:hint="Número ou toque no botão verde"
+        android:hint="@string/sms_recipient_hint"
         android:textColorHint="#80FFFFFF"
         android:padding="12dp"/>
 
@@ -57,7 +57,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Mensagem:"
+        android:text="@string/sms_message_label"
         android:textColor="@color/text_secondary"
         android:textSize="18sp"
         android:layout_marginTop="24dp"/>
@@ -74,7 +74,7 @@
         android:gravity="top|start"
         android:padding="16dp"
         android:layout_marginTop="8dp"
-        android:hint="Digite aqui..."
+        android:hint="@string/sms_message_hint"
         android:textColorHint="#99000000"/>
 
     <!-- Botão Enviar -->
@@ -82,7 +82,7 @@
         android:id="@+id/sendButton"
         android:layout_width="match_parent"
         android:layout_height="80dp"
-        android:text="ENVIAR"
+        android:text="@string/sms_send"
         android:textSize="24sp"
         android:textStyle="bold"
         android:textColor="#FFFFFF"

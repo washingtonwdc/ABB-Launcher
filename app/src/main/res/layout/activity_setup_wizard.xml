@@ -12,14 +12,14 @@
         android:padding="24dp">
 
         <TextView
-            android:text="Configuração Inteligente"
+            android:text="@string/setup_title"
             android:textSize="32sp"
             android:textStyle="bold"
             android:textColor="@color/text_primary"
             android:layout_marginBottom="32dp"/>
 
         <TextView
-            android:text="1. Como é a sua visão?"
+            android:text="@string/setup_vision_question"
             android:textSize="24sp"
             android:textColor="@color/text_secondary"
             android:textStyle="bold"
@@ -34,7 +34,7 @@
 
             <RadioButton
                 android:id="@+id/visionNormal"
-                android:text="Enxergo Bem"
+                android:text="@string/setup_vision_normal"
                 android:textSize="20sp"
                 android:textColor="@color/text_primary"
                 android:padding="16dp"
@@ -42,14 +42,14 @@
 
             <RadioButton
                 android:id="@+id/visionBaixa"
-                android:text="Dificuldade (Botões Gigantes)"
+                android:text="@string/setup_vision_low"
                 android:textSize="20sp"
                 android:textColor="@color/text_primary"
                 android:padding="16dp"/>
         </RadioGroup>
 
         <TextView
-            android:text="2. Uso das Mãos?"
+            android:text="@string/setup_motor_question"
             android:textSize="24sp"
             android:textColor="@color/text_secondary"
             android:textStyle="bold"
@@ -64,7 +64,7 @@
 
             <RadioButton
                 android:id="@+id/motorNormal"
-                android:text="Normal"
+                android:text="@string/setup_motor_normal"
                 android:textSize="20sp"
                 android:textColor="@color/text_primary"
                 android:padding="16dp"
@@ -72,14 +72,14 @@
 
             <RadioButton
                 android:id="@+id/motorTremor"
-                android:text="Tremores"
+                android:text="@string/setup_motor_tremor"
                 android:textSize="20sp"
                 android:textColor="@color/text_primary"
                 android:padding="16dp"/>
         </RadioGroup>
         
         <TextView
-            android:text="3. Emergência (SOS)"
+            android:text="@string/setup_sos_question"
             android:textSize="24sp"
             android:textColor="@color/text_secondary"
             android:textStyle="bold"
@@ -97,7 +97,7 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="64dp"
-                android:text="Selecionar Contato"
+                android:text="@string/setup_select_contact"
                 android:backgroundTint="@color/sos_red"
                 android:textColor="#FFFFFF"
                 android:textStyle="bold"/>
@@ -108,7 +108,7 @@
             android:id="@+id/selectedContactText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Nenhum selecionado (Usará padrão)"
+            android:text="@string/setup_contact_placeholder"
             android:textColor="@color/text_primary"
             android:textSize="18sp"
             android:layout_marginBottom="32dp"/>
@@ -117,7 +117,7 @@
             android:id="@+id/btnSaveProfile"
             android:layout_width="match_parent"
             android:layout_height="80dp"
-            android:text="SALVAR TUDO"
+            android:text="@string/setup_save_all"
             android:textSize="24sp"
             android:textStyle="bold"
             android:textColor="#FFFFFF"

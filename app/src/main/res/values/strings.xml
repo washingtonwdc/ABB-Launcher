@@ -169,4 +169,88 @@
     <string name="magnifier_label">Lupa</string>
     <string name="medicine_label">Remédios</string>
     <string name="fall_detected_title">⚠️ QUEDA DETECTADA! ⚠️</string>
+
+    <!-- Placeholders -->
+    <string name="placeholder_time">00:00</string>
+    <string name="placeholder_battery">100%</string>
+    <string name="placeholder_date">SEG 1 DE JANEIRO</string>
+    <string name="placeholder_phone_number">000000</string>
+    <string name="placeholder_unknown">Desconhecido</string>
+    <string name="placeholder_percent">0%</string>
+
+    <!-- Accessibility -->
+    <string name="desc_back">Voltar</string>
+    <string name="desc_backspace">Apagar</string>
+    <string name="desc_add_contact">Adicionar contato</string>
+    <string name="desc_call">Ligar</string>
+    <string name="desc_select_contact">Selecionar contato</string>
+
+    <!-- Dialer -->
+    <string name="dialer_add_contact">ADICIONAR\nCONTATO</string>
+    <string name="dialpad_0">0</string>
+    <string name="dialpad_1">1</string>
+    <string name="dialpad_2">2</string>
+    <string name="dialpad_3">3</string>
+    <string name="dialpad_4">4</string>
+    <string name="dialpad_5">5</string>
+    <string name="dialpad_6">6</string>
+    <string name="dialpad_7">7</string>
+    <string name="dialpad_8">8</string>
+    <string name="dialpad_9">9</string>
+    <string name="dialpad_star">*</string>
+    <string name="dialpad_hash">#</string>
+
+    <!-- SOS -->
+    <string name="sos_subtitle_hint">TOQUE NO BOTÃO ABAIXO</string>
+    <string name="sos_call_emergency">LIGAR PARA\nEMERGÊNCIA\n(192)</string>
+    <string name="sos_notify_family">AVISAR FAMÍLIA</string>
+    <string name="sos_view_location">VER MINHA LOCALIZAÇÃO</string>
+    <string name="sos_configure_contacts">Configurar Contatos</string>
+    <string name="sos_countdown_default">5</string>
+
+    <!-- Call -->
+    <string name="call_status_default">CHAMADA</string>
+    <string name="call_action_answer">ATENDER</string>
+
+    <!-- Contacts -->
+    <string name="back_arrow">←</string>
+
+    <!-- Settings -->
+    <string name="settings_spam_block">Bloquear Spam</string>
+    <string name="settings_read_notifications">Ler Notificações</string>
+
+    <!-- Apps -->
+    <string name="apps_title">Aplicativos</string>
+
+    <!-- Medicine -->
+    <string name="medicine_title">Meus Medicamentos</string>
+    <string name="medicine_add_title">Adicionar Medicamento</string>
+    <string name="medicine_photo_button">Foto da Caixa</string>
+    <string name="medicine_name_hint">Nome do Remédio</string>
+    <string name="medicine_dosage_hint">Dosagem (ex: 1 comprimido)</string>
+    <string name="medicine_time_button">Definir Horário</string>
+    <string name="medicine_time_placeholder">Horário: --:--</string>
+    <string name="action_save">Salvar</string>
+    <string name="medicine_photo_preview">Pré-visualização do medicamento</string>
+
+    <!-- Setup wizard -->
+    <string name="setup_title">Configuração Inteligente</string>
+    <string name="setup_vision_question">1. Como é a sua visão?</string>
+    <string name="setup_vision_normal">Enxergo Bem</string>
+    <string name="setup_vision_low">Dificuldade (Botões Gigantes)</string>
+    <string name="setup_motor_question">2. Uso das Mãos?</string>
+    <string name="setup_motor_normal">Normal</string>
+    <string name="setup_motor_tremor">Tremores</string>
+    <string name="setup_sos_question">3. Emergência (SOS)</string>
+    <string name="setup_select_contact">Selecionar Contato</string>
+    <string name="setup_contact_placeholder">Nenhum selecionado (Usará padrão)</string>
+    <string name="setup_save_all">SALVAR TUDO</string>
+
+    <!-- SMS -->
+    <string name="sms_new_message">Nova Mensagem</string>
+    <string name="sms_to_label">Para:</string>
+    <string name="sms_message_label">Mensagem:</string>
+    <string name="sms_send">ENVIAR</string>
+    <string name="sms_recipient_hint">Número ou toque no botão verde</string>
+    <string name="sms_message_hint">Digite aqui...</string>
 </resources>

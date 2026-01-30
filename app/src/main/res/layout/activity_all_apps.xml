@@ -25,7 +25,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Aplicativos"
+                android:text="@string/apps_title"
                 android:textSize="40sp"
                 android:textStyle="bold"
                 android:textColor="@color/text_primary" />
@@ -41,7 +41,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="72dp"
                 android:background="@drawable/bg_search_bar"
-                android:hint="Pesquisar apps..."
+                android:hint="@string/search_apps"
                 android:paddingStart="72dp"
                 android:paddingEnd="24dp"
                 android:textSize="24sp"
@@ -57,6 +57,7 @@
                 android:layout_gravity="center_vertical|start"
                 android:layout_marginStart="24dp"
                 app:tint="@color/slate_500"
+                android:contentDescription="@null"
                 xmlns:app="http://schemas.android.com/apk/res-auto"/>
         </FrameLayout>
     </LinearLayout>
@@ -101,13 +102,14 @@
                     android:layout_height="32dp"
                     android:src="@drawable/ic_apps"
                     app:tint="@color/white"
+                    android:contentDescription="@null"
                     xmlns:app="http://schemas.android.com/apk/res-auto"/>
             </FrameLayout>
             
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Apps"
+                android:text="@string/apps_label"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:textColor="@color/primary_blue"
@@ -133,13 +135,14 @@
                     android:layout_height="32dp"
                     android:src="@drawable/ic_launcher_foreground"
                     app:tint="@color/slate_500"
+                    android:contentDescription="@null"
                     xmlns:app="http://schemas.android.com/apk/res-auto"/>
             </FrameLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Início"
+                android:text="@string/home_title"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:textColor="@color/slate_500"
@@ -165,13 +168,14 @@
                     android:layout_height="32dp"
                     android:src="@drawable/ic_contacts"
                     app:tint="@color/slate_500"
+                    android:contentDescription="@null"
                     xmlns:app="http://schemas.android.com/apk/res-auto"/>
             </FrameLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Contatos"
+                android:text="@string/contacts"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:textColor="@color/slate_500"

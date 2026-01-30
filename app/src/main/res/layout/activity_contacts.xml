@@ -27,7 +27,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:text="←"
+                android:text="@string/back_arrow"
                 android:textSize="32sp"
                 android:textColor="@color/text_primary"
                 android:gravity="center" />
@@ -39,7 +39,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Contatos Favoritos"
+            android:text="@string/favorite_contacts"
             android:textSize="26sp"
             android:textColor="@color/text_primary"
             android:textStyle="bold"
@@ -53,7 +53,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="📌 Marque contatos como favoritos no app de Contatos para eles aparecerem aqui"
+        android:text="@string/favorites_tip"
         android:textSize="16sp"
         android:textColor="@color/text_secondary"
         android:gravity="center"
@@ -66,7 +66,7 @@
         android:id="@+id/emptyText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Nenhum contato favorito encontrado.\n\nAbra o app de Contatos e marque alguns contatos como favoritos ⭐"
+        android:text="@string/no_favorites"
         android:textSize="20sp"
         android:textColor="@color/text_secondary"
         android:gravity="center"

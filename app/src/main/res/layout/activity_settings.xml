@@ -32,7 +32,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:text="←"
+                    android:text="@string/back_arrow"
                     android:textSize="32sp"
                     android:textColor="@color/text_primary"
                     android:gravity="center" />
@@ -44,7 +44,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Configurações"
+                android:text="@string/settings_title"
                 android:textSize="28sp"
                 android:textColor="@color/text_primary"
                 android:textStyle="bold"
@@ -84,8 +84,9 @@
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
                         android:layout_weight="1"
-                        android:text="  Brilho da Tela"
+                        android:text="@string/brightness"
                         android:textSize="22sp"
                         android:textColor="@color/text_primary"
                         android:textStyle="bold" />
@@ -94,7 +95,7 @@
                         android:id="@+id/brightnessValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="50%"
+                        android:text="@string/placeholder_percent"
                         android:textSize="20sp"
                         android:textColor="@color/accent_yellow" />
 
@@ -143,8 +144,9 @@
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
                         android:layout_weight="1"
-                        android:text="  Volume"
+                        android:text="@string/volume"
                         android:textSize="22sp"
                         android:textColor="@color/text_primary"
                         android:textStyle="bold" />
@@ -153,7 +155,7 @@
                         android:id="@+id/volumeValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="70%"
+                        android:text="@string/placeholder_percent"
                         android:textSize="20sp"
                         android:textColor="@color/accent_yellow" />
 
@@ -197,8 +199,9 @@
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
                     android:layout_weight="1"
-                    android:text="  Wi-Fi"
+                    android:text="@string/wifi"
                     android:textSize="22sp"
                     android:textColor="@color/text_primary"
                     android:textStyle="bold" />
@@ -239,8 +242,9 @@
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
                     android:layout_weight="1"
-                    android:text="  Lanterna"
+                    android:text="@string/flashlight"
                     android:textSize="22sp"
                     android:textColor="@color/text_primary"
                     android:textStyle="bold" />
@@ -281,8 +285,9 @@
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
                     android:layout_weight="1"
-                    android:text="  Bloquear Spam"
+                    android:text="@string/settings_spam_block"
                     android:textSize="22sp"
                     android:textColor="@color/text_primary"
                     android:textStyle="bold" />
@@ -323,8 +328,9 @@
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
                     android:layout_weight="1"
-                    android:text="  Ler Notificações"
+                    android:text="@string/settings_read_notifications"
                     android:textSize="22sp"
                     android:textColor="@color/text_primary"
                     android:textStyle="bold" />
@@ -366,7 +372,8 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="  Mais Configurações"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/more_settings"
                     android:textSize="22sp"
                     android:textColor="@android:color/white"
                     android:textStyle="bold" />

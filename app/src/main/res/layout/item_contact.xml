@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/contactCard"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -35,21 +36,23 @@
                 android:id="@+id/contactName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Nome do Contato"
+                android:text=""
                 android:textSize="22sp"
                 android:textColor="@color/text_primary"
                 android:textStyle="bold"
                 android:maxLines="1"
-                android:ellipsize="end" />
+                android:ellipsize="end"
+                tools:text="@string/favorite_contacts" />
 
             <TextView
                 android:id="@+id/contactNumber"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="(11) 99999-9999"
+                android:text=""
                 android:textSize="18sp"
                 android:textColor="@color/text_secondary"
-                android:layout_marginTop="4dp" />
+                android:layout_marginTop="4dp"
+                tools:text="@string/placeholder_phone_number" />
 
         </LinearLayout>
 

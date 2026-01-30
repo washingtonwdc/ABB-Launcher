@@ -8,7 +8,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Adicionar Medicamento"
+        android:text="@string/medicine_add_title"
         android:textSize="24sp"
         android:textStyle="bold"
         android:layout_marginBottom="16dp" />
@@ -17,13 +17,13 @@
         android:id="@+id/editName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Nome do Remédio" />
+        android:hint="@string/medicine_name_hint" />
 
     <EditText
         android:id="@+id/editDosage"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Dosagem (ex: 1 comprimido)" />
+        android:hint="@string/medicine_dosage_hint" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -36,7 +36,7 @@
             android:id="@+id/btnPhoto"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Foto da Caixa"
+            android:text="@string/medicine_photo_button"
             android:drawableLeft="@android:drawable/ic_menu_camera"
             android:drawablePadding="8dp"/>
 
@@ -46,21 +46,22 @@
             android:layout_height="60dp"
             android:layout_marginStart="16dp"
             android:background="#E0E0E0"
-            android:scaleType="centerCrop"/>
+            android:scaleType="centerCrop"
+            android:contentDescription="@string/medicine_photo_preview"/>
     </LinearLayout>
 
     <Button
         android:id="@+id/btnTime"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Definir Horário"
+        android:text="@string/medicine_time_button"
         android:layout_marginTop="16dp" />
 
     <TextView
         android:id="@+id/textSelectedTime"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Horário: --:--"
+        android:text="@string/medicine_time_placeholder"
         android:textSize="18sp"
         android:layout_marginTop="8dp" />
 
@@ -68,7 +69,7 @@
         android:id="@+id/btnSaveMedicine"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Salvar"
+        android:text="@string/action_save"
         android:layout_marginTop="32dp"
         android:backgroundTint="#4CAF50" />
 
