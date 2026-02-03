@@ -12,14 +12,14 @@
 
     <FrameLayout
         android:id="@+id/iconContainer"
-        android:layout_width="80dp"
-        android:layout_height="80dp"
+        android:layout_width="88dp"
+        android:layout_height="88dp"
         android:background="@drawable/bg_icon_container_slate">
         
         <ImageView
             android:id="@+id/appIcon"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
             android:layout_gravity="center"
             android:contentDescription="@null" />
     </FrameLayout>
@@ -30,13 +30,13 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:text=""
-        android:textSize="28sp"
+        android:textSize="30sp"
         android:textStyle="bold"
         android:textColor="@color/text_primary"
         android:gravity="center_vertical|start"
         android:maxLines="1"
         android:ellipsize="end"
-        android:layout_marginStart="24dp"
+        android:layout_marginStart="20dp"
         tools:text="@string/apps_title" />
         
     <ImageView

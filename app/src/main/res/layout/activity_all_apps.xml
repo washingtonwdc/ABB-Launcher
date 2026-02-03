@@ -70,8 +70,8 @@
         android:clipToPadding="false"
         android:paddingStart="24dp"
         android:paddingEnd="24dp"
-        android:paddingTop="24dp"
-        android:paddingBottom="100dp" />
+        android:paddingTop="28dp"
+        android:paddingBottom="110dp" />
 
     <!-- Navigation Bar (Simulada) -->
     <LinearLayout
