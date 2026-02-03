@@ -54,17 +54,24 @@ class RemoteConfigReceiver : BroadcastReceiver() {
             return
         }
 
-        val config = ConfigLoader.loadConfig(context)
-        if (config != null) {
-            // Atualiza a lista de contatos SOS
-            val newSosConfig = config.sosConfiguration.copy(contacts = listOf(newNumber))
-            val newConfig = config.copy(sosConfiguration = newSosConfig)
-            
-            if (ConfigLoader.saveConfig(context, newConfig)) {
-                sendSms(context, sender, context.getString(R.string.remote_config_updated, newNumber))
+        try {
+            val config = ConfigLoader.loadConfig(context)
+            if (config != null) {
+                // Atualiza a lista de contatos SOS
+                val newSosConfig = config.sosConfiguration.copy(contacts = listOf(newNumber))
+                val newConfig = config.copy(sosConfiguration = newSosConfig)
+                
+                if (ConfigLoader.saveConfig(context, newConfig)) {
+                    sendSms(context, sender, context.getString(R.string.remote_config_updated, newNumber))
+                } else {
+                    sendSms(context, sender, context.getString(R.string.remote_config_save_error))
+                }
             } else {
                 sendSms(context, sender, context.getString(R.string.remote_config_save_error))
             }
+        } catch (e: Exception) {
+            Log.e("RemoteConfig", "Erro ao atualizar SOS: ${e.message}")
+            sendSms(context, sender, context.getString(R.string.remote_config_save_error))
         }
     }
 
@@ -121,8 +128,13 @@ class RemoteConfigReceiver : BroadcastReceiver() {
     }
 
     private fun isAuthorizedSender(context: Context, sender: String): Boolean {
-        val config = ConfigLoader.loadConfig(context)
-        val sosContacts = config?.sosConfiguration?.contacts ?: emptyList()
+        val sosContacts = try {
+            val config = ConfigLoader.loadConfig(context)
+            config?.sosConfiguration?.contacts ?: emptyList()
+        } catch (e: Exception) {
+            Log.e("RemoteConfig", "Erro ao carregar configuração: ${e.message}")
+            emptyList()
+        }
         if (sosContacts.isEmpty()) return false
         val normalizedSender = normalizePhone(sender)
         return sosContacts.any { normalizePhone(it) == normalizedSender }

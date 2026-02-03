@@ -20,9 +20,14 @@ class BatteryReceiver : BroadcastReceiver() {
     }
 
     private fun notifyCaregiver(context: Context) {
-        val config = ConfigLoader.loadConfig(context)
-        // Adaptando para a estrutura de contatos que já existe
-        val sosContacts = config?.sosConfiguration?.contacts ?: emptyList()
+        val sosContacts = try {
+            val config = ConfigLoader.loadConfig(context)
+            // Adaptando para a estrutura de contatos que já existe
+            config?.sosConfiguration?.contacts ?: emptyList()
+        } catch (e: Exception) {
+            Log.e("BatteryReceiver", "Erro ao carregar configuração: ${e.message}")
+            emptyList()
+        }
         
         if (sosContacts.isNotEmpty()) {
             val primaryContact = sosContacts[0]
