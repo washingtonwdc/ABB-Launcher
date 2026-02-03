@@ -253,6 +253,7 @@ class SOSActivity : AppCompatActivity() {
                 requestFreshLocation(contacts)
             }
         }.addOnFailureListener {
+            locationStatus.text = getString(R.string.status_sos_gps_error)
             sendSmsToAll(contacts, getString(R.string.status_sos_gps_error))
         }
     }
@@ -270,12 +271,20 @@ class SOSActivity : AppCompatActivity() {
                 if (location != null) {
                     sendSmsToAll(contacts, createMessage(location))
                     locationStatus.text = getString(R.string.status_gps_sent_fresh)
+                } else {
+                    sendSmsToAll(contacts, getString(R.string.status_sos_gps_error))
+                    locationStatus.text = getString(R.string.status_sos_gps_error)
                 }
                 fusedLocationClient.removeLocationUpdates(this)
             }
         }
         
         fusedLocationClient.requestLocationUpdates(locationRequest, locationCallback, null)
+            .addOnFailureListener {
+                sendSmsToAll(contacts, getString(R.string.status_sos_gps_error))
+                locationStatus.text = getString(R.string.status_sos_gps_error)
+                fusedLocationClient.removeLocationUpdates(locationCallback)
+            }
     }
 
     private fun createMessage(location: Location): String {
@@ -291,6 +300,9 @@ class SOSActivity : AppCompatActivity() {
         val smsManager = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
             getSystemService(SmsManager::class.java)
         } else {
+            @Suppress("DEPRECATION")
+            SmsManager.getDefault()
+        } ?: run {
             @Suppress("DEPRECATION")
             SmsManager.getDefault()
         }

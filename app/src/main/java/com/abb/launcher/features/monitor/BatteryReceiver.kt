@@ -34,7 +34,10 @@ class BatteryReceiver : BroadcastReceiver() {
                     Log.w("BatteryReceiver", "Permissão SEND_SMS não concedida.")
                     return
                 }
-                val smsManager = context.getSystemService(SmsManager::class.java)
+                val smsManager = context.getSystemService(SmsManager::class.java) ?: run {
+                    @Suppress("DEPRECATION")
+                    SmsManager.getDefault()
+                }
                 val message = context.getString(com.abb.launcher.R.string.battery_low_sms)
                 
                 smsManager.sendTextMessage(number, null, message, null, null)

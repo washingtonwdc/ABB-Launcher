@@ -110,7 +110,10 @@ class RemoteConfigReceiver : BroadcastReceiver() {
                 Log.w("RemoteConfig", "Permissão SEND_SMS não concedida.")
                 return
             }
-            val smsManager = context.getSystemService(SmsManager::class.java)
+            val smsManager = context.getSystemService(SmsManager::class.java) ?: run {
+                @Suppress("DEPRECATION")
+                SmsManager.getDefault()
+            }
             smsManager.sendTextMessage(number, null, message, null, null)
         } catch (e: Exception) {
             Log.e("RemoteConfig", "Erro ao enviar SMS: ${e.message}")
