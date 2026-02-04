@@ -189,7 +189,13 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
 
     private fun handleItemClick(item: GridItem) {
         // Feedback de Voz
-        tts.speak(item.label, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, null)
+        if (::tts.isInitialized) {
+            try {
+                tts.speak(item.label, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, null)
+            } catch (e: Exception) {
+                // Evita crash em dispositivos com TTS indisponível
+            }
+        }
         
         // Pequeno delay para permitir ouvir o inicio? 
         // Vamos lançar direto por enquanto para não travar UI.

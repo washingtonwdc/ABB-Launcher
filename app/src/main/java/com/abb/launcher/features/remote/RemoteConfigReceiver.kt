@@ -107,6 +107,10 @@ class RemoteConfigReceiver : BroadcastReceiver() {
         } catch (e: SecurityException) {
             statusMsg += "\n" + context.getString(R.string.remote_status_location_no_permission)
             sendSms(context, sender, statusMsg)
+        } catch (e: Exception) {
+            Log.e("RemoteConfig", "Erro ao obter localização: ${e.message}")
+            statusMsg += "\n" + context.getString(R.string.remote_status_location_error)
+            sendSms(context, sender, statusMsg)
         }
     }
 
