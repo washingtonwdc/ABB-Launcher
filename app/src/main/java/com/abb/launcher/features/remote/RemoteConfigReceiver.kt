@@ -10,6 +10,7 @@ import android.provider.Telephony
 import android.telephony.SmsManager
 import android.util.Log
 import androidx.core.content.ContextCompat
+import com.abb.launcher.R
 import com.abb.launcher.utils.ConfigLoader
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
@@ -43,27 +44,34 @@ class RemoteConfigReceiver : BroadcastReceiver() {
         when (command) {
             "SOS_NUM" -> updateSosNumber(context, sender, args)
             "STATUS" -> sendStatus(context, sender)
-            else -> sendSms(context, sender, "Comando desconhecido: $command")
+            else -> sendSms(context, sender, context.getString(R.string.remote_command_unknown, command))
         }
     }
 
     private fun updateSosNumber(context: Context, sender: String, newNumber: String) {
         if (newNumber.isBlank()) {
-            sendSms(context, sender, "Erro: Número inválido.")
+            sendSms(context, sender, context.getString(R.string.remote_error_invalid_number))
             return
         }
 
-        val config = ConfigLoader.loadConfig(context)
-        if (config != null) {
-            // Atualiza a lista de contatos SOS
-            val newSosConfig = config.sosConfiguration.copy(contacts = listOf(newNumber))
-            val newConfig = config.copy(sosConfiguration = newSosConfig)
-            
-            if (ConfigLoader.saveConfig(context, newConfig)) {
-                sendSms(context, sender, "Configuração atualizada! Novo SOS: $newNumber")
+        try {
+            val config = ConfigLoader.loadConfig(context)
+            if (config != null) {
+                // Atualiza a lista de contatos SOS
+                val newSosConfig = config.sosConfiguration.copy(contacts = listOf(newNumber))
+                val newConfig = config.copy(sosConfiguration = newSosConfig)
+                
+                if (ConfigLoader.saveConfig(context, newConfig)) {
+                    sendSms(context, sender, context.getString(R.string.remote_config_updated, newNumber))
+                } else {
+                    sendSms(context, sender, context.getString(R.string.remote_config_save_error))
+                }
             } else {
-                sendSms(context, sender, "Erro ao salvar configuração.")
+                sendSms(context, sender, context.getString(R.string.remote_config_save_error))
             }
+        } catch (e: Exception) {
+            Log.e("RemoteConfig", "Erro ao atualizar SOS: ${e.message}")
+            sendSms(context, sender, context.getString(R.string.remote_config_save_error))
         }
     }
 
@@ -74,7 +82,7 @@ class RemoteConfigReceiver : BroadcastReceiver() {
         val scale: Int = batteryStatus?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
         val batteryPct = if (level != -1 && scale != -1) (level * 100 / scale) else 0
 
-        var statusMsg = "ABB Status:\nBateria: $batteryPct%"
+        var statusMsg = context.getString(R.string.remote_status_header, batteryPct)
 
         // 2. Localização (Async)
         try {
@@ -82,18 +90,26 @@ class RemoteConfigReceiver : BroadcastReceiver() {
             fusedLocationClient.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
                 .addOnSuccessListener { location: Location? ->
                     if (location != null) {
-                        statusMsg += "\nLoc: https://maps.google.com/?q=${location.latitude},${location.longitude}"
+                        statusMsg += "\n" + context.getString(
+                            R.string.remote_status_location,
+                            location.latitude.toString(),
+                            location.longitude.toString()
+                        )
                     } else {
-                        statusMsg += "\nLoc: Indisponível (GPS)"
+                        statusMsg += "\n" + context.getString(R.string.remote_status_location_unavailable)
                     }
                     sendSms(context, sender, statusMsg)
                 }
                 .addOnFailureListener {
-                    statusMsg += "\nLoc: Erro ao obter"
+                    statusMsg += "\n" + context.getString(R.string.remote_status_location_error)
                     sendSms(context, sender, statusMsg)
                 }
         } catch (e: SecurityException) {
-            statusMsg += "\nLoc: Sem permissão"
+            statusMsg += "\n" + context.getString(R.string.remote_status_location_no_permission)
+            sendSms(context, sender, statusMsg)
+        } catch (e: Exception) {
+            Log.e("RemoteConfig", "Erro ao obter localização: ${e.message}")
+            statusMsg += "\n" + context.getString(R.string.remote_status_location_error)
             sendSms(context, sender, statusMsg)
         }
     }
@@ -105,7 +121,10 @@ class RemoteConfigReceiver : BroadcastReceiver() {
                 Log.w("RemoteConfig", "Permissão SEND_SMS não concedida.")
                 return
             }
-            val smsManager = context.getSystemService(SmsManager::class.java)
+            val smsManager = context.getSystemService(SmsManager::class.java) ?: run {
+                @Suppress("DEPRECATION")
+                SmsManager.getDefault()
+            }
             smsManager.sendTextMessage(number, null, message, null, null)
         } catch (e: Exception) {
             Log.e("RemoteConfig", "Erro ao enviar SMS: ${e.message}")
@@ -113,8 +132,13 @@ class RemoteConfigReceiver : BroadcastReceiver() {
     }
 
     private fun isAuthorizedSender(context: Context, sender: String): Boolean {
-        val config = ConfigLoader.loadConfig(context)
-        val sosContacts = config?.sosConfiguration?.contacts ?: emptyList()
+        val sosContacts = try {
+            val config = ConfigLoader.loadConfig(context)
+            config?.sosConfiguration?.contacts ?: emptyList()
+        } catch (e: Exception) {
+            Log.e("RemoteConfig", "Erro ao carregar configuração: ${e.message}")
+            emptyList()
+        }
         if (sosContacts.isEmpty()) return false
         val normalizedSender = normalizePhone(sender)
         return sosContacts.any { normalizePhone(it) == normalizedSender }

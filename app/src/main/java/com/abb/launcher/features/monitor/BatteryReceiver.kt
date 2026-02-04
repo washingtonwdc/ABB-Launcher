@@ -20,9 +20,14 @@ class BatteryReceiver : BroadcastReceiver() {
     }
 
     private fun notifyCaregiver(context: Context) {
-        val config = ConfigLoader.loadConfig(context)
-        // Adaptando para a estrutura de contatos que já existe
-        val sosContacts = config?.sosConfiguration?.contacts ?: emptyList()
+        val sosContacts = try {
+            val config = ConfigLoader.loadConfig(context)
+            // Adaptando para a estrutura de contatos que já existe
+            config?.sosConfiguration?.contacts ?: emptyList()
+        } catch (e: Exception) {
+            Log.e("BatteryReceiver", "Erro ao carregar configuração: ${e.message}")
+            emptyList()
+        }
         
         if (sosContacts.isNotEmpty()) {
             val primaryContact = sosContacts[0]
@@ -34,11 +39,14 @@ class BatteryReceiver : BroadcastReceiver() {
                     Log.w("BatteryReceiver", "Permissão SEND_SMS não concedida.")
                     return
                 }
-                val smsManager = context.getSystemService(SmsManager::class.java)
-                val message = "ABB Launcher Alerta: A bateria do usuário está abaixo de 15%. Por favor, verifique."
+                val smsManager = context.getSystemService(SmsManager::class.java) ?: run {
+                    @Suppress("DEPRECATION")
+                    SmsManager.getDefault()
+                }
+                val message = context.getString(com.abb.launcher.R.string.battery_low_sms)
                 
                 smsManager.sendTextMessage(number, null, message, null, null)
-                Toast.makeText(context, "Bateria fraca. Cuidador notificado via SMS.", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, context.getString(com.abb.launcher.R.string.battery_low_toast), Toast.LENGTH_LONG).show()
             } catch (e: Exception) {
                 Log.e("BatteryReceiver", "Erro ao enviar SMS de bateria: ${e.message}")
             }

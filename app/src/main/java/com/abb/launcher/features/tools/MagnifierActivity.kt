@@ -67,7 +67,11 @@ class MagnifierActivity : AppCompatActivity() {
     }
 
     private fun updateFlashlightButton() {
-        flashlightButton.text = if (isFlashlightOn) "LANTERNA: ON" else "LANTERNA: OFF"
+        flashlightButton.text = if (isFlashlightOn) {
+            getString(R.string.magnifier_flashlight_on)
+        } else {
+            getString(R.string.magnifier_flashlight_off)
+        }
         flashlightButton.backgroundTintList = ContextCompat.getColorStateList(
             this,
             if (isFlashlightOn) android.R.color.holo_green_dark else android.R.color.holo_orange_dark
@@ -97,7 +101,7 @@ class MagnifierActivity : AppCompatActivity() {
                 setupZoom()
 
             } catch (exc: Exception) {
-                Toast.makeText(this, "Erro ao iniciar câmera", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.error_start_camera), Toast.LENGTH_SHORT).show()
             }
 
         }, ContextCompat.getMainExecutor(this))
@@ -135,7 +139,7 @@ class MagnifierActivity : AppCompatActivity() {
             if (allPermissionsGranted()) {
                 startCamera()
             } else {
-                Toast.makeText(this, "Permissão de câmera necessária.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.permission_camera_required), Toast.LENGTH_SHORT).show()
                 finish()
             }
         }

@@ -37,13 +37,14 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:src="@drawable/ic_close_24"
-                    app:tint="@color/white" />
+                    app:tint="@color/white"
+                    android:contentDescription="@null" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:text="VOLTAR"
+                    android:text="@string/back_button"
                     android:textColor="@color/white"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -66,14 +67,15 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:src="@drawable/ic_battery_full"
-                    app:tint="@color/white" />
+                    app:tint="@color/white"
+                    android:contentDescription="@null" />
 
                 <TextView
                     android:id="@+id/textBatteryLevel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:text="98%"
+                    android:text="@string/placeholder_battery"
                     android:textColor="@color/white"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -86,7 +88,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
-            android:text="EMERGÊNCIA"
+            android:text="@string/emergency"
             android:textColor="@color/white"
             android:textSize="40sp"
             android:textStyle="bold"
@@ -99,7 +101,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="TOQUE NO BOTÃO ABAIXO"
+            android:text="@string/sos_subtitle_hint"
             android:textColor="#E6FFFFFF"
             android:textSize="16sp"
             android:letterSpacing="0.1"
@@ -132,14 +134,15 @@
                     android:layout_width="80dp"
                     android:layout_height="80dp"
                     android:src="@drawable/ic_sos"
-                    app:tint="#DC2626" />
+                    app:tint="#DC2626"
+                    android:contentDescription="@null" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:gravity="center"
-                    android:text="LIGAR PARA\nEMERGÊNCIA\n(192)"
+                    android:text="@string/sos_call_emergency"
                     android:textColor="#DC2626"
                     android:textSize="24sp"
                     android:textStyle="bold" />
@@ -169,13 +172,14 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:src="@drawable/ic_group_24"
-                    app:tint="@color/white" />
+                    app:tint="@color/white"
+                    android:contentDescription="@null" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
-                    android:text="AVISAR FAMÍLIA"
+                    android:text="@string/sos_notify_family"
                     android:textColor="@color/white"
                     android:textSize="20sp"
                     android:textStyle="bold" />
@@ -195,13 +199,14 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:src="@drawable/ic_location_on_24"
-                    app:tint="@color/white" />
+                    app:tint="@color/white"
+                    android:contentDescription="@null" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
-                    android:text="VER MINHA LOCALIZAÇÃO"
+                    android:text="@string/sos_view_location"
                     android:textColor="@color/white"
                     android:textSize="20sp"
                     android:textStyle="bold" />
@@ -227,7 +232,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="ENVIANDO SOCORRO"
+            android:text="@string/sos_sending_help"
             android:textColor="#FFFFFF"
             android:textSize="32sp"
             android:textStyle="bold" />
@@ -237,7 +242,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginVertical="32dp"
-            android:text="5"
+            android:text="@string/sos_countdown_default"
             android:textColor="#FFFFFF"
             android:textSize="120sp"
             android:textStyle="bold" />
@@ -248,7 +253,7 @@
             android:layout_height="100dp"
             android:layout_marginBottom="32dp"
             android:backgroundTint="#FFFFFF"
-            android:text="CANCELAR"
+            android:text="@string/sos_cancel_action"
             android:textColor="#000000"
             android:textSize="32sp"
             android:textStyle="bold" />
@@ -258,7 +263,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="Buscando Localização..."
+            android:text="@string/sos_location_searching"
             android:textColor="#DDDDDD"
             android:textSize="18sp" />
 
@@ -268,7 +273,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
             android:padding="16dp"
-            android:text="Configurar Contatos"
+            android:text="@string/sos_configure_contacts"
             android:textColor="#AAAAAA"
             android:textSize="16sp"
             android:visibility="gone" />

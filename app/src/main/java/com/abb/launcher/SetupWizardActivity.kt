@@ -147,9 +147,9 @@ class SetupWizardActivity : AppCompatActivity() {
              items.add(GridItem("setup", ItemType.SHORTCUT, getString(R.string.setup_label).uppercase(), "ic_settings", null, "SETUP", 1, 1, "#607D8B"))
         } else {
              items.add(GridItem("phone", ItemType.SHORTCUT, getString(R.string.phone), "ic_phone", null, "DIALER", 1, 1, "#16A34A")) // Green 600
-             items.add(GridItem("flashlight", ItemType.SHORTCUT, "Lanterna", "ic_flashlight_on", null, "FLASHLIGHT", 1, 1, "#EAB308")) // Yellow 500
-             items.add(GridItem("camera", ItemType.SHORTCUT, "Câmera", "ic_photo_camera", null, "CAMERA", 1, 1, "#F97316")) // Orange 500
-             items.add(GridItem("gallery", ItemType.SHORTCUT, "Galeria", "ic_image", null, "GALLERY", 1, 1, "#2563EB")) // Blue 600
+             items.add(GridItem("flashlight", ItemType.SHORTCUT, getString(R.string.flashlight), "ic_flashlight_on", null, "FLASHLIGHT", 1, 1, "#EAB308")) // Yellow 500
+             items.add(GridItem("camera", ItemType.SHORTCUT, getString(R.string.camera), "ic_photo_camera", null, "CAMERA", 1, 1, "#F97316")) // Orange 500
+             items.add(GridItem("gallery", ItemType.SHORTCUT, getString(R.string.gallery), "ic_image", null, "GALLERY", 1, 1, "#2563EB")) // Blue 600
              items.add(GridItem("whatsapp", ItemType.APP, getString(R.string.whatsapp), null, "com.whatsapp", null, 1, 1, "#25D366"))
              items.add(GridItem("sos", ItemType.SHORTCUT, getString(R.string.sos_label), "ic_sos", null, "SOS", 1, 1, "#DC2626")) // Red 600
              items.add(GridItem("apps", ItemType.SHORTCUT, getString(R.string.apps_label), "ic_apps", null, "ALL_APPS", 1, 2, "#0F172A")) // Slate 900
@@ -159,7 +159,7 @@ class SetupWizardActivity : AppCompatActivity() {
             userProfile = UserProfile(if (lowVision) "low" else "normal", if (tremor) "low" else "normal", "low"),
             visualSettings = VisualSettings("dark", if (lowVision) 2.0f else 1.2f, 1.0f, "normal"),
             gridLayout = GridLayout(4, columns, listOf(Page(items))),
-            sosConfiguration = SosConfiguration(true, 5, sosContacts, "Preciso de ajuda!")
+            sosConfiguration = SosConfiguration(true, 5, sosContacts, getString(R.string.sos_message_template))
         )
     }
 }

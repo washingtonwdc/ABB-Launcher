@@ -2,6 +2,7 @@ package com.abb.launcher
 
 import android.content.Context
 import android.content.Intent
+import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.media.AudioManager
 import android.os.Bundle
@@ -74,7 +75,7 @@ class SettingsActivity : AppCompatActivity() {
             prefs.edit().putBoolean("shield_enabled", isChecked).apply()
             if (isChecked) {
                 // Request role (API 29+) or warn user
-                Toast.makeText(this, "Bloqueador ativado. Permissão de chamadas pode ser necessária.", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, getString(R.string.spam_shield_enabled_warning), Toast.LENGTH_LONG).show()
                 // Ideal: RoleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING)
             }
         }
@@ -86,7 +87,7 @@ class SettingsActivity : AppCompatActivity() {
             if (isChecked) {
                 // Check permission
                 if (!isNotificationServiceEnabled()) {
-                     Toast.makeText(this, "Ative o ABB Launcher nas configurações", Toast.LENGTH_LONG).show()
+                     Toast.makeText(this, getString(R.string.notification_reader_enable_hint), Toast.LENGTH_LONG).show()
                      startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"))
                 }
             }
@@ -190,7 +191,15 @@ class SettingsActivity : AppCompatActivity() {
     private fun toggleFlashlight(turnOn: Boolean) {
         try {
             val cameraManager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
-            val cameraId = cameraManager.cameraIdList[0]
+            val cameraId = cameraManager.cameraIdList.firstOrNull { id ->
+                val characteristics = cameraManager.getCameraCharacteristics(id)
+                characteristics.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+            }
+            if (cameraId == null) {
+                Toast.makeText(this, getString(R.string.error_flashlight), Toast.LENGTH_SHORT).show()
+                flashlightSwitch.isChecked = false
+                return
+            }
             cameraManager.setTorchMode(cameraId, turnOn)
             isFlashlightOn = turnOn
         } catch (e: Exception) {

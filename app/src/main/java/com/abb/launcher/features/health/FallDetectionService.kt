@@ -37,7 +37,7 @@ class FallDetectionService : Service(), SensorEventListener {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Detecção de Queda",
+                getString(R.string.fall_detection_channel_name),
                 NotificationManager.IMPORTANCE_LOW
             )
             val manager = getSystemService(NotificationManager::class.java)
@@ -45,8 +45,8 @@ class FallDetectionService : Service(), SensorEventListener {
         }
 
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Monitoramento de Queda Ativo")
-            .setContentText("O ABB Launcher está protegendo você.")
+            .setContentTitle(getString(R.string.fall_detection_notification_title))
+            .setContentText(getString(R.string.fall_detection_notification_text))
             .setSmallIcon(R.drawable.ic_sos)
             .build()
 
@@ -97,7 +97,7 @@ class FallDetectionService : Service(), SensorEventListener {
         startActivity(intent)
 
         // Reiniciar monitoramento após um tempo (simulado aqui apenas com Toast)
-        Toast.makeText(this, "Queda Detectada! Iniciando SOS...", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, getString(R.string.fall_detected_toast), Toast.LENGTH_LONG).show()
         
         // Re-registrar listener após delay se necessário (ex: via Handler)
     }

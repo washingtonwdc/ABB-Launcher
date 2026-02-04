@@ -119,7 +119,7 @@ class SOSActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
             showActiveState()
-            statusTitle.text = "ENVIANDO SOCORRO"
+            statusTitle.text = getString(R.string.sos_sending_help)
             startEmergencyCountdown()
         }
 
@@ -128,7 +128,7 @@ class SOSActivity : AppCompatActivity() {
                 Toast.makeText(this, getString(R.string.msg_no_contacts_config), Toast.LENGTH_LONG).show()
                 return@setOnClickListener
             }
-            Toast.makeText(this, "Enviando alertas para a família...", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.sos_sending_family), Toast.LENGTH_SHORT).show()
             getLocationAndSendSms(contacts)
         }
 
@@ -137,7 +137,7 @@ class SOSActivity : AppCompatActivity() {
                 Toast.makeText(this, getString(R.string.msg_no_contacts_config), Toast.LENGTH_LONG).show()
                 return@setOnClickListener
             }
-            Toast.makeText(this, "Compartilhando localização...", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.sos_sharing_location), Toast.LENGTH_SHORT).show()
             getLocationAndSendSms(contacts)
         }
 
@@ -169,9 +169,9 @@ class SOSActivity : AppCompatActivity() {
         showMenuState()
         // Reset texts
         countdownText.text = "5"
-        statusTitle.text = "ENVIANDO SOCORRO"
-        locationStatus.text = "Buscando Localização..."
-        cancelButton.text = "CANCELAR"
+        statusTitle.text = getString(R.string.sos_sending_help)
+        locationStatus.text = getString(R.string.sos_location_searching)
+        cancelButton.text = getString(R.string.sos_cancel_action)
     }
 
     private fun startEmergencyCountdown() {
@@ -203,7 +203,7 @@ class SOSActivity : AppCompatActivity() {
             }
 
             override fun onFinish() {
-                countdownText.text = "SOS"
+                countdownText.text = getString(R.string.sos_label)
                 // Vibrate long on finish
                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     vibrator.vibrate(VibrationEffect.createOneShot(1000, VibrationEffect.DEFAULT_AMPLITUDE))
@@ -253,6 +253,7 @@ class SOSActivity : AppCompatActivity() {
                 requestFreshLocation(contacts)
             }
         }.addOnFailureListener {
+            locationStatus.text = getString(R.string.status_sos_gps_error)
             sendSmsToAll(contacts, getString(R.string.status_sos_gps_error))
         }
     }
@@ -270,12 +271,20 @@ class SOSActivity : AppCompatActivity() {
                 if (location != null) {
                     sendSmsToAll(contacts, createMessage(location))
                     locationStatus.text = getString(R.string.status_gps_sent_fresh)
+                } else {
+                    sendSmsToAll(contacts, getString(R.string.status_sos_gps_error))
+                    locationStatus.text = getString(R.string.status_sos_gps_error)
                 }
                 fusedLocationClient.removeLocationUpdates(this)
             }
         }
         
         fusedLocationClient.requestLocationUpdates(locationRequest, locationCallback, null)
+            .addOnFailureListener {
+                sendSmsToAll(contacts, getString(R.string.status_sos_gps_error))
+                locationStatus.text = getString(R.string.status_sos_gps_error)
+                fusedLocationClient.removeLocationUpdates(locationCallback)
+            }
     }
 
     private fun createMessage(location: Location): String {
@@ -291,6 +300,9 @@ class SOSActivity : AppCompatActivity() {
         val smsManager = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
             getSystemService(SmsManager::class.java)
         } else {
+            @Suppress("DEPRECATION")
+            SmsManager.getDefault()
+        } ?: run {
             @Suppress("DEPRECATION")
             SmsManager.getDefault()
         }
