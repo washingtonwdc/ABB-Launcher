@@ -1,7 +1,6 @@
 package com.abb.launcher
 
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.os.Bundle
 import android.text.Editable
@@ -15,7 +14,6 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.cardview.widget.CardView
-import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.*
 
@@ -47,6 +45,13 @@ class AllAppsActivity : AppCompatActivity() {
     private fun initViews() {
         recyclerView = findViewById(R.id.recyclerView)
         searchBox = findViewById(R.id.searchBox)
+
+        // Inicializa com lista vazia para evitar crash se o usuário pesquisar
+        // antes do carregamento assíncrono terminar.
+        adapter = AppsAdapter { appInfo ->
+            launchApp(appInfo.packageName)
+        }
+        recyclerView.adapter = adapter
         
         findViewById<View>(R.id.navButtonHome).setOnClickListener {
             finish() // Volta para Home
@@ -65,7 +70,6 @@ class AllAppsActivity : AppCompatActivity() {
         }
         
         // Setup simple loading indicator
-        val root = findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
         loadingIndicator = ProgressBar(this).apply {
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -73,12 +77,14 @@ class AllAppsActivity : AppCompatActivity() {
             )
             visibility = View.GONE
         }
-        
-        try {
-            (root as? ViewGroup)?.addView(loadingIndicator)
+
+        val contentRoot = findViewById<ViewGroup>(android.R.id.content)
+        val root = contentRoot.getChildAt(0) as? ViewGroup
+        if (root != null) {
+            root.addView(loadingIndicator)
             loadingIndicator.x = (resources.displayMetrics.widthPixels / 2).toFloat() - 50
             loadingIndicator.y = (resources.displayMetrics.heightPixels / 2).toFloat()
-        } catch (e: Exception) {}
+        }
 
         recyclerView.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
     }
@@ -86,36 +92,35 @@ class AllAppsActivity : AppCompatActivity() {
     private fun loadApps() {
         loadingIndicator.visibility = View.VISIBLE
         recyclerView.visibility = View.GONE
-        
+
         scope.launch(Dispatchers.IO) {
-            val pm = packageManager
-            val intent = Intent(Intent.ACTION_MAIN, null).apply {
-                addCategory(Intent.CATEGORY_LAUNCHER)
-            }
-
-            val resolveInfoList: List<ResolveInfo> = pm.queryIntentActivities(intent, 0)
-            
-            val appsList = resolveInfoList.mapNotNull { resolveInfo ->
-                try {
-                    // Ignora o próprio launcher
-                    if (resolveInfo.activityInfo.packageName == packageName) return@mapNotNull null
-
-                    AppInfo(
-                        name = resolveInfo.loadLabel(pm).toString(),
-                        packageName = resolveInfo.activityInfo.packageName,
-                        icon = resolveInfo.loadIcon(pm)
-                    )
-                } catch (e: Exception) {
-                    null
+            val appsList = runCatching {
+                val pm = packageManager
+                val intent = Intent(Intent.ACTION_MAIN, null).apply {
+                    addCategory(Intent.CATEGORY_LAUNCHER)
                 }
-            }.sortedBy { it.name.lowercase() }
+
+                val resolveInfoList: List<ResolveInfo> = pm.queryIntentActivities(intent, 0)
+
+                resolveInfoList.mapNotNull { resolveInfo ->
+                    try {
+                        // Ignora o próprio launcher
+                        if (resolveInfo.activityInfo.packageName == packageName) return@mapNotNull null
+
+                        AppInfo(
+                            name = resolveInfo.loadLabel(pm).toString(),
+                            packageName = resolveInfo.activityInfo.packageName,
+                            icon = resolveInfo.loadIcon(pm)
+                        )
+                    } catch (e: Exception) {
+                        null
+                    }
+                }.sortedBy { it.name.lowercase() }
+            }.getOrElse { emptyList() }
 
             withContext(Dispatchers.Main) {
                 allApps = appsList
-                adapter = AppsAdapter(allApps) { appInfo ->
-                    launchApp(appInfo.packageName)
-                }
-                recyclerView.adapter = adapter
+                filterApps(searchBox.text?.toString().orEmpty())
                 loadingIndicator.visibility = View.GONE
                 recyclerView.visibility = View.VISIBLE
             }
@@ -177,13 +182,8 @@ class AllAppsActivity : AppCompatActivity() {
     }
 
     inner class AppsAdapter(
-        private var apps: List<AppInfo>,
         private val onClick: (AppInfo) -> Unit
     ) : androidx.recyclerview.widget.ListAdapter<AppInfo, AppsAdapter.ViewHolder>(DiffCallback()) {
-
-        init {
-            submitList(apps)
-        }
 
         inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
             val icon: ImageView = view.findViewById(R.id.appIcon)
