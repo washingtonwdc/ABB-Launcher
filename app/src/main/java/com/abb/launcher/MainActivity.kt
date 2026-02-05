@@ -1,12 +1,15 @@
 package com.abb.launcher
 
+import android.content.Context
 import android.content.Intent
+import android.provider.Settings
 import android.net.Uri
 import android.os.Bundle
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AlertDialog
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.abb.launcher.model.GridItem
@@ -22,6 +25,10 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 
 class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInitListener {
+
+    companion object {
+        private const val REQUEST_PERMISSIONS_CODE = 100
+    }
 
     private val REQUIRED_PERMISSIONS = mutableListOf(
         Manifest.permission.CALL_PHONE,
@@ -43,6 +50,14 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
     private lateinit var tts: android.speech.tts.TextToSpeech
     private var batteryReceiver: com.abb.launcher.features.monitor.BatteryReceiver? = null
     private var isFlashlightOn = false
+
+    private val timeReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == Intent.ACTION_TIME_TICK) {
+                updateClock()
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -68,13 +83,90 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        registerReceiver(timeReceiver, android.content.IntentFilter(Intent.ACTION_TIME_TICK))
+        updateClock() // Update immediately on resume
+    }
+
+    override fun onPause() {
+        super.onPause()
+        try {
+            unregisterReceiver(timeReceiver)
+        } catch (e: IllegalArgumentException) {
+            // Ignore if not registered
+        }
+    }
+
     private fun checkPermissions() {
         val missingPermissions = REQUIRED_PERMISSIONS.filter {
             ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
         }
         
         if (missingPermissions.isNotEmpty()) {
-            ActivityCompat.requestPermissions(this, missingPermissions.toTypedArray(), 100)
+            showPermissionsExplanation(missingPermissions.toTypedArray())
+        }
+    }
+
+    private fun showPermissionsExplanation(permissions: Array<String>) {
+        // Mensagem simples e direta, em linguagem acessível
+        AlertDialog.Builder(this)
+            .setTitle("Permissões importantes")
+            .setMessage(
+                "Para funcionar bem para você, este launcher precisa de:\n\n" +
+                        "• Telefone e Contatos: para fazer ligações e mostrar seus contatos.\n" +
+                        "• SMS e Localização: para enviar avisos de SOS com sua localização.\n" +
+                        "• Notificações (opcional): para ler mensagens em voz alta.\n\n" +
+                        "Toque em \"Permitir\" na próxima tela. Você pode mudar isso depois em Ajustes > Apps."
+            )
+            .setPositiveButton("Entendi") { _, _ ->
+                ActivityCompat.requestPermissions(this, permissions, REQUEST_PERMISSIONS_CODE)
+            }
+            .setNegativeButton("Agora não", null)
+            .show()
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+
+        if (requestCode != REQUEST_PERMISSIONS_CODE) return
+
+        var deniedCritical = false
+
+        permissions.forEachIndexed { index, permission ->
+            val granted = grantResults.getOrNull(index) == PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                // Verifica se marcou "Não perguntar novamente"
+                val showRationale = ActivityCompat.shouldShowRequestPermissionRationale(this, permission)
+                if (!showRationale) {
+                    deniedCritical = true
+                }
+            }
+        }
+
+        if (deniedCritical) {
+            AlertDialog.Builder(this)
+                .setTitle("Permissões bloqueadas")
+                .setMessage(
+                    "Algumas permissões foram bloqueadas. Sem elas, recursos como ligações rápidas e SOS podem não funcionar.\n\n" +
+                            "Se quiser ativar depois, abra:\n" +
+                            "Ajustes do sistema > Apps > ABB Launcher > Permissões."
+                )
+                .setPositiveButton("Abrir ajustes") { _, _ ->
+                    val intent = Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        android.net.Uri.fromParts("package", packageName, null)
+                    )
+                    startActivity(intent)
+                }
+                .setNegativeButton("Fechar", null)
+                .show()
+        } else {
+            Toast.makeText(this, "Permissões configuradas com sucesso.", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -129,12 +221,6 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
 
     private fun setupClock() {
         updateClock()
-        clockText.postDelayed(object : Runnable {
-            override fun run() {
-                updateClock()
-                clockText.postDelayed(this, 1000)
-            }
-        }, 1000)
     }
 
     private fun updateClock() {
@@ -144,11 +230,15 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
         clockText.text = timeFormat.format(Date())
         dateText.text = dateFormat.format(Date()).uppercase()
         
-        val batteryIntent = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        val level = batteryIntent?.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1) ?: -1
-        val scale = batteryIntent?.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1) ?: -1
-        val batteryPct = if (level >= 0 && scale > 0) (level * 100 / scale) else 0
-        batteryText.text = "$batteryPct%"
+        try {
+            val batteryIntent = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            val level = batteryIntent?.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1) ?: -1
+            val scale = batteryIntent?.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1) ?: -1
+            val batteryPct = if (level >= 0 && scale > 0) (level * 100 / scale) else 0
+            batteryText.text = "$batteryPct%"
+        } catch (e: Exception) {
+            batteryText.text = "--%"
+        }
     }
 
     private fun setupDynamicGrid() {
@@ -164,7 +254,14 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
             val items = page?.items ?: emptyList()
 
             val rawSpan = config.gridLayout.columns
-            val spanCount = if (rawSpan > 0) rawSpan else 2
+
+            // Adapta a densidade da grade conforme perfil de visão
+            val isLowVision = config.userProfile.visionLevel.equals("low_vision", ignoreCase = true)
+            val spanCount = when {
+                isLowVision -> 2 // Menos colunas, itens maiores
+                rawSpan > 0 -> rawSpan
+                else -> 3
+            }
 
             val layoutManager = GridLayoutManager(this, spanCount)
             
@@ -176,8 +273,17 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
             }
 
             recyclerView.layoutManager = layoutManager
-            
-            adapter = DynamicGridAdapter(this, items) { item ->
+
+            // Ajusta padding vertical levemente para perfis com baixa visão
+            if (isLowVision) {
+                val padding = resources.getDimensionPixelSize(R.dimen.grid_padding_low_vision)
+                recyclerView.setPadding(padding, padding, padding, padding)
+            }
+
+            val fontScale = config.visualSettings.fontScale
+            val highContrast = config.visualSettings.highContrastColors
+
+            adapter = DynamicGridAdapter(this, items, fontScale, highContrast) { item ->
                 handleItemClick(item)
             }
             recyclerView.adapter = adapter
@@ -187,8 +293,10 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
     }
 
     private fun handleItemClick(item: GridItem) {
-        // Feedback de Voz
-        tts.speak(item.label, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, null)
+        // Feedback de Voz (evita crash se TTS não estiver pronto)
+        if (::tts.isInitialized) {
+            tts.speak(item.label, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, null)
+        }
         
         // Pequeno delay para permitir ouvir o inicio? 
         // Vamos lançar direto por enquanto para não travar UI.

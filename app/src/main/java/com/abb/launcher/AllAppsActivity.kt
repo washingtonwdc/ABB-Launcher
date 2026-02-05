@@ -13,6 +13,7 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
+import com.abb.launcher.utils.ConfigLoader
 import androidx.appcompat.app.AppCompatActivity
 import androidx.cardview.widget.CardView
 import androidx.core.content.ContextCompat
@@ -34,9 +35,12 @@ class AllAppsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_all_apps)
 
-        initViews()
+        val config = ConfigLoader.loadConfig(this)
+        val fontScale = config?.visualSettings?.fontScale ?: 1.0f
+
+        initViews(fontScale)
         loadApps()
-        setupSearch()
+        setupSearch(fontScale)
     }
 
     override fun onDestroy() {
@@ -44,7 +48,7 @@ class AllAppsActivity : AppCompatActivity() {
         scope.cancel()
     }
 
-    private fun initViews() {
+    private fun initViews(fontScale: Float) {
         recyclerView = findViewById(R.id.recyclerView)
         searchBox = findViewById(R.id.searchBox)
         
@@ -81,6 +85,10 @@ class AllAppsActivity : AppCompatActivity() {
         } catch (e: Exception) {}
 
         recyclerView.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
+
+        // Ajusta tamanho da fonte da barra de busca
+        val safeScale = fontScale.coerceIn(1.0f, 1.6f)
+        searchBox.textSize = 24f * safeScale
     }
 
     private fun loadApps() {
@@ -122,23 +130,23 @@ class AllAppsActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupSearch() {
+    private fun setupSearch(fontScale: Float) {
         searchBox.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
-                filterApps(s.toString())
+                filterApps(s.toString(), fontScale)
             }
         })
     }
 
-    private fun filterApps(query: String) {
+    private fun filterApps(query: String, fontScale: Float) {
         val filtered = if (query.isEmpty()) {
             allApps
         } else {
             allApps.filter { it.name.lowercase().contains(query.lowercase()) }
         }
-        adapter.updateList(filtered)
+        adapter.updateList(filtered, fontScale)
     }
 
     private fun launchApp(packageName: String) {
@@ -158,21 +166,33 @@ class AllAppsActivity : AppCompatActivity() {
         val icon: android.graphics.drawable.Drawable
     )
 
+    companion object {
+        private val COLOR_ORANGE = android.graphics.Color.parseColor("#F97316")
+        private val COLOR_SLATE = android.graphics.Color.parseColor("#475569")
+        private val COLOR_RED = android.graphics.Color.parseColor("#F87171")
+        private val COLOR_PURPLE = android.graphics.Color.parseColor("#A855F7")
+        private val COLOR_BLUE = android.graphics.Color.parseColor("#3B82F6")
+        private val COLOR_ROSE = android.graphics.Color.parseColor("#F43F5E")
+        private val COLOR_INDIGO = android.graphics.Color.parseColor("#6366F1")
+        private val COLOR_EMERALD = android.graphics.Color.parseColor("#10B981")
+        private val COLOR_YELLOW = android.graphics.Color.parseColor("#EAB308")
+
+        private val COLORS_LIST = intArrayOf(
+            COLOR_ORANGE, COLOR_SLATE, COLOR_RED, COLOR_PURPLE, 
+            COLOR_BLUE, COLOR_ROSE, COLOR_INDIGO, COLOR_EMERALD, COLOR_YELLOW
+        )
+    }
+
     private fun getAppColor(name: String): Int {
         return when {
-            name.contains("Relógio", true) || name.contains("Clock", true) -> android.graphics.Color.parseColor("#F97316") // Orange
-            name.contains("Config", true) || name.contains("Setting", true) -> android.graphics.Color.parseColor("#475569") // Slate 600
-            name.contains("Calen", true) -> android.graphics.Color.parseColor("#F87171") // Red 400
-            name.contains("Galeria", true) || name.contains("Gallery", true) || name.contains("Photos", true) -> android.graphics.Color.parseColor("#A855F7") // Purple 500
-            name.contains("Contato", true) || name.contains("Contact", true) -> android.graphics.Color.parseColor("#3B82F6") // Blue 500
-            name.contains("Câmera", true) || name.contains("Camera", true) -> android.graphics.Color.parseColor("#F43F5E") // Rose 500
-            name.contains("Mensagem", true) || name.contains("Message", true) || name.contains("SMS", true) -> android.graphics.Color.parseColor("#6366F1") // Indigo 500
-            else -> {
-                val colors = listOf(
-                    "#F97316", "#475569", "#F87171", "#A855F7", "#3B82F6", "#F43F5E", "#6366F1", "#10B981", "#EAB308"
-                )
-                android.graphics.Color.parseColor(colors[Math.abs(name.hashCode()) % colors.size])
-            }
+            name.contains("Relógio", true) || name.contains("Clock", true) -> COLOR_ORANGE
+            name.contains("Config", true) || name.contains("Setting", true) -> COLOR_SLATE
+            name.contains("Calen", true) -> COLOR_RED
+            name.contains("Galeria", true) || name.contains("Gallery", true) || name.contains("Photos", true) -> COLOR_PURPLE
+            name.contains("Contato", true) || name.contains("Contact", true) -> COLOR_BLUE
+            name.contains("Câmera", true) || name.contains("Camera", true) -> COLOR_ROSE
+            name.contains("Mensagem", true) || name.contains("Message", true) || name.contains("SMS", true) -> COLOR_INDIGO
+            else -> COLORS_LIST[Math.abs(name.hashCode()) % COLORS_LIST.size]
         }
     }
 
@@ -201,13 +221,24 @@ class AllAppsActivity : AppCompatActivity() {
             val app = getItem(position)
             holder.icon.setImageDrawable(app.icon)
             holder.name.text = app.name
+            // Ajuste de fonte por acessibilidade
+            val safeScale = 1.0f // fallback; escala real aplicada em updateList
+            holder.name.textSize = 28f * safeScale
             holder.iconContainer.setCardBackgroundColor(getAppColor(app.name))
             
             holder.itemView.setOnClickListener { onClick(app) }
         }
 
-        fun updateList(newApps: List<AppInfo>) {
+        fun updateList(newApps: List<AppInfo>, fontScale: Float) {
+            val safeScale = fontScale.coerceIn(1.0f, 1.6f)
             submitList(newApps)
+            // Atualiza tamanho da fonte de todos os itens visíveis
+            recyclerView.post {
+                for (i in 0 until recyclerView.childCount) {
+                    val holder = recyclerView.findViewHolderForAdapterPosition(i) as? ViewHolder
+                    holder?.name?.textSize = 28f * safeScale
+                }
+            }
         }
     }
 

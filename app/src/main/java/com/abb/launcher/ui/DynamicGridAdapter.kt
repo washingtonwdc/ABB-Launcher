@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import android.util.TypedValue
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.abb.launcher.R
@@ -21,6 +22,8 @@ import kotlinx.coroutines.*
 class DynamicGridAdapter(
     private val context: Context,
     private var items: List<GridItem>,
+    private val fontScale: Float = 1.0f,
+    private val highContrast: Boolean = true,
     private val onItemClick: (GridItem) -> Unit
 ) : RecyclerView.Adapter<DynamicGridAdapter.ViewHolder>() {
 
@@ -49,6 +52,10 @@ class DynamicGridAdapter(
         val item = items[position]
 
         holder.label.text = item.label
+        // Ajuste dinâmico de tamanho de fonte baseado no perfil
+        val baseSizeSp = 22f
+        val safeScale = fontScale.coerceIn(1.0f, 1.6f)
+        holder.label.setTextSize(TypedValue.COMPLEX_UNIT_SP, baseSizeSp * safeScale)
         
         // Cores e Estilo "Modern Senior"
         val colorHex = item.backgroundColor ?: "#000000"
@@ -72,7 +79,12 @@ class DynamicGridAdapter(
             holder.card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.white))
             holder.card.strokeWidth = 0
             
-            holder.label.setTextColor(ContextCompat.getColor(context, R.color.slate_900))
+            val textColor = if (highContrast) {
+                ContextCompat.getColor(context, R.color.slate_900)
+            } else {
+                ContextCompat.getColor(context, R.color.text_primary)
+            }
+            holder.label.setTextColor(textColor)
             holder.icon.imageTintList = null // Mantém cores originais do ícone
         }
 

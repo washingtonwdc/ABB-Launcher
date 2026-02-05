@@ -46,6 +46,8 @@
     
     <!-- Acessibilidade -->
     <string name="app_icon_desc">Ícone do aplicativo</string>
+    <string name="accessibility_battery_status">Nível de bateria do telefone</string>
+    <string name="accessibility_app_icon">Ícone do atalho ou aplicativo</string>
     <string name="back_button">Voltar</string>
     
     <!-- Permissões -->

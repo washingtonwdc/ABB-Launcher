@@ -13,7 +13,8 @@
         android:id="@+id/iconContainer"
         android:layout_width="80dp"
         android:layout_height="80dp"
-        android:background="@drawable/bg_icon_container_slate">
+        android:background="@drawable/bg_icon_container_slate"
+        android:contentDescription="@null">
         
         <ImageView
             android:id="@+id/appIcon"
@@ -31,7 +32,7 @@
         android:text="App Name"
         android:textSize="28sp"
         android:textStyle="bold"
-        android:textColor="@color/text_primary"
+        android:textColor="@color/slate_900"
         android:gravity="center_vertical|start"
         android:maxLines="1"
         android:ellipsize="end"

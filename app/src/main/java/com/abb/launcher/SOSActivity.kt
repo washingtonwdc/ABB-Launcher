@@ -47,6 +47,11 @@ class SOSActivity : AppCompatActivity() {
     private lateinit var countdownText: TextView
     private lateinit var cancelButton: AppCompatButton
     private lateinit var locationStatus: TextView
+    private lateinit var titleEmergency: TextView
+    private lateinit var subtitleEmergency: TextView
+    private lateinit var textSosMainLabel: TextView
+    private lateinit var textNotifyFamily: TextView
+    private lateinit var textShareLocation: TextView
     
     private lateinit var audioManager: AudioManager
     private var countDownTimer: CountDownTimer? = null
@@ -68,6 +73,7 @@ class SOSActivity : AppCompatActivity() {
         contacts = sosConfig?.contacts ?: emptyList()
 
         initViews()
+        applyAccessibilityScale(config)
         updateBatteryLevel()
 
         val isAutoSos = intent.getBooleanExtra("AUTO_SOS", false)
@@ -109,6 +115,11 @@ class SOSActivity : AppCompatActivity() {
         countdownText = findViewById(R.id.countdownText)
         cancelButton = findViewById(R.id.cancelButton)
         locationStatus = findViewById(R.id.locationStatus)
+        titleEmergency = findViewById(R.id.titleEmergency)
+        subtitleEmergency = findViewById(R.id.subtitleEmergency)
+        textSosMainLabel = findViewById(R.id.textSosMainLabel)
+        textNotifyFamily = findViewById(R.id.textNotifyFamily)
+        textShareLocation = findViewById(R.id.textShareLocation)
         
         // Listeners
         btnBack.setOnClickListener { finish() }
@@ -144,6 +155,29 @@ class SOSActivity : AppCompatActivity() {
         cancelButton.setOnClickListener {
             cancelEmergency()
         }
+    }
+
+    private fun applyAccessibilityScale(config: com.abb.launcher.model.LauncherConfig?) {
+        val fontScale = config?.visualSettings?.fontScale ?: 1.0f
+        val safeScale = fontScale.coerceIn(1.0f, 1.6f)
+
+        fun TextView.scaleFrom(baseSp: Float) {
+            this.textSize = baseSp * safeScale
+        }
+
+        // Menu principal
+        titleEmergency.scaleFrom(40f)
+        subtitleEmergency.scaleFrom(16f)
+        textSosMainLabel.scaleFrom(24f)
+        textNotifyFamily.scaleFrom(20f)
+        textShareLocation.scaleFrom(20f)
+        textBatteryLevel.scaleFrom(18f)
+
+        // Tela ativa de SOS
+        statusTitle.scaleFrom(32f)
+        countdownText.scaleFrom(72f) // reduz um pouco para evitar estouro em telas pequenas
+        cancelButton.textSize = 32f * safeScale
+        locationStatus.scaleFrom(18f)
     }
 
     private fun updateBatteryLevel() {

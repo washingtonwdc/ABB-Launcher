@@ -4,6 +4,8 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.database.Cursor
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.provider.ContactsContract
@@ -14,18 +16,19 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.cardview.widget.CardView
+import com.google.android.material.card.MaterialCardView
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.*
 
 class ContactsActivity : AppCompatActivity() {
 
     private lateinit var recyclerView: RecyclerView
-    private lateinit var backButton: CardView
+    private lateinit var backButton: ImageView
     private lateinit var emptyText: TextView
+    private lateinit var textBatteryLevel: TextView
     private val scope = CoroutineScope(Dispatchers.Main + Job())
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,8 +48,11 @@ class ContactsActivity : AppCompatActivity() {
         recyclerView = findViewById(R.id.contactsRecyclerView)
         backButton = findViewById(R.id.backButton)
         emptyText = findViewById(R.id.emptyText)
+        textBatteryLevel = findViewById(R.id.textBatteryLevel)
 
-        recyclerView.layoutManager = LinearLayoutManager(this)
+        recyclerView.layoutManager = GridLayoutManager(this, 2)
+        
+        updateBatteryLevel()
 
         backButton.setOnClickListener {
             finish()
@@ -60,6 +66,18 @@ class ContactsActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 Toast.makeText(this, getString(R.string.error_open_contacts), Toast.LENGTH_SHORT).show()
             }
+        }
+    }
+    
+    private fun updateBatteryLevel() {
+        try {
+            val batteryIntent = registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
+            val level = batteryIntent?.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1) ?: -1
+            val scale = batteryIntent?.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1) ?: -1
+            val batteryPct = if (level >= 0 && scale > 0) (level * 100 / scale) else 0
+            textBatteryLevel.text = "$batteryPct%"
+        } catch (e: Exception) {
+            textBatteryLevel.text = "--%"
         }
     }
 
@@ -161,10 +179,12 @@ class ContactsActivity : AppCompatActivity() {
     ) : RecyclerView.Adapter<ContactsAdapter.ViewHolder>() {
 
         inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-            val card: CardView = view.findViewById(R.id.contactCard)
+            val card: MaterialCardView = view.findViewById(R.id.contactCard)
             val nameText: TextView = view.findViewById(R.id.contactName)
-            val numberText: TextView = view.findViewById(R.id.contactNumber)
+            val photoImage: ImageView = view.findViewById(R.id.contactPhoto)
+            val photoPlaceholder: ImageView = view.findViewById(R.id.contactPhotoPlaceholder)
             val callIcon: ImageView = view.findViewById(R.id.callIcon)
+            val callButtonContainer: View = view.findViewById(R.id.callButtonContainer)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -175,10 +195,85 @@ class ContactsActivity : AppCompatActivity() {
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val contact = contacts[position]
-            holder.nameText.text = contact.name
-            holder.numberText.text = contact.number
+            holder.nameText.text = contact.name.uppercase()
+            
+            // Carregar foto do contato
+            loadContactPhoto(holder, contact.number)
+            
+            // Cores de borda baseadas no nome
+            val borderColors = listOf(
+                R.color.primary_blue, R.color.pink_600, R.color.success_green, R.color.orange_500
+            )
+            val colorIndex = Math.abs(contact.name.hashCode()) % borderColors.size
+            holder.card.strokeColor = ContextCompat.getColor(holder.itemView.context, borderColors[colorIndex])
+            
             holder.card.setOnClickListener { onClick(contact) }
-            holder.callIcon.setOnClickListener { onClick(contact) }
+            holder.callButtonContainer.setOnClickListener { onClick(contact) }
+        }
+        
+        private fun loadContactPhoto(holder: ViewHolder, phoneNumber: String) {
+            scope.launch(Dispatchers.IO) {
+                try {
+                    val uri = Uri.withAppendedPath(
+                        ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
+                        Uri.encode(phoneNumber)
+                    )
+                    val cursor = holder.itemView.context.contentResolver.query(
+                        uri,
+                        arrayOf(ContactsContract.PhoneLookup._ID),
+                        null,
+                        null,
+                        null
+                    )
+                    
+                    var contactId: Long? = null
+                    cursor?.use {
+                        if (it.moveToFirst()) {
+                            contactId = it.getLong(0)
+                        }
+                    }
+                    
+                    if (contactId != null) {
+                        val photoUri = Uri.withAppendedPath(
+                            ContactsContract.Contacts.CONTENT_URI,
+                            "$contactId"
+                        )
+                        val photoStream = ContactsContract.Contacts.openContactPhotoInputStream(
+                            holder.itemView.context.contentResolver,
+                            photoUri
+                        )
+                        
+                        photoStream?.use {
+                            val bitmap = BitmapFactory.decodeStream(it)
+                            withContext(Dispatchers.Main) {
+                                if (bitmap != null) {
+                                    holder.photoImage.setImageBitmap(bitmap)
+                                    holder.photoImage.visibility = View.VISIBLE
+                                    holder.photoPlaceholder.visibility = View.GONE
+                                } else {
+                                    holder.photoImage.visibility = View.GONE
+                                    holder.photoPlaceholder.visibility = View.VISIBLE
+                                }
+                            }
+                        } ?: run {
+                            withContext(Dispatchers.Main) {
+                                holder.photoImage.visibility = View.GONE
+                                holder.photoPlaceholder.visibility = View.VISIBLE
+                            }
+                        }
+                    } else {
+                        withContext(Dispatchers.Main) {
+                            holder.photoImage.visibility = View.GONE
+                            holder.photoPlaceholder.visibility = View.VISIBLE
+                        }
+                    }
+                } catch (e: Exception) {
+                    withContext(Dispatchers.Main) {
+                        holder.photoImage.visibility = View.GONE
+                        holder.photoPlaceholder.visibility = View.VISIBLE
+                    }
+                }
+            }
         }
 
         override fun getItemCount() = contacts.size
