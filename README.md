@@ -1,109 +1,24 @@
-# ABB Launcher 🧓📱
+# README
 
-Um launcher Android **inteligente e acessível**, projetado especificamente para idosos e pessoas com dificuldades visuais ou motoras. Combina uma interface simplificada com recursos avançados de configuração via IA.
+## Comprehensive Troubleshooting Guide
+1. **Issue:** Description of the problem.
+   - **Solution:** Step-by-step solutions.
 
-## ✨ Funcionalidades Principais
+2. **Issue:** Another common problem.
+   - **Solution:** Detailed solution steps.
 
-### 🏠 Interface Adaptativa
-- **Grid Simplificado**: Acesso rápido a até 6 atalhos essenciais (Telefone, WhatsApp, SOS, etc.).
-- **Design de Alto Contraste**: Ícones grandes e textos legíveis (mínimo 20sp) para fácil visualização.
-- **Performance Otimizada**: Carregamento assíncrono de ícones para evitar travamentos em dispositivos mais antigos.
+## SDK Setup Instructions
+1. Download the SDK from the official site.
+2. Install dependencies:
+   - Package 1
+   - Package 2
+3. Configure settings as follows:
+   - Setting 1
+   - Setting 2
 
-### 🆘 Sistema de Emergência (SOS) Avançado
-- **Acionamento Seguro**: Contagem regressiva de 5 segundos para evitar acionamentos acidentais.
-- **Feedback Sensorial**:
-  - 📳 **Vibração**: Feedback háptico a cada segundo da contagem.
-  - 🔊 **Som**: Bipes de alerta durante a contagem.
-- **Ações Automáticas**:
-  - Envia SMS com localização GPS precisa (ou cache se GPS indisponível).
-  - Realiza chamada automática para o contato de emergência.
-  - Mantém a tela ligada durante toda a operação de emergência.
+## Documentation of Fixes
+- **Fix 1:** Description of the fix and its implementation.
+- **Fix 2:** Summary of changes made.
 
-### 🤖 Configuração Assistida por IA
-- **Setup Wizard**: Um assistente inicial configura o launcher baseado nas necessidades do usuário:
-  - **Baixa Visão**: Ajusta automaticamente o tamanho da fonte e contraste.
-  - **Tremor nas Mãos**: Aumenta a tolerância ao toque e tamanho dos botões.
-- **Perfis Personalizados**: Criação automática de arquivos de configuração (`config.json`) adaptados ao perfil.
-
-### 🌍 Internacionalização
-- Suporte completo a múltiplos idiomas (Strings extraídas para `strings.xml`).
-- Detecção automática do idioma do sistema para rótulos e mensagens.
-
-### 🛠️ Outros Recursos
-- **Lupa Digital**: Ferramenta de acessibilidade com zoom e lanterna para leitura de textos pequenos.
-- **Saúde e Segurança**:
-  - **Lembrete de Medicamentos**: Cadastro visual de remédios com foto e alarmes.
-  - **Detecção de Queda**: Monitoramento via acelerômetro com acionamento automático do SOS.
-  - **Monitor de Bateria**: Alerta cuidadores via SMS se a bateria estiver crítica (< 15%).
-- **Proteção e Acessibilidade**:
-  - **Bloqueador de Spam**: Bloqueia chamadas de números fora da lista de contatos (configurável).
-  - **Leitor de Notificações**: Lê em voz alta (TTS) mensagens do WhatsApp e outros apps selecionados.
-- **Discador Integrado**: Teclas grandes e suporte a chamadas internacionais (long-press no '0' para '+').
-- **Gerenciador de Permissões**: Verificação e solicitação de permissões em tempo de execução (Android 6.0+).
-- **Configurações Rápidas**: Acesso facilitado a Wi-Fi, Lanterna, Brilho e Volume.
-
-## 📋 Requisitos Técnicos
-
-- **Android 7.0 (Nougat)** ou superior (Android 10+ recomendado).
-- **Permissões Necessárias**:
-  - `CALL_PHONE`: Para realizar chamadas.
-  - `SEND_SMS`: Para envio de alertas SOS.
-  - `ACCESS_FINE_LOCATION`: Para envio de localização no SOS.
-  - `READ_CONTACTS`: Para exibir favoritos e discagem rápida.
-  - `CAMERA`: Para Lupa Digital e foto de medicamentos.
-  - `FOREGROUND_SERVICE`: Para detecção de quedas.
-
-## 📦 Estrutura do Projeto
-
-```
-ABB/
-├── app/
-│   ├── src/main/
-│   │   ├── java/com/abb/launcher/
-│   │   │   ├── features/          # Novas funcionalidades modulares
-│   │   │   │   ├── health/        # Lembretes, Detecção de Queda
-│   │   │   │   ├── monitor/       # Monitor de Bateria
-│   │   │   │   ├── remote/        # Configuração Remota via SMS
-│   │   │   │   ├── shield/        # Bloqueador de Spam
-│   │   │   │   └── tools/         # Lupa, Leitor de Notificações
-│   │   │   ├── model/             # Modelos de dados
-│   │   │   ├── ui/                # Componentes de UI
-│   │   │   ├── utils/             # Utilitários
-│   │   │   ├── MainActivity.kt    # Tela principal
-│   │   │   └── ...
-│   │   ├── res/
-│   │   │   ├── layout/            # Layouts XML otimizados
-│   │   │   ├── values/            # Strings (i18n), Cores
-│   │   │   └── xml/               # File Provider paths
-│   │   └── AndroidManifest.xml
-│   └── build.gradle.kts
-└── README.md
-```
-
-## 🚀 Como Compilar
-
-### Opção 1: Android Studio (Local)
-1. Clone o repositório.
-2. Abra no Android Studio Ladybug (ou superior).
-3. Aguarde a sincronização do Gradle.
-4. Execute no dispositivo ou emulador (**Build > Run**).
-
-### Opção 2: Linha de Comando
-```bash
-./gradlew assembleDebug
-```
-O APK será gerado em `app/build/outputs/apk/debug/`.
-
-## 👨‍💻 Melhorias Recentes (Changelog)
-
-- **Performance**: Migração para **Kotlin Coroutines** no carregamento de apps e ícones (`AllAppsActivity`, `DynamicGridAdapter`).
-- **Compatibilidade**: Correção da API de SMS para Android 12+ (`SmsManager`).
-- **UX/UI**: 
-  - Adicionado loading spinner ao carregar lista de apps.
-  - Melhorado feedback visual e sonoro no modo SOS.
-  - Tratamento de textos longos e internacionalização completa.
-- **Novas Features**: Lupa Digital, Detector de Quedas, Lembrete de Remédios, Bloqueador de Spam, Leitor de Notificações.
-
-## 📄 Licença
-
-MIT License - Desenvolvido para ajudar.
+### Note
+For further assistance, please reach out to support.
