@@ -8,11 +8,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.hardware.Sensor
-import android.content.pm.ServiceInfo
 import android.hardware.SensorEvent
-import android.content.pm.ServiceInfo
 import android.hardware.SensorEventListener
-import android.content.pm.ServiceInfo
 import android.hardware.SensorManager
 import android.os.Build
 import android.os.IBinder
