@@ -55,6 +55,7 @@ class SOSActivity : AppCompatActivity() {
     
     private lateinit var audioManager: AudioManager
     private var countDownTimer: CountDownTimer? = null
+    private var toneGenerator: ToneGenerator? = null
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private var isEmergencyTriggered = false
     private var contacts: List<String> = emptyList()
@@ -93,6 +94,9 @@ class SOSActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        countDownTimer?.cancel()
+        toneGenerator?.release()
+        toneGenerator = null
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             audioManager.clearCommunicationDevice()
         }
@@ -217,9 +221,15 @@ class SOSActivity : AppCompatActivity() {
             getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
         }
         
-        val toneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 100)
+        toneGenerator?.release()
+        toneGenerator = try {
+            ToneGenerator(AudioManager.STREAM_ALARM, 100)
+        } catch (e: Exception) {
+            null
+        }
 
         // 5 segundos
+        countDownTimer?.cancel()
         countDownTimer = object : CountDownTimer(5000, 1000) {
             override fun onTick(millisUntilFinished: Long) {
                 countdownText.text = (millisUntilFinished / 1000 + 1).toString()
@@ -233,7 +243,7 @@ class SOSActivity : AppCompatActivity() {
                 }
 
                 // Feedback Sonoro (Beep)
-                toneGenerator.startTone(ToneGenerator.TONE_CDMA_PIP, 150)
+                toneGenerator?.startTone(ToneGenerator.TONE_CDMA_PIP, 150)
             }
 
             override fun onFinish() {
@@ -245,7 +255,7 @@ class SOSActivity : AppCompatActivity() {
                     @Suppress("DEPRECATION")
                     vibrator.vibrate(1000)
                 }
-                toneGenerator.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 500)
+                toneGenerator?.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 500)
                 
                 triggerEmergencyActions(contacts)
             }

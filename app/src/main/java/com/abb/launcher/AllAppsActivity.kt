@@ -26,7 +26,8 @@ class AllAppsActivity : AppCompatActivity() {
     private lateinit var searchBox: EditText
     // private lateinit var backButton: android.widget.Button // Removed
     private lateinit var loadingIndicator: ProgressBar
-    private lateinit var adapter: AppsAdapter
+    private var adapter: AppsAdapter? = null
+    private var currentFontScale: Float = 1.0f
     private var allApps: List<AppInfo> = emptyList()
     
     private val scope = CoroutineScope(Dispatchers.Main + Job())
@@ -37,6 +38,7 @@ class AllAppsActivity : AppCompatActivity() {
 
         val config = ConfigLoader.loadConfig(this)
         val fontScale = config?.visualSettings?.fontScale ?: 1.0f
+        currentFontScale = fontScale.coerceIn(1.0f, 1.6f)
 
         initViews(fontScale)
         loadApps()
@@ -146,7 +148,7 @@ class AllAppsActivity : AppCompatActivity() {
         } else {
             allApps.filter { it.name.lowercase().contains(query.lowercase()) }
         }
-        adapter.updateList(filtered, fontScale)
+        adapter?.updateList(filtered, fontScale)
     }
 
     private fun launchApp(packageName: String) {
@@ -192,7 +194,7 @@ class AllAppsActivity : AppCompatActivity() {
             name.contains("Contato", true) || name.contains("Contact", true) -> COLOR_BLUE
             name.contains("Câmera", true) || name.contains("Camera", true) -> COLOR_ROSE
             name.contains("Mensagem", true) || name.contains("Message", true) || name.contains("SMS", true) -> COLOR_INDIGO
-            else -> COLORS_LIST[Math.abs(name.hashCode()) % COLORS_LIST.size]
+            else -> COLORS_LIST[(name.hashCode() and 0x7fffffff) % COLORS_LIST.size]
         }
     }
 
@@ -222,8 +224,7 @@ class AllAppsActivity : AppCompatActivity() {
             holder.icon.setImageDrawable(app.icon)
             holder.name.text = app.name
             // Ajuste de fonte por acessibilidade
-            val safeScale = 1.0f // fallback; escala real aplicada em updateList
-            holder.name.textSize = 28f * safeScale
+            holder.name.textSize = 28f * currentFontScale
             holder.iconContainer.setCardBackgroundColor(getAppColor(app.name))
             
             holder.itemView.setOnClickListener { onClick(app) }

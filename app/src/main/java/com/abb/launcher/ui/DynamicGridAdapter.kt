@@ -88,13 +88,13 @@ class DynamicGridAdapter(
             holder.icon.imageTintList = null // Mantém cores originais do ícone
         }
 
-        loadIcon(holder, item)
+        loadIcon(holder, item, color)
 
         holder.itemView.setOnClickListener { onItemClick(item) }
     }
 
     @android.annotation.SuppressLint("DiscouragedApi")
-    private fun loadIcon(holder: ViewHolder, item: GridItem) {
+    private fun loadIcon(holder: ViewHolder, item: GridItem, color: Int) {
         // Reset tag to avoid wrong icon
         holder.icon.tag = null
 
@@ -131,7 +131,18 @@ class DynamicGridAdapter(
                             }
                         }
                     } catch (e: Exception) {
-                        // Ignora erro de pacote não encontrado
+                        // Fallback icon quando o app (ex.: WhatsApp) não está instalado no aparelho/emulador
+                        withContext(Dispatchers.Main) {
+                            if (holder.icon.tag == pkg) {
+                                val fallbackRes = if (pkg.contains("whatsapp", ignoreCase = true)) {
+                                    R.drawable.ic_chat
+                                } else {
+                                    R.drawable.ic_apps
+                                }
+                                holder.icon.setImageResource(fallbackRes)
+                                holder.icon.imageTintList = ColorStateList.valueOf(color)
+                            }
+                        }
                     }
                 }
             }

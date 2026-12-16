@@ -94,9 +94,13 @@ class DialerActivity : AppCompatActivity() {
         val number = digitsDisplay.text.toString()
         if (number.isNotEmpty()) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
-                val intent = Intent(Intent.ACTION_CALL)
-                intent.data = Uri.parse("tel:$number")
-                startActivity(intent)
+                try {
+                    val intent = Intent(Intent.ACTION_CALL)
+                    intent.data = Uri.parse("tel:$number")
+                    startActivity(intent)
+                } catch (e: Exception) {
+                    Toast.makeText(this, "Não foi possível realizar a chamada", Toast.LENGTH_SHORT).show()
+                }
             } else {
                 ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.CALL_PHONE), 1)
             }

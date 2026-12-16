@@ -143,14 +143,18 @@ class ContactsActivity : AppCompatActivity() {
     }
 
     private fun makeCall(number: String) {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) 
-            == PackageManager.PERMISSION_GRANTED) {
-            val intent = Intent(Intent.ACTION_CALL, Uri.parse("tel:$number"))
-            startActivity(intent)
-        } else {
-            // Abre o discador se não tem permissão
-            val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number"))
-            startActivity(intent)
+        try {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) 
+                == PackageManager.PERMISSION_GRANTED) {
+                val intent = Intent(Intent.ACTION_CALL, Uri.parse("tel:$number"))
+                startActivity(intent)
+            } else {
+                // Abre o discador se não tem permissão
+                val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number"))
+                startActivity(intent)
+            }
+        } catch (e: Exception) {
+            Toast.makeText(this, "Não foi possível iniciar a ligação", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -204,7 +208,7 @@ class ContactsActivity : AppCompatActivity() {
             val borderColors = listOf(
                 R.color.primary_blue, R.color.pink_600, R.color.success_green, R.color.orange_500
             )
-            val colorIndex = Math.abs(contact.name.hashCode()) % borderColors.size
+            val colorIndex = (contact.name.hashCode() and 0x7fffffff) % borderColors.size
             holder.card.strokeColor = ContextCompat.getColor(holder.itemView.context, borderColors[colorIndex])
             
             holder.card.setOnClickListener { onClick(contact) }

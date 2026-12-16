@@ -69,7 +69,7 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
             // Register Battery Receiver dynamically
             batteryReceiver = com.abb.launcher.features.monitor.BatteryReceiver()
             val filter = android.content.IntentFilter(Intent.ACTION_BATTERY_LOW)
-            registerReceiver(batteryReceiver, filter)
+            ContextCompat.registerReceiver(this, batteryReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
 
             initViews()
             setupClock()
@@ -85,7 +85,12 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
 
     override fun onResume() {
         super.onResume()
-        registerReceiver(timeReceiver, android.content.IntentFilter(Intent.ACTION_TIME_TICK))
+        ContextCompat.registerReceiver(
+            this,
+            timeReceiver,
+            android.content.IntentFilter(Intent.ACTION_TIME_TICK),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
         updateClock() // Update immediately on resume
     }
 
@@ -171,11 +176,15 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
     }
 
     private fun startFallDetection() {
-        val serviceIntent = Intent(this, com.abb.launcher.features.health.FallDetectionService::class.java)
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-            startForegroundService(serviceIntent)
-        } else {
-            startService(serviceIntent)
+        try {
+            val serviceIntent = Intent(this, com.abb.launcher.features.health.FallDetectionService::class.java)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                startForegroundService(serviceIntent)
+            } else {
+                startService(serviceIntent)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 
@@ -371,7 +380,11 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
     private fun toggleFlashlight() {
         try {
             val cameraManager = getSystemService(android.content.Context.CAMERA_SERVICE) as android.hardware.camera2.CameraManager
-            val cameraId = cameraManager.cameraIdList[0]
+            val cameraId = cameraManager.cameraIdList.firstOrNull()
+            if (cameraId == null) {
+                Toast.makeText(this, "Lanterna indisponível neste aparelho", Toast.LENGTH_SHORT).show()
+                return
+            }
             isFlashlightOn = !isFlashlightOn
             cameraManager.setTorchMode(cameraId, isFlashlightOn)
             

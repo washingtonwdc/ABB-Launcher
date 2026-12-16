@@ -6,9 +6,13 @@ import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.hardware.Sensor
+import android.content.pm.ServiceInfo
 import android.hardware.SensorEvent
+import android.content.pm.ServiceInfo
 import android.hardware.SensorEventListener
+import android.content.pm.ServiceInfo
 import android.hardware.SensorManager
 import android.os.Build
 import android.os.IBinder
@@ -50,8 +54,16 @@ class FallDetectionService : Service(), SensorEventListener {
             .setSmallIcon(R.drawable.ic_sos)
             .build()
 
-        // Para Android 14+, precisaria especificar foregroundServiceType="health" no manifesto
-        startForeground(1, notification)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                startForeground(1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            } else {
+                startForeground(1, notification)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            stopSelf()
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

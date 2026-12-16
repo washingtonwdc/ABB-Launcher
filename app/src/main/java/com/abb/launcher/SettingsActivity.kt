@@ -105,9 +105,16 @@ class SettingsActivity : AppCompatActivity() {
             if (!Settings.System.canWrite(this)) {
                 brightnessSeekBar.isEnabled = false
                 brightnessValue.text = getString(R.string.tap_to_allow)
-                brightnessSeekBar.setOnClickListener {
-                    val intent = Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS)
-                    startActivity(intent)
+                brightnessValue.setOnClickListener {
+                    try {
+                        val intent = Intent(
+                            Settings.ACTION_MANAGE_WRITE_SETTINGS,
+                            android.net.Uri.parse("package:$packageName")
+                        )
+                        startActivity(intent)
+                    } catch (e: Exception) {
+                        Toast.makeText(this, "Não foi possível abrir permissões", Toast.LENGTH_SHORT).show()
+                    }
                 }
                 return
             }
@@ -147,6 +154,11 @@ class SettingsActivity : AppCompatActivity() {
             val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
             val maxVolume = audioManager.getStreamMaxVolume(AudioManager.STREAM_RING)
             val currentVolume = audioManager.getStreamVolume(AudioManager.STREAM_RING)
+            if (maxVolume <= 0) {
+                volumeSeekBar.isEnabled = false
+                volumeValue.text = getString(R.string.unavailable)
+                return
+            }
 
             volumeSeekBar.max = maxVolume
             volumeSeekBar.progress = currentVolume
@@ -190,7 +202,12 @@ class SettingsActivity : AppCompatActivity() {
     private fun toggleFlashlight(turnOn: Boolean) {
         try {
             val cameraManager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
-            val cameraId = cameraManager.cameraIdList[0]
+            val cameraId = cameraManager.cameraIdList.firstOrNull()
+            if (cameraId == null) {
+                Toast.makeText(this, getString(R.string.error_flashlight), Toast.LENGTH_SHORT).show()
+                flashlightSwitch.isChecked = false
+                return
+            }
             cameraManager.setTorchMode(cameraId, turnOn)
             isFlashlightOn = turnOn
         } catch (e: Exception) {

@@ -317,7 +317,7 @@ class SmsActivity : AppCompatActivity() {
             val colors = listOf(
                 R.color.blue_100, R.color.pink_100, R.color.green_100, R.color.orange_100
             )
-            val colorIndex = Math.abs(conversation.contactName.hashCode()) % colors.size
+            val colorIndex = (conversation.contactName.hashCode() and 0x7fffffff) % colors.size
             holder.avatarContainer.setBackgroundColor(
                 ContextCompat.getColor(holder.itemView.context, colors[colorIndex])
             )
