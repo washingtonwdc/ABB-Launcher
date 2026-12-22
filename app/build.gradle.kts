@@ -3,6 +3,11 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
+}
+
 android {
     namespace = "com.abb.launcher"
     compileSdk = 34
@@ -112,4 +117,9 @@ dependencies {
 
     // WorkManager (Health/Reminder)
     implementation("androidx.work:work-runtime-ktx:2.9.0")
+
+    // Firebase (Crashlytics & Analytics)
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-crashlytics")
+    implementation("com.google.firebase:firebase-analytics")
 }

@@ -485,6 +485,7 @@ class SOSActivity : AppCompatActivity() {
         val callRunnable = Runnable {
             if (isFinishing || isDestroyed) return@Runnable
             try {
+                com.abb.launcher.utils.CrashReporter.log("SOS emergency call triggered")
                 audioManager.mode = AudioManager.MODE_IN_CALL
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     val speakerDevice = audioManager.availableCommunicationDevices
@@ -500,6 +501,7 @@ class SOSActivity : AppCompatActivity() {
                 val intent = Intent(Intent.ACTION_CALL, PhoneUtils.buildTelUri(number))
                 startActivity(intent)
             } catch (e: Exception) {
+                com.abb.launcher.utils.CrashReporter.recordException("SOSActivity.makeEmergencyCall", e)
                 Toast.makeText(this, getString(R.string.error_call_failed), Toast.LENGTH_SHORT).show()
             }
         }

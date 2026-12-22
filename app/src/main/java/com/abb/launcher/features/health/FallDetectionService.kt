@@ -90,6 +90,7 @@ class FallDetectionService : Service(), SensorEventListener {
             }
         } catch (e: Exception) {
             Log.e(TAG, "Falha ao iniciar foreground service: ${e.message}")
+            com.abb.launcher.utils.CrashReporter.recordException("FallDetectionService.startAsForeground", e)
             stopSelf()
         }
     }

@@ -95,6 +95,7 @@ object ConfigLoader {
             }
         } catch (e: Exception) {
             Log.e(TAG, "Erro ao salvar configuração: ${e.message}")
+            CrashReporter.recordException("ConfigLoader.saveToFile", e)
             tempFile.delete()
             false
         }

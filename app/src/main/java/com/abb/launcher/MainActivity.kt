@@ -30,7 +30,9 @@ import com.abb.launcher.model.GridItem
 import com.abb.launcher.model.ItemType
 import com.abb.launcher.ui.DynamicGridAdapter
 import com.abb.launcher.utils.ConfigLoader
+import com.abb.launcher.utils.CrashReporter
 import com.abb.launcher.utils.HardwareUtils
+import com.abb.launcher.utils.PhoneUtils
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -76,6 +78,15 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         try {
+            val initialConfig = ConfigLoader.loadConfig(this)
+            CrashReporter.init(
+                context = applicationContext,
+                visionLevel = initialConfig?.userProfile?.visionLevel,
+                dexterity = initialConfig?.userProfile?.dexterity,
+                hasSosContact = initialConfig?.sosConfiguration?.contacts
+                    ?.any { PhoneUtils.isValidPhoneNumber(it) } == true
+            )
+
             setContentView(R.layout.activity_main)
 
             tts = TextToSpeech(this, this)
@@ -91,7 +102,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             checkPermissions()
             startFallDetectionIfEnabled()
         } catch (e: Exception) {
-            e.printStackTrace()
+            CrashReporter.recordException("MainActivity.onCreate", e)
             Toast.makeText(this, "Erro fatal: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }

@@ -1,8 +1,10 @@
-# Gson annotations and generic signatures
+# Gson annotations, generic signatures, and Crashlytics line numbers
 -keepattributes Signature
 -keepattributes *Annotation*
 -keepattributes EnclosingMethod
 -keepattributes InnerClasses
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
 # Keep serialized data models for Gson
 -keep class com.abb.launcher.model.** { *; }
