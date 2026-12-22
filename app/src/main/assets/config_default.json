@@ -113,9 +113,7 @@
   "sos_configuration": {
     "active": true,
     "trigger_delay_seconds": 5,
-    "contacts": [
-      "123456"
-    ],
-    "message_template": "Preciso de Ajuda!"
+    "contacts": [],
+    "message_template": "SOS! Preciso de ajuda!"
   }
 }

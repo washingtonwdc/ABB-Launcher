@@ -1,77 +1,105 @@
 package com.abb.launcher.features.shield
 
+import android.Manifest
 import android.content.Context
-import android.database.Cursor
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.provider.ContactsContract
 import android.telecom.Call
 import android.telecom.CallScreeningService
 import android.util.Log
-import android.widget.Toast
+import androidx.core.content.ContextCompat
 import com.abb.launcher.utils.ConfigLoader
+import com.abb.launcher.utils.PhoneUtils
 
 class CallShieldService : CallScreeningService() {
 
+    companion object {
+        private const val TAG = "CallShieldService"
+    }
+
     override fun onScreenCall(callDetails: Call.Details) {
-        val phoneNumber = callDetails.handle?.schemeSpecificPart ?: return
-        var responseBuilder = CallResponse.Builder()
+        val allowResponse = CallResponse.Builder()
+            .setDisallowCall(false)
+            .setRejectCall(false)
+            .setSkipCallLog(false)
+            .setSkipNotification(false)
+            .build()
 
-        // Verifica se o recurso está ativado (default: false para evitar sustos)
-        // Idealmente viria de ConfigLoader ou SharedPreferences
-        val isShieldEnabled = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-            .getBoolean("shield_enabled", false)
-
-        if (!isShieldEnabled) {
-            respondToCall(callDetails, responseBuilder.build())
+        // Never block outgoing calls on Android 10+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            callDetails.callDirection != Call.Details.DIRECTION_INCOMING
+        ) {
+            respondToCall(callDetails, allowResponse)
             return
         }
 
-        if (isContact(phoneNumber)) {
-            // É contato salvo -> Permitir
-            responseBuilder = responseBuilder
-                .setDisallowCall(false)
-                .setRejectCall(false)
-                .setSkipCallLog(false)
-                .setSkipNotification(false)
-        } else {
-            // Não é contato -> Bloquear (Spam/Desconhecido)
-            Log.d("CallShield", "Bloqueando chamada de: $phoneNumber")
-            
-            responseBuilder = responseBuilder
-                .setDisallowCall(true)
-                .setRejectCall(true)
-                .setSkipCallLog(false) // Manter no histórico para saber que ligou
-                .setSkipNotification(true) // Não tocar/vibrar
-            
-            // Opcional: Mostrar Toast (pode não aparecer em background no Android 10+)
-            // Handler(Looper.getMainLooper()).post { 
-            //    Toast.makeText(applicationContext, "Chamada Bloqueada: $phoneNumber", Toast.LENGTH_LONG).show() 
-            // }
+        val isShieldEnabled = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+            .getBoolean("shield_enabled", false)
+        if (!isShieldEnabled) {
+            respondToCall(callDetails, allowResponse)
+            return
         }
 
-        respondToCall(callDetails, responseBuilder.build())
+        val phoneNumber = callDetails.handle?.schemeSpecificPart
+        if (phoneNumber.isNullOrBlank()) {
+            respondToCall(callDetails, allowResponse)
+            return
+        }
+
+        // Always allow emergency numbers and configured SOS contacts
+        if (PhoneUtils.isEmergencyNumber(phoneNumber) || isSosContact(phoneNumber)) {
+            respondToCall(callDetails, allowResponse)
+            return
+        }
+
+        // Fail-open if READ_CONTACTS permission is missing so family calls are never blocked
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            Log.w(TAG, "READ_CONTACTS não concedida; permitindo chamada (fail-open).")
+            respondToCall(callDetails, allowResponse)
+            return
+        }
+
+        val contactCheck = isSavedContact(phoneNumber)
+        if (contactCheck == null || contactCheck) {
+            respondToCall(callDetails, allowResponse)
+            return
+        }
+
+        Log.d(TAG, "Bloqueando chamada de número desconhecido.")
+        val blockResponse = CallResponse.Builder()
+            .setDisallowCall(true)
+            .setRejectCall(true)
+            .setSkipCallLog(false)
+            .setSkipNotification(true)
+            .build()
+        respondToCall(callDetails, blockResponse)
     }
 
-    private fun isContact(number: String): Boolean {
-        if (number.isEmpty()) return false
-        
-        // Normalização simples para comparação
-        val cleanNumber = Uri.encode(number)
-        
-        val uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, cleanNumber)
-        val projection = arrayOf(ContactsContract.PhoneLookup.DISPLAY_NAME)
-        
-        var cursor: Cursor? = null
-        try {
-            cursor = contentResolver.query(uri, projection, null, null, null)
-            if (cursor != null && cursor.moveToFirst()) {
-                return true // Encontrou contato
-            }
+    private fun isSosContact(number: String): Boolean {
+        val sosContacts = ConfigLoader.loadConfig(this)?.sosConfiguration?.contacts ?: emptyList()
+        return sosContacts.any { PhoneUtils.isValidPhoneNumber(it) && PhoneUtils.numbersMatch(it, number) }
+    }
+
+    /**
+     * Returns true if found in contacts, false if definitely not found, or null on query error (fail-open).
+     */
+    private fun isSavedContact(number: String): Boolean? {
+        return try {
+            val uri = Uri.withAppendedPath(
+                ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
+                Uri.encode(number)
+            )
+            val projection = arrayOf(ContactsContract.PhoneLookup.DISPLAY_NAME)
+            contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
+                cursor.moveToFirst()
+            } ?: false
         } catch (e: Exception) {
-            e.printStackTrace()
-        } finally {
-            cursor?.close()
+            Log.e(TAG, "Erro ao consultar contatos (fail-open): ${e.message}")
+            null
         }
-        return false
     }
 }

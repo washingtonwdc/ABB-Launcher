@@ -1,11 +1,14 @@
 package com.abb.launcher.features.health
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -13,105 +16,175 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
 import android.os.IBinder
-import android.widget.Toast
+import android.os.SystemClock
+import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.abb.launcher.R
 import com.abb.launcher.SOSActivity
-import kotlin.math.sqrt
 
 class FallDetectionService : Service(), SensorEventListener {
 
+    companion object {
+        private const val TAG = "FallDetectionService"
+        private const val MONITOR_CHANNEL_ID = "fall_detection_channel"
+        private const val ALERT_CHANNEL_ID = "fall_alert_channel"
+        private const val FOREGROUND_NOTIFICATION_ID = 1
+        private const val ALERT_NOTIFICATION_ID = 2
+        const val PREF_FALL_DETECTION_ENABLED = "fall_detection_enabled"
+    }
+
     private lateinit var sensorManager: SensorManager
     private var accelerometer: Sensor? = null
-    private val FALL_THRESHOLD = 25.0f // m/s^2 (aprox 2.5g)
-    private val CHANNEL_ID = "fall_detection_channel"
+    private val fallDetector = FallDetector()
+    private var isListenerRegistered = false
 
     override fun onCreate() {
         super.onCreate()
         sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
         accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
-        
-        startForegroundService()
+        createNotificationChannels()
+        startAsForeground()
     }
 
-    private fun startForegroundService() {
+    private fun createNotificationChannels() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                "Detecção de Queda",
+            val manager = getSystemService(NotificationManager::class.java)
+
+            val monitorChannel = NotificationChannel(
+                MONITOR_CHANNEL_ID,
+                getString(R.string.fall_channel_monitor_name),
                 NotificationManager.IMPORTANCE_LOW
             )
-            val manager = getSystemService(NotificationManager::class.java)
-            manager.createNotificationChannel(channel)
-        }
+            manager.createNotificationChannel(monitorChannel)
 
-        val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Monitoramento de Queda Ativo")
-            .setContentText("O ABB Launcher está protegendo você.")
+            val alertChannel = NotificationChannel(
+                ALERT_CHANNEL_ID,
+                getString(R.string.fall_channel_alert_name),
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                enableVibration(true)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            }
+            manager.createNotificationChannel(alertChannel)
+        }
+    }
+
+    private fun startAsForeground() {
+        val notification: Notification = NotificationCompat.Builder(this, MONITOR_CHANNEL_ID)
+            .setContentTitle(getString(R.string.fall_monitoring_title))
+            .setContentText(getString(R.string.fall_monitoring_text))
             .setSmallIcon(R.drawable.ic_sos)
+            .setOngoing(true)
             .build()
 
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                startForeground(1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+                startForeground(
+                    FOREGROUND_NOTIFICATION_ID,
+                    notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+                )
             } else {
-                startForeground(1, notification)
+                startForeground(FOREGROUND_NOTIFICATION_ID, notification)
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.e(TAG, "Falha ao iniciar foreground service: ${e.message}")
             stopSelf()
         }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        accelerometer?.also {
-            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
+        val prefs = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+        if (!prefs.getBoolean(PREF_FALL_DETECTION_ENABLED, true)) {
+            stopSelf()
+            return START_NOT_STICKY
         }
+
+        registerAccelerometer()
         return START_STICKY
+    }
+
+    private fun registerAccelerometer() {
+        if (isListenerRegistered) return
+        accelerometer?.let { sensor ->
+            isListenerRegistered = sensorManager.registerListener(
+                this,
+                sensor,
+                SensorManager.SENSOR_DELAY_GAME
+            )
+        }
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        sensorManager.unregisterListener(this)
+        if (isListenerRegistered) {
+            sensorManager.unregisterListener(this)
+            isListenerRegistered = false
+        }
     }
 
-    override fun onBind(intent: Intent?): IBinder? {
-        return null
-    }
+    override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onSensorChanged(event: SensorEvent?) {
-        event?.let {
-            if (it.sensor.type == Sensor.TYPE_ACCELEROMETER) {
-                val x = it.values[0]
-                val y = it.values[1]
-                val z = it.values[2]
+        val sensorEvent = event ?: return
+        if (sensorEvent.sensor.type != Sensor.TYPE_ACCELEROMETER) return
 
-                val magnitude = sqrt((x * x + y * y + z * z).toDouble())
+        val detected = fallDetector.onAccelerometerSample(
+            x = sensorEvent.values[0],
+            y = sensorEvent.values[1],
+            z = sensorEvent.values[2],
+            timestampMs = SystemClock.elapsedRealtime()
+        )
 
-                if (magnitude > FALL_THRESHOLD) {
-                    handleFallDetected()
-                }
-            }
+        if (detected) {
+            handleFallDetected()
         }
     }
 
     private fun handleFallDetected() {
-        // Evitar disparos múltiplos
-        sensorManager.unregisterListener(this)
-        
-        // Disparar SOS
-        val intent = Intent(this, SOSActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.putExtra("AUTO_SOS", true) // Sinalizar que foi automático
-        startActivity(intent)
+        val sosIntent = Intent(this, SOSActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            putExtra("AUTO_SOS", true)
+        }
 
-        // Reiniciar monitoramento após um tempo (simulado aqui apenas com Toast)
-        Toast.makeText(this, "Queda Detectada! Iniciando SOS...", Toast.LENGTH_LONG).show()
-        
-        // Re-registrar listener após delay se necessário (ex: via Handler)
+        // Full-Screen Intent notification works reliably on Android 10-14 even when locked/backgrounded
+        val fullScreenPendingIntent = PendingIntent.getActivity(
+            this,
+            ALERT_NOTIFICATION_ID,
+            sosIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val alertNotification = NotificationCompat.Builder(this, ALERT_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_sos)
+            .setContentTitle(getString(R.string.fall_detected_title))
+            .setContentText(getString(R.string.fall_detected_notification_text))
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setAutoCancel(true)
+            .setFullScreenIntent(fullScreenPendingIntent, true)
+            .setContentIntent(fullScreenPendingIntent)
+            .build()
+
+        val canPostNotifications = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+
+        if (canPostNotifications) {
+            val manager = getSystemService(NotificationManager::class.java)
+            manager.notify(ALERT_NOTIFICATION_ID, alertNotification)
+        }
+
+        // Also attempt direct launch when app is in foreground / permitted
+        try {
+            startActivity(sosIntent)
+        } catch (e: Exception) {
+            Log.w(TAG, "Abertura direta da SOSActivity bloqueada; usando notificação Full-Screen.")
+        }
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
-        // Não utilizado
+        // Not used
     }
 }

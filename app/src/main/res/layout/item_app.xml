@@ -9,20 +9,22 @@
     android:layout_marginBottom="16dp"
     android:background="@drawable/bg_app_list_item">
 
-    <FrameLayout
+    <androidx.cardview.widget.CardView
         android:id="@+id/iconContainer"
         android:layout_width="80dp"
         android:layout_height="80dp"
-        android:background="@drawable/bg_icon_container_slate"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="0dp"
+        app:cardBackgroundColor="@color/slate_600"
         android:contentDescription="@null">
-        
+
         <ImageView
             android:id="@+id/appIcon"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:layout_gravity="center"
             android:contentDescription="@null" />
-    </FrameLayout>
+    </androidx.cardview.widget.CardView>
 
     <TextView
         android:id="@+id/appName"

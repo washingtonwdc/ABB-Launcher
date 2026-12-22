@@ -3,20 +3,27 @@ package com.abb.launcher
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
 import android.provider.ContactsContract
+import android.view.View
 import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
-import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import com.abb.launcher.model.*
+import com.abb.launcher.model.GridItem
+import com.abb.launcher.model.GridLayout
+import com.abb.launcher.model.ItemType
+import com.abb.launcher.model.LauncherConfig
+import com.abb.launcher.model.Page
+import com.abb.launcher.model.SosConfiguration
+import com.abb.launcher.model.UserProfile
+import com.abb.launcher.model.VisualSettings
 import com.abb.launcher.utils.ConfigLoader
+import com.abb.launcher.utils.PhoneUtils
 
 class SetupWizardActivity : AppCompatActivity() {
 
@@ -43,11 +50,35 @@ class SetupWizardActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_setup_wizard)
 
+        val btnBack = findViewById<View>(R.id.btnBackWizard)
         val btnSave = findViewById<AppCompatButton>(R.id.btnSaveProfile)
         val btnSelectContact = findViewById<AppCompatButton>(R.id.btnSelectContact)
         val visionGroup = findViewById<RadioGroup>(R.id.radioGroupVision)
         val motorGroup = findViewById<RadioGroup>(R.id.radioGroupMotor)
         selectedContactText = findViewById(R.id.selectedContactText)
+
+        // Pre-populate current settings
+        val existingConfig = ConfigLoader.loadConfig(this)
+        if (existingConfig != null) {
+            if (existingConfig.userProfile.visionLevel.equals("low_vision", ignoreCase = true)) {
+                visionGroup.check(R.id.visionBaixa)
+            } else {
+                visionGroup.check(R.id.visionNormal)
+            }
+            if (existingConfig.userProfile.dexterity.equals("tremors", ignoreCase = true)) {
+                motorGroup.check(R.id.motorTremor)
+            } else {
+                motorGroup.check(R.id.motorNormal)
+            }
+            val currentContact = existingConfig.sosConfiguration.contacts
+                .firstOrNull { PhoneUtils.isValidPhoneNumber(it) }
+            if (currentContact != null) {
+                selectedSosNumber = currentContact
+                selectedContactText.text = "${getString(R.string.selected_prefix)}$currentContact"
+            }
+        }
+
+        btnBack.setOnClickListener { finish() }
 
         btnSelectContact.setOnClickListener {
             checkPermissionAndPickContact()
@@ -57,12 +88,13 @@ class SetupWizardActivity : AppCompatActivity() {
             val isLowVision = visionGroup.checkedRadioButtonId == R.id.visionBaixa
             val hasTremor = motorGroup.checkedRadioButtonId == R.id.motorTremor
 
-            val config = generateAiConfig(isLowVision, hasTremor)
-            
+            val config = generateAiConfig(isLowVision, hasTremor, existingConfig)
+
             if (ConfigLoader.saveConfig(this, config)) {
                 Toast.makeText(this, getString(R.string.profile_applied), Toast.LENGTH_SHORT).show()
-                val intent = Intent(this, MainActivity::class.java)
-                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                val intent = Intent(this, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                }
                 startActivity(intent)
             } else {
                 Toast.makeText(this, getString(R.string.error_saving), Toast.LENGTH_SHORT).show()
@@ -79,87 +111,106 @@ class SetupWizardActivity : AppCompatActivity() {
     }
 
     private fun resolveContactNumber(contactUri: Uri) {
-        // Tenta pegar o número do contato selecionado
         var number: String? = null
-        val cursor = contentResolver.query(contactUri, null, null, null, null)
-        
         try {
-            if (cursor != null && cursor.moveToFirst()) {
-                 // Tenta coluna NUMBER direta (se for pick phone)
-                 val numberIndex = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
-                 if (numberIndex != -1) {
-                     number = cursor.getString(numberIndex)
-                 } else {
-                     // Tenta via ID (se for pick contact genérico)
-                     val idIndex = cursor.getColumnIndex(ContactsContract.Contacts._ID)
-                     if (idIndex != -1) {
-                         val id = cursor.getString(idIndex)
-                         number = getPhoneNumberById(id)
-                     }
-                 }
+            contentResolver.query(contactUri, null, null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val numberIndex = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
+                    if (numberIndex != -1) {
+                        number = cursor.getString(numberIndex)
+                    } else {
+                        val idIndex = cursor.getColumnIndex(ContactsContract.Contacts._ID)
+                        if (idIndex != -1) {
+                            val id = cursor.getString(idIndex)
+                            number = getPhoneNumberById(id)
+                        }
+                    }
+                }
             }
         } catch (e: Exception) {
             e.printStackTrace()
-        } finally {
-            cursor?.close()
         }
 
-        if (number != null) {
-            selectedSosNumber = number
-            selectedContactText.text = "${getString(R.string.selected_prefix)}$number"
+        val cleanNumber = number?.trim()
+        if (cleanNumber != null && PhoneUtils.isValidPhoneNumber(cleanNumber)) {
+            selectedSosNumber = cleanNumber
+            selectedContactText.text = "${getString(R.string.selected_prefix)}$cleanNumber"
         } else {
             Toast.makeText(this, getString(R.string.error_number_not_found), Toast.LENGTH_LONG).show()
         }
     }
-    
+
     private fun getPhoneNumberById(id: String): String? {
-        var number: String? = null
-        val cursor = contentResolver.query(
-            ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
-            null,
-            ContactsContract.CommonDataKinds.Phone.CONTACT_ID + " = ?",
-            arrayOf(id),
-            null
-        )
-        cursor?.use {
-            if (it.moveToFirst()) {
-                val idx = it.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
-                if (idx != -1) number = it.getString(idx)
+        return try {
+            contentResolver.query(
+                ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER),
+                "${ContactsContract.CommonDataKinds.Phone.CONTACT_ID} = ?",
+                arrayOf(id),
+                null
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0) else null
             }
+        } catch (_: Exception) {
+            null
         }
-        return number
     }
 
-    private fun generateAiConfig(lowVision: Boolean, tremor: Boolean): LauncherConfig {
+    private fun generateAiConfig(
+        lowVision: Boolean,
+        tremor: Boolean,
+        existingConfig: LauncherConfig?
+    ): LauncherConfig {
         val columns = if (lowVision) 1 else 2
+        val sosSpan = if (columns == 1) 1 else 2
         val items = mutableListOf<GridItem>()
-        
-        // Determina contatos SOS
-        val sosContacts = if (selectedSosNumber != null) listOf(selectedSosNumber!!) else listOf("123456")
 
-        if (columns == 1) {
-             items.add(GridItem("phone", ItemType.SHORTCUT, getString(R.string.phone).uppercase(), "ic_phone", null, "DIALER", 1, 1, "#2E7D32"))
-             items.add(GridItem("sos", ItemType.SHORTCUT, getString(R.string.sos_label), "ic_sos", null, "SOS", 1, 1, "#D32F2F"))
-             items.add(GridItem("sms", ItemType.SHORTCUT, getString(R.string.messages).uppercase(), "ic_message", null, "SMS", 1, 1, "#FFA000"))
-             items.add(GridItem("apps", ItemType.SHORTCUT, getString(R.string.apps_label).uppercase(), "ic_apps", null, "ALL_APPS", 1, 1, "#424242"))
-             items.add(GridItem("magnifier", ItemType.SHORTCUT, getString(R.string.magnifier_label).uppercase(), "ic_search", null, "MAGNIFIER", 1, 1, "#7B1FA2"))
-             items.add(GridItem("medicine", ItemType.SHORTCUT, getString(R.string.medicine_label).uppercase(), "ic_pill", null, "MEDICINE", 1, 1, "#0097A7"))
-             items.add(GridItem("setup", ItemType.SHORTCUT, getString(R.string.setup_label).uppercase(), "ic_settings", null, "SETUP", 1, 1, "#607D8B"))
+        // Preserve valid existing secondary SOS contacts when updating the primary contact
+        val existingValidContacts = existingConfig?.sosConfiguration?.contacts
+            ?.filter { PhoneUtils.isValidPhoneNumber(it) }
+            ?: emptyList()
+        val sosContacts = if (selectedSosNumber != null) {
+            listOf(selectedSosNumber!!) + existingValidContacts.filterNot {
+                PhoneUtils.numbersMatch(it, selectedSosNumber!!)
+            }
         } else {
-             items.add(GridItem("phone", ItemType.SHORTCUT, getString(R.string.phone), "ic_phone", null, "DIALER", 1, 1, "#16A34A")) // Green 600
-             items.add(GridItem("flashlight", ItemType.SHORTCUT, "Lanterna", "ic_flashlight", null, "FLASHLIGHT", 1, 1, "#EAB308")) // Yellow 500
-             items.add(GridItem("camera", ItemType.SHORTCUT, "Câmera", "ic_camera", null, "CAMERA", 1, 1, "#F97316")) // Orange 500
-             items.add(GridItem("gallery", ItemType.SHORTCUT, "Galeria", "ic_gallery", null, "GALLERY", 1, 1, "#2563EB")) // Blue 600
-             items.add(GridItem("whatsapp", ItemType.APP, getString(R.string.whatsapp), null, "com.whatsapp", null, 1, 1, "#25D366"))
-             items.add(GridItem("sos", ItemType.SHORTCUT, getString(R.string.sos_label), "ic_sos", null, "SOS", 1, 1, "#DC2626")) // Red 600
-             items.add(GridItem("apps", ItemType.SHORTCUT, getString(R.string.apps_label), "ic_apps", null, "ALL_APPS", 1, 2, "#0F172A")) // Slate 900
+            existingValidContacts
         }
 
+        // Both profiles retain all essential shortcuts including SETUP, SMS, MEDICINE, and MAGNIFIER
+        items.add(GridItem("item_phone", ItemType.SHORTCUT, getString(R.string.phone), "ic_phone", null, "DIALER", 1, 1, "#166534"))
+        items.add(GridItem("item_whatsapp", ItemType.APP, getString(R.string.whatsapp), null, "com.whatsapp", null, 1, 1, "#15803D"))
+        items.add(GridItem("item_sms", ItemType.SHORTCUT, getString(R.string.messages), "ic_message", null, "SMS", 1, 1, "#B45309"))
+        items.add(GridItem("item_all_apps", ItemType.SHORTCUT, getString(R.string.apps_label), "ic_apps", null, "ALL_APPS", 1, 1, "#334155"))
+        items.add(GridItem("item_sos", ItemType.SHORTCUT, getString(R.string.sos_label), "ic_sos", null, "SOS", 1, sosSpan, "#B91C1C"))
+        items.add(GridItem("item_medicine", ItemType.SHORTCUT, getString(R.string.medicine_label), "ic_pill", null, "MEDICINE", 1, 1, "#0E7490"))
+        items.add(GridItem("item_flashlight", ItemType.SHORTCUT, getString(R.string.flashlight), "ic_flashlight", null, "FLASHLIGHT", 1, 1, "#CA8A04"))
+        items.add(GridItem("item_magnifier", ItemType.SHORTCUT, getString(R.string.magnifier_label), "ic_search", null, "MAGNIFIER", 1, 1, "#6D28D9"))
+        items.add(GridItem("item_camera", ItemType.SHORTCUT, getString(R.string.camera), "ic_camera", null, "CAMERA", 1, 1, "#334155"))
+        items.add(GridItem("item_gallery", ItemType.SHORTCUT, getString(R.string.gallery), "ic_gallery", null, "GALLERY", 1, 1, "#C2410C"))
+        items.add(GridItem("item_setup", ItemType.SHORTCUT, getString(R.string.setup_label), "ic_settings", null, "SETUP", 1, 1, "#475569"))
+
         return LauncherConfig(
-            userProfile = UserProfile(if (lowVision) "low" else "normal", if (tremor) "low" else "normal", "low"),
-            visualSettings = VisualSettings("dark", if (lowVision) 2.0f else 1.2f, 1.0f, "normal"),
-            gridLayout = GridLayout(4, columns, listOf(Page(items))),
-            sosConfiguration = SosConfiguration(true, 5, sosContacts, "Preciso de ajuda!")
+            userProfile = UserProfile(
+                visionLevel = if (lowVision) "low_vision" else "normal",
+                dexterity = if (tremor) "tremors" else "normal",
+                cognitiveLoad = "low"
+            ),
+            visualSettings = VisualSettings(
+                themeId = "high_contrast",
+                fontScale = if (lowVision) 1.5f else 1.15f,
+                animationScale = if (tremor) 0.5f else 1.0f,
+                iconRenderMode = "normal",
+                highContrastColors = true
+            ),
+            gridLayout = GridLayout(rows = 6, columns = columns, pages = listOf(Page(items))),
+            sosConfiguration = SosConfiguration(
+                active = true,
+                triggerDelay = existingConfig?.sosConfiguration?.triggerDelay ?: 5,
+                contacts = sosContacts,
+                messageTemplate = existingConfig?.sosConfiguration?.messageTemplate
+                    ?: getString(R.string.msg_sos_default_prefix)
+            )
         )
     }
 }

@@ -1,57 +1,71 @@
 package com.abb.launcher
 
+import android.Manifest
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.provider.Settings
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.hardware.camera2.CameraManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.MediaStore
+import android.provider.Settings
+import android.speech.tts.TextToSpeech
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
-import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.abb.launcher.features.health.FallDetectionService
+import com.abb.launcher.features.health.MedicineActivity
+import com.abb.launcher.features.monitor.BatteryReceiver
+import com.abb.launcher.features.tools.MagnifierActivity
 import com.abb.launcher.model.GridItem
 import com.abb.launcher.model.ItemType
 import com.abb.launcher.ui.DynamicGridAdapter
 import com.abb.launcher.utils.ConfigLoader
+import com.abb.launcher.utils.HardwareUtils
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Date
+import java.util.Locale
 
-import android.Manifest
-import android.content.pm.PackageManager
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
-
-class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInitListener {
+class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     companion object {
         private const val REQUEST_PERMISSIONS_CODE = 100
+        private const val PREF_PERMISSIONS_DISMISSED = "permissions_prompt_dismissed"
     }
 
-    private val REQUIRED_PERMISSIONS = mutableListOf(
-        Manifest.permission.CALL_PHONE,
-        Manifest.permission.READ_CONTACTS,
-        Manifest.permission.SEND_SMS,
-        Manifest.permission.ACCESS_FINE_LOCATION
-    ).apply {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-            add(Manifest.permission.POST_NOTIFICATIONS)
-        }
-    }.toTypedArray()
+    private val requiredPermissions: Array<String> by lazy {
+        mutableListOf(
+            Manifest.permission.CALL_PHONE,
+            Manifest.permission.READ_CONTACTS,
+            Manifest.permission.SEND_SMS,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ).apply {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                add(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }.toTypedArray()
+    }
 
     private lateinit var clockText: TextView
     private lateinit var dateText: TextView
-    private lateinit var yearText: TextView
     private lateinit var batteryText: TextView
     private lateinit var recyclerView: RecyclerView
-    private lateinit var adapter: DynamicGridAdapter
-    private lateinit var tts: android.speech.tts.TextToSpeech
-    private var batteryReceiver: com.abb.launcher.features.monitor.BatteryReceiver? = null
+    private var adapter: DynamicGridAdapter? = null
+    private var tts: TextToSpeech? = null
+    private var isTtsReady = false
+    private var batteryReceiver: BatteryReceiver? = null
     private var isFlashlightOn = false
 
-    private val timeReceiver = object : android.content.BroadcastReceiver() {
+    private val timeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == Intent.ACTION_TIME_TICK) {
                 updateClock()
@@ -64,19 +78,18 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
         try {
             setContentView(R.layout.activity_main)
 
-            tts = android.speech.tts.TextToSpeech(this, this)
-            
-            // Register Battery Receiver dynamically
-            batteryReceiver = com.abb.launcher.features.monitor.BatteryReceiver()
-            val filter = android.content.IntentFilter(Intent.ACTION_BATTERY_LOW)
+            tts = TextToSpeech(this, this)
+
+            batteryReceiver = BatteryReceiver()
+            val filter = IntentFilter(Intent.ACTION_BATTERY_LOW)
             ContextCompat.registerReceiver(this, batteryReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
 
             initViews()
-            setupClock()
+            updateClock()
             setupDynamicGrid()
             setupBackPressHandler()
             checkPermissions()
-            startFallDetection()
+            startFallDetectionIfEnabled()
         } catch (e: Exception) {
             e.printStackTrace()
             Toast.makeText(this, "Erro fatal: ${e.message}", Toast.LENGTH_LONG).show()
@@ -88,46 +101,49 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
         ContextCompat.registerReceiver(
             this,
             timeReceiver,
-            android.content.IntentFilter(Intent.ACTION_TIME_TICK),
+            IntentFilter(Intent.ACTION_TIME_TICK),
             ContextCompat.RECEIVER_NOT_EXPORTED
         )
-        updateClock() // Update immediately on resume
+        updateClock()
+        // Reload grid in case user changed profile via SetupWizard or RemoteConfig
+        setupDynamicGrid()
     }
 
     override fun onPause() {
         super.onPause()
         try {
             unregisterReceiver(timeReceiver)
-        } catch (e: IllegalArgumentException) {
-            // Ignore if not registered
+        } catch (_: IllegalArgumentException) {
+            // Not registered
         }
     }
 
     private fun checkPermissions() {
-        val missingPermissions = REQUIRED_PERMISSIONS.filter {
+        val prefs = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+        if (prefs.getBoolean(PREF_PERMISSIONS_DISMISSED, false)) return
+
+        val missingPermissions = requiredPermissions.filter {
             ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
         }
-        
+
         if (missingPermissions.isNotEmpty()) {
             showPermissionsExplanation(missingPermissions.toTypedArray())
         }
     }
 
     private fun showPermissionsExplanation(permissions: Array<String>) {
-        // Mensagem simples e direta, em linguagem acessível
         AlertDialog.Builder(this)
-            .setTitle("Permissões importantes")
-            .setMessage(
-                "Para funcionar bem para você, este launcher precisa de:\n\n" +
-                        "• Telefone e Contatos: para fazer ligações e mostrar seus contatos.\n" +
-                        "• SMS e Localização: para enviar avisos de SOS com sua localização.\n" +
-                        "• Notificações (opcional): para ler mensagens em voz alta.\n\n" +
-                        "Toque em \"Permitir\" na próxima tela. Você pode mudar isso depois em Ajustes > Apps."
-            )
-            .setPositiveButton("Entendi") { _, _ ->
+            .setTitle(R.string.permissions_dialog_title)
+            .setMessage(R.string.permissions_dialog_message)
+            .setPositiveButton(R.string.understood_button) { _, _ ->
                 ActivityCompat.requestPermissions(this, permissions, REQUEST_PERMISSIONS_CODE)
             }
-            .setNegativeButton("Agora não", null)
+            .setNegativeButton(R.string.not_now_button) { _, _ ->
+                getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+                    .edit()
+                    .putBoolean(PREF_PERMISSIONS_DISMISSED, true)
+                    .apply()
+            }
             .show()
     }
 
@@ -140,45 +156,39 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
 
         if (requestCode != REQUEST_PERMISSIONS_CODE) return
 
-        var deniedCritical = false
-
+        var deniedPermanently = false
         permissions.forEachIndexed { index, permission ->
             val granted = grantResults.getOrNull(index) == PackageManager.PERMISSION_GRANTED
-            if (!granted) {
-                // Verifica se marcou "Não perguntar novamente"
-                val showRationale = ActivityCompat.shouldShowRequestPermissionRationale(this, permission)
-                if (!showRationale) {
-                    deniedCritical = true
-                }
+            if (!granted && !ActivityCompat.shouldShowRequestPermissionRationale(this, permission)) {
+                deniedPermanently = true
             }
         }
 
-        if (deniedCritical) {
+        if (deniedPermanently) {
             AlertDialog.Builder(this)
-                .setTitle("Permissões bloqueadas")
-                .setMessage(
-                    "Algumas permissões foram bloqueadas. Sem elas, recursos como ligações rápidas e SOS podem não funcionar.\n\n" +
-                            "Se quiser ativar depois, abra:\n" +
-                            "Ajustes do sistema > Apps > ABB Launcher > Permissões."
-                )
-                .setPositiveButton("Abrir ajustes") { _, _ ->
+                .setTitle(R.string.permissions_blocked_title)
+                .setMessage(R.string.permissions_blocked_message)
+                .setPositiveButton(R.string.open_settings_button) { _, _ ->
                     val intent = Intent(
                         Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        android.net.Uri.fromParts("package", packageName, null)
+                        Uri.fromParts("package", packageName, null)
                     )
                     startActivity(intent)
                 }
-                .setNegativeButton("Fechar", null)
+                .setNegativeButton(R.string.close_button, null)
                 .show()
         } else {
-            Toast.makeText(this, "Permissões configuradas com sucesso.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.permissions_configured), Toast.LENGTH_SHORT).show()
         }
     }
 
-    private fun startFallDetection() {
+    private fun startFallDetectionIfEnabled() {
+        val prefs = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+        if (!prefs.getBoolean(FallDetectionService.PREF_FALL_DETECTION_ENABLED, true)) return
+
         try {
-            val serviceIntent = Intent(this, com.abb.launcher.features.health.FallDetectionService::class.java)
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            val serviceIntent = Intent(this, FallDetectionService::class.java)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 startForegroundService(serviceIntent)
             } else {
                 startService(serviceIntent)
@@ -189,34 +199,31 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
     }
 
     override fun onInit(status: Int) {
-        if (status == android.speech.tts.TextToSpeech.SUCCESS) {
-            val result = tts.setLanguage(Locale("pt", "BR"))
-            if (result == android.speech.tts.TextToSpeech.LANG_MISSING_DATA || result == android.speech.tts.TextToSpeech.LANG_NOT_SUPPORTED) {
-                // Falha silenciosa ou log
-            }
+        if (status == TextToSpeech.SUCCESS) {
+            val result = tts?.setLanguage(Locale("pt", "BR"))
+            isTtsReady = result != TextToSpeech.LANG_MISSING_DATA &&
+                result != TextToSpeech.LANG_NOT_SUPPORTED
         }
     }
-    
+
     override fun onDestroy() {
-        if (::tts.isInitialized) {
-            tts.stop()
-            tts.shutdown()
-        }
-        
-        if (batteryReceiver != null) {
+        tts?.stop()
+        tts?.shutdown()
+        tts = null
+
+        batteryReceiver?.let { receiver ->
             try {
-                unregisterReceiver(batteryReceiver)
-            } catch (e: IllegalArgumentException) {
-                // Ignore if not registered
-            }
+                unregisterReceiver(receiver)
+            } catch (_: IllegalArgumentException) {}
         }
+        batteryReceiver = null
         super.onDestroy()
     }
 
     private fun setupBackPressHandler() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                // Launcher não sai
+                // Launcher home screen does not exit on back press
             }
         })
     }
@@ -228,66 +235,47 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
         recyclerView = findViewById(R.id.appsRecyclerView)
     }
 
-    private fun setupClock() {
-        updateClock()
-    }
-
     private fun updateClock() {
+        val now = Date()
         val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
         val dateFormat = SimpleDateFormat("EEEE, dd 'de' MMMM", Locale("pt", "BR"))
-        
-        clockText.text = timeFormat.format(Date())
-        dateText.text = dateFormat.format(Date()).uppercase()
-        
-        try {
-            val batteryIntent = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-            val level = batteryIntent?.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1) ?: -1
-            val scale = batteryIntent?.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1) ?: -1
-            val batteryPct = if (level >= 0 && scale > 0) (level * 100 / scale) else 0
-            batteryText.text = "$batteryPct%"
-        } catch (e: Exception) {
-            batteryText.text = "--%"
-        }
+
+        clockText.text = timeFormat.format(now)
+        dateText.text = dateFormat.format(now).uppercase(Locale("pt", "BR"))
+
+        val batteryPct = HardwareUtils.readBatteryPercentage(this)
+        batteryText.text = batteryPct?.let { "$it%" } ?: "--%"
     }
 
     private fun setupDynamicGrid() {
         try {
-            val config = ConfigLoader.loadConfig(this)
-            
-            if (config == null) {
-                // Fallback visual se config falhar
-                return
-            }
-
-            val page = config.gridLayout.pages.firstOrNull()
-            val items = page?.items ?: emptyList()
-
+            val config = ConfigLoader.loadConfig(this) ?: return
+            val items = config.gridLayout.pages.firstOrNull()?.items ?: emptyList()
             val rawSpan = config.gridLayout.columns
 
-            // Adapta a densidade da grade conforme perfil de visão
             val isLowVision = config.userProfile.visionLevel.equals("low_vision", ignoreCase = true)
             val spanCount = when {
-                isLowVision -> 2 // Menos colunas, itens maiores
-                rawSpan > 0 -> rawSpan
-                else -> 3
+                rawSpan > 0 -> rawSpan.coerceAtMost(if (isLowVision) 2 else 3)
+                isLowVision -> 2
+                else -> 2
             }
 
             val layoutManager = GridLayoutManager(this, spanCount)
-            
             layoutManager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
                 override fun getSpanSize(position: Int): Int {
                     val itemSpan = items.getOrNull(position)?.colSpan ?: 1
-                    return if (itemSpan <= spanCount) itemSpan else spanCount // Proteção
+                    return itemSpan.coerceIn(1, spanCount)
                 }
             }
 
             recyclerView.layoutManager = layoutManager
 
-            // Ajusta padding vertical levemente para perfis com baixa visão
-            if (isLowVision) {
-                val padding = resources.getDimensionPixelSize(R.dimen.grid_padding_low_vision)
-                recyclerView.setPadding(padding, padding, padding, padding)
+            val padding = if (isLowVision) {
+                resources.getDimensionPixelSize(R.dimen.grid_padding_low_vision)
+            } else {
+                resources.getDimensionPixelSize(R.dimen.grid_padding_default)
             }
+            recyclerView.setPadding(padding, padding, padding, padding)
 
             val fontScale = config.visualSettings.fontScale
             val highContrast = config.visualSettings.highContrastColors
@@ -302,65 +290,54 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
     }
 
     private fun handleItemClick(item: GridItem) {
-        // Feedback de Voz (evita crash se TTS não estiver pronto)
-        if (::tts.isInitialized) {
-            tts.speak(item.label, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, null)
+        if (isTtsReady) {
+            tts?.speak(item.label, TextToSpeech.QUEUE_FLUSH, null, "grid_${item.id}")
         }
-        
-        // Pequeno delay para permitir ouvir o inicio? 
-        // Vamos lançar direto por enquanto para não travar UI.
-        
+
         when (item.type) {
             ItemType.APP -> {
-                if (item.packageName != null) {
-                    launchApp(item.packageName)
-                }
+                item.packageName?.let { launchApp(it) }
             }
             ItemType.SHORTCUT -> {
                 when (item.action) {
                     "SOS" -> startActivity(Intent(this, SOSActivity::class.java))
                     "CONTACTS" -> startActivity(Intent(this, ContactsActivity::class.java))
                     "ALL_APPS" -> startActivity(Intent(this, AllAppsActivity::class.java))
-                    "DIALER" -> {
-                        startActivity(Intent(this, DialerActivity::class.java))
-                    }
-                    "SMS" -> {
-                        startActivity(Intent(this, SmsActivity::class.java))
-                    }
+                    "DIALER" -> startActivity(Intent(this, DialerActivity::class.java))
+                    "SMS" -> startActivity(Intent(this, SmsActivity::class.java))
                     "SETUP" -> startActivity(Intent(this, SettingsActivity::class.java))
-                    "MAGNIFIER" -> startActivity(Intent(this, com.abb.launcher.features.tools.MagnifierActivity::class.java))
-                    "FLASHLIGHT" -> {
-                         toggleFlashlight()
-                    }
-                    "MEDICINE" -> startActivity(Intent(this, com.abb.launcher.features.health.MedicineActivity::class.java))
+                    "MAGNIFIER" -> startActivity(Intent(this, MagnifierActivity::class.java))
+                    "FLASHLIGHT" -> toggleFlashlight()
+                    "MEDICINE" -> startActivity(Intent(this, MedicineActivity::class.java))
                     "CAMERA" -> {
-                        val intent = Intent(android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
+                        val intent = Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
                         if (intent.resolveActivity(packageManager) != null) {
                             startActivity(intent)
                         } else {
-                            Toast.makeText(this, "Câmera não encontrada", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this, getString(R.string.error_camera_not_found), Toast.LENGTH_SHORT).show()
                         }
                     }
-                    "GALLERY" -> {
-                         val intent = Intent(Intent.ACTION_MAIN)
-                         intent.addCategory(Intent.CATEGORY_APP_GALLERY)
-                         if (intent.resolveActivity(packageManager) != null) {
-                             startActivity(intent)
-                         } else {
-                             // Fallback
-                             val intentView = Intent(Intent.ACTION_VIEW)
-                             intentView.type = "image/*"
-                             if (intentView.resolveActivity(packageManager) != null) {
-                                 startActivity(intentView)
-                             } else {
-                                 Toast.makeText(this, "Galeria não encontrada", Toast.LENGTH_SHORT).show()
-                             }
-                         }
-                    }
+                    "GALLERY" -> openGallery()
                     else -> Toast.makeText(this, "Ação não implementada: ${item.action}", Toast.LENGTH_SHORT).show()
                 }
             }
-            else -> {}
+            else -> Unit
+        }
+    }
+
+    private fun openGallery() {
+        val mainGallery = Intent(Intent.ACTION_MAIN).apply {
+            addCategory(Intent.CATEGORY_APP_GALLERY)
+        }
+        if (mainGallery.resolveActivity(packageManager) != null) {
+            startActivity(mainGallery)
+            return
+        }
+        val fallback = Intent(Intent.ACTION_VIEW).apply { type = "image/*" }
+        if (fallback.resolveActivity(packageManager) != null) {
+            startActivity(fallback)
+        } else {
+            Toast.makeText(this, getString(R.string.error_gallery_not_found), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -370,28 +347,28 @@ class MainActivity : AppCompatActivity(), android.speech.tts.TextToSpeech.OnInit
             if (intent != null) {
                 startActivity(intent)
             } else {
-                Toast.makeText(this, "App não instalado: $packageName", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.error_app_not_installed, packageName), Toast.LENGTH_SHORT).show()
             }
-        } catch (e: Exception) {
-            Toast.makeText(this, "Erro ao abrir app", Toast.LENGTH_SHORT).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, getString(R.string.error_open_app), Toast.LENGTH_SHORT).show()
         }
     }
 
     private fun toggleFlashlight() {
         try {
-            val cameraManager = getSystemService(android.content.Context.CAMERA_SERVICE) as android.hardware.camera2.CameraManager
-            val cameraId = cameraManager.cameraIdList.firstOrNull()
+            val cameraManager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
+            val cameraId = HardwareUtils.findFlashCameraId(cameraManager)
             if (cameraId == null) {
-                Toast.makeText(this, "Lanterna indisponível neste aparelho", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.error_flashlight), Toast.LENGTH_SHORT).show()
                 return
             }
             isFlashlightOn = !isFlashlightOn
             cameraManager.setTorchMode(cameraId, isFlashlightOn)
-            
-            val status = if (isFlashlightOn) "Ligada" else "Desligada"
-            Toast.makeText(this, "Lanterna $status", Toast.LENGTH_SHORT).show()
-        } catch (e: Exception) {
-            Toast.makeText(this, "Erro na lanterna: ${e.message}", Toast.LENGTH_SHORT).show()
+
+            val statusRes = if (isFlashlightOn) R.string.flashlight_on else R.string.flashlight_off
+            Toast.makeText(this, getString(statusRes), Toast.LENGTH_SHORT).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, getString(R.string.error_flashlight), Toast.LENGTH_SHORT).show()
             isFlashlightOn = false
         }
     }

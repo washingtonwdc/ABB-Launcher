@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="sharedpref" path="medicine_prefs.xml" />
+    <exclude domain="sharedpref" path="app_prefs.xml" />
+    <exclude domain="file" path="user_config.json" />
+</full-backup-content>

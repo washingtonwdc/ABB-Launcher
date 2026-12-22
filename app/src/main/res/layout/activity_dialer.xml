@@ -143,11 +143,12 @@
 
         <!-- Row 4 -->
         <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="*" android:tag="*"/>
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="0" android:tag="0"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="0+" android:tag="0" android:contentDescription="Zero ou mais"/>
         <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="#" android:tag="#"/>
-        
+
         <!-- Row 5 (Functions) -->
         <LinearLayout
+            android:id="@+id/addContactButton"
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:layout_columnWeight="1"
@@ -158,33 +159,34 @@
             android:orientation="vertical"
             android:clickable="true"
             android:focusable="true"
-            android:id="@+id/addContactButton"
+            android:contentDescription="@string/contacts"
             android:elevation="4dp">
-            
+
             <ImageView
-                android:layout_width="32dp"
-                android:layout_height="32dp"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
                 android:src="@drawable/ic_person_add"
+                android:contentDescription="@null"
                 app:tint="@android:color/white"
                 android:layout_marginBottom="4dp"/>
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="ADICIONAR\nCONTATO"
+                android:text="SALVAR\nCONTATO"
                 android:textColor="@android:color/white"
-                android:textSize="10sp"
+                android:textSize="14sp"
                 android:textStyle="bold"
-                android:gravity="center"
-                android:lineHeight="12sp"/>
+                android:gravity="center" />
         </LinearLayout>
-        
+
         <Space
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:layout_columnWeight="1"
             android:layout_rowWeight="1" />
-            
+
         <LinearLayout
+            android:id="@+id/callButton"
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:layout_columnWeight="1"
@@ -194,13 +196,14 @@
             android:gravity="center"
             android:clickable="true"
             android:focusable="true"
-            android:id="@+id/callButton"
+            android:contentDescription="@string/sos_call"
             android:elevation="4dp">
-            
+
             <ImageView
                 android:layout_width="56dp"
                 android:layout_height="56dp"
                 android:src="@drawable/ic_call"
+                android:contentDescription="@null"
                 app:tint="@android:color/white"/>
         </LinearLayout>
 
