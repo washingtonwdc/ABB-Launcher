@@ -28,7 +28,8 @@ class RemoteConfigReceiver : BroadcastReceiver() {
         private const val TAG = "RemoteConfigReceiver"
         const val PREF_REMOTE_ENABLED = "remote_config_enabled"
         const val PREF_REMOTE_PIN = "remote_config_pin"
-        private const val LOCATION_TIMEOUT_MS = 8_000L
+        // 5s: folga dentro do goAsync() (~10s) mesmo em aparelho lento.
+        private const val LOCATION_TIMEOUT_MS = 5_000L
         private const val PREF_GPS_RATE_RESPONSES = "gps_rate_responses"
         private const val PREF_GPS_RATE_FAILURES = "gps_rate_failures"
         private const val PREF_GPS_RATE_BLOCKED_UNTIL = "gps_rate_blocked_until"
@@ -186,31 +187,56 @@ class RemoteConfigReceiver : BroadcastReceiver() {
         }
         val unavailable = "ABB: Localização indisponível no momento (GPS desligado ou sem sinal)."
 
-        mainHandler.postDelayed({ finishOnce(unavailable) }, LOCATION_TIMEOUT_MS)
+        fun locationMessage(location: Location, isLastKnown: Boolean): String {
+            val time = SimpleDateFormat("dd/MM HH:mm", Locale("pt", "BR"))
+                .format(Date(if (location.time > 0) location.time else System.currentTimeMillis()))
+            val accuracy = if (location.hasAccuracy()) {
+                "\nPrecisão: ~${location.accuracy.toInt()} m"
+            } else {
+                ""
+            }
+            // Última localização conhecida: dizer a idade, nunca fingir que é atual.
+            val age = if (isLastKnown && location.time > 0) {
+                val ageMin = ((System.currentTimeMillis() - location.time) / 60_000L).coerceAtLeast(0)
+                "\nÚltima localização conhecida (há ~$ageMin min)"
+            } else {
+                ""
+            }
+            return "ABB Localização:\n" +
+                "https://maps.google.com/?q=${location.latitude},${location.longitude}" +
+                accuracy + age + "\nHorário: $time"
+        }
 
         try {
             val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
+            // Fallback: sem ACCESS_BACKGROUND_LOCATION, com o app fechado o
+            // getCurrentLocation tende a voltar null (permissão "durante o
+            // uso"). A última localização conhecida costuma existir e é
+            // muito melhor que "indisponível" para a família — com idade e
+            // precisão declaradas. Pedir "o tempo todo" fica como opção do
+            // cuidador (declaração extra no Play), documentado no PR.
+            var lastKnown: Location? = null
+            fusedLocationClient.lastLocation
+                .addOnSuccessListener { lastKnown = it }
+            mainHandler.postDelayed({
+                val fallback = lastKnown
+                if (fallback != null) finishOnce(locationMessage(fallback, isLastKnown = true))
+                else finishOnce(unavailable)
+            }, LOCATION_TIMEOUT_MS)
             fusedLocationClient.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
                 .addOnSuccessListener { location: Location? ->
-                    if (location != null) {
-                        val time = SimpleDateFormat("dd/MM HH:mm", Locale("pt", "BR"))
-                            .format(Date(if (location.time > 0) location.time else System.currentTimeMillis()))
-                        val accuracy = if (location.hasAccuracy()) {
-                            "\nPrecisão: ~${location.accuracy.toInt()} m"
-                        } else {
-                            ""
-                        }
-                        finishOnce(
-                            "ABB Localização:\n" +
-                                "https://maps.google.com/?q=${location.latitude},${location.longitude}" +
-                                accuracy +
-                                "\nHorário: $time"
-                        )
-                    } else {
-                        finishOnce(unavailable)
+                    val fallback = lastKnown
+                    when {
+                        location != null -> finishOnce(locationMessage(location, isLastKnown = false))
+                        fallback != null -> finishOnce(locationMessage(fallback, isLastKnown = true))
+                        else -> finishOnce(unavailable)
                     }
                 }
-                .addOnFailureListener { finishOnce(unavailable) }
+                .addOnFailureListener {
+                    val fallback = lastKnown
+                    if (fallback != null) finishOnce(locationMessage(fallback, isLastKnown = true))
+                    else finishOnce(unavailable)
+                }
         } catch (e: SecurityException) {
             finishOnce(unavailable)
         }

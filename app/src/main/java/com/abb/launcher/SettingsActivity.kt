@@ -76,6 +76,8 @@ class SettingsActivity : AppCompatActivity() {
 
     private var isFlashlightOn = false
     private var suppressCaregiverSwitchCallback = false
+    private var suppressGpsSwitchCallback = false
+    private var suppressSosSwitchCallback = false
 
     private lateinit var defaultLauncherCard: CardView
     private lateinit var defaultLauncherStatusText: TextView
@@ -488,22 +490,50 @@ class SettingsActivity : AppCompatActivity() {
                 showConfigureGpsPasswordDialog(enableOnSave = false)
             }
         }
+        // Ligar/desligar o comando GPS exige a mesma trava do cuidador que
+        // trocar a senha: sem isso, qualquer pessoa com o celular na mão
+        // desliga a função que a família usa para localizar.
         switchGpsSms.setOnCheckedChangeListener { _, isChecked ->
-            if (!isChecked) {
-                SeniorPrefs.setGpsSmsEnabled(this, false)
-                updateGpsPasswordSummary()
-            } else if (SeniorPrefs.getGpsSmsPasswordHash(this) != null) {
-                SeniorPrefs.setGpsSmsEnabled(this, true)
-                updateGpsPasswordSummary()
-            } else {
-                showConfigureGpsPasswordDialog(enableOnSave = true)
+            if (suppressGpsSwitchCallback) return@setOnCheckedChangeListener
+            suppressGpsSwitchCallback = true
+            switchGpsSms.isChecked = !isChecked
+            suppressGpsSwitchCallback = false
+            CaregiverLockDialog.runWithCaregiverGuard(this) {
+                if (!isChecked) {
+                    SeniorPrefs.setGpsSmsEnabled(this, false)
+                    suppressGpsSwitchCallback = true
+                    switchGpsSms.isChecked = false
+                    suppressGpsSwitchCallback = false
+                    updateGpsPasswordSummary()
+                } else if (SeniorPrefs.getGpsSmsPasswordHash(this) != null) {
+                    SeniorPrefs.setGpsSmsEnabled(this, true)
+                    suppressGpsSwitchCallback = true
+                    switchGpsSms.isChecked = true
+                    suppressGpsSwitchCallback = false
+                    updateGpsPasswordSummary()
+                } else {
+                    suppressGpsSwitchCallback = true
+                    switchGpsSms.isChecked = true
+                    suppressGpsSwitchCallback = false
+                    showConfigureGpsPasswordDialog(enableOnSave = true)
+                }
             }
         }
 
-        // SOS: enviar a localização por SMS (ligado por padrão)
+        // SOS: enviar a localização por SMS (ligado por padrão). Também com
+        // trava do cuidador, pelo mesmo motivo do comando GPS.
         switchSosLocationSms.isChecked = SeniorPrefs.isSosLocationSmsEnabled(this)
         switchSosLocationSms.setOnCheckedChangeListener { _, isChecked ->
-            SeniorPrefs.setSosLocationSmsEnabled(this, isChecked)
+            if (suppressSosSwitchCallback) return@setOnCheckedChangeListener
+            suppressSosSwitchCallback = true
+            switchSosLocationSms.isChecked = !isChecked
+            suppressSosSwitchCallback = false
+            CaregiverLockDialog.runWithCaregiverGuard(this) {
+                SeniorPrefs.setSosLocationSmsEnabled(this, isChecked)
+                suppressSosSwitchCallback = true
+                switchSosLocationSms.isChecked = isChecked
+                suppressSosSwitchCallback = false
+            }
         }
     }
 
@@ -530,15 +560,27 @@ class SettingsActivity : AppCompatActivity() {
                     updateGpsPasswordSummary()
                     Toast.makeText(this, getString(R.string.gps_password_saved), Toast.LENGTH_SHORT).show()
                 } else {
-                    if (enableOnSave) switchGpsSms.isChecked = false
+                    if (enableOnSave) {
+                        suppressGpsSwitchCallback = true
+                        switchGpsSms.isChecked = false
+                        suppressGpsSwitchCallback = false
+                    }
                     Toast.makeText(this, getString(R.string.gps_password_invalid), Toast.LENGTH_LONG).show()
                 }
             }
             .setNegativeButton(R.string.sos_cancel) { _, _ ->
-                if (enableOnSave) switchGpsSms.isChecked = false
+                if (enableOnSave) {
+                        suppressGpsSwitchCallback = true
+                        switchGpsSms.isChecked = false
+                        suppressGpsSwitchCallback = false
+                    }
             }
             .setOnCancelListener {
-                if (enableOnSave) switchGpsSms.isChecked = false
+                if (enableOnSave) {
+                        suppressGpsSwitchCallback = true
+                        switchGpsSms.isChecked = false
+                        suppressGpsSwitchCallback = false
+                    }
             }
             .show()
     }
