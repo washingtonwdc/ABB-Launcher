@@ -23,7 +23,7 @@
             "label": "Telefone",
             "action": "DIALER",
             "icon_name": "ic_phone",
-            "background_color_hex": "#1B5E20"
+            "background_color_hex": "#15803D"
           },
           {
             "id": "item_favorites",
@@ -31,7 +31,7 @@
             "label": "Favoritos",
             "action": "CONTACTS",
             "icon_name": "ic_contacts",
-            "background_color_hex": "#1565C0"
+            "background_color_hex": "#1D4ED8"
           },
           {
             "id": "item_messages",
@@ -39,7 +39,7 @@
             "label": "Mensagens",
             "action": "MESSAGES_SMART",
             "icon_name": "ic_chat",
-            "background_color_hex": "#047857"
+            "background_color_hex": "#15803D"
           },
           {
             "id": "item_camera",
@@ -47,7 +47,7 @@
             "label": "Câmera",
             "action": "CAMERA",
             "icon_name": "ic_camera",
-            "background_color_hex": "#334155"
+            "background_color_hex": "#1E293B"
           },
           {
             "id": "item_medicine",
@@ -55,7 +55,7 @@
             "label": "Remédios",
             "action": "MEDICINE",
             "icon_name": "ic_pill",
-            "background_color_hex": "#0F766E"
+            "background_color_hex": "#15803D"
           },
           {
             "id": "item_all_apps",
@@ -63,7 +63,7 @@
             "label": "Aplicativos",
             "action": "ALL_APPS",
             "icon_name": "ic_apps",
-            "background_color_hex": "#374151"
+            "background_color_hex": "#1E293B"
           },
           {
             "id": "item_sms",
@@ -71,7 +71,7 @@
             "label": "SMS",
             "action": "SMS",
             "icon_name": "ic_message",
-            "background_color_hex": "#B45309"
+            "background_color_hex": "#1D4ED8"
           },
           {
             "id": "item_magnifier",
@@ -79,7 +79,7 @@
             "label": "Lupa",
             "action": "MAGNIFIER",
             "icon_name": "ic_search",
-            "background_color_hex": "#1E3A8A"
+            "background_color_hex": "#1E293B"
           },
           {
             "id": "item_flashlight",
@@ -87,7 +87,7 @@
             "label": "Lanterna",
             "action": "FLASHLIGHT",
             "icon_name": "ic_flashlight",
-            "background_color_hex": "#CA8A04"
+            "background_color_hex": "#1E293B"
           },
           {
             "id": "item_gallery",
@@ -95,16 +95,23 @@
             "label": "Galeria",
             "action": "GALLERY",
             "icon_name": "ic_gallery",
-            "background_color_hex": "#C2410C"
+            "background_color_hex": "#1E293B"
           },
           {
             "id": "item_setup",
             "type": "shortcut",
-            "label": "Ajustes",
+            "label": "Configurações",
             "action": "SETUP",
             "icon_name": "ic_settings",
-            "background_color_hex": "#475569",
-            "col_span": 2
+            "background_color_hex": "#1E293B"
+          },
+          {
+            "id": "item_family",
+            "type": "shortcut",
+            "label": "Família",
+            "action": "FAMILY_AREA",
+            "icon_name": "ic_contacts",
+            "background_color_hex": "#1E293B"
           }
         ]
       }

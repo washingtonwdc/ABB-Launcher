@@ -85,8 +85,7 @@ class MedicineActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
-            val res = tts?.setLanguage(Locale("pt", "BR"))
-            isTtsReady = res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED
+            isTtsReady = com.abb.launcher.utils.SeniorTtsHelper.configureBestPortugueseVoice(this, tts)
         }
     }
 

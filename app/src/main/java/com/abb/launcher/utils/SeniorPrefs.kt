@@ -23,10 +23,19 @@ object SeniorPrefs {
     private const val KEY_PAGINATED_HOME = "senior_paginated_home"
     private const val KEY_SOS_HOLD_SECONDS = "senior_sos_hold_seconds"
     private const val KEY_SOS_TEST_DONE = "senior_sos_test_done"
+    private const val KEY_TAP_HOLD_SECONDS = "senior_tap_hold_seconds"
+    private const val KEY_VOICE_RATE = "senior_voice_rate"
 
     const val MIN_SOS_HOLD_SECONDS = 2
     const val MAX_SOS_HOLD_SECONDS = 5
     const val DEFAULT_SOS_HOLD_SECONDS = 3
+
+    const val MIN_TAP_HOLD_SECONDS = 0
+    const val MAX_TAP_HOLD_SECONDS = 2
+    const val DEFAULT_TAP_HOLD_SECONDS = 0
+
+    const val VOICE_RATE_SLOW = 0.88f
+    const val VOICE_RATE_NORMAL = 1.0f
 
     // Essential shortcuts that cannot be hidden so the senior is never stranded
     val PROTECTED_SHORTCUT_IDS = setOf("item_sos", "item_setup", "sos", "setup")
@@ -124,5 +133,21 @@ object SeniorPrefs {
     fun setHiddenShortcuts(context: Context, hiddenIds: Set<String>) {
         val safeHidden = hiddenIds - PROTECTED_SHORTCUT_IDS
         prefs(context).edit().putStringSet(KEY_HIDDEN_SHORTCUTS, safeHidden).apply()
+    }
+
+    fun getTapHoldSeconds(context: Context): Int =
+        prefs(context).getInt(KEY_TAP_HOLD_SECONDS, DEFAULT_TAP_HOLD_SECONDS)
+            .coerceIn(MIN_TAP_HOLD_SECONDS, MAX_TAP_HOLD_SECONDS)
+
+    fun setTapHoldSeconds(context: Context, seconds: Int) {
+        val clamped = seconds.coerceIn(MIN_TAP_HOLD_SECONDS, MAX_TAP_HOLD_SECONDS)
+        prefs(context).edit().putInt(KEY_TAP_HOLD_SECONDS, clamped).apply()
+    }
+
+    fun getVoiceRate(context: Context): Float =
+        prefs(context).getFloat(KEY_VOICE_RATE, VOICE_RATE_SLOW).coerceIn(0.75f, 1.25f)
+
+    fun setVoiceRate(context: Context, rate: Float) {
+        prefs(context).edit().putFloat(KEY_VOICE_RATE, rate.coerceIn(0.75f, 1.25f)).apply()
     }
 }

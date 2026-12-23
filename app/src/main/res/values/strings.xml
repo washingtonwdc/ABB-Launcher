@@ -40,7 +40,7 @@
     <!-- Contatos e Chamadas -->
     <string name="favorite_contacts">Contatos Favoritos</string>
     <string name="no_favorites">Nenhum contato favorito encontrado.\n\nAbra o app de Contatos e marque alguns contatos como favoritos ⭐</string>
-    <string name="favorites_tip">📌 Marque contatos como favoritos no app de Contatos para eles aparecerem aqui</string>
+    <string name="favorites_tip">Marque contatos como favoritos no app de Contatos para eles aparecerem aqui</string>
     <string name="call_contact">Ligar para contato</string>
     <string name="unknown_contact">Desconhecido</string>
     <string name="call_incoming">RECEBENDO CHAMADA</string>
@@ -92,7 +92,7 @@
     <string name="fall_channel_alert_name">Alerta de Queda (Emergência)</string>
     <string name="fall_monitoring_title">Monitoramento de Queda Ativo</string>
     <string name="fall_monitoring_text">O ABB Launcher está protegendo você.</string>
-    <string name="fall_detected_title">⚠️ QUEDA DETECTADA! ⚠️</string>
+    <string name="fall_detected_title">QUEDA DETECTADA!</string>
     <string name="fall_detected_notification_text">Toque para abrir ou cancelar o SOS automático.</string>
     <string name="battery_low_sms_message">ABB Launcher Alerta: A bateria do usuário está abaixo de 15%. Por favor, verifique.</string>
     <string name="battery_low_notified">Bateria fraca. Cuidador notificado via SMS.</string>
@@ -172,7 +172,7 @@
     <string name="permission_denied_number">Permissão negada. Não será possível obter o número.</string>
     <string name="profile_applied">Perfil aplicado com sucesso!</string>
     <string name="error_saving">Erro ao salvar</string>
-    <string name="selected_prefix">Selecionado: </string>
+    <string name="selected_prefix">Selecionado:</string>
     <string name="error_number_not_found">Número não encontrado para este contato</string>
 
     <!-- Grid Labels -->
@@ -184,9 +184,9 @@
 
     <!-- Usabilidade Sênior (Home, Voz, Paginação) -->
     <string name="home_tap_clock_to_hear">Toque para ouvir a hora, a data e a bateria</string>
-    <string name="home_hear_time">🔊 Ouvir Hora</string>
-    <string name="home_sos_setup_hint">⚠️ Toque aqui para definir um contato de emergência (SOS)</string>
-    <string name="home_next_medicine_label">💊 Próximo remédio de hoje</string>
+    <string name="home_hear_time">Ouvir Hora</string>
+    <string name="home_sos_setup_hint">Toque aqui para definir um contato de emergência (SOS)</string>
+    <string name="home_next_medicine_label">Próximo remédio de hoje</string>
     <string name="home_overdue_medicine_label">⏰ Remédio pendente de hoje</string>
     <string name="home_prev_page">◀ ANTERIOR</string>
     <string name="home_next_page">PRÓXIMO ▶</string>
@@ -215,7 +215,7 @@
     <string name="confirm_call_no">NÃO, VOLTAR</string>
 
     <!-- Lupa Anti-Tremor -->
-    <string name="magnifier_freeze">❄️ CONGELAR</string>
+    <string name="magnifier_freeze">CONGELAR</string>
     <string name="magnifier_resume">▶ RETOMAR</string>
     <string name="magnifier_frozen_desc">Imagem congelada para leitura</string>
     <string name="magnifier_zoom_out">Diminuir zoom</string>
@@ -223,25 +223,25 @@
     <string name="magnifier_unfreeze_to_zoom">Toque em RETOMAR para ajustar o zoom</string>
 
     <!-- Ajustes de Acessibilidade & Modo Protegido -->
-    <string name="settings_theme_label">🎨 Tema de Alto Contraste</string>
+    <string name="settings_theme_label">Tema de Alto Contraste</string>
     <string name="theme_light_name">Claro Alto Contraste (Padrão)</string>
     <string name="theme_dark_name">Escuro Alto Contraste (OLED)</string>
     <string name="theme_yellow_black_name">Amarelo e Preto (Baixa Visão)</string>
     <string name="settings_theme_applied">Tema atualizado!</string>
-    <string name="settings_font_size_label">🔤 Tamanho da Letra</string>
+    <string name="settings_font_size_label">Tamanho da Letra</string>
     <string name="font_tier_normal">Normal</string>
     <string name="font_tier_large">Grande (Recomendado)</string>
     <string name="font_tier_extra_large">Extra Grande</string>
     <string name="settings_font_applied">Tamanho da letra atualizado!</string>
-    <string name="settings_customize_home_title">🧩 Personalizar Tela Inicial</string>
+    <string name="settings_customize_home_title">Personalizar Tela Inicial</string>
     <string name="settings_customize_home_subtitle" formatted="false">Escolher quais botões aparecem na tela inicial (100% gratuito)</string>
     <string name="settings_customize_home_saved">Botões da tela inicial atualizados!</string>
-    <string name="settings_paginated_home">📄 Paginação por Botões (Sem rolar)</string>
+    <string name="settings_paginated_home">Paginação por Botões (Sem rolar)</string>
     <string name="settings_tremor_guard">✋ Proteção Anti-Tremor</string>
-    <string name="settings_confirm_call">📞 Confirmar Antes de Ligar</string>
-    <string name="settings_tts_feedback">🔊 Ler Botões em Voz Alta</string>
-    <string name="settings_haptic_feedback">📳 Vibração ao Tocar</string>
-    <string name="settings_caregiver_lock">🔒 Modo Protegido (Cuidador)</string>
+    <string name="settings_confirm_call">Confirmar Antes de Ligar</string>
+    <string name="settings_tts_feedback">Ler Botões em Voz Alta</string>
+    <string name="settings_haptic_feedback">Vibração ao Tocar</string>
+    <string name="settings_caregiver_lock">Modo Protegido (Cuidador)</string>
     <string name="settings_caregiver_lock_hint">Protege ajustes e exclusão de remédios contra toques acidentais.</string>
     <string name="brightness_decrease">Diminuir brilho</string>
     <string name="brightness_increase">Aumentar brilho</string>
@@ -271,11 +271,11 @@
     <string name="sos_hold_progress_label">Continue segurando (%1$ds)…</string>
     <string name="sos_hold_cancelled">Pedido de ajuda cancelado.</string>
     <string name="sos_home_bar_label">🆘 SOS — Segure para pedir ajuda (%1$ds)</string>
-    <string name="sos_test_banner">🧪 MODO DE TESTE — NÃO LIGA NEM ENVIA SMS</string>
+    <string name="sos_test_banner">MODO DE TESTE — NÃO LIGA NEM ENVIA SMS</string>
     <string name="sos_test_completed_title">TESTE CONCLUÍDO COM SUCESSO</string>
     <string name="sos_test_completed_body">Simulação finalizada! Nenhuma ligação real foi feita e nenhum SMS foi enviado.</string>
     <string name="sos_test_completed_speech">Teste de emergência concluído com sucesso. Nenhuma ligação real foi feita.</string>
-    <string name="sos_hold_duration_label">⏱️ Tempo para Segurar o SOS</string>
+    <string name="sos_hold_duration_label">⏱ Tempo para Segurar o SOS</string>
     <string name="sos_hold_duration_value">%1$d segundos</string>
     <string name="sos_hold_duration_saved">Tempo do SOS atualizado para %1$d segundos.</string>
 
@@ -283,15 +283,15 @@
     <string name="favorites_title">Meus Favoritos</string>
     <string name="favorites_add_button">+ ADICIONAR FAVORITO</string>
     <string name="favorites_empty_friendly">Você ainda não adicionou contatos favoritos.\n\nToque no botão azul abaixo para adicionar alguém da sua família aqui mesmo.</string>
-    <string name="favorites_call_button">📞 LIGAR</string>
-    <string name="favorites_message_button">💬 MENSAGEM</string>
+    <string name="favorites_call_button">LIGAR</string>
+    <string name="favorites_message_button">MENSAGEM</string>
     <string name="favorites_remove_button">Remover</string>
     <string name="favorites_add_choice_title">Adicionar Favorito</string>
     <string name="favorites_pick_from_phone">Escolher da agenda do celular</string>
     <string name="favorites_enter_manually">Digitar nome e telefone</string>
     <string name="favorites_name_hint">Nome (ex: Filha Maria)</string>
     <string name="favorites_phone_hint">Telefone (ex: 11 99999-8888)</string>
-    <string name="favorites_choose_photo">📷 Escolher Foto</string>
+    <string name="favorites_choose_photo">Escolher Foto</string>
     <string name="favorites_photo_selected">Foto selecionada ✓</string>
     <string name="favorites_saved">Favorito salvo!</string>
     <string name="favorites_removed">Favorito removido.</string>
@@ -302,7 +302,7 @@
     <string name="favorites_open_message_error">Não foi possível abrir o aplicativo de mensagens.</string>
 
     <!-- Discador Acessível -->
-    <string name="dialer_call_written">📞 LIGAR</string>
+    <string name="dialer_call_written">LIGAR</string>
     <string name="dialer_delete_written">⌫ APAGAR</string>
     <string name="dialer_undo_written">↶ DESFAZER</string>
     <string name="dialer_plus_desc">Sinal de mais para código do país</string>
@@ -312,7 +312,7 @@
 
     <!-- Remédios Próxima Dose & CTA Escrito -->
     <string name="medicine_next_dose_title">⏰ PRÓXIMA DOSE</string>
-    <string name="medicine_overdue_dose_title">⚠️ DOSE ATRASADA</string>
+    <string name="medicine_overdue_dose_title">DOSE ATRASADA</string>
     <string name="medicine_all_taken_today">✓ Todos os remédios de hoje já foram tomados!</string>
     <string name="medicine_add_written">+ ADICIONAR REMÉDIO</string>
     <string name="medicine_mark_taken_short">✓ JÁ TOMEI</string>
@@ -320,8 +320,8 @@
     <!-- Área da Família / Cuidador & Checklist -->
     <string name="family_area_title">Área da Família</string>
     <string name="family_area_subtitle">Protegida para configurar SOS, checklist inicial, PIN, SMS remoto e acessibilidade</string>
-    <string name="family_area_open_cta">👨‍👩‍👧 Área da Família / Cuidador</string>
-    <string name="family_checklist_title">📋 Checklist Inicial de Configuração</string>
+    <string name="family_area_open_cta">Área da Família / Cuidador</string>
+    <string name="family_checklist_title">Checklist Inicial de Configuração</string>
     <string name="family_check_sos_contact">Contato de emergência (SOS)</string>
     <string name="family_check_favorites">Pelo menos 1 contato favorito</string>
     <string name="family_check_permissions">Permissões de ligação, SMS e GPS</string>
@@ -329,11 +329,37 @@
     <string name="family_check_pin">PIN da família configurado</string>
     <string name="family_check_done">✓ Configurado</string>
     <string name="family_check_pending">Pendente — toque para configurar</string>
-    <string name="family_test_sos_button">🧪 TESTAR SOS (NÃO LIGA DE VERDADE)</string>
+    <string name="family_test_sos_button">TESTAR SOS (NÃO LIGA DE VERDADE)</string>
     <string name="family_test_sos_hint">Treina o botão de segurar e a contagem regressiva sem fazer ligação nem enviar SMS.</string>
-    <string name="family_pin_button">🔐 Configurar PIN da Família</string>
+    <string name="family_pin_button">Configurar PIN da Família</string>
     <string name="family_pin_set_status">PIN da família ativo ✓</string>
     <string name="family_pin_not_set_status">Sem PIN (usa segurar 3s para destravar)</string>
-    <string name="system_settings">⚙️ Configurações do Android</string>
+    <string name="system_settings">Configurações do Android</string>
     <string name="messages_label">Mensagens</string>
+    <!-- Padrão DESIGN.md: Assistente, Tempo do Clique, Voz e Página 3 -->
+    <string name="home_hold_clock_to_hear">Segure no relógio para ouvir a hora</string>
+    <string name="home_google_assistant">Assistente</string>
+    <string name="assistant_unavailable">Assistente do Google não disponível neste aparelho.</string>
+    <string name="home_notif_open">ABRIR</string>
+    <string name="shortcut_add_label">Adicionar Atalho</string>
+    <string name="shortcut_delete_desc">Segure por mais de 5 segundos para apagar atalho</string>
+    <string name="shortcut_delete_hold_hint">Para apagar, segure o X por mais de 5 segundos.</string>
+    <string name="shortcut_deleted">Atalho removido.</string>
+    <string name="shortcut_page_full">A página 3 está cheia. Apague um atalho para adicionar outro.</string>
+    <string name="shortcut_add_title">Novo Atalho (Página 3)</string>
+    <string name="shortcut_type_contact">Atalho de Contato</string>
+    <string name="shortcut_type_app">Atalho de Aplicativo</string>
+    <string name="shortcut_size_title">Tamanho do botão na tela (%1$d espaços livres)</string>
+    <string name="shortcut_size_1x1">1x1 Normal</string>
+    <string name="shortcut_size_2x1">2x1 Largo</string>
+    <string name="shortcut_size_2x2">2x2 Grande</string>
+    <string name="shortcut_size_2x3">2x3 Tela Toda</string>
+    <string name="settings_tap_hold_label">Tempo do Clique</string>
+    <string name="tap_hold_immediate">Imediato</string>
+    <string name="tap_hold_1s">1 segundo</string>
+    <string name="tap_hold_2s">2 segundos</string>
+    <string name="settings_voice_rate_label">Velocidade da Voz</string>
+    <string name="voice_rate_slow">Devagar (Recomendado)</string>
+    <string name="voice_rate_normal">Normal</string>
 </resources>
+

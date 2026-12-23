@@ -41,21 +41,14 @@ class NotificationReaderService : NotificationListenerService(), TextToSpeech.On
 
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
-            val result = tts?.setLanguage(Locale("pt", "BR"))
-            if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+            isTtsReady = com.abb.launcher.utils.SeniorTtsHelper.configureBestPortugueseVoice(this, tts)
+            if (!isTtsReady) {
                 Log.e(TAG, "Idioma pt-BR não suportado pelo TTS")
-            } else {
-                isTtsReady = true
             }
         }
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
-        if (!isTtsReady) return
-
-        val prefs = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-        if (!prefs.getBoolean("notification_reader_enabled", false)) return
-
         val packageName = sbn.packageName ?: return
         if (packageName !in WHITELIST_PACKAGES) return
 
@@ -67,21 +60,31 @@ class NotificationReaderService : NotificationListenerService(), TextToSpeech.On
             return
         }
 
-        // Do not speak over active phone calls or ringing
-        if (isInPhoneCall()) return
-
         val extras = sbn.notification.extras ?: return
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
         val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim().orEmpty()
 
         if (text.isNotEmpty()) {
             val appName = getAppName(packageName)
-            val speech = if (title.isNotEmpty()) {
-                "Mensagem de $appName. $title disse: $text"
-            } else {
-                "Mensagem de $appName: $text"
+            com.abb.launcher.utils.NotificationInboxRepository.addItem(
+                this,
+                com.abb.launcher.utils.HomeNotificationItem(
+                    id = "${packageName}_${sbn.id}",
+                    title = if (title.isNotEmpty()) "$appName • $title" else appName,
+                    message = text,
+                    packageName = packageName
+                )
+            )
+
+            val prefs = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+            if (isTtsReady && prefs.getBoolean("notification_reader_enabled", false) && !isInPhoneCall()) {
+                val speech = if (title.isNotEmpty()) {
+                    "Mensagem de $appName. $title disse: $text"
+                } else {
+                    "Mensagem de $appName: $text"
+                }
+                tts?.speak(speech, TextToSpeech.QUEUE_ADD, null, UUID.randomUUID().toString())
             }
-            tts?.speak(speech, TextToSpeech.QUEUE_ADD, null, UUID.randomUUID().toString())
         }
     }
 
