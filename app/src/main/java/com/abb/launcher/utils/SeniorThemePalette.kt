@@ -102,6 +102,9 @@ data class SeniorThemePalette(
             val controller = WindowInsetsControllerCompat(window, window.decorView)
             controller.isAppearanceLightStatusBars = palette.isLightStatusBar
             controller.isAppearanceLightNavigationBars = palette.isLightStatusBar
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(androidx.core.view.WindowInsetsCompat.Type.navigationBars())
         }
     }
 }

@@ -213,6 +213,13 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         holdHandler.postDelayed(notifRotateRunnable, NOTIF_ROTATE_MS)
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            SeniorThemePalette.applySystemBars(this, SeniorPrefs.getPalette(this))
+        }
+    }
+
     override fun onPause() {
         super.onPause()
         cancelHomeSosHold(announceCancel = false)
