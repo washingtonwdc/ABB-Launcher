@@ -270,7 +270,7 @@
     <string name="sos_hold_short_tap_warning">Toque simples não dispara. Segure por %1$d segundos para pedir ajuda.</string>
     <string name="sos_hold_progress_label">Continue segurando (%1$ds)…</string>
     <string name="sos_hold_cancelled">Pedido de ajuda cancelado.</string>
-    <string name="sos_home_bar_label">🆘 SOS — Segure para pedir ajuda (%1$ds)</string>
+    <string name="sos_home_bar_label">SOS — Segure para pedir ajuda (%1$ds)</string>
     <string name="sos_test_banner">MODO DE TESTE — NÃO LIGA NEM ENVIA SMS</string>
     <string name="sos_test_completed_title">TESTE CONCLUÍDO COM SUCESSO</string>
     <string name="sos_test_completed_body">Simulação finalizada! Nenhuma ligação real foi feita e nenhum SMS foi enviado.</string>
@@ -361,5 +361,9 @@
     <string name="settings_voice_rate_label">Velocidade da Voz</string>
     <string name="voice_rate_slow">Devagar (Recomendado)</string>
     <string name="voice_rate_normal">Normal</string>
+    <string name="default_launcher_banner">Definir ABB Launcher como Tela Inicial padrão</string>
+    <string name="default_launcher_card_title">Tela Inicial Padrão do Celular</string>
+    <string name="default_launcher_active">Ativo como launcher padrão</string>
+    <string name="default_launcher_inactive">Toque para substituir o launcher do Android</string>
 </resources>
 

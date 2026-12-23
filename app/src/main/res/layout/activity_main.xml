@@ -70,6 +70,26 @@
  android:textSize="17sp"
  android:textStyle="bold" />
 
+ <!-- Aviso para definir como Launcher Padrão do Android (some automaticamente quando ativo) -->
+ <TextView
+ android:id="@+id/defaultLauncherHint"
+ android:layout_width="match_parent"
+ android:layout_height="wrap_content"
+ android:layout_marginTop="6dp"
+ android:minHeight="52dp"
+ android:gravity="center"
+ android:paddingHorizontal="16dp"
+ android:paddingVertical="8dp"
+ android:background="@drawable/bg_sos_button_small"
+ android:backgroundTint="@color/primary_blue_dark"
+ android:text="@string/default_launcher_banner"
+ android:textColor="@color/white"
+ android:textSize="15sp"
+ android:textStyle="bold"
+ android:clickable="true"
+ android:focusable="true"
+ android:visibility="gone" />
+
  <!-- Alerta gentil quando o contato SOS ainda não foi configurado -->
  <TextView
  android:id="@+id/sosSetupHint"

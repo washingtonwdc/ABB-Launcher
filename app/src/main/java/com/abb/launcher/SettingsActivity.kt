@@ -73,6 +73,15 @@ class SettingsActivity : AppCompatActivity() {
     private var isFlashlightOn = false
     private var suppressCaregiverSwitchCallback = false
 
+    private lateinit var defaultLauncherCard: CardView
+    private lateinit var defaultLauncherStatusText: TextView
+
+    private val defaultHomeRoleLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        updateSeniorControlLabels()
+    }
+
     private val callScreeningRoleLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -141,6 +150,18 @@ class SettingsActivity : AppCompatActivity() {
         remotePinStatus = findViewById(R.id.remotePinStatus)
 
         TouchGuard.attachSafeClick(backButton, this, "settings_back") { finish() }
+
+        defaultLauncherCard = findViewById(R.id.defaultLauncherCard)
+        defaultLauncherStatusText = findViewById(R.id.defaultLauncherStatusText)
+        TouchGuard.attachSafeClick(defaultLauncherCard, this, "settings_default_launcher") {
+            try {
+                defaultHomeRoleLauncher.launch(
+                    com.abb.launcher.utils.DefaultLauncherHelper.createSetDefaultHomeIntent(this)
+                )
+            } catch (_: Exception) {
+                startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
+            }
+        }
 
         TouchGuard.attachSafeClick(findViewById(R.id.familyAreaCard), this, "settings_family_area") {
             CaregiverLockDialog.runAlwaysGuarded(this) {
@@ -259,6 +280,11 @@ class SettingsActivity : AppCompatActivity() {
         } else {
             getString(R.string.voice_rate_normal)
         }
+
+        val isDefaultHome = com.abb.launcher.utils.DefaultLauncherHelper.isDefaultHomeLauncher(this)
+        defaultLauncherStatusText.text = getString(
+            if (isDefaultHome) R.string.default_launcher_active else R.string.default_launcher_inactive
+        )
     }
 
     private fun showTapHoldPickerDialog() {

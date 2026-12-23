@@ -100,7 +100,14 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private lateinit var clockText: TextView
     private lateinit var btnGoogleAssistant: TextView
     private lateinit var dateText: TextView
+    private lateinit var defaultLauncherHint: TextView
     private lateinit var sosSetupHint: TextView
+
+    private val requestDefaultHomeLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) {
+        updateDefaultLauncherBanner()
+    }
     private lateinit var nextMedicineCard: MaterialCardView
     private lateinit var nextMedicineTitle: TextView
     private lateinit var btnNextNotification: TextView
@@ -336,6 +343,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         clockText = findViewById(R.id.clockText)
         btnGoogleAssistant = findViewById(R.id.btnGoogleAssistant)
         dateText = findViewById(R.id.dateText)
+        defaultLauncherHint = findViewById(R.id.defaultLauncherHint)
         sosSetupHint = findViewById(R.id.sosSetupHint)
         nextMedicineCard = findViewById(R.id.nextMedicineCard)
         nextMedicineTitle = findViewById(R.id.nextMedicineTitle)
@@ -371,6 +379,16 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 renderBannerEntry()
                 holdHandler.removeCallbacks(notifRotateRunnable)
                 holdHandler.postDelayed(notifRotateRunnable, NOTIF_ROTATE_MS)
+            }
+        }
+
+        TouchGuard.attachSafeClick(defaultLauncherHint, this, "home_set_default_launcher") {
+            try {
+                requestDefaultHomeLauncher.launch(
+                    com.abb.launcher.utils.DefaultLauncherHelper.createSetDefaultHomeIntent(this)
+                )
+            } catch (_: Exception) {
+                startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
             }
         }
 
@@ -774,6 +792,11 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         return result
     }
 
+    private fun updateDefaultLauncherBanner() {
+        val show = currentPageIndex == 0 && !com.abb.launcher.utils.DefaultLauncherHelper.isDefaultHomeLauncher(this)
+        defaultLauncherHint.visibility = if (show) View.VISIBLE else View.GONE
+    }
+
     private fun renderCurrentPage() {
         val paginated = SeniorPrefs.isPaginatedHomeEnabled(this)
         val totalPages = totalPageCount()
@@ -782,6 +805,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         // Relógio, data, notificações e SOS aparecem APENAS na Página 1
         clockHeader.visibility = if (isPage1) View.VISIBLE else View.GONE
         homeSosHoldCard.visibility = if (isPage1) View.VISIBLE else View.GONE
+        updateDefaultLauncherBanner()
         renderBannerEntry()
 
         val itemsToDisplay = when {

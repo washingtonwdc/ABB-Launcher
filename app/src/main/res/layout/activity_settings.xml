@@ -59,6 +59,45 @@
 
  </LinearLayout>
 
+ <!-- Definir como Launcher Padrão do Android -->
+ <androidx.cardview.widget.CardView
+ android:id="@+id/defaultLauncherCard"
+ android:layout_width="match_parent"
+ android:layout_height="wrap_content"
+ android:clickable="true"
+ android:focusable="true"
+ app:cardCornerRadius="18dp"
+ app:cardElevation="4dp"
+ app:cardBackgroundColor="@color/success_green_dark"
+ android:layout_marginBottom="14dp">
+
+ <LinearLayout
+ android:layout_width="match_parent"
+ android:layout_height="wrap_content"
+ android:minHeight="76dp"
+ android:orientation="vertical"
+ android:gravity="center_vertical"
+ android:padding="18dp">
+
+ <TextView
+ android:layout_width="match_parent"
+ android:layout_height="wrap_content"
+ android:text="@string/default_launcher_card_title"
+ android:textSize="21sp"
+ android:textColor="@color/white"
+ android:textStyle="bold" />
+
+ <TextView
+ android:id="@+id/defaultLauncherStatusText"
+ android:layout_width="match_parent"
+ android:layout_height="wrap_content"
+ android:layout_marginTop="4dp"
+ android:text="@string/default_launcher_inactive"
+ android:textSize="16sp"
+ android:textColor="#E2E8F0" />
+ </LinearLayout>
+ </androidx.cardview.widget.CardView>
+
  <!-- Área da Família / Cuidador (Separada e Protegida) -->
  <androidx.cardview.widget.CardView
  android:id="@+id/familyAreaCard"
