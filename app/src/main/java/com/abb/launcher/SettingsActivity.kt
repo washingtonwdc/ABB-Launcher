@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.text.InputFilter
 import android.text.InputType
+import android.view.View
 import android.widget.EditText
 import android.widget.SeekBar
 import android.widget.TextView
@@ -18,24 +19,47 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.AppCompatButton
 import androidx.appcompat.widget.SwitchCompat
 import androidx.cardview.widget.CardView
 import com.abb.launcher.features.health.FallDetectionService
 import com.abb.launcher.features.remote.RemoteCommandParser
 import com.abb.launcher.features.remote.RemoteConfigReceiver
+import com.abb.launcher.utils.CaregiverLockDialog
+import com.abb.launcher.utils.ConfigLoader
+import com.abb.launcher.utils.FontTier
 import com.abb.launcher.utils.HardwareUtils
+import com.abb.launcher.utils.SeniorPrefs
+import com.abb.launcher.utils.SeniorTheme
+import com.abb.launcher.utils.SeniorThemePalette
+import com.abb.launcher.utils.TouchGuard
 
 class SettingsActivity : AppCompatActivity() {
 
     private lateinit var backButton: CardView
     private lateinit var brightnessSeekBar: SeekBar
     private lateinit var volumeSeekBar: SeekBar
+    private lateinit var btnBrightnessDown: AppCompatButton
+    private lateinit var btnBrightnessUp: AppCompatButton
+    private lateinit var btnVolumeDown: AppCompatButton
+    private lateinit var btnVolumeUp: AppCompatButton
     private lateinit var wifiSwitch: SwitchCompat
     private lateinit var flashlightSwitch: SwitchCompat
     private lateinit var brightnessValue: TextView
     private lateinit var volumeValue: TextView
     private lateinit var systemSettingsButton: CardView
     private lateinit var setupWizardButton: CardView
+    private lateinit var themeSelectorCard: CardView
+    private lateinit var themeValueText: TextView
+    private lateinit var fontTierSelectorCard: CardView
+    private lateinit var fontTierValueText: TextView
+    private lateinit var customizeHomeCard: CardView
+    private lateinit var switchPaginatedHome: SwitchCompat
+    private lateinit var switchTremorGuard: SwitchCompat
+    private lateinit var switchConfirmCall: SwitchCompat
+    private lateinit var switchTtsFeedback: SwitchCompat
+    private lateinit var switchHapticFeedback: SwitchCompat
+    private lateinit var switchCaregiverLock: SwitchCompat
     private lateinit var switchSpam: SwitchCompat
     private lateinit var switchNotificationReader: SwitchCompat
     private lateinit var switchFallDetection: SwitchCompat
@@ -43,6 +67,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var remotePinStatus: TextView
 
     private var isFlashlightOn = false
+    private var suppressCaregiverSwitchCallback = false
 
     private val callScreeningRoleLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -63,14 +88,16 @@ class SettingsActivity : AppCompatActivity() {
         setContentView(R.layout.activity_settings)
 
         initViews()
+        setupSeniorAccessibilityControls()
         setupControls()
         setupExtraFeatures()
     }
 
     override fun onResume() {
         super.onResume()
-        // Refresh brightness slider after returning from ACTION_MANAGE_WRITE_SETTINGS
+        SeniorThemePalette.applySystemBars(this, SeniorPrefs.getPalette(this))
         setupBrightness()
+        updateSeniorControlLabels()
         updateRemotePinSummary()
     }
 
@@ -78,27 +105,207 @@ class SettingsActivity : AppCompatActivity() {
         backButton = findViewById(R.id.backButton)
         brightnessSeekBar = findViewById(R.id.brightnessSeekBar)
         volumeSeekBar = findViewById(R.id.volumeSeekBar)
+        btnBrightnessDown = findViewById(R.id.btnBrightnessDown)
+        btnBrightnessUp = findViewById(R.id.btnBrightnessUp)
+        btnVolumeDown = findViewById(R.id.btnVolumeDown)
+        btnVolumeUp = findViewById(R.id.btnVolumeUp)
         wifiSwitch = findViewById(R.id.wifiSwitch)
         flashlightSwitch = findViewById(R.id.flashlightSwitch)
         brightnessValue = findViewById(R.id.brightnessValue)
         volumeValue = findViewById(R.id.volumeValue)
         systemSettingsButton = findViewById(R.id.systemSettingsButton)
         setupWizardButton = findViewById(R.id.setupWizardButton)
+        themeSelectorCard = findViewById(R.id.themeSelectorCard)
+        themeValueText = findViewById(R.id.themeValueText)
+        fontTierSelectorCard = findViewById(R.id.fontTierSelectorCard)
+        fontTierValueText = findViewById(R.id.fontTierValueText)
+        customizeHomeCard = findViewById(R.id.customizeHomeCard)
+        switchPaginatedHome = findViewById(R.id.switchPaginatedHome)
+        switchTremorGuard = findViewById(R.id.switchTremorGuard)
+        switchConfirmCall = findViewById(R.id.switchConfirmCall)
+        switchTtsFeedback = findViewById(R.id.switchTtsFeedback)
+        switchHapticFeedback = findViewById(R.id.switchHapticFeedback)
+        switchCaregiverLock = findViewById(R.id.switchCaregiverLock)
         switchSpam = findViewById(R.id.switchSpam)
         switchNotificationReader = findViewById(R.id.switchNotificationReader)
         switchFallDetection = findViewById(R.id.switchFallDetection)
         switchRemoteConfig = findViewById(R.id.switchRemoteConfig)
         remotePinStatus = findViewById(R.id.remotePinStatus)
 
-        backButton.setOnClickListener { finish() }
+        TouchGuard.attachSafeClick(backButton, this, "settings_back") { finish() }
 
-        setupWizardButton.setOnClickListener {
-            startActivity(Intent(this, SetupWizardActivity::class.java))
+        TouchGuard.attachSafeClick(findViewById(R.id.familyAreaCard), this, "settings_family_area") {
+            CaregiverLockDialog.runAlwaysGuarded(this) {
+                startActivity(Intent(this, CaregiverAreaActivity::class.java))
+            }
         }
 
-        systemSettingsButton.setOnClickListener {
-            startActivity(Intent(Settings.ACTION_SETTINGS))
+        TouchGuard.attachSafeClick(setupWizardButton, this, "settings_wizard") {
+            CaregiverLockDialog.runWithCaregiverGuard(this) {
+                startActivity(Intent(this, SetupWizardActivity::class.java))
+            }
         }
+
+        TouchGuard.attachSafeClick(systemSettingsButton, this, "settings_system") {
+            CaregiverLockDialog.runWithCaregiverGuard(this) {
+                startActivity(Intent(Settings.ACTION_SETTINGS))
+            }
+        }
+    }
+
+    private fun setupSeniorAccessibilityControls() {
+        updateSeniorControlLabels()
+
+        TouchGuard.attachSafeClick(themeSelectorCard, this, "settings_theme") {
+            showThemePickerDialog()
+        }
+
+        TouchGuard.attachSafeClick(fontTierSelectorCard, this, "settings_font") {
+            showFontTierPickerDialog()
+        }
+
+        TouchGuard.attachSafeClick(customizeHomeCard, this, "settings_customize_home") {
+            CaregiverLockDialog.runWithCaregiverGuard(this) {
+                showCustomizeHomeShortcutsDialog()
+            }
+        }
+
+        switchPaginatedHome.isChecked = SeniorPrefs.isPaginatedHomeEnabled(this)
+        switchPaginatedHome.setOnCheckedChangeListener { _, isChecked ->
+            SeniorPrefs.setPaginatedHomeEnabled(this, isChecked)
+        }
+
+        switchTremorGuard.isChecked = SeniorPrefs.isTremorGuardEnabled(this)
+        switchTremorGuard.setOnCheckedChangeListener { _, isChecked ->
+            SeniorPrefs.setTremorGuardEnabled(this, isChecked)
+        }
+
+        switchConfirmCall.isChecked = SeniorPrefs.isConfirmBeforeCall(this)
+        switchConfirmCall.setOnCheckedChangeListener { _, isChecked ->
+            SeniorPrefs.setConfirmBeforeCall(this, isChecked)
+        }
+
+        switchTtsFeedback.isChecked = SeniorPrefs.isTtsFeedbackEnabled(this)
+        switchTtsFeedback.setOnCheckedChangeListener { _, isChecked ->
+            SeniorPrefs.setTtsFeedbackEnabled(this, isChecked)
+        }
+
+        switchHapticFeedback.isChecked = SeniorPrefs.isHapticFeedbackEnabled(this)
+        switchHapticFeedback.setOnCheckedChangeListener { _, isChecked ->
+            SeniorPrefs.setHapticFeedbackEnabled(this, isChecked)
+        }
+
+        switchCaregiverLock.isChecked = SeniorPrefs.isCaregiverLockEnabled(this)
+        switchCaregiverLock.setOnCheckedChangeListener { _, isChecked ->
+            if (suppressCaregiverSwitchCallback) return@setOnCheckedChangeListener
+            if (isChecked) {
+                SeniorPrefs.setCaregiverLockEnabled(this, true)
+                Toast.makeText(this, getString(R.string.caregiver_lock_enabled_msg), Toast.LENGTH_LONG).show()
+            } else {
+                // Turning OFF Caregiver Lock requires passing the guard
+                suppressCaregiverSwitchCallback = true
+                switchCaregiverLock.isChecked = true
+                suppressCaregiverSwitchCallback = false
+                CaregiverLockDialog.runWithCaregiverGuard(this) {
+                    SeniorPrefs.setCaregiverLockEnabled(this, false)
+                    suppressCaregiverSwitchCallback = true
+                    switchCaregiverLock.isChecked = false
+                    suppressCaregiverSwitchCallback = false
+                    Toast.makeText(this, getString(R.string.caregiver_lock_disabled_msg), Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    private fun updateSeniorControlLabels() {
+        val currentTheme = SeniorPrefs.getTheme(this)
+        themeValueText.text = when (currentTheme) {
+            SeniorTheme.LIGHT_HIGH_CONTRAST -> getString(R.string.theme_light_name)
+            SeniorTheme.DARK_OLED -> getString(R.string.theme_dark_name)
+            SeniorTheme.YELLOW_ON_BLACK -> getString(R.string.theme_yellow_black_name)
+        }
+
+        val currentTier = SeniorPrefs.getFontTier(this)
+        fontTierValueText.text = when (currentTier) {
+            FontTier.NORMAL -> getString(R.string.font_tier_normal)
+            FontTier.LARGE -> getString(R.string.font_tier_large)
+            FontTier.EXTRA_LARGE -> getString(R.string.font_tier_extra_large)
+        }
+    }
+
+    private fun showThemePickerDialog() {
+        val themes = arrayOf(
+            SeniorTheme.LIGHT_HIGH_CONTRAST,
+            SeniorTheme.DARK_OLED,
+            SeniorTheme.YELLOW_ON_BLACK
+        )
+        val labels = arrayOf(
+            getString(R.string.theme_light_name),
+            getString(R.string.theme_dark_name),
+            getString(R.string.theme_yellow_black_name)
+        )
+        val currentIdx = themes.indexOf(SeniorPrefs.getTheme(this)).coerceAtLeast(0)
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.settings_theme_label)
+            .setSingleChoiceItems(labels, currentIdx) { dialog, which ->
+                SeniorPrefs.setTheme(this, themes[which])
+                SeniorThemePalette.applySystemBars(this, SeniorPrefs.getPalette(this))
+                updateSeniorControlLabels()
+                Toast.makeText(this, getString(R.string.settings_theme_applied), Toast.LENGTH_SHORT).show()
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.sos_cancel, null)
+            .show()
+    }
+
+    private fun showFontTierPickerDialog() {
+        val tiers = arrayOf(FontTier.NORMAL, FontTier.LARGE, FontTier.EXTRA_LARGE)
+        val labels = arrayOf(
+            getString(R.string.font_tier_normal),
+            getString(R.string.font_tier_large),
+            getString(R.string.font_tier_extra_large)
+        )
+        val currentIdx = tiers.indexOf(SeniorPrefs.getFontTier(this)).coerceAtLeast(0)
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.settings_font_size_label)
+            .setSingleChoiceItems(labels, currentIdx) { dialog, which ->
+                SeniorPrefs.setFontTier(this, tiers[which])
+                updateSeniorControlLabels()
+                Toast.makeText(this, getString(R.string.settings_font_applied), Toast.LENGTH_SHORT).show()
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.sos_cancel, null)
+            .show()
+    }
+
+    private fun showCustomizeHomeShortcutsDialog() {
+        val config = ConfigLoader.loadConfig(this) ?: return
+        val customizableItems = config.gridLayout.pages.firstOrNull()?.items
+            ?.filterNot { it.id in SeniorPrefs.PROTECTED_SHORTCUT_IDS }
+            ?: emptyList()
+
+        if (customizableItems.isEmpty()) return
+
+        val hidden = SeniorPrefs.getHiddenShortcuts(this).toMutableSet()
+        val labels = customizableItems.map { it.label }.toTypedArray()
+        val checked = BooleanArray(customizableItems.size) { index ->
+            customizableItems[index].id !in hidden
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.settings_customize_home_title)
+            .setMultiChoiceItems(labels, checked) { _, which, isChecked ->
+                val id = customizableItems[which].id
+                if (isChecked) hidden.remove(id) else hidden.add(id)
+            }
+            .setPositiveButton(R.string.save_button) { _, _ ->
+                SeniorPrefs.setHiddenShortcuts(this, hidden)
+                Toast.makeText(this, getString(R.string.settings_customize_home_saved), Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton(R.string.sos_cancel, null)
+            .show()
     }
 
     private fun setupControls() {
@@ -154,8 +361,10 @@ class SettingsActivity : AppCompatActivity() {
         // Caregiver Remote SMS Config (opt-in + PIN)
         switchRemoteConfig.isChecked = prefs.getBoolean(RemoteConfigReceiver.PREF_REMOTE_ENABLED, false)
         updateRemotePinSummary()
-        remotePinStatus.setOnClickListener {
-            showConfigureRemotePinDialog(enableOnSave = false)
+        TouchGuard.attachSafeClick(remotePinStatus, this, "settings_remote_pin") {
+            CaregiverLockDialog.runWithCaregiverGuard(this) {
+                showConfigureRemotePinDialog(enableOnSave = false)
+            }
         }
         switchRemoteConfig.setOnCheckedChangeListener { _, isChecked ->
             if (!isChecked) {
@@ -210,6 +419,10 @@ class SettingsActivity : AppCompatActivity() {
                     prefs.edit()
                         .putString(RemoteConfigReceiver.PREF_REMOTE_PIN, pin)
                         .apply()
+                    // Also allow the caregiver PIN to serve as Caregiver Lock PIN if none is set
+                    if (SeniorPrefs.getCaregiverPin(this).isNullOrBlank()) {
+                        SeniorPrefs.setCaregiverPin(this, pin)
+                    }
                     if (enableOnSave) {
                         prefs.edit().putBoolean(RemoteConfigReceiver.PREF_REMOTE_ENABLED, true).apply()
                     }
@@ -249,6 +462,8 @@ class SettingsActivity : AppCompatActivity() {
         try {
             if (!Settings.System.canWrite(this)) {
                 brightnessSeekBar.isEnabled = false
+                btnBrightnessDown.isEnabled = false
+                btnBrightnessUp.isEnabled = false
                 brightnessValue.text = getString(R.string.tap_to_allow)
                 brightnessValue.setOnClickListener {
                     try {
@@ -265,6 +480,8 @@ class SettingsActivity : AppCompatActivity() {
             }
 
             brightnessSeekBar.isEnabled = true
+            btnBrightnessDown.isEnabled = true
+            btnBrightnessUp.isEnabled = true
             brightnessValue.setOnClickListener(null)
 
             val currentBrightness = Settings.System.getInt(
@@ -276,23 +493,31 @@ class SettingsActivity : AppCompatActivity() {
             brightnessSeekBar.progress = currentBrightness
             brightnessValue.text = "${(currentBrightness * 100 / 255)}%"
 
+            val applyBrightness: (Int) -> Unit = { target ->
+                val adjusted = target.coerceIn(15, 255)
+                Settings.System.putInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS, adjusted)
+                brightnessSeekBar.progress = adjusted
+                brightnessValue.text = "${(adjusted * 100 / 255)}%"
+            }
+
+            TouchGuard.attachSafeClick(btnBrightnessDown, this, "bright_down", isDialpad = true) {
+                applyBrightness(brightnessSeekBar.progress - 30)
+            }
+            TouchGuard.attachSafeClick(btnBrightnessUp, this, "bright_up", isDialpad = true) {
+                applyBrightness(brightnessSeekBar.progress + 30)
+            }
+
             brightnessSeekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                    if (fromUser) {
-                        val adjustedProgress = maxOf(progress, 10)
-                        Settings.System.putInt(
-                            contentResolver,
-                            Settings.System.SCREEN_BRIGHTNESS,
-                            adjustedProgress
-                        )
-                        brightnessValue.text = "${(adjustedProgress * 100 / 255)}%"
-                    }
+                    if (fromUser) applyBrightness(progress)
                 }
                 override fun onStartTrackingTouch(seekBar: SeekBar?) {}
                 override fun onStopTrackingTouch(seekBar: SeekBar?) {}
             })
         } catch (_: Exception) {
             brightnessSeekBar.isEnabled = false
+            btnBrightnessDown.isEnabled = false
+            btnBrightnessUp.isEnabled = false
             brightnessValue.text = getString(R.string.unavailable)
         }
     }
@@ -304,6 +529,8 @@ class SettingsActivity : AppCompatActivity() {
             val currentVolume = audioManager.getStreamVolume(AudioManager.STREAM_RING)
             if (maxVolume <= 0) {
                 volumeSeekBar.isEnabled = false
+                btnVolumeDown.isEnabled = false
+                btnVolumeUp.isEnabled = false
                 volumeValue.text = getString(R.string.unavailable)
                 return
             }
@@ -312,22 +539,31 @@ class SettingsActivity : AppCompatActivity() {
             volumeSeekBar.progress = currentVolume
             volumeValue.text = "${(currentVolume * 100 / maxVolume)}%"
 
+            val applyVolume: (Int) -> Unit = { target ->
+                val adjusted = target.coerceIn(0, maxVolume)
+                audioManager.setStreamVolume(AudioManager.STREAM_RING, adjusted, AudioManager.FLAG_SHOW_UI)
+                volumeSeekBar.progress = adjusted
+                volumeValue.text = "${(adjusted * 100 / maxVolume)}%"
+            }
+
+            TouchGuard.attachSafeClick(btnVolumeDown, this, "vol_down", isDialpad = true) {
+                applyVolume(volumeSeekBar.progress - 1)
+            }
+            TouchGuard.attachSafeClick(btnVolumeUp, this, "vol_up", isDialpad = true) {
+                applyVolume(volumeSeekBar.progress + 1)
+            }
+
             volumeSeekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                    if (fromUser) {
-                        audioManager.setStreamVolume(
-                            AudioManager.STREAM_RING,
-                            progress,
-                            AudioManager.FLAG_SHOW_UI
-                        )
-                        volumeValue.text = "${(progress * 100 / maxVolume)}%"
-                    }
+                    if (fromUser) applyVolume(progress)
                 }
                 override fun onStartTrackingTouch(seekBar: SeekBar?) {}
                 override fun onStopTrackingTouch(seekBar: SeekBar?) {}
             })
         } catch (_: Exception) {
             volumeSeekBar.isEnabled = false
+            btnVolumeDown.isEnabled = false
+            btnVolumeUp.isEnabled = false
             volumeValue.text = getString(R.string.unavailable)
         }
     }

@@ -3,9 +3,11 @@ package com.abb.launcher.features.tools
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.view.View
 import android.view.WindowManager
-import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.SeekBar
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
@@ -17,16 +19,25 @@ import androidx.camera.view.PreviewView
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.abb.launcher.R
+import com.abb.launcher.utils.TouchGuard
+import java.util.Locale
 
 class MagnifierActivity : AppCompatActivity() {
 
     private lateinit var viewFinder: PreviewView
+    private lateinit var frozenPreview: ImageView
     private lateinit var zoomSeekBar: SeekBar
+    private lateinit var zoomLevelText: TextView
+    private lateinit var btnZoomOut: AppCompatButton
+    private lateinit var btnZoomIn: AppCompatButton
+    private lateinit var freezeButton: AppCompatButton
     private lateinit var flashlightButton: AppCompatButton
-    private lateinit var backButton: ImageButton
+    private lateinit var backButton: AppCompatButton
 
     private var camera: Camera? = null
     private var isFlashlightOn = false
+    private var isFrozen = false
+    private var currentZoomProgress = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,11 +45,20 @@ class MagnifierActivity : AppCompatActivity() {
         setContentView(R.layout.activity_magnifier)
 
         viewFinder = findViewById(R.id.viewFinder)
+        frozenPreview = findViewById(R.id.frozenPreview)
         zoomSeekBar = findViewById(R.id.zoomSeekBar)
+        zoomLevelText = findViewById(R.id.zoomLevelText)
+        btnZoomOut = findViewById(R.id.btnZoomOut)
+        btnZoomIn = findViewById(R.id.btnZoomIn)
+        freezeButton = findViewById(R.id.freezeButton)
         flashlightButton = findViewById(R.id.flashlightButton)
         backButton = findViewById(R.id.backButton)
 
-        backButton.setOnClickListener { finish() }
+        TouchGuard.attachSafeClick(backButton, this, "mag_back") { finish() }
+        TouchGuard.attachSafeClick(flashlightButton, this, "mag_torch") { toggleFlashlight() }
+        TouchGuard.attachSafeClick(freezeButton, this, "mag_freeze") { toggleFreezeFrame() }
+        TouchGuard.attachSafeClick(btnZoomOut, this, "mag_zoom_out", isDialpad = true) { stepZoom(-15) }
+        TouchGuard.attachSafeClick(btnZoomIn, this, "mag_zoom_in", isDialpad = true) { stepZoom(15) }
 
         if (allPermissionsGranted()) {
             startCamera()
@@ -50,10 +70,47 @@ class MagnifierActivity : AppCompatActivity() {
             )
         }
 
-        flashlightButton.setOnClickListener {
-            toggleFlashlight()
-        }
         updateFlashlightButton()
+        updateFreezeButton()
+    }
+
+    private fun stepZoom(delta: Int) {
+        if (isFrozen) {
+            Toast.makeText(this, getString(R.string.magnifier_unfreeze_to_zoom), Toast.LENGTH_SHORT).show()
+            return
+        }
+        val next = (currentZoomProgress + delta).coerceIn(0, 100)
+        currentZoomProgress = next
+        zoomSeekBar.progress = next
+        camera?.cameraControl?.setLinearZoom(next / 100f)
+    }
+
+    private fun toggleFreezeFrame() {
+        if (!isFrozen) {
+            val snapshot = viewFinder.bitmap
+            if (snapshot == null) {
+                Toast.makeText(this, getString(R.string.error_camera_start), Toast.LENGTH_SHORT).show()
+                return
+            }
+            frozenPreview.setImageBitmap(snapshot)
+            frozenPreview.visibility = View.VISIBLE
+            isFrozen = true
+        } else {
+            frozenPreview.setImageDrawable(null)
+            frozenPreview.visibility = View.GONE
+            isFrozen = false
+        }
+        updateFreezeButton()
+    }
+
+    private fun updateFreezeButton() {
+        freezeButton.text = getString(
+            if (isFrozen) R.string.magnifier_resume else R.string.magnifier_freeze
+        )
+        freezeButton.backgroundTintList = ContextCompat.getColorStateList(
+            this,
+            if (isFrozen) R.color.success_green_dark else R.color.primary_blue_dark
+        )
     }
 
     private fun toggleFlashlight() {
@@ -109,9 +166,15 @@ class MagnifierActivity : AppCompatActivity() {
 
     private fun setupZoom() {
         camera?.let { cam ->
+            cam.cameraInfo.zoomState.observe(this) { state ->
+                val ratio = state?.zoomRatio ?: 1.0f
+                zoomLevelText.text = String.format(Locale("pt", "BR"), "Zoom: %.1fx", ratio)
+            }
+
             zoomSeekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                    if (fromUser) {
+                    if (fromUser && !isFrozen) {
+                        currentZoomProgress = progress
                         cam.cameraControl.setLinearZoom(progress / 100f)
                     }
                 }

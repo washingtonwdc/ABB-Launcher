@@ -43,6 +43,15 @@ object MedicineRepository {
         return getMedicines(context).firstOrNull { it.id == medicineId }
     }
 
+    fun markTakenForDate(context: Context, medicineId: String, dateKey: String?): Boolean {
+        val list = getMedicines(context).toMutableList()
+        val index = list.indexOfFirst { it.id == medicineId }
+        if (index < 0) return false
+        list[index] = list[index].copy(lastTakenDate = dateKey)
+        saveList(context, list)
+        return true
+    }
+
     fun getMedicines(context: Context): List<Medicine> {
         val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
         val json = prefs.getString(KEY_MEDICINES, null)

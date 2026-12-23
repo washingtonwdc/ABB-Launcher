@@ -5,14 +5,14 @@
     "cognitive_load": "low"
   },
   "visual_settings": {
-    "theme_id": "dark_high_contrast",
-    "font_scale_multiplier": 1.5,
+    "theme_id": "light_high_contrast",
+    "font_scale_multiplier": 1.25,
     "animation_duration_scale": 1.0,
     "icon_render_mode": "normal",
     "high_contrast_colors": true
   },
   "grid_layout": {
-    "rows": 6,
+    "rows": 3,
     "columns": 2,
     "pages": [
       {
@@ -23,63 +23,23 @@
             "label": "Telefone",
             "action": "DIALER",
             "icon_name": "ic_phone",
-            "background_color_hex": "#2E7D32"
+            "background_color_hex": "#1B5E20"
           },
           {
-            "id": "item_whatsapp",
-            "type": "app",
-            "label": "WhatsApp",
-            "package_name": "com.whatsapp",
-            "background_color_hex": "#25D366"
+            "id": "item_favorites",
+            "type": "shortcut",
+            "label": "Favoritos",
+            "action": "CONTACTS",
+            "icon_name": "ic_contacts",
+            "background_color_hex": "#1565C0"
           },
           {
-            "id": "item_sms",
+            "id": "item_messages",
             "type": "shortcut",
             "label": "Mensagens",
-            "action": "SMS",
-            "icon_name": "ic_message",
-            "background_color_hex": "#FFA000"
-          },
-          {
-            "id": "item_all_apps",
-            "type": "shortcut",
-            "label": "Apps",
-            "action": "ALL_APPS",
-            "icon_name": "ic_apps",
-            "background_color_hex": "#424242"
-          },
-          {
-            "id": "item_sos",
-            "type": "shortcut",
-            "label": "SOS",
-            "action": "SOS",
-            "icon_name": "ic_sos",
-            "background_color_hex": "#D32F2F",
-            "col_span": 2
-          },
-          {
-            "id": "item_medicine",
-            "type": "shortcut",
-            "label": "Remédios",
-            "action": "MEDICINE",
-            "icon_name": "ic_pill",
-            "background_color_hex": "#0097A7"
-          },
-          {
-            "id": "item_flashlight",
-            "type": "shortcut",
-            "label": "Lanterna",
-            "action": "FLASHLIGHT",
-            "icon_name": "ic_flashlight",
-            "background_color_hex": "#FBC02D"
-          },
-          {
-            "id": "item_magnifier",
-            "type": "shortcut",
-            "label": "Lupa",
-            "action": "MAGNIFIER",
-            "icon_name": "ic_search",
-            "background_color_hex": "#7B1FA2"
+            "action": "MESSAGES_SMART",
+            "icon_name": "ic_chat",
+            "background_color_hex": "#047857"
           },
           {
             "id": "item_camera",
@@ -87,7 +47,47 @@
             "label": "Câmera",
             "action": "CAMERA",
             "icon_name": "ic_camera",
-            "background_color_hex": "#455A64"
+            "background_color_hex": "#334155"
+          },
+          {
+            "id": "item_medicine",
+            "type": "shortcut",
+            "label": "Remédios",
+            "action": "MEDICINE",
+            "icon_name": "ic_pill",
+            "background_color_hex": "#0F766E"
+          },
+          {
+            "id": "item_all_apps",
+            "type": "shortcut",
+            "label": "Aplicativos",
+            "action": "ALL_APPS",
+            "icon_name": "ic_apps",
+            "background_color_hex": "#374151"
+          },
+          {
+            "id": "item_sms",
+            "type": "shortcut",
+            "label": "SMS",
+            "action": "SMS",
+            "icon_name": "ic_message",
+            "background_color_hex": "#B45309"
+          },
+          {
+            "id": "item_magnifier",
+            "type": "shortcut",
+            "label": "Lupa",
+            "action": "MAGNIFIER",
+            "icon_name": "ic_search",
+            "background_color_hex": "#1E3A8A"
+          },
+          {
+            "id": "item_flashlight",
+            "type": "shortcut",
+            "label": "Lanterna",
+            "action": "FLASHLIGHT",
+            "icon_name": "ic_flashlight",
+            "background_color_hex": "#CA8A04"
           },
           {
             "id": "item_gallery",
@@ -95,7 +95,7 @@
             "label": "Galeria",
             "action": "GALLERY",
             "icon_name": "ic_gallery",
-            "background_color_hex": "#EF6C00"
+            "background_color_hex": "#C2410C"
           },
           {
             "id": "item_setup",
@@ -103,8 +103,8 @@
             "label": "Ajustes",
             "action": "SETUP",
             "icon_name": "ic_settings",
-            "background_color_hex": "#607D8B",
-            "col_span": 1
+            "background_color_hex": "#475569",
+            "col_span": 2
           }
         ]
       }

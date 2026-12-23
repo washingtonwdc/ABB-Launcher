@@ -44,7 +44,7 @@
         <item name="android:textSize">24sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:padding">20dp</item>
-        <item name="android:minHeight">64dp</item>
+        <item name="android:minHeight">72dp</item>
     </style>
 
     <style name="ABBText.Title">
@@ -65,9 +65,10 @@
 
     <style name="DialpadButton" parent="Widget.Material3.Button">
         <item name="android:background">@drawable/bg_dialpad_button</item>
-        <item name="android:textSize">44sp</item>
+        <item name="android:textSize">36sp</item>
         <item name="android:textColor">@android:color/black</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:minHeight">72dp</item>
         <item name="android:stateListAnimator">@null</item>
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">0dp</item>

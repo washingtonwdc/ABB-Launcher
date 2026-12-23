@@ -4,48 +4,58 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#DC2626">
+    android:background="#B91C1C">
 
-    <!-- Prototype UI: SOS Menu (Default State) -->
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <!-- SOS Menu: Botão SOS Menor na Zona do Polegar com Pressionar e Segurar -->
+    <LinearLayout
         android:id="@+id/sosMenuContainer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:padding="24dp">
+        android:orientation="vertical"
+        android:padding="20dp">
 
-        <!-- Header -->
+        <!-- Banner de Modo de Teste (visível apenas na simulação segura) -->
+        <TextView
+            android:id="@+id/testModeBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:background="#FDE047"
+            android:gravity="center"
+            android:padding="12dp"
+            android:text="@string/sos_test_banner"
+            android:textColor="#000000"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <!-- Header com VOLTAR >= 72dp e Bateria -->
         <LinearLayout
             android:id="@+id/headerContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:gravity="center_vertical"
-            app:layout_constraintTop_toTopOf="parent">
+            android:gravity="center_vertical">
 
             <LinearLayout
                 android:id="@+id/btnBack"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minHeight="72dp"
                 android:background="@drawable/bg_sos_back_button"
                 android:gravity="center"
-                android:paddingHorizontal="24dp"
+                android:paddingHorizontal="22dp"
                 android:paddingVertical="12dp"
                 android:clickable="true"
-                android:focusable="true">
-
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:src="@drawable/ic_close_24"
-                    app:tint="@color/white" />
+                android:focusable="true"
+                android:contentDescription="@string/back_button">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:text="VOLTAR"
+                    android:text="@string/back_button_with_arrow"
                     android:textColor="@color/white"
-                    android:textSize="18sp"
+                    android:textSize="20sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -57,9 +67,10 @@
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minHeight="56dp"
                 android:background="@drawable/bg_home_header_pill"
                 android:gravity="center"
-                android:paddingHorizontal="16dp"
+                android:paddingHorizontal="14dp"
                 android:paddingVertical="8dp"
                 android:contentDescription="@string/accessibility_battery_status">
 
@@ -74,67 +85,157 @@
                     android:id="@+id/textBatteryLevel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:text="98%"
+                    android:layout_marginStart="6dp"
+                    android:text="Bateria boa"
                     android:textColor="@color/slate_900"
-                    android:textSize="18sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Titles -->
+        <!-- Título -->
         <TextView
             android:id="@+id/titleEmergency"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="14dp"
+            android:gravity="center"
             android:text="@string/emergency"
             android:textColor="@color/white"
-            android:textSize="36sp"
-            android:textStyle="bold"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/headerContainer" />
+            android:textSize="32sp"
+            android:textStyle="bold" />
 
+        <!-- Ações auxiliares acima, deixando o SOS mais baixo na zona do polegar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/btnNotifyFamily"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="72dp"
+                android:layout_marginBottom="12dp"
+                android:background="@drawable/bg_sos_secondary_button"
+                android:gravity="center"
+                android:padding="16dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:src="@drawable/ic_group_24"
+                    android:contentDescription="@null"
+                    app:tint="@color/white" />
+
+                <TextView
+                    android:id="@+id/textNotifyFamily"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:text="AVISAR FAMÍLIA POR SMS"
+                    android:textColor="@color/white"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnShareLocation"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="72dp"
+                android:background="@drawable/bg_sos_secondary_button"
+                android:gravity="center"
+                android:padding="16dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:src="@drawable/ic_location_on_24"
+                    android:contentDescription="@null"
+                    app:tint="@color/white" />
+
+                <TextView
+                    android:id="@+id/textShareLocation"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:text="VER MINHA LOCALIZAÇÃO"
+                    android:textColor="@color/white"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Espaçador empurrando o SOS para a zona confortável do polegar -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- Instrução grande + Barra de Progresso do Segurar -->
         <TextView
             android:id="@+id/subtitleEmergency"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="TOQUE NO BOTÃO ABAIXO"
+            android:gravity="center"
+            android:text="@string/sos_hold_instruction"
+            android:textColor="#FEF08A"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/holdHintText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:text="Pressione e segure por 3 segundos"
             android:textColor="@color/white"
             android:textSize="18sp"
-            android:letterSpacing="0.08"
-            android:textStyle="bold"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/titleEmergency" />
+            android:textStyle="bold" />
 
-        <!-- Big SOS Button -->
+        <ProgressBar
+            android:id="@+id/sosHoldProgressBar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="18dp"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="16dp"
+            android:max="100"
+            android:progress="0"
+            android:progressTint="#FDE047"
+            android:progressBackgroundTint="#450A0A" />
+
+        <!-- Botão SOS Menor (196dp) na Zona do Polegar -->
         <FrameLayout
             android:id="@+id/btnSosCall"
-            android:layout_width="280dp"
-            android:layout_height="280dp"
-            android:layout_marginTop="24dp"
+            android:layout_width="196dp"
+            android:layout_height="196dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="12dp"
             android:background="@drawable/bg_sos_main_button"
             android:clickable="true"
             android:focusable="true"
             android:elevation="8dp"
-            android:contentDescription="@string/sos_label"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/subtitleEmergency">
+            android:contentDescription="@string/sos_hold_instruction">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="14dp">
 
                 <ImageView
-                    android:layout_width="72dp"
-                    android:layout_height="72dp"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
                     android:src="@drawable/ic_sos"
                     android:contentDescription="@null"
                     app:tint="#B91C1C" />
@@ -143,92 +244,42 @@
                     android:id="@+id/textSosMainLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="8dp"
                     android:gravity="center"
-                    android:text="@string/sos_configure_contact_cta"
+                    android:text="@string/sos_hold_instruction"
                     android:textColor="#B91C1C"
-                    android:textSize="22sp"
+                    android:textSize="20sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </FrameLayout>
 
-        <!-- Secondary Buttons -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            android:orientation="vertical"
-            app:layout_constraintTop_toBottomOf="@+id/btnSosCall">
+    </LinearLayout>
 
-            <LinearLayout
-                android:id="@+id/btnNotifyFamily"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:background="@drawable/bg_sos_secondary_button"
-                android:gravity="center"
-                android:padding="20dp"
-                android:clickable="true"
-                android:focusable="true">
-
-                <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:src="@drawable/ic_group_24"
-                    app:tint="@color/white" />
-
-                <TextView
-                    android:id="@+id/textNotifyFamily"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:text="AVISAR FAMÍLIA"
-                    android:textColor="@color/white"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/btnShareLocation"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_sos_secondary_button"
-                android:gravity="center"
-                android:padding="20dp"
-                android:clickable="true"
-                android:focusable="true">
-
-                <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:src="@drawable/ic_location_on_24"
-                    app:tint="@color/white" />
-
-                <TextView
-                    android:id="@+id/textShareLocation"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:text="VER MINHA LOCALIZAÇÃO"
-                    android:textColor="@color/white"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-        </LinearLayout>
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <!-- Active SOS UI (Overlay for Countdown/Sending) -->
+    <!-- Active SOS UI (Contagem Regressiva com CANCELAR Bem Grande) -->
     <LinearLayout
         android:id="@+id/sosActiveContainer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#B91C1C"
+        android:background="#991B1B"
         android:gravity="center"
         android:orientation="vertical"
         android:padding="24dp"
         android:visibility="gone"
         tools:visibility="visible">
+
+        <TextView
+            android:id="@+id/activeTestBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:background="#FDE047"
+            android:gravity="center"
+            android:padding="12dp"
+            android:text="@string/sos_test_banner"
+            android:textColor="#000000"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/statusTitle"
@@ -244,21 +295,21 @@
             android:id="@+id/countdownText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginVertical="32dp"
+            android:layout_marginVertical="28dp"
             android:text="5"
             android:textColor="#FFFFFF"
-            android:textSize="120sp"
+            android:textSize="112sp"
             android:textStyle="bold" />
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/cancelButton"
             android:layout_width="match_parent"
-            android:layout_height="100dp"
-            android:layout_marginBottom="32dp"
+            android:layout_height="108dp"
+            android:layout_marginBottom="28dp"
             android:backgroundTint="#FFFFFF"
             android:text="CANCELAR"
             android:textColor="#000000"
-            android:textSize="32sp"
+            android:textSize="34sp"
             android:textStyle="bold" />
 
         <TextView
@@ -267,19 +318,9 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="Buscando Localização..."
-            android:textColor="#DDDDDD"
-            android:textSize="18sp" />
-
-        <TextView
-            android:id="@+id/configButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            android:padding="16dp"
-            android:text="Configurar Contatos"
-            android:textColor="#AAAAAA"
-            android:textSize="16sp"
-            android:visibility="gone" />
+            android:textColor="#FEF2F2"
+            android:textSize="20sp"
+            android:textStyle="bold" />
 
     </LinearLayout>
 

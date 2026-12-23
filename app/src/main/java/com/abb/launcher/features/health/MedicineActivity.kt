@@ -2,59 +2,237 @@ package com.abb.launcher.features.health
 
 import android.content.Intent
 import android.os.Bundle
+import android.speech.tts.TextToSpeech
 import android.view.View
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.AppCompatButton
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.abb.launcher.R
-import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.abb.launcher.utils.CaregiverLockDialog
+import com.abb.launcher.utils.SeniorPrefs
+import com.abb.launcher.utils.SeniorThemePalette
+import com.abb.launcher.utils.TouchGuard
+import com.bumptech.glide.Glide
+import com.google.android.material.card.MaterialCardView
+import java.util.Calendar
+import java.util.Locale
 
-class MedicineActivity : AppCompatActivity() {
+class MedicineActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
+    private lateinit var medicineRoot: LinearLayout
+    private lateinit var medicineHeader: LinearLayout
+    private lateinit var medicineFooter: LinearLayout
+    private lateinit var titleMedicines: TextView
     private lateinit var recyclerView: RecyclerView
-    private lateinit var fabAdd: FloatingActionButton
-    private lateinit var backButton: View
+    private lateinit var btnAddMedicine: AppCompatButton
+    private lateinit var backButton: AppCompatButton
     private lateinit var emptyView: TextView
+
+    // Next-Dose highlight views
+    private lateinit var nextDoseHighlightCard: MaterialCardView
+    private lateinit var nextDoseBadge: TextView
+    private lateinit var nextDoseDetailsRow: LinearLayout
+    private lateinit var nextDosePhoto: ImageView
+    private lateinit var nextDoseName: TextView
+    private lateinit var nextDoseInfo: TextView
+    private lateinit var btnNextDoseTaken: AppCompatButton
+
+    private var tts: TextToSpeech? = null
+    private var isTtsReady = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_medicine)
 
+        tts = TextToSpeech(this, this)
+
+        medicineRoot = findViewById(R.id.medicineRoot)
+        medicineHeader = findViewById(R.id.medicineHeader)
+        medicineFooter = findViewById(R.id.medicineFooter)
+        titleMedicines = findViewById(R.id.titleMedicines)
         recyclerView = findViewById(R.id.recyclerMedicines)
-        fabAdd = findViewById(R.id.fabAddMedicine)
+        btnAddMedicine = findViewById(R.id.btnAddMedicine)
         backButton = findViewById(R.id.backButton)
         emptyView = findViewById(R.id.emptyMedicinesText)
 
+        nextDoseHighlightCard = findViewById(R.id.nextDoseHighlightCard)
+        nextDoseBadge = findViewById(R.id.nextDoseBadge)
+        nextDoseDetailsRow = findViewById(R.id.nextDoseDetailsRow)
+        nextDosePhoto = findViewById(R.id.nextDosePhoto)
+        nextDoseName = findViewById(R.id.nextDoseName)
+        nextDoseInfo = findViewById(R.id.nextDoseInfo)
+        btnNextDoseTaken = findViewById(R.id.btnNextDoseTaken)
+
         recyclerView.layoutManager = LinearLayoutManager(this)
 
-        fabAdd.setOnClickListener {
-            startActivity(Intent(this, MedicineAddActivity::class.java))
+        TouchGuard.attachSafeClick(btnAddMedicine, this, "med_add_btn") {
+            CaregiverLockDialog.runWithCaregiverGuard(this) {
+                startActivity(Intent(this, MedicineAddActivity::class.java))
+            }
         }
 
-        backButton.setOnClickListener {
+        TouchGuard.attachSafeClick(backButton, this, "med_back") {
             finish()
+        }
+    }
+
+    override fun onInit(status: Int) {
+        if (status == TextToSpeech.SUCCESS) {
+            val res = tts?.setLanguage(Locale("pt", "BR"))
+            isTtsReady = res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED
         }
     }
 
     override fun onResume() {
         super.onResume()
+        applyTheme()
         loadMedicines()
+    }
+
+    override fun onDestroy() {
+        tts?.stop()
+        tts?.shutdown()
+        tts = null
+        super.onDestroy()
+    }
+
+    private fun speakIfEnabled(text: String) {
+        if (isTtsReady && SeniorPrefs.isTtsFeedbackEnabled(this)) {
+            tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "med_${System.currentTimeMillis()}")
+        }
+    }
+
+    private fun applyTheme() {
+        val palette = SeniorPrefs.getPalette(this)
+        SeniorThemePalette.applySystemBars(this, palette)
+        medicineRoot.setBackgroundColor(palette.backgroundColor)
+        medicineHeader.setBackgroundColor(palette.surfaceColor)
+        medicineFooter.setBackgroundColor(palette.surfaceColor)
+        titleMedicines.setTextColor(palette.primaryTextColor)
+        emptyView.setTextColor(palette.primaryTextColor)
+        nextDoseHighlightCard.setCardBackgroundColor(palette.surfaceColor)
+        nextDoseName.setTextColor(palette.primaryTextColor)
+        nextDoseInfo.setTextColor(palette.secondaryTextColor)
     }
 
     private fun loadMedicines() {
         val list = MedicineRepository.getMedicines(this)
+        val now = Calendar.getInstance()
+        val todayKey = MedicineScheduleHelper.todayKey(now)
+
         if (list.isEmpty()) {
+            nextDoseHighlightCard.visibility = View.GONE
             emptyView.visibility = View.VISIBLE
             recyclerView.visibility = View.GONE
-        } else {
-            emptyView.visibility = View.GONE
-            recyclerView.visibility = View.VISIBLE
-            recyclerView.adapter = MedicineAdapter(list) { medicine ->
-                confirmDeleteMedicine(medicine)
+            return
+        }
+
+        emptyView.visibility = View.GONE
+        recyclerView.visibility = View.VISIBLE
+
+        renderNextDoseCard(list, todayKey, now)
+
+        recyclerView.adapter = MedicineAdapter(
+            medicines = list,
+            todayDateKey = todayKey,
+            onToggleTakenClick = { medicine, alreadyTaken ->
+                handleToggleTaken(medicine, alreadyTaken, todayKey)
+            },
+            onDeleteClick = { medicine ->
+                CaregiverLockDialog.runWithCaregiverGuard(this) {
+                    confirmDeleteMedicine(medicine)
+                }
             }
+        )
+    }
+
+    private fun renderNextDoseCard(list: List<Medicine>, todayKey: String, now: Calendar) {
+        val nextMed = MedicineScheduleHelper.findNextPendingMedicine(
+            medicines = list,
+            todayDateKey = todayKey,
+            currentHour = now.get(Calendar.HOUR_OF_DAY),
+            currentMinute = now.get(Calendar.MINUTE)
+        )
+
+        nextDoseHighlightCard.visibility = View.VISIBLE
+
+        if (nextMed == null) {
+            nextDoseHighlightCard.strokeColor = ContextCompat.getColor(this, R.color.success_green_dark)
+            nextDoseBadge.text = getString(R.string.medicine_all_taken_today)
+            nextDoseBadge.setTextColor(ContextCompat.getColor(this, R.color.success_green_dark))
+            nextDoseDetailsRow.visibility = View.GONE
+            btnNextDoseTaken.visibility = View.GONE
+            return
+        }
+
+        val overdue = MedicineScheduleHelper.isOverdue(
+            nextMed,
+            now.get(Calendar.HOUR_OF_DAY),
+            now.get(Calendar.MINUTE)
+        )
+        val highlightColor = ContextCompat.getColor(
+            this,
+            if (overdue) R.color.sos_red else R.color.primary_blue_dark
+        )
+        nextDoseHighlightCard.strokeColor = highlightColor
+        nextDoseBadge.text = getString(
+            if (overdue) R.string.medicine_overdue_dose_title else R.string.medicine_next_dose_title
+        )
+        nextDoseBadge.setTextColor(highlightColor)
+
+        nextDoseDetailsRow.visibility = View.VISIBLE
+        btnNextDoseTaken.visibility = View.VISIBLE
+        nextDoseName.text = nextMed.name
+        val timeFormatted = String.format(Locale.getDefault(), "%02d:%02d", nextMed.timeHour, nextMed.timeMinute)
+        nextDoseInfo.text = "${nextMed.dosage} • $timeFormatted"
+
+        if (!nextMed.photoPath.isNullOrEmpty()) {
+            Glide.with(this)
+                .load(nextMed.photoPath)
+                .placeholder(R.drawable.ic_pill)
+                .error(R.drawable.ic_pill)
+                .centerCrop()
+                .into(nextDosePhoto)
+        } else {
+            Glide.with(this).clear(nextDosePhoto)
+            nextDosePhoto.setImageResource(R.drawable.ic_pill)
+        }
+
+        TouchGuard.attachSafeClick(btnNextDoseTaken, this, "med_next_taken_${nextMed.id}") {
+            handleToggleTaken(nextMed, alreadyTaken = false, todayKey = todayKey)
+        }
+    }
+
+    private fun handleToggleTaken(medicine: Medicine, alreadyTaken: Boolean, todayKey: String) {
+        if (!alreadyTaken) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.medicine_confirm_taken_title)
+                .setMessage(getString(R.string.medicine_confirm_taken_message, medicine.name, medicine.dosage))
+                .setPositiveButton(R.string.medicine_confirm_yes) { _, _ ->
+                    MedicineRepository.markTakenForDate(this, medicine.id, todayKey)
+                    speakIfEnabled(getString(R.string.medicine_marked_taken_speech, medicine.name))
+                    Toast.makeText(this, getString(R.string.medicine_marked_taken), Toast.LENGTH_SHORT).show()
+                    loadMedicines()
+                }
+                .setNegativeButton(R.string.sos_cancel, null)
+                .show()
+        } else {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.medicine_undo_taken_title)
+                .setMessage(getString(R.string.medicine_undo_taken_message, medicine.name))
+                .setPositiveButton(R.string.medicine_undo_yes) { _, _ ->
+                    MedicineRepository.markTakenForDate(this, medicine.id, null)
+                    loadMedicines()
+                }
+                .setNegativeButton(R.string.sos_cancel, null)
+                .show()
         }
     }
 

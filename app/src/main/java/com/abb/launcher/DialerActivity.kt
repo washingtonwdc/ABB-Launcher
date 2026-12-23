@@ -4,49 +4,109 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.provider.ContactsContract
+import android.speech.tts.TextToSpeech
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.AppCompatButton
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.abb.launcher.utils.DialerBuffer
 import com.abb.launcher.utils.PhoneUtils
+import com.abb.launcher.utils.SeniorPrefs
+import com.abb.launcher.utils.SeniorThemePalette
+import com.abb.launcher.utils.TouchGuard
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-class DialerActivity : AppCompatActivity() {
+class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     companion object {
         private const val REQUEST_CALL_PHONE = 1
         private const val MAX_DIGITS = 20
     }
 
+    private lateinit var dialerRoot: LinearLayout
     private lateinit var digitsDisplay: TextView
     private lateinit var headerTime: TextView
+    private lateinit var undoButton: AppCompatButton
+    private val buffer = DialerBuffer(MAX_DIGITS)
+
+    private var tts: TextToSpeech? = null
+    private var isTtsReady = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_dialer)
 
+        tts = TextToSpeech(this, this)
+        dialerRoot = findViewById(R.id.dialerRoot)
         digitsDisplay = findViewById(R.id.digitsDisplay)
         headerTime = findViewById(R.id.headerTime)
+        undoButton = findViewById(R.id.undoButton)
 
+        applyTheme()
         updateClock()
         setupDialpad()
         setupActions()
+        syncDisplay()
     }
 
     override fun onResume() {
         super.onResume()
+        applyTheme()
         updateClock()
+    }
+
+    override fun onDestroy() {
+        tts?.stop()
+        tts?.shutdown()
+        tts = null
+        super.onDestroy()
+    }
+
+    override fun onInit(status: Int) {
+        if (status == TextToSpeech.SUCCESS) {
+            val res = tts?.setLanguage(Locale("pt", "BR"))
+            isTtsReady = res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED
+        }
+    }
+
+    private fun applyTheme() {
+        val palette = SeniorPrefs.getPalette(this)
+        SeniorThemePalette.applySystemBars(this, palette)
+        dialerRoot.setBackgroundColor(palette.backgroundColor)
+        headerTime.setTextColor(palette.primaryTextColor)
+    }
+
+    private fun speakIfEnabled(text: String) {
+        if (!isTtsReady || !SeniorPrefs.isTtsFeedbackEnabled(this)) return
+        tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "dial_${System.currentTimeMillis()}")
+    }
+
+    private fun speakDigit(digit: String) {
+        val spoken = when (digit) {
+            "*" -> "asterisco"
+            "#" -> "jogo da velha"
+            "+" -> "mais"
+            else -> digit
+        }
+        speakIfEnabled(spoken)
     }
 
     private fun updateClock() {
         val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
         headerTime.text = timeFormat.format(Date())
+    }
+
+    private fun syncDisplay() {
+        digitsDisplay.text = buffer.text
+        undoButton.visibility = if (buffer.canUndo) View.VISIBLE else View.GONE
     }
 
     private fun setupDialpad() {
@@ -55,67 +115,91 @@ class DialerActivity : AppCompatActivity() {
             val view = parent.getChildAt(i)
             val tag = view.tag?.toString()
             if (view is TextView && tag != null) {
-                view.setOnClickListener {
+                TouchGuard.attachSafeClick(view, this, "dial_key_$tag", isDialpad = true) {
                     appendDigit(tag)
-                }
-                if (tag == "0") {
-                    view.setOnLongClickListener {
-                        appendDigit("+")
-                        true
-                    }
                 }
             }
         }
     }
 
     private fun setupActions() {
+        TouchGuard.attachSafeClick(findViewById(R.id.backDialerButton), this, "dial_back") {
+            finish()
+        }
+
+        // Visible '+' button (no hidden long-press required)
+        TouchGuard.attachSafeClick(findViewById(R.id.plusButton), this, "dial_plus", isDialpad = true) {
+            appendDigit("+")
+        }
+
         val backspaceButton = findViewById<View>(R.id.backspaceButton)
-        backspaceButton.setOnClickListener {
-            val text = digitsDisplay.text.toString()
-            if (text.isNotEmpty()) {
-                digitsDisplay.text = text.substring(0, text.length - 1)
+        TouchGuard.attachSafeClick(backspaceButton, this, "dial_backspace", isDialpad = true) {
+            if (buffer.backspace()) {
+                syncDisplay()
+                speakIfEnabled(getString(R.string.dialer_deleted_speech))
             }
         }
 
         backspaceButton.setOnLongClickListener {
-            digitsDisplay.text = ""
+            TouchGuard.performGentleHaptic(it, SeniorPrefs.isHapticFeedbackEnabled(this))
+            if (buffer.clearAll()) {
+                syncDisplay()
+                speakIfEnabled(getString(R.string.dialer_deleted_speech))
+            }
             true
         }
 
-        findViewById<View>(R.id.callButton).setOnClickListener {
-            makeCall()
+        TouchGuard.attachSafeClick(undoButton, this, "dial_undo", isDialpad = true) {
+            if (buffer.undo()) {
+                syncDisplay()
+                speakIfEnabled(getString(R.string.dialer_undone_speech))
+            }
         }
 
-        findViewById<View>(R.id.sosButton).setOnClickListener {
-            startActivity(Intent(this, SOSActivity::class.java))
+        TouchGuard.attachSafeClick(findViewById(R.id.callButton), this, "dial_call") {
+            makeCallWithOptionalConfirmation()
         }
 
-        findViewById<View>(R.id.addContactButton).setOnClickListener {
-            val intent = Intent(Intent.ACTION_INSERT).apply {
-                type = ContactsContract.Contacts.CONTENT_TYPE
-                putExtra(ContactsContract.Intents.Insert.PHONE, digitsDisplay.text.toString())
+        // Save directly into in-app Favorites instead of forcing external Contacts app
+        TouchGuard.attachSafeClick(findViewById(R.id.addContactButton), this, "dial_save_favorite") {
+            val intent = Intent(this, ContactsActivity::class.java).apply {
+                if (buffer.text.isNotBlank()) {
+                    putExtra(ContactsActivity.EXTRA_PREFILL_PHONE, buffer.text)
+                }
             }
-            if (intent.resolveActivity(packageManager) != null) {
-                startActivity(intent)
-            } else {
-                Toast.makeText(this, getString(R.string.error_open_contacts), Toast.LENGTH_SHORT).show()
-            }
+            startActivity(intent)
         }
     }
 
     private fun appendDigit(digit: String) {
-        if (digitsDisplay.text.length < MAX_DIGITS) {
-            digitsDisplay.append(digit)
+        if (buffer.append(digit)) {
+            syncDisplay()
+            speakDigit(digit)
         }
     }
 
-    private fun makeCall() {
-        val number = digitsDisplay.text.toString().trim()
+    private fun makeCallWithOptionalConfirmation() {
+        val number = buffer.text.trim()
         if (number.isEmpty()) {
             Toast.makeText(this, getString(R.string.error_enter_number), Toast.LENGTH_SHORT).show()
             return
         }
 
+        if (SeniorPrefs.isConfirmBeforeCall(this) && !PhoneUtils.isEmergencyNumber(number)) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.confirm_call_title)
+                .setMessage(getString(R.string.confirm_call_number_message, number))
+                .setPositiveButton(R.string.confirm_call_yes) { _, _ ->
+                    proceedWithCall(number)
+                }
+                .setNegativeButton(R.string.confirm_call_no, null)
+                .show()
+        } else {
+            proceedWithCall(number)
+        }
+    }
+
+    private fun proceedWithCall(number: String) {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE)
             == PackageManager.PERMISSION_GRANTED
         ) {
@@ -145,7 +229,7 @@ class DialerActivity : AppCompatActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQUEST_CALL_PHONE) {
-            val number = digitsDisplay.text.toString().trim()
+            val number = buffer.text.trim()
             if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 if (number.isNotEmpty()) startCallIntent(number)
             } else {

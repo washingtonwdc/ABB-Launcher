@@ -18,47 +18,62 @@ import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import android.speech.tts.TextToSpeech
 import android.util.TypedValue
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
-import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.app.ActivityCompat
 import com.abb.launcher.model.LauncherConfig
+import com.abb.launcher.utils.BatteryStatusHelper
 import com.abb.launcher.utils.ConfigLoader
+import com.abb.launcher.utils.CrashReporter
 import com.abb.launcher.utils.HardwareUtils
 import com.abb.launcher.utils.PhoneUtils
+import com.abb.launcher.utils.SeniorPrefs
+import com.abb.launcher.utils.SosHoldHelper
+import com.abb.launcher.utils.TouchGuard
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import java.util.Locale
 
-class SOSActivity : AppCompatActivity() {
+class SOSActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     companion object {
+        const val EXTRA_HOLD_CONFIRMED = "HOLD_CONFIRMED"
+        const val EXTRA_TEST_MODE = "TEST_MODE"
         private const val DEFAULT_DELAY_SECONDS = 5
         private const val GPS_TIMEOUT_MS = 10_000L
         private const val CALL_DELAY_MS = 1_500L
+        private const val HOLD_TICK_MS = 40L
     }
 
     // Views Containers
-    private lateinit var sosMenuContainer: ConstraintLayout
+    private lateinit var sosMenuContainer: LinearLayout
     private lateinit var sosActiveContainer: LinearLayout
 
     // Menu Views
+    private lateinit var testModeBanner: TextView
+    private lateinit var activeTestBanner: TextView
     private lateinit var btnBack: LinearLayout
     private lateinit var btnSosCall: FrameLayout
     private lateinit var btnNotifyFamily: LinearLayout
     private lateinit var btnShareLocation: LinearLayout
     private lateinit var textBatteryLevel: TextView
+    private lateinit var holdHintText: TextView
+    private lateinit var sosHoldProgressBar: ProgressBar
 
     // Active Views
     private lateinit var statusTitle: TextView
@@ -75,6 +90,8 @@ class SOSActivity : AppCompatActivity() {
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private val mainHandler = Handler(Looper.getMainLooper())
 
+    private var tts: TextToSpeech? = null
+    private var isTtsReady = false
     private var countDownTimer: CountDownTimer? = null
     private var toneGenerator: ToneGenerator? = null
     private var activeLocationCallback: LocationCallback? = null
@@ -82,9 +99,15 @@ class SOSActivity : AppCompatActivity() {
     private var pendingCallRunnable: Runnable? = null
 
     private var isEmergencyTriggered = false
+    private var isTestMode = false
     private var contacts: List<String> = emptyList()
     private var triggerDelaySeconds: Int = DEFAULT_DELAY_SECONDS
     private var messageTemplate: String = ""
+
+    // Hold-to-SOS state
+    private var isHoldingSos = false
+    private var holdStartMs = 0L
+    private var lastHoldSecTick = -1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -92,6 +115,8 @@ class SOSActivity : AppCompatActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContentView(R.layout.activity_sos)
 
+        isTestMode = intent.getBooleanExtra(EXTRA_TEST_MODE, false)
+        tts = TextToSpeech(this, this)
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
@@ -100,15 +125,32 @@ class SOSActivity : AppCompatActivity() {
         updateBatteryLevel()
 
         val isAutoSos = intent.getBooleanExtra("AUTO_SOS", false)
-        if (isAutoSos && contacts.isNotEmpty()) {
-            showActiveState()
-            statusTitle.text = getString(R.string.fall_detected_title)
-            startEmergencyCountdown()
-        } else {
-            showMenuState()
-            if (isAutoSos && contacts.isEmpty()) {
-                Toast.makeText(this, getString(R.string.msg_no_contacts_config), Toast.LENGTH_LONG).show()
+        val isHoldConfirmed = intent.getBooleanExtra(EXTRA_HOLD_CONFIRMED, false)
+
+        when {
+            isAutoSos && contacts.isNotEmpty() -> {
+                showActiveState()
+                statusTitle.text = getString(R.string.fall_detected_title)
+                startEmergencyCountdown()
             }
+            isHoldConfirmed && (contacts.isNotEmpty() || isTestMode) -> {
+                showActiveState()
+                statusTitle.text = getString(R.string.sos_sending_help)
+                startEmergencyCountdown()
+            }
+            else -> {
+                showMenuState()
+                if ((isAutoSos || isHoldConfirmed) && contacts.isEmpty() && !isTestMode) {
+                    promptConfigureEmergencyContact()
+                }
+            }
+        }
+    }
+
+    override fun onInit(status: Int) {
+        if (status == TextToSpeech.SUCCESS) {
+            val res = tts?.setLanguage(Locale("pt", "BR"))
+            isTtsReady = res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED
         }
     }
 
@@ -118,15 +160,30 @@ class SOSActivity : AppCompatActivity() {
         updateBatteryLevel()
     }
 
+    override fun onPause() {
+        super.onPause()
+        cancelHoldGesture(announce = false)
+    }
+
     override fun onDestroy() {
         super.onDestroy()
+        cancelHoldGesture(announce = false)
         cleanupTimersAndCallbacks()
+        tts?.stop()
+        tts?.shutdown()
+        tts = null
         toneGenerator?.release()
         toneGenerator = null
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             try {
                 audioManager.clearCommunicationDevice()
             } catch (_: Exception) {}
+        }
+    }
+
+    private fun speakPrompt(text: String) {
+        if (isTtsReady && SeniorPrefs.isTtsFeedbackEnabled(this)) {
+            tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "sos_${System.currentTimeMillis()}")
         }
     }
 
@@ -151,16 +208,24 @@ class SOSActivity : AppCompatActivity() {
         messageTemplate = sosConfig?.messageTemplate?.takeIf { it.isNotBlank() }
             ?: getString(R.string.msg_sos_default_prefix)
 
+        val testBannerVis = if (isTestMode) View.VISIBLE else View.GONE
+        testModeBanner.visibility = testBannerVis
+        activeTestBanner.visibility = testBannerVis
+
         applyAccessibilityScale(config)
         updateMainSosButtonLabel()
     }
 
     private fun updateMainSosButtonLabel() {
+        val holdSeconds = SeniorPrefs.getSosHoldSeconds(this)
+        holdHintText.text = getString(R.string.sos_hold_hint_seconds, holdSeconds)
+        subtitleEmergency.text = getString(R.string.sos_hold_instruction)
+
         val primary = contacts.firstOrNull()
-        textSosMainLabel.text = if (primary != null) {
-            getString(R.string.sos_call_configured_contact, primary)
-        } else {
-            getString(R.string.sos_configure_contact_cta)
+        textSosMainLabel.text = when {
+            isTestMode -> getString(R.string.sos_hold_instruction)
+            primary != null -> getString(R.string.sos_hold_instruction)
+            else -> getString(R.string.sos_configure_contact_cta)
         }
     }
 
@@ -168,11 +233,15 @@ class SOSActivity : AppCompatActivity() {
         sosMenuContainer = findViewById(R.id.sosMenuContainer)
         sosActiveContainer = findViewById(R.id.sosActiveContainer)
 
+        testModeBanner = findViewById(R.id.testModeBanner)
+        activeTestBanner = findViewById(R.id.activeTestBanner)
         btnBack = findViewById(R.id.btnBack)
         btnSosCall = findViewById(R.id.btnSosCall)
         btnNotifyFamily = findViewById(R.id.btnNotifyFamily)
         btnShareLocation = findViewById(R.id.btnShareLocation)
         textBatteryLevel = findViewById(R.id.textBatteryLevel)
+        holdHintText = findViewById(R.id.holdHintText)
+        sosHoldProgressBar = findViewById(R.id.sosHoldProgressBar)
 
         statusTitle = findViewById(R.id.statusTitle)
         countdownText = findViewById(R.id.countdownText)
@@ -184,34 +253,124 @@ class SOSActivity : AppCompatActivity() {
         textNotifyFamily = findViewById(R.id.textNotifyFamily)
         textShareLocation = findViewById(R.id.textShareLocation)
 
-        btnBack.setOnClickListener { finish() }
+        TouchGuard.attachSafeClick(btnBack, this, "sos_back") { finish() }
 
-        btnSosCall.setOnClickListener {
-            if (contacts.isEmpty()) {
-                promptConfigureEmergencyContact()
-                return@setOnClickListener
+        setupHoldToSosButton()
+
+        TouchGuard.attachSafeClick(btnNotifyFamily, this, "sos_notify_family") {
+            if (isTestMode) {
+                Toast.makeText(this, getString(R.string.sos_test_completed_body), Toast.LENGTH_LONG).show()
+                return@attachSafeClick
             }
-            showActiveState()
-            statusTitle.text = getString(R.string.sos_sending_help)
-            startEmergencyCountdown()
-        }
-
-        btnNotifyFamily.setOnClickListener {
             if (contacts.isEmpty()) {
                 promptConfigureEmergencyContact()
-                return@setOnClickListener
+                return@attachSafeClick
             }
             Toast.makeText(this, getString(R.string.sos_notifying_family), Toast.LENGTH_SHORT).show()
             getLocationAndSendSms(contacts)
         }
 
-        btnShareLocation.setOnClickListener {
+        TouchGuard.attachSafeClick(btnShareLocation, this, "sos_share_location") {
             showCurrentLocationDialog()
         }
 
         cancelButton.setOnClickListener {
             cancelEmergency()
         }
+    }
+
+    private val sosHoldTickRunnable = object : Runnable {
+        override fun run() {
+            if (!isHoldingSos) return
+            val holdSeconds = SeniorPrefs.getSosHoldSeconds(this@SOSActivity)
+            val totalMs = SosHoldHelper.holdDurationMs(holdSeconds)
+            val elapsed = System.currentTimeMillis() - holdStartMs
+            val progress = SosHoldHelper.calculateProgressPercent(elapsed, totalMs)
+            sosHoldProgressBar.progress = progress
+
+            val remainingSec = (((totalMs - elapsed) + 999L) / 1000L).toInt().coerceAtLeast(1)
+            holdHintText.text = getString(R.string.sos_hold_progress_label, remainingSec)
+
+            if (remainingSec != lastHoldSecTick) {
+                lastHoldSecTick = remainingSec
+                vibrateOnce(getSystemVibrator(), 120L)
+            }
+
+            if (elapsed >= totalMs) {
+                isHoldingSos = false
+                sosHoldProgressBar.progress = 100
+                onHoldSosCompleted()
+            } else {
+                mainHandler.postDelayed(this, HOLD_TICK_MS)
+            }
+        }
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun setupHoldToSosButton() {
+        btnSosCall.setOnTouchListener { view, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    if (contacts.isEmpty() && !isTestMode) {
+                        promptConfigureEmergencyContact()
+                        return@setOnTouchListener true
+                    }
+                    isHoldingSos = true
+                    holdStartMs = System.currentTimeMillis()
+                    lastHoldSecTick = -1
+                    sosHoldProgressBar.progress = 0
+                    val holdSeconds = SeniorPrefs.getSosHoldSeconds(this)
+                    holdHintText.text = getString(R.string.sos_hold_progress_label, holdSeconds)
+                    speakPrompt(getString(R.string.sos_hold_instruction))
+                    vibrateOnce(getSystemVibrator(), 100L)
+                    mainHandler.removeCallbacks(sosHoldTickRunnable)
+                    mainHandler.post(sosHoldTickRunnable)
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    view.performClick()
+                    if (isHoldingSos) {
+                        val elapsed = System.currentTimeMillis() - holdStartMs
+                        cancelHoldGesture(announce = true, shortTap = elapsed < 600L)
+                    }
+                    true
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    if (isHoldingSos) {
+                        cancelHoldGesture(announce = true, shortTap = false)
+                    }
+                    true
+                }
+                else -> false
+            }
+        }
+    }
+
+    private fun cancelHoldGesture(announce: Boolean, shortTap: Boolean = false) {
+        isHoldingSos = false
+        mainHandler.removeCallbacks(sosHoldTickRunnable)
+        sosHoldProgressBar.progress = 0
+        val holdSeconds = SeniorPrefs.getSosHoldSeconds(this)
+        holdHintText.text = getString(R.string.sos_hold_hint_seconds, holdSeconds)
+        if (announce) {
+            val msg = if (shortTap) {
+                getString(R.string.sos_hold_short_tap_warning, holdSeconds)
+            } else {
+                getString(R.string.sos_hold_cancelled)
+            }
+            speakPrompt(msg)
+            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun onHoldSosCompleted() {
+        if (contacts.isEmpty() && !isTestMode) {
+            promptConfigureEmergencyContact()
+            return
+        }
+        showActiveState()
+        statusTitle.text = getString(R.string.sos_sending_help)
+        startEmergencyCountdown()
     }
 
     private fun promptConfigureEmergencyContact() {
@@ -228,39 +387,42 @@ class SOSActivity : AppCompatActivity() {
     private fun applyAccessibilityScale(config: LauncherConfig?) {
         val rawScale = config?.visualSettings?.fontScale ?: 1.0f
         val systemScale = resources.configuration.fontScale.coerceAtLeast(1.0f)
-        // Avoid double-scaling when Android system font size is already enlarged
-        val effectiveScale = (rawScale / systemScale).coerceIn(1.0f, 1.35f)
+        val effectiveScale = (rawScale / systemScale).coerceIn(1.0f, 1.30f)
 
         fun TextView.scaleFrom(baseSp: Float) {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, baseSp * effectiveScale)
         }
 
-        titleEmergency.scaleFrom(36f)
-        subtitleEmergency.scaleFrom(18f)
-        textSosMainLabel.scaleFrom(22f)
-        textNotifyFamily.scaleFrom(20f)
-        textShareLocation.scaleFrom(20f)
-        textBatteryLevel.scaleFrom(18f)
+        titleEmergency.scaleFrom(32f)
+        subtitleEmergency.scaleFrom(24f)
+        textSosMainLabel.scaleFrom(19f)
+        textNotifyFamily.scaleFrom(19f)
+        textShareLocation.scaleFrom(19f)
 
-        statusTitle.scaleFrom(30f)
+        statusTitle.scaleFrom(28f)
         countdownText.scaleFrom(72f)
         cancelButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 28f * effectiveScale)
-        locationStatus.scaleFrom(20f)
+        locationStatus.scaleFrom(19f)
     }
 
     private fun updateBatteryLevel() {
         val pct = HardwareUtils.readBatteryPercentage(this)
-        textBatteryLevel.text = pct?.let { "$it%" } ?: "--%"
+        val charging = HardwareUtils.isBatteryCharging(this)
+        textBatteryLevel.text = BatteryStatusHelper.formatSimpleLabel(pct, charging)
     }
 
     private fun showMenuState() {
         sosMenuContainer.visibility = View.VISIBLE
         sosActiveContainer.visibility = View.GONE
+        sosActiveContainer.setBackgroundColor(0xFF991B1B.toInt())
+        sosHoldProgressBar.progress = 0
+        updateMainSosButtonLabel()
     }
 
     private fun showActiveState() {
         sosMenuContainer.visibility = View.GONE
         sosActiveContainer.visibility = View.VISIBLE
+        sosActiveContainer.setBackgroundColor(0xFF991B1B.toInt())
     }
 
     private fun cleanupTimersAndCallbacks() {
@@ -282,6 +444,7 @@ class SOSActivity : AppCompatActivity() {
     private fun cancelEmergency() {
         cleanupTimersAndCallbacks()
         isEmergencyTriggered = false
+        speakPrompt(getString(R.string.sos_hold_cancelled))
         showMenuState()
         countdownText.text = triggerDelaySeconds.toString()
         statusTitle.text = getString(R.string.sos_sending_help)
@@ -289,14 +452,18 @@ class SOSActivity : AppCompatActivity() {
         cancelButton.text = getString(R.string.sos_cancel).uppercase()
     }
 
-    private fun startEmergencyCountdown() {
-        val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+    private fun getSystemVibrator(): Vibrator {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val vibratorManager = getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
             vibratorManager.defaultVibrator
         } else {
             @Suppress("DEPRECATION")
             getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
         }
+    }
+
+    private fun startEmergencyCountdown() {
+        val vibrator = getSystemVibrator()
 
         toneGenerator?.release()
         toneGenerator = try {
@@ -308,18 +475,22 @@ class SOSActivity : AppCompatActivity() {
         countDownTimer?.cancel()
         val totalMillis = triggerDelaySeconds * 1000L
         countdownText.text = triggerDelaySeconds.toString()
+        if (isTestMode) {
+            locationStatus.text = getString(R.string.sos_test_banner)
+        }
 
         countDownTimer = object : CountDownTimer(totalMillis, 1000L) {
             override fun onTick(millisUntilFinished: Long) {
-                countdownText.text = ((millisUntilFinished / 1000L) + 1L).toString()
+                val secs = ((millisUntilFinished / 1000L) + 1L).toInt()
+                countdownText.text = secs.toString()
                 vibrateOnce(vibrator, 200L)
                 toneGenerator?.startTone(ToneGenerator.TONE_CDMA_PIP, 150)
             }
 
             override fun onFinish() {
-                countdownText.text = getString(R.string.sos_label)
-                vibrateOnce(vibrator, 800L)
-                toneGenerator?.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 500)
+                countdownText.text = if (isTestMode) "✓" else getString(R.string.sos_label)
+                vibrateOnce(vibrator, 600L)
+                toneGenerator?.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 400)
                 triggerEmergencyActions(contacts)
             }
         }.start()
@@ -339,6 +510,19 @@ class SOSActivity : AppCompatActivity() {
     private fun triggerEmergencyActions(targetContacts: List<String>) {
         if (isEmergencyTriggered) return
         isEmergencyTriggered = true
+
+        // Guaranteed simulation safety: NEVER places real call or sends real SMS in test mode
+        if (!SosHoldHelper.shouldDispatchRealEmergency(isTestMode, targetContacts.size)) {
+            if (isTestMode) {
+                SeniorPrefs.setSosTestCompleted(this, true)
+                sosActiveContainer.setBackgroundColor(0xFF15803D.toInt())
+                statusTitle.text = getString(R.string.sos_test_completed_title)
+                locationStatus.text = getString(R.string.sos_test_completed_body)
+                cancelButton.text = getString(R.string.close_button).uppercase()
+                speakPrompt(getString(R.string.sos_test_completed_speech))
+            }
+            return
+        }
 
         statusTitle.text = getString(R.string.msg_sending_sos)
         cancelButton.text = getString(R.string.sos_end)
@@ -364,7 +548,7 @@ class SOSActivity : AppCompatActivity() {
                 return@addOnSuccessListener
             }
 
-            val coords = String.format("%.5f, %.5f", location.latitude, location.longitude)
+            val coords = String.format(Locale.US, "%.5f, %.5f", location.latitude, location.longitude)
             val mapsUrl = "https://maps.google.com/?q=${location.latitude},${location.longitude}"
             AlertDialog.Builder(this)
                 .setTitle(R.string.sos_my_location_title)
@@ -377,7 +561,9 @@ class SOSActivity : AppCompatActivity() {
                     }
                 }
                 .setNeutralButton(R.string.sos_send_to_family) { _, _ ->
-                    if (contacts.isEmpty()) {
+                    if (isTestMode) {
+                        Toast.makeText(this, getString(R.string.sos_test_completed_body), Toast.LENGTH_LONG).show()
+                    } else if (contacts.isEmpty()) {
                         promptConfigureEmergencyContact()
                     } else {
                         sendSmsToAll(contacts, createMessage(location))
@@ -392,6 +578,7 @@ class SOSActivity : AppCompatActivity() {
 
     @SuppressLint("MissingPermission")
     private fun getLocationAndSendSms(targetContacts: List<String>) {
+        if (isTestMode) return
         if (!hasLocationPermission()) {
             sendSmsToAll(targetContacts, "$messageTemplate ${getString(R.string.status_sos_no_location)}")
             return
@@ -458,6 +645,7 @@ class SOSActivity : AppCompatActivity() {
     }
 
     private fun sendSmsToAll(targetContacts: List<String>, message: String) {
+        if (isTestMode) return
         if (!hasSmsPermission()) {
             Toast.makeText(this, getString(R.string.permission_sms), Toast.LENGTH_LONG).show()
             return
@@ -476,6 +664,7 @@ class SOSActivity : AppCompatActivity() {
     }
 
     private fun makeEmergencyCall(number: String) {
+        if (isTestMode) return
         if (!hasCallPermission()) {
             Toast.makeText(this, getString(R.string.permission_call), Toast.LENGTH_LONG).show()
             return
@@ -483,9 +672,9 @@ class SOSActivity : AppCompatActivity() {
 
         pendingCallRunnable?.let { mainHandler.removeCallbacks(it) }
         val callRunnable = Runnable {
-            if (isFinishing || isDestroyed) return@Runnable
+            if (isFinishing || isDestroyed || isTestMode) return@Runnable
             try {
-                com.abb.launcher.utils.CrashReporter.log("SOS emergency call triggered")
+                CrashReporter.log("SOS emergency call triggered")
                 audioManager.mode = AudioManager.MODE_IN_CALL
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     val speakerDevice = audioManager.availableCommunicationDevices
@@ -501,7 +690,7 @@ class SOSActivity : AppCompatActivity() {
                 val intent = Intent(Intent.ACTION_CALL, PhoneUtils.buildTelUri(number))
                 startActivity(intent)
             } catch (e: Exception) {
-                com.abb.launcher.utils.CrashReporter.recordException("SOSActivity.makeEmergencyCall", e)
+                CrashReporter.recordException("SOSActivity.makeEmergencyCall", e)
                 Toast.makeText(this, getString(R.string.error_call_failed), Toast.LENGTH_SHORT).show()
             }
         }

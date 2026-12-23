@@ -1,0 +1,128 @@
+package com.abb.launcher.utils
+
+import android.content.Context
+import android.content.SharedPreferences
+
+/**
+ * Stores senior-focused accessibility and safety preferences.
+ * All features are 100% free and never gated behind paywalls.
+ */
+object SeniorPrefs {
+
+    private const val PREF_NAME = "app_prefs"
+
+    private const val KEY_THEME = "senior_theme"
+    private const val KEY_FONT_TIER = "senior_font_tier"
+    private const val KEY_TREMOR_GUARD = "senior_tremor_guard"
+    private const val KEY_CONFIRM_BEFORE_CALL = "senior_confirm_before_call"
+    private const val KEY_TTS_FEEDBACK = "senior_tts_feedback"
+    private const val KEY_HAPTIC_FEEDBACK = "senior_haptic_feedback"
+    private const val KEY_CAREGIVER_LOCK = "senior_caregiver_lock"
+    private const val KEY_CAREGIVER_PIN = "senior_caregiver_pin"
+    private const val KEY_HIDDEN_SHORTCUTS = "senior_hidden_shortcuts"
+    private const val KEY_PAGINATED_HOME = "senior_paginated_home"
+    private const val KEY_SOS_HOLD_SECONDS = "senior_sos_hold_seconds"
+    private const val KEY_SOS_TEST_DONE = "senior_sos_test_done"
+
+    const val MIN_SOS_HOLD_SECONDS = 2
+    const val MAX_SOS_HOLD_SECONDS = 5
+    const val DEFAULT_SOS_HOLD_SECONDS = 3
+
+    // Essential shortcuts that cannot be hidden so the senior is never stranded
+    val PROTECTED_SHORTCUT_IDS = setOf("item_sos", "item_setup", "sos", "setup")
+
+    private fun prefs(context: Context): SharedPreferences =
+        context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+
+    fun getTheme(context: Context): SeniorTheme =
+        SeniorTheme.fromId(prefs(context).getString(KEY_THEME, SeniorTheme.LIGHT_HIGH_CONTRAST.id))
+
+    fun setTheme(context: Context, theme: SeniorTheme) {
+        prefs(context).edit().putString(KEY_THEME, theme.id).apply()
+    }
+
+    fun getPalette(context: Context): SeniorThemePalette =
+        SeniorThemePalette.forTheme(getTheme(context))
+
+    fun getFontTier(context: Context): FontTier =
+        FontTier.fromId(prefs(context).getString(KEY_FONT_TIER, FontTier.LARGE.id))
+
+    fun setFontTier(context: Context, tier: FontTier) {
+        prefs(context).edit().putString(KEY_FONT_TIER, tier.id).apply()
+    }
+
+    fun isTremorGuardEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_TREMOR_GUARD, true)
+
+    fun setTremorGuardEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_TREMOR_GUARD, enabled).apply()
+    }
+
+    fun isConfirmBeforeCall(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_CONFIRM_BEFORE_CALL, true)
+
+    fun setConfirmBeforeCall(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_CONFIRM_BEFORE_CALL, enabled).apply()
+    }
+
+    fun isTtsFeedbackEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_TTS_FEEDBACK, true)
+
+    fun setTtsFeedbackEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_TTS_FEEDBACK, enabled).apply()
+    }
+
+    fun isHapticFeedbackEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_HAPTIC_FEEDBACK, true)
+
+    fun setHapticFeedbackEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_HAPTIC_FEEDBACK, enabled).apply()
+    }
+
+    fun isCaregiverLockEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_CAREGIVER_LOCK, false)
+
+    fun setCaregiverLockEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_CAREGIVER_LOCK, enabled).apply()
+    }
+
+    fun getCaregiverPin(context: Context): String? =
+        prefs(context).getString(KEY_CAREGIVER_PIN, null)
+
+    fun setCaregiverPin(context: Context, pin: String?) {
+        prefs(context).edit().putString(KEY_CAREGIVER_PIN, pin).apply()
+    }
+
+    fun isPaginatedHomeEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_PAGINATED_HOME, true)
+
+    fun setPaginatedHomeEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_PAGINATED_HOME, enabled).apply()
+    }
+
+    fun getSosHoldSeconds(context: Context): Int =
+        prefs(context).getInt(KEY_SOS_HOLD_SECONDS, DEFAULT_SOS_HOLD_SECONDS)
+            .coerceIn(MIN_SOS_HOLD_SECONDS, MAX_SOS_HOLD_SECONDS)
+
+    fun setSosHoldSeconds(context: Context, seconds: Int) {
+        val clamped = seconds.coerceIn(MIN_SOS_HOLD_SECONDS, MAX_SOS_HOLD_SECONDS)
+        prefs(context).edit().putInt(KEY_SOS_HOLD_SECONDS, clamped).apply()
+    }
+
+    fun isSosTestCompleted(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_SOS_TEST_DONE, false)
+
+    fun setSosTestCompleted(context: Context, completed: Boolean) {
+        prefs(context).edit().putBoolean(KEY_SOS_TEST_DONE, completed).apply()
+    }
+
+    fun getHiddenShortcuts(context: Context): Set<String> {
+        val stored = prefs(context).getStringSet(KEY_HIDDEN_SHORTCUTS, emptySet()) ?: emptySet()
+        return stored - PROTECTED_SHORTCUT_IDS
+    }
+
+    fun setHiddenShortcuts(context: Context, hiddenIds: Set<String>) {
+        val safeHidden = hiddenIds - PROTECTED_SHORTCUT_IDS
+        prefs(context).edit().putStringSet(KEY_HIDDEN_SHORTCUTS, safeHidden).apply()
+    }
+}
