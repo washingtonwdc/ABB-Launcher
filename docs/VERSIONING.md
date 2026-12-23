@@ -1,0 +1,32 @@
+# Versionamento — ABB Launcher
+
+Regra oficial de versões do aplicativo. Vale para todo PR e toda distribuição.
+
+## `versionName` — SemVer (`MAJOR.MINOR.PATCH`)
+
+Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
+
+- **PATCH** (`1.1.0` → `1.1.1`): correção de defeito, sem funcionalidade nova.
+- **MINOR** (`1.1.0` → `1.2.0`): funcionalidade nova compatível com o uso atual.
+- **MAJOR** (`1.1.0` → `2.0.0`): quebra de comportamento, de dados ou de compatibilidade.
+
+## `versionCode`
+
+- Inteiro definido em `app/build.gradle.kts` (`defaultConfig.versionCode`).
+- Sobe **+1 a cada build publicado ou teste distribuído** (APK/AAB enviado a alguém, Release, prerelease ou loja). Nunca reutilizar nem diminuir — a Google Play exige código maior a cada envio.
+
+## Tags e releases
+
+- Release oficial: tag `v<versionName>` (ex.: `v1.1.0`), igual ao `versionName` do build.
+- Prerelease de teste: tag `teste-<data>` (ex.: `teste-2026-12-23`), marcada como prerelease.
+
+## Nos PRs
+
+**Toda vez que algo for corrigido, a versão deve ser alterada** (regra de Washington, 2026-12-23): correção sobe o PATCH do `versionName` e +1 no `versionCode`; funcionalidade nova sobe o MINOR (PATCH zera) e +1 no `versionCode`. Nenhum PR de correção ou funcionalidade mergeia sem o bump correspondente — sem exceção de "bump depois".
+
+## Histórico
+
+| Versão | versionCode | Data | Resumo |
+| --- | --- | --- | --- |
+| 1.1.0 | 2 | 2026-12-23 | Agenda própria, foto em atalho de contato, grade fixa, correções do discador, calibrador de detecção de queda, toques próprios altos, paleta Papel Quente, comando GPS por SMS e localização no SOS |
+| 1.0.0 | 1 | — | Versão inicial |

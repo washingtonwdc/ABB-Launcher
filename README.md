@@ -5,6 +5,7 @@ Launcher Android nativo (**Kotlin + Material Design 3 + ViewBinding**) projetado
 - **Baixar APK pronto para instalar:** [Última Release (GitHub Releases)](https://github.com/washingtonwdc/ABB-Launcher/releases/latest)
 - **Testar no navegador (Emulador Android):** [ABB Launcher no Appetize.io](https://appetize.io/app/zcyewzgnsmhynm2g3pnqflkrj4)
 - **Sistema de Design e Diretrizes UI/UX:** [`DESIGN.md`](DESIGN.md)
+- **Versionamento:** [`docs/VERSIONING.md`](docs/VERSIONING.md) — SemVer, `versionCode` e tags de release/teste
 
 ---
 
