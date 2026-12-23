@@ -25,6 +25,9 @@ object SeniorPrefs {
     private const val KEY_SOS_TEST_DONE = "senior_sos_test_done"
     private const val KEY_TAP_HOLD_SECONDS = "senior_tap_hold_seconds"
     private const val KEY_VOICE_RATE = "senior_voice_rate"
+    private const val KEY_GPS_SMS_ENABLED = "gps_sms_enabled"
+    private const val KEY_GPS_SMS_PASSWORD_HASH = "gps_sms_password_hash"
+    private const val KEY_SOS_LOCATION_SMS = "sos_location_sms_enabled"
     private const val KEY_FALL_SENSITIVITY = "senior_fall_sensitivity"
     private const val KEY_RINGTONE = "senior_ringtone"
 
@@ -151,6 +154,31 @@ object SeniorPrefs {
 
     fun setVoiceRate(context: Context, rate: Float) {
         prefs(context).edit().putFloat(KEY_VOICE_RATE, rate.coerceIn(0.75f, 1.25f)).apply()
+    }
+
+    // Comando SMS "GPS <senha>": desligado até o usuário cadastrar uma senha.
+    fun isGpsSmsEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_GPS_SMS_ENABLED, false)
+
+    fun setGpsSmsEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_GPS_SMS_ENABLED, enabled).apply()
+    }
+
+    /** Hash "salt:hash" da senha do comando GPS; nunca a senha em texto puro. */
+    fun getGpsSmsPasswordHash(context: Context): String? =
+        prefs(context).getString(KEY_GPS_SMS_PASSWORD_HASH, null)
+
+    fun setGpsSmsPasswordHash(context: Context, hash: String?) {
+        prefs(context).edit().putString(KEY_GPS_SMS_PASSWORD_HASH, hash).apply()
+    }
+
+    // SOS envia a localização por SMS aos contatos de emergência (ligado por
+    // padrão: é o comportamento que o SOS já tinha).
+    fun isSosLocationSmsEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_SOS_LOCATION_SMS, true)
+
+    fun setSosLocationSmsEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_SOS_LOCATION_SMS, enabled).apply()
     }
 
     /** Sensibilidade calibrada da detecção de queda (padrão = limiares históricos). */

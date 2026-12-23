@@ -578,6 +578,13 @@ class SOSActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     @SuppressLint("MissingPermission")
     private fun getLocationAndSendSms(targetContacts: List<String>) {
         if (isTestMode) return
+        // Interruptor das Configurações: desligado = SMS de SOS sem localização.
+        // Ligado (padrão) = SMS com o link do Google Maps; se a localização
+        // estiver indisponível, o SMS sai mesmo assim avisando isso.
+        if (!SeniorPrefs.isSosLocationSmsEnabled(this)) {
+            sendSmsToAll(targetContacts, messageTemplate)
+            return
+        }
         if (!hasLocationPermission()) {
             sendSmsToAll(targetContacts, "$messageTemplate ${getString(R.string.status_sos_no_location)}")
             return

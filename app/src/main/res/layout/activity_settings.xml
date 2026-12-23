@@ -1059,6 +1059,92 @@
  </LinearLayout>
  </androidx.cardview.widget.CardView>
 
+ <!-- Localização por SMS (GPS + senha) e SOS -->
+ <androidx.cardview.widget.CardView
+ android:layout_width="match_parent"
+ android:layout_height="wrap_content"
+ app:cardCornerRadius="16dp"
+ app:cardElevation="4dp"
+ app:cardBackgroundColor="@color/card_background"
+ android:layout_marginBottom="14dp">
+
+ <LinearLayout
+ android:layout_width="match_parent"
+ android:layout_height="wrap_content"
+ android:orientation="vertical"
+ android:padding="18dp">
+
+ <LinearLayout
+ android:layout_width="match_parent"
+ android:layout_height="wrap_content"
+ android:orientation="horizontal"
+ android:gravity="center_vertical">
+
+ <TextView
+ android:layout_width="0dp"
+ android:layout_height="wrap_content"
+ android:layout_weight="1"
+ android:text="@string/gps_sms_label"
+ android:textSize="20sp"
+ android:textColor="@color/text_primary"
+ android:textStyle="bold" />
+
+ <androidx.appcompat.widget.SwitchCompat
+ android:id="@+id/switchGpsSms"
+ android:layout_width="wrap_content"
+ android:layout_height="wrap_content"
+ android:minHeight="48dp"
+ android:thumbTint="@color/primary_blue_dark"
+ app:trackTint="@color/slate_400" />
+ </LinearLayout>
+
+ <TextView
+ android:layout_width="match_parent"
+ android:layout_height="wrap_content"
+ android:layout_marginTop="4dp"
+ android:text="@string/gps_sms_hint"
+ android:textSize="17sp"
+ android:textColor="@color/text_primary" />
+
+ <TextView
+ android:id="@+id/gpsPasswordStatus"
+ android:layout_width="match_parent"
+ android:layout_height="wrap_content"
+ android:minHeight="48dp"
+ android:gravity="center_vertical"
+ android:layout_marginTop="4dp"
+ android:text="@string/gps_password_not_set"
+ android:textSize="18sp"
+ android:textStyle="bold"
+ android:textColor="@color/primary_blue_dark" />
+
+ <LinearLayout
+ android:layout_width="match_parent"
+ android:layout_height="wrap_content"
+ android:orientation="horizontal"
+ android:gravity="center_vertical"
+ android:layout_marginTop="8dp">
+
+ <TextView
+ android:layout_width="0dp"
+ android:layout_height="wrap_content"
+ android:layout_weight="1"
+ android:text="@string/sos_location_sms_label"
+ android:textSize="20sp"
+ android:textColor="@color/text_primary"
+ android:textStyle="bold" />
+
+ <androidx.appcompat.widget.SwitchCompat
+ android:id="@+id/switchSosLocationSms"
+ android:layout_width="wrap_content"
+ android:layout_height="wrap_content"
+ android:minHeight="48dp"
+ android:thumbTint="@color/primary_blue_dark"
+ app:trackTint="@color/slate_400" />
+ </LinearLayout>
+ </LinearLayout>
+ </androidx.cardview.widget.CardView>
+
  <!-- Botão Config do Sistema -->
  <androidx.cardview.widget.CardView
  android:id="@+id/systemSettingsButton"
