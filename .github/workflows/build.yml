@@ -3,9 +3,13 @@ name: Build Android APK
 on:
   push:
     branches: [ master, main ]
+    tags: [ 'v*' ]
   pull_request:
     branches: [ master, main ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -52,8 +56,53 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
+      - name: Prepare Release Keystore (if secrets set)
+        id: keystore
+        env:
+          RELEASE_KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ -n "$RELEASE_KEYSTORE_B64" ] && [ -n "$RELEASE_STORE_PASSWORD" ] && [ -n "$RELEASE_KEY_ALIAS" ] && [ -n "$RELEASE_KEY_PASSWORD" ]; then
+            echo "$RELEASE_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release-keystore.jks"
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "path=$RUNNER_TEMP/release-keystore.jks" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Signed Release APK & AAB
+        if: steps.keystore.outputs.ready == 'true'
+        env:
+          RELEASE_STORE_FILE: ${{ steps.keystore.outputs.path }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease bundleRelease --stacktrace
+
+      - name: Upload Signed Release APK & AAB
+        if: steps.keystore.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ABB-Launcher-release-signed
+          path: |
+            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+
+      - name: Attach Signed APK to GitHub Release (on tag push)
+        if: startsWith(github.ref, 'refs/tags/v') && steps.keystore.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          cp app/build/outputs/apk/release/app-release.apk "ABB-Launcher-${TAG}-release.apk"
+          gh release upload "$TAG" "ABB-Launcher-${TAG}-release.apk" --clobber || \
+            gh release create "$TAG" "ABB-Launcher-${TAG}-release.apk" --title "ABB Launcher ${TAG}" --generate-notes
+
       - name: Deploy APK to Appetize.io
-        if: github.event_name == 'push' && env.APPETIZE_API_TOKEN != ''
+        if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/') && env.APPETIZE_API_TOKEN != ''
         env:
           APPETIZE_API_TOKEN: ${{ secrets.APPETIZE_API_TOKEN }}
           APPETIZE_PUBLIC_KEY: ${{ vars.APPETIZE_PUBLIC_KEY || 'zcyewzgnsmhynm2g3pnqflkrj4' }}

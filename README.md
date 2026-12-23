@@ -87,6 +87,22 @@ ABB-Launcher/
 
 O APK gerado fica em `app/build/outputs/apk/debug/app-debug.apk` e também é publicado automaticamente na aba **Actions** e em **[Releases](https://github.com/washingtonwdc/ABB-Launcher/releases/latest)**.
 
+### Gerar APK e AAB de Release Assinado (Google Play / Menos avisos do Play Protect)
+
+O workflow [`.github/workflows/build.yml`](.github/workflows/build.yml) gera automaticamente `app-release.apk` e `app-release.aab` assinados sempre que estes 4 **Secrets** estiverem configurados em **Settings → Secrets and variables → Actions**:
+
+1. Gere a chave (uma única vez) no seu computador:
+```bash
+keytool -genkey -v -keystore abb-release.jks -alias abb_key -keyalg RSA -keysize 2048 -validity 10000
+base64 -w 0 abb-release.jks > abb-release.jks.b64
+```
+2. Adicione os 4 Secrets no GitHub:
+   - `RELEASE_KEYSTORE_B64`: conteúdo do arquivo `abb-release.jks.b64`
+   - `RELEASE_STORE_PASSWORD`: senha do keystore
+   - `RELEASE_KEY_ALIAS`: `abb_key`
+   - `RELEASE_KEY_PASSWORD`: senha da chave
+3. A cada push na `main` (ou tag `v*`), o GitHub Actions gera o artefato **`ABB-Launcher-release-signed`** (APK + AAB) e anexa automaticamente o APK assinado na Release da tag.
+
 ## Licença
 
 MIT License.
