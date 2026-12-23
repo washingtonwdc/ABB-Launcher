@@ -68,6 +68,12 @@ class SmsActivity : AppCompatActivity() {
 
         recyclerView.layoutManager = LinearLayoutManager(this)
 
+        com.abb.launcher.utils.TouchGuard.attachSafeClick(
+            findViewById(R.id.backButton),
+            this,
+            "sms_back"
+        ) { finish() }
+
         newMessageButton.setOnClickListener {
             openNewMessage()
         }

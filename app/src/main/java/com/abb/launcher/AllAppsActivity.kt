@@ -56,6 +56,12 @@ class AllAppsActivity : AppCompatActivity() {
         searchBox = findViewById(R.id.searchBox)
         loadingIndicator = findViewById(R.id.loadingIndicator)
 
+        com.abb.launcher.utils.TouchGuard.attachSafeClick(
+            findViewById(R.id.backButton),
+            this,
+            "apps_back"
+        ) { finish() }
+
         findViewById<View>(R.id.navButtonHome).setOnClickListener {
             finish()
         }

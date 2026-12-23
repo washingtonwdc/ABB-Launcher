@@ -12,13 +12,62 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- Overlay de Controles -->
+    <!-- Imagem congelada para leitura sem tremer -->
+    <ImageView
+        android:id="@+id/frozenPreview"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:visibility="gone"
+        android:contentDescription="@string/magnifier_frozen_desc" />
+
+    <!-- Barra Superior: Voltar + Indicador de Zoom -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="16dp"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/backButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="72dp"
+            android:backgroundTint="#DC2626"
+            android:paddingHorizontal="20dp"
+            android:text="@string/back_button_with_arrow"
+            android:textColor="@color/white"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/zoomLevelText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_home_header_pill"
+            android:backgroundTint="#CC0F172A"
+            android:paddingHorizontal="18dp"
+            android:paddingVertical="10dp"
+            android:text="Zoom: 1,0x"
+            android:textColor="@color/white"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Overlay de Controles (Botões Grandes >= 72dp: - / +, Congelar e Lanterna) -->
     <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="16dp"
-        app:cardBackgroundColor="#CC000000"
-        app:cardCornerRadius="16dp"
+        android:layout_margin="14dp"
+        app:cardBackgroundColor="#E60F172A"
+        app:cardCornerRadius="20dp"
         app:layout_constraintBottom_toBottomOf="parent">
 
         <LinearLayout
@@ -33,12 +82,16 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:src="@drawable/ic_search"
-                    android:contentDescription="@null"
-                    app:tint="#FFFFFF" />
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnZoomOut"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:backgroundTint="@color/slate_800"
+                    android:text="−"
+                    android:textColor="@color/white"
+                    android:textSize="34sp"
+                    android:textStyle="bold"
+                    android:contentDescription="@string/magnifier_zoom_out" />
 
                 <SeekBar
                     android:id="@+id/zoomSeekBar"
@@ -50,41 +103,52 @@
                     android:progress="0"
                     android:layout_marginHorizontal="8dp" />
 
-                <ImageView
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:src="@drawable/ic_search"
-                    android:contentDescription="@null"
-                    app:tint="#FFFFFF"
-                    android:scaleX="1.5"
-                    android:scaleY="1.5"/>
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnZoomIn"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:backgroundTint="@color/primary_blue_dark"
+                    android:text="+"
+                    android:textColor="@color/white"
+                    android:textSize="34sp"
+                    android:textStyle="bold"
+                    android:contentDescription="@string/magnifier_zoom_in" />
             </LinearLayout>
 
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/flashlightButton"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="64dp"
-                android:layout_marginTop="16dp"
-                android:backgroundTint="@color/orange_600"
-                android:text="@string/magnifier_torch_off"
-                android:textColor="@color/white"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="14dp">
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/freezeButton"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:minHeight="72dp"
+                    android:layout_marginEnd="8dp"
+                    android:backgroundTint="@color/primary_blue_dark"
+                    android:text="@string/magnifier_freeze"
+                    android:textColor="@color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/flashlightButton"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:minHeight="72dp"
+                    android:layout_marginStart="8dp"
+                    android:backgroundTint="@color/orange_600"
+                    android:text="@string/magnifier_torch_off"
+                    android:textColor="@color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
         </LinearLayout>
     </androidx.cardview.widget.CardView>
-
-    <ImageButton
-        android:id="@+id/backButton"
-        android:layout_width="64dp"
-        android:layout_height="64dp"
-        android:layout_margin="16dp"
-        android:background="@drawable/circle_green"
-        android:backgroundTint="#D32F2F"
-        android:src="@drawable/ic_backspace"
-        android:contentDescription="@string/back_button"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:tint="#FFFFFF" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

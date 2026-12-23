@@ -17,6 +17,9 @@ import com.abb.launcher.R
 import com.abb.launcher.model.GridItem
 import com.abb.launcher.model.ItemType
 import com.abb.launcher.utils.ColorContrastUtils
+import com.abb.launcher.utils.SeniorTheme
+import com.abb.launcher.utils.SeniorThemePalette
+import com.abb.launcher.utils.TouchGuard
 import com.google.android.material.card.MaterialCardView
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,7 +32,8 @@ class DynamicGridAdapter(
     private val context: Context,
     private var items: List<GridItem>,
     private val fontScale: Float = 1.0f,
-    private val highContrast: Boolean = true,
+    private val palette: SeniorThemePalette = SeniorThemePalette.forTheme(SeniorTheme.LIGHT_HIGH_CONTRAST),
+    private val tremorGuard: Boolean = true,
     private val onItemClick: (GridItem) -> Unit
 ) : RecyclerView.Adapter<DynamicGridAdapter.ViewHolder>() {
 
@@ -60,41 +64,72 @@ class DynamicGridAdapter(
         holder.label.text = item.label
         holder.card.contentDescription = item.label
 
-        // Avoid double-scaling when system font scale is already enlarged
+        // Extra spacing between tiles when Tremor Guard is active to reduce accidental neighbor taps
+        val lp = holder.card.layoutParams as? ViewGroup.MarginLayoutParams
+        if (lp != null) {
+            val marginDp = if (tremorGuard) 12 else 8
+            val marginPx = (marginDp * context.resources.displayMetrics.density).toInt()
+            lp.setMargins(marginPx, marginPx, marginPx, marginPx)
+            holder.card.layoutParams = lp
+        }
+
         val systemScale = context.resources.configuration.fontScale.coerceAtLeast(1.0f)
-        val effectiveScale = (fontScale / systemScale).coerceIn(1.0f, 1.35f)
-        holder.label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f * effectiveScale)
+        val effectiveScale = (fontScale / systemScale).coerceIn(1.0f, 1.40f)
+        holder.label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21f * effectiveScale)
 
         val colorHex = item.backgroundColor ?: "#1E293B"
-        val bgColor = try {
+        val parsedBgColor = try {
             Color.parseColor(colorHex)
         } catch (_: Exception) {
             ContextCompat.getColor(context, R.color.slate_800)
         }
 
+        val isSos = item.action.equals("SOS", ignoreCase = true)
         val isShortcut = item.type == ItemType.SHORTCUT
-        if (isShortcut) {
-            // Pick highest-contrast foreground (white or dark slate) per WCAG 2.1
-            val foregroundColor = ColorContrastUtils.bestTextColorForBackground(bgColor)
-            holder.card.setCardBackgroundColor(bgColor)
-            holder.card.strokeWidth = 0
-            holder.label.setTextColor(foregroundColor)
-            holder.icon.imageTintList = ColorStateList.valueOf(foregroundColor)
-        } else {
-            holder.card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.white))
-            holder.card.strokeWidth = if (highContrast) 4 else 2
-            holder.card.strokeColor = ContextCompat.getColor(context, R.color.slate_300)
 
-            val textColor = ContextCompat.getColor(
-                context,
-                if (highContrast) R.color.slate_900 else R.color.text_primary
-            )
-            holder.label.setTextColor(textColor)
-            holder.icon.imageTintList = null
+        when {
+            palette.forceHighContrastCards && isSos -> {
+                // Keep Emergency unmistakably red with thick high-contrast yellow border
+                holder.card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.sos_red))
+                holder.card.strokeWidth = 6
+                holder.card.strokeColor = palette.highContrastCardStroke
+                holder.label.setTextColor(Color.WHITE)
+                holder.icon.imageTintList = ColorStateList.valueOf(Color.WHITE)
+            }
+            palette.forceHighContrastCards -> {
+                holder.card.setCardBackgroundColor(palette.highContrastCardBg)
+                holder.card.strokeWidth = 6
+                holder.card.strokeColor = palette.highContrastCardStroke
+                holder.label.setTextColor(palette.highContrastCardFg)
+                holder.icon.imageTintList = if (isShortcut) {
+                    ColorStateList.valueOf(palette.highContrastCardFg)
+                } else {
+                    null
+                }
+            }
+            isShortcut -> {
+                val foregroundColor = ColorContrastUtils.bestTextColorForBackground(parsedBgColor)
+                holder.card.setCardBackgroundColor(parsedBgColor)
+                holder.card.strokeWidth = if (palette.theme == SeniorTheme.DARK_OLED) 3 else 0
+                holder.card.strokeColor = palette.borderColor
+                holder.label.setTextColor(foregroundColor)
+                holder.icon.imageTintList = ColorStateList.valueOf(foregroundColor)
+            }
+            else -> {
+                holder.card.setCardBackgroundColor(palette.surfaceColor)
+                holder.card.strokeWidth = 4
+                holder.card.strokeColor = palette.borderColor
+                holder.label.setTextColor(palette.primaryTextColor)
+                holder.icon.imageTintList = null
+            }
         }
 
-        loadIcon(holder, item, bgColor)
-        holder.card.setOnClickListener { onItemClick(item) }
+        val iconFallbackTint = if (palette.forceHighContrastCards) palette.highContrastCardFg else parsedBgColor
+        loadIcon(holder, item, iconFallbackTint)
+
+        TouchGuard.attachSafeClick(holder.card, context, "grid_${item.id}") {
+            onItemClick(item)
+        }
     }
 
     @android.annotation.SuppressLint("DiscouragedApi")

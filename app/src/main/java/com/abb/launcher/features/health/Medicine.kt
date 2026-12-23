@@ -9,5 +9,6 @@ data class Medicine(
     val photoPath: String? = null,
     val timeHour: Int,
     val timeMinute: Int,
-    val enabled: Boolean = true
+    val enabled: Boolean = true,
+    val lastTakenDate: String? = null // yyyy-MM-dd
 )

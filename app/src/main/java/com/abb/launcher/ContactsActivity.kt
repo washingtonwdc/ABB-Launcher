@@ -3,100 +3,204 @@ package com.abb.launcher
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
 import android.provider.ContactsContract
+import android.speech.tts.TextToSpeech
+import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.AppCompatButton
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.abb.launcher.model.FavoriteContact
+import com.abb.launcher.utils.BatteryStatusHelper
+import com.abb.launcher.utils.CaregiverLockDialog
+import com.abb.launcher.utils.FavoriteContactsRepository
 import com.abb.launcher.utils.HardwareUtils
 import com.abb.launcher.utils.PhoneUtils
+import com.abb.launcher.utils.SeniorPrefs
+import com.abb.launcher.utils.SeniorThemePalette
+import com.abb.launcher.utils.TouchGuard
 import com.bumptech.glide.Glide
 import com.google.android.material.card.MaterialCardView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.util.Locale
 
-class ContactsActivity : AppCompatActivity() {
+class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     companion object {
+        const val EXTRA_PREFILL_PHONE = "extra_prefill_phone"
         private const val REQUEST_READ_CONTACTS = 100
+        private val WHATSAPP_PACKAGES = listOf("com.whatsapp", "com.whatsapp.w4b")
     }
 
+    private lateinit var contactsRoot: LinearLayout
+    private lateinit var contactsHeader: LinearLayout
+    private lateinit var contactsFooter: LinearLayout
+    private lateinit var contactsTitle: TextView
     private lateinit var recyclerView: RecyclerView
-    private lateinit var backButton: ImageView
+    private lateinit var backButton: AppCompatButton
+    private lateinit var btnAddFavorite: AppCompatButton
     private lateinit var emptyText: TextView
     private lateinit var textBatteryLevel: TextView
+
+    private var tts: TextToSpeech? = null
+    private var isTtsReady = false
+
+    // State for manual in-app photo picker
+    private var pendingPhotoPath: String? = null
+    private var pendingPhotoStatusLabel: TextView? = null
+
+    private val pickPhotoLauncher = registerForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            val savedPath = copyPhotoToInternalStorage(uri)
+            if (savedPath != null) {
+                pendingPhotoPath = savedPath
+                pendingPhotoStatusLabel?.text = getString(R.string.favorites_photo_selected)
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_contacts)
 
+        tts = TextToSpeech(this, this)
         initViews()
-        setupBottomNavigation()
-        loadContacts()
+        applyTheme()
+        renderFavorites()
+
+        val prefillPhone = intent.getStringExtra(EXTRA_PREFILL_PHONE)?.trim().orEmpty()
+        if (prefillPhone.isNotEmpty()) {
+            showManualAddDialog(prefillPhone = prefillPhone)
+        }
+    }
+
+    override fun onInit(status: Int) {
+        if (status == TextToSpeech.SUCCESS) {
+            val res = tts?.setLanguage(Locale("pt", "BR"))
+            isTtsReady = res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED
+        }
     }
 
     override fun onResume() {
         super.onResume()
+        applyTheme()
         updateBatteryLevel()
+        renderFavorites()
+    }
+
+    override fun onDestroy() {
+        tts?.stop()
+        tts?.shutdown()
+        tts = null
+        super.onDestroy()
+    }
+
+    private fun speakIfEnabled(text: String) {
+        if (isTtsReady && SeniorPrefs.isTtsFeedbackEnabled(this)) {
+            tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "fav_${System.currentTimeMillis()}")
+        }
+    }
+
+    private fun applyTheme() {
+        val palette = SeniorPrefs.getPalette(this)
+        SeniorThemePalette.applySystemBars(this, palette)
+        contactsRoot.setBackgroundColor(palette.backgroundColor)
+        contactsHeader.setBackgroundColor(palette.surfaceColor)
+        contactsFooter.setBackgroundColor(palette.surfaceColor)
+        contactsTitle.setTextColor(palette.primaryTextColor)
+        emptyText.setTextColor(palette.primaryTextColor)
     }
 
     private fun initViews() {
+        contactsRoot = findViewById(R.id.contactsRoot)
+        contactsHeader = findViewById(R.id.contactsHeader)
+        contactsFooter = findViewById(R.id.contactsFooter)
+        contactsTitle = findViewById(R.id.contactsTitle)
         recyclerView = findViewById(R.id.contactsRecyclerView)
         backButton = findViewById(R.id.backButton)
+        btnAddFavorite = findViewById(R.id.btnAddFavorite)
         emptyText = findViewById(R.id.emptyText)
         textBatteryLevel = findViewById(R.id.textBatteryLevel)
 
-        recyclerView.layoutManager = GridLayoutManager(this, 2)
+        recyclerView.layoutManager = LinearLayoutManager(this)
         updateBatteryLevel()
 
-        backButton.setOnClickListener { finish() }
+        TouchGuard.attachSafeClick(backButton, this, "contacts_back") { finish() }
 
-        emptyText.setOnClickListener {
-            openSystemContacts()
-        }
-    }
-
-    private fun setupBottomNavigation() {
-        findViewById<View>(R.id.navContactsHome).setOnClickListener {
-            finish()
-        }
-        findViewById<View>(R.id.navContactsFavorites).setOnClickListener {
-            recyclerView.smoothScrollToPosition(0)
-        }
-        findViewById<View>(R.id.navContactsSystem).setOnClickListener {
-            openSystemContacts()
-        }
-        findViewById<View>(R.id.navContactsSettings).setOnClickListener {
-            startActivity(Intent(this, SettingsActivity::class.java))
-        }
-    }
-
-    private fun openSystemContacts() {
-        try {
-            val intent = Intent(Intent.ACTION_INSERT, ContactsContract.Contacts.CONTENT_URI)
-            startActivity(intent)
-        } catch (_: Exception) {
-            Toast.makeText(this, getString(R.string.error_open_contacts), Toast.LENGTH_SHORT).show()
+        TouchGuard.attachSafeClick(btnAddFavorite, this, "contacts_add_favorite") {
+            CaregiverLockDialog.runWithCaregiverGuard(this) {
+                showAddFavoriteChoiceDialog()
+            }
         }
     }
 
     private fun updateBatteryLevel() {
         val pct = HardwareUtils.readBatteryPercentage(this)
-        textBatteryLevel.text = pct?.let { "$it%" } ?: "--%"
+        val charging = HardwareUtils.isBatteryCharging(this)
+        textBatteryLevel.text = BatteryStatusHelper.formatSimpleLabel(pct, charging)
     }
 
-    private fun loadContacts() {
+    private fun renderFavorites() {
+        val favorites = FavoriteContactsRepository.getFavorites(this)
+        if (favorites.isEmpty()) {
+            emptyText.visibility = View.VISIBLE
+            recyclerView.visibility = View.GONE
+        } else {
+            emptyText.visibility = View.GONE
+            recyclerView.visibility = View.VISIBLE
+            val palette = SeniorPrefs.getPalette(this)
+            recyclerView.adapter = FavoritesAdapter(
+                contacts = favorites,
+                palette = palette,
+                onCallClick = { contact -> requestCallWithSafetyCheck(contact) },
+                onMessageClick = { contact -> openMessageForContact(contact) },
+                onRemoveClick = { contact ->
+                    CaregiverLockDialog.runWithCaregiverGuard(this) {
+                        confirmRemoveFavorite(contact)
+                    }
+                }
+            )
+        }
+    }
+
+    private fun showAddFavoriteChoiceDialog() {
+        val options = arrayOf(
+            getString(R.string.favorites_pick_from_phone),
+            getString(R.string.favorites_enter_manually)
+        )
+        AlertDialog.Builder(this)
+            .setTitle(R.string.favorites_add_choice_title)
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> openInAppPhoneContactsPicker()
+                    1 -> showManualAddDialog()
+                }
+            }
+            .setNegativeButton(R.string.sos_cancel, null)
+            .show()
+    }
+
+    private fun openInAppPhoneContactsPicker() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS)
             != PackageManager.PERMISSION_GRANTED
         ) {
@@ -109,55 +213,177 @@ class ContactsActivity : AppCompatActivity() {
         }
 
         lifecycleScope.launch(Dispatchers.IO) {
-            val contacts = mutableListOf<Contact>()
-
+            val phoneContacts = mutableListOf<FavoriteContact>()
             try {
                 val projection = arrayOf(
                     ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
                     ContactsContract.CommonDataKinds.Phone.NUMBER,
+                    ContactsContract.CommonDataKinds.Phone.PHOTO_URI,
                     ContactsContract.CommonDataKinds.Phone.PHOTO_THUMBNAIL_URI
                 )
-
                 contentResolver.query(
                     ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
                     projection,
-                    "${ContactsContract.CommonDataKinds.Phone.STARRED} = 1",
+                    null,
                     null,
                     "${ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} ASC"
                 )?.use { cursor ->
                     val nameIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
-                    val numberIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
-                    val photoIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.PHOTO_THUMBNAIL_URI)
+                    val numIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
+                    val photoIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.PHOTO_URI)
+                    val thumbIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.PHOTO_THUMBNAIL_URI)
 
                     while (cursor.moveToNext()) {
                         val name = if (nameIdx != -1) cursor.getString(nameIdx) else null
-                        val number = if (numberIdx != -1) cursor.getString(numberIdx) else null
-                        val photoUri = if (photoIdx != -1) cursor.getString(photoIdx) else null
-
-                        if (name.isNullOrBlank() || number.isNullOrBlank()) continue
-
-                        if (contacts.none { PhoneUtils.numbersMatch(it.number, number) }) {
-                            contacts.add(Contact(name, number, photoUri))
+                        val num = if (numIdx != -1) cursor.getString(numIdx) else null
+                        val photo = (if (photoIdx != -1) cursor.getString(photoIdx) else null)
+                            ?: (if (thumbIdx != -1) cursor.getString(thumbIdx) else null)
+                        if (name.isNullOrBlank() || num.isNullOrBlank()) continue
+                        if (phoneContacts.none { PhoneUtils.numbersMatch(it.phone, num) }) {
+                            phoneContacts.add(FavoriteContact(name = name, phone = num, photoUri = photo))
                         }
                     }
                 }
-            } catch (e: Exception) {
-                e.printStackTrace()
+            } catch (_: Exception) {
+                // Fall back gracefully to empty list -> manual entry prompt
             }
 
             withContext(Dispatchers.Main) {
-                if (contacts.isEmpty()) {
-                    emptyText.text = getString(R.string.msg_add_favorites)
-                    emptyText.visibility = View.VISIBLE
-                    recyclerView.visibility = View.GONE
-                } else {
-                    emptyText.visibility = View.GONE
-                    recyclerView.visibility = View.VISIBLE
-                    recyclerView.adapter = ContactsAdapter(contacts) { contact ->
-                        makeCall(contact.number)
+                if (phoneContacts.isEmpty()) {
+                    Toast.makeText(
+                        this@ContactsActivity,
+                        getString(R.string.favorites_no_phone_contacts),
+                        Toast.LENGTH_LONG
+                    ).show()
+                    showManualAddDialog()
+                    return@withContext
+                }
+
+                val labels = phoneContacts.map { "${it.name}\n${it.phone}" }.toTypedArray()
+                AlertDialog.Builder(this@ContactsActivity)
+                    .setTitle(R.string.favorites_pick_from_phone)
+                    .setItems(labels) { _, idx ->
+                        val chosen = phoneContacts[idx]
+                        FavoriteContactsRepository.addOrUpdate(this@ContactsActivity, chosen)
+                        speakIfEnabled("${chosen.name} adicionado aos favoritos")
+                        Toast.makeText(this@ContactsActivity, getString(R.string.favorites_saved), Toast.LENGTH_SHORT).show()
+                        renderFavorites()
                     }
+                    .setNegativeButton(R.string.sos_cancel, null)
+                    .show()
+            }
+        }
+    }
+
+    private fun showManualAddDialog(prefillPhone: String = "") {
+        pendingPhotoPath = null
+
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 28, 48, 12)
+        }
+
+        val nameInput = EditText(this).apply {
+            hint = getString(R.string.favorites_name_hint)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
+            textSize = 21f
+            minHeight = (60 * resources.displayMetrics.density).toInt()
+        }
+
+        val phoneInput = EditText(this).apply {
+            hint = getString(R.string.favorites_phone_hint)
+            inputType = InputType.TYPE_CLASS_PHONE
+            textSize = 21f
+            minHeight = (60 * resources.displayMetrics.density).toInt()
+            if (prefillPhone.isNotEmpty()) setText(prefillPhone)
+        }
+
+        val photoStatus = TextView(this).apply {
+            textSize = 17f
+            setPadding(0, 12, 0, 8)
+            text = ""
+        }
+        pendingPhotoStatusLabel = photoStatus
+
+        val btnChoosePhoto = AppCompatButton(this).apply {
+            text = getString(R.string.favorites_choose_photo)
+            textSize = 18f
+            minHeight = (64 * resources.displayMetrics.density).toInt()
+            setOnClickListener {
+                pickPhotoLauncher.launch("image/*")
+            }
+        }
+
+        container.addView(nameInput)
+        container.addView(phoneInput)
+        container.addView(btnChoosePhoto)
+        container.addView(photoStatus)
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.favorites_add_choice_title)
+            .setView(container)
+            .setPositiveButton(R.string.save_button) { _, _ ->
+                val name = nameInput.text.toString().trim()
+                val phone = phoneInput.text.toString().trim()
+                if (name.isEmpty() || !PhoneUtils.isValidPhoneNumber(phone)) {
+                    Toast.makeText(this, getString(R.string.favorites_fill_name_phone), Toast.LENGTH_LONG).show()
+                    return@setPositiveButton
+                }
+                val favorite = FavoriteContact(
+                    name = name,
+                    phone = phone,
+                    photoUri = pendingPhotoPath
+                )
+                FavoriteContactsRepository.addOrUpdate(this, favorite)
+                speakIfEnabled("$name adicionado aos favoritos")
+                Toast.makeText(this, getString(R.string.favorites_saved), Toast.LENGTH_SHORT).show()
+                renderFavorites()
+            }
+            .setNegativeButton(R.string.sos_cancel, null)
+            .show()
+    }
+
+    private fun copyPhotoToInternalStorage(sourceUri: Uri): String? {
+        return try {
+            val dir = File(filesDir, "fav_photos").apply { mkdirs() }
+            val dest = File(dir, "fav_${System.currentTimeMillis()}.jpg")
+            contentResolver.openInputStream(sourceUri)?.use { input ->
+                dest.outputStream().use { output ->
+                    input.copyTo(output)
                 }
             }
+            dest.absolutePath
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun confirmRemoveFavorite(contact: FavoriteContact) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.favorites_remove_confirm_title)
+            .setMessage(getString(R.string.favorites_remove_confirm_msg, contact.name))
+            .setPositiveButton(R.string.favorites_remove_button) { _, _ ->
+                FavoriteContactsRepository.removeById(this, contact.id)
+                Toast.makeText(this, getString(R.string.favorites_removed), Toast.LENGTH_SHORT).show()
+                renderFavorites()
+            }
+            .setNegativeButton(R.string.sos_cancel, null)
+            .show()
+    }
+
+    private fun requestCallWithSafetyCheck(contact: FavoriteContact) {
+        speakIfEnabled("Ligar para ${contact.name}")
+        if (SeniorPrefs.isConfirmBeforeCall(this)) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.confirm_call_title)
+                .setMessage(getString(R.string.confirm_call_contact_message, contact.name, contact.phone))
+                .setPositiveButton(R.string.confirm_call_yes) { _, _ ->
+                    makeCall(contact.phone)
+                }
+                .setNegativeButton(R.string.confirm_call_no, null)
+                .show()
+        } else {
+            makeCall(contact.phone)
         }
     }
 
@@ -177,41 +403,68 @@ class ContactsActivity : AppCompatActivity() {
         }
     }
 
+    private fun openMessageForContact(contact: FavoriteContact) {
+        speakIfEnabled("Mensagem para ${contact.name}")
+        val whatsAppPkg = WHATSAPP_PACKAGES.firstOrNull { pkg ->
+            try {
+                packageManager.getLaunchIntentForPackage(pkg) != null
+            } catch (_: Exception) {
+                false
+            }
+        }
+        val digitsOnly = contact.phone.filter { it.isDigit() }
+        if (whatsAppPkg != null && digitsOnly.length >= 8) {
+            try {
+                val waIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$digitsOnly")).apply {
+                    setPackage(whatsAppPkg)
+                }
+                startActivity(waIntent)
+                return
+            } catch (_: Exception) {
+                // Fall back to SMS
+            }
+        }
+        try {
+            val smsIntent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:${Uri.encode(contact.phone)}"))
+            startActivity(smsIntent)
+        } catch (_: Exception) {
+            Toast.makeText(this, getString(R.string.favorites_open_message_error), Toast.LENGTH_LONG).show()
+        }
+    }
+
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQUEST_READ_CONTACTS && grantResults.isNotEmpty() &&
-            grantResults[0] == PackageManager.PERMISSION_GRANTED
-        ) {
-            loadContacts()
-        } else {
-            emptyText.text = getString(R.string.permission_contacts)
-            emptyText.visibility = View.VISIBLE
-            recyclerView.visibility = View.GONE
-            Toast.makeText(this, getString(R.string.permission_contacts), Toast.LENGTH_LONG).show()
+        if (requestCode == REQUEST_READ_CONTACTS) {
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                openInAppPhoneContactsPicker()
+            } else {
+                // Even without READ_CONTACTS permission, user can add favorites manually right here!
+                showManualAddDialog()
+            }
         }
     }
 
-    data class Contact(
-        val name: String,
-        val number: String,
-        val photoThumbnailUri: String?
-    )
-
-    inner class ContactsAdapter(
-        private val contacts: List<Contact>,
-        private val onClick: (Contact) -> Unit
-    ) : RecyclerView.Adapter<ContactsAdapter.ViewHolder>() {
+    inner class FavoritesAdapter(
+        private val contacts: List<FavoriteContact>,
+        private val palette: SeniorThemePalette,
+        private val onCallClick: (FavoriteContact) -> Unit,
+        private val onMessageClick: (FavoriteContact) -> Unit,
+        private val onRemoveClick: (FavoriteContact) -> Unit
+    ) : RecyclerView.Adapter<FavoritesAdapter.ViewHolder>() {
 
         inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
             val card: MaterialCardView = view.findViewById(R.id.contactCard)
             val nameText: TextView = view.findViewById(R.id.contactName)
+            val phoneText: TextView = view.findViewById(R.id.contactPhone)
             val photoImage: ImageView = view.findViewById(R.id.contactPhoto)
             val photoPlaceholder: ImageView = view.findViewById(R.id.contactPhotoPlaceholder)
-            val callButtonContainer: View = view.findViewById(R.id.callButtonContainer)
+            val btnCall: AppCompatButton = view.findViewById(R.id.btnCallFavorite)
+            val btnMessage: AppCompatButton = view.findViewById(R.id.btnMessageFavorite)
+            val btnRemove: TextView = view.findViewById(R.id.btnRemoveFavorite)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -222,30 +475,42 @@ class ContactsActivity : AppCompatActivity() {
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val contact = contacts[position]
-            holder.nameText.text = contact.name.uppercase(Locale.getDefault())
+            val ctx = holder.itemView.context
 
-            if (!contact.photoThumbnailUri.isNullOrBlank()) {
+            holder.card.setCardBackgroundColor(palette.surfaceColor)
+            holder.card.strokeColor = palette.borderColor
+            holder.nameText.text = contact.name
+            holder.nameText.setTextColor(palette.primaryTextColor)
+            holder.phoneText.text = contact.phone
+            holder.phoneText.setTextColor(palette.secondaryTextColor)
+
+            if (!contact.photoUri.isNullOrBlank()) {
                 holder.photoImage.visibility = View.VISIBLE
                 holder.photoPlaceholder.visibility = View.GONE
-                Glide.with(holder.itemView.context)
-                    .load(contact.photoThumbnailUri)
+                Glide.with(ctx)
+                    .load(contact.photoUri)
                     .circleCrop()
+                    .placeholder(R.drawable.ic_person)
+                    .error(R.drawable.ic_person)
                     .into(holder.photoImage)
             } else {
-                Glide.with(holder.itemView.context).clear(holder.photoImage)
+                Glide.with(ctx).clear(holder.photoImage)
                 holder.photoImage.visibility = View.GONE
                 holder.photoPlaceholder.visibility = View.VISIBLE
             }
 
-            val borderColors = listOf(
-                R.color.primary_blue_dark, R.color.pink_600, R.color.success_green_dark, R.color.orange_600
-            )
-            val colorIndex = (contact.name.hashCode() and 0x7fffffff) % borderColors.size
-            holder.card.strokeColor = ContextCompat.getColor(holder.itemView.context, borderColors[colorIndex])
+            holder.btnCall.contentDescription = "${getString(R.string.favorites_call_button)} ${contact.name}"
+            holder.btnMessage.contentDescription = "${getString(R.string.favorites_message_button)} ${contact.name}"
 
-            holder.card.contentDescription = "${getString(R.string.call_contact)}: ${contact.name}"
-            holder.card.setOnClickListener { onClick(contact) }
-            holder.callButtonContainer.setOnClickListener { onClick(contact) }
+            TouchGuard.attachSafeClick(holder.btnCall, ctx, "fav_call_${contact.id}") {
+                onCallClick(contact)
+            }
+            TouchGuard.attachSafeClick(holder.btnMessage, ctx, "fav_msg_${contact.id}") {
+                onMessageClick(contact)
+            }
+            TouchGuard.attachSafeClick(holder.btnRemove, ctx, "fav_del_${contact.id}") {
+                onRemoveClick(contact)
+            }
         }
 
         override fun getItemCount() = contacts.size

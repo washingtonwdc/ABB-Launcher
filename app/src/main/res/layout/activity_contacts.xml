@@ -1,21 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/contactsRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@color/background_light">
 
-    <!-- Header -->
+    <!-- Header Consistente com VOLTAR >= 72dp e Bateria -->
     <LinearLayout
+        android:id="@+id/contactsHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:background="@color/white"
-        android:paddingStart="32dp"
-        android:paddingEnd="32dp"
-        android:paddingTop="32dp"
-        android:paddingBottom="16dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="14dp"
         android:elevation="4dp">
 
         <LinearLayout
@@ -23,15 +25,33 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginBottom="16dp">
+            android:layout_marginBottom="10dp">
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/backButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="72dp"
+                android:backgroundTint="@color/slate_200"
+                android:paddingHorizontal="20dp"
+                android:text="@string/back_button_with_arrow"
+                android:textColor="@color/slate_900"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minHeight="52dp"
                 android:orientation="horizontal"
                 android:background="@drawable/bg_home_header_pill"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
                 android:paddingTop="8dp"
                 android:paddingBottom="8dp"
                 android:gravity="center_vertical">
@@ -40,212 +60,77 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:src="@drawable/ic_battery_full"
-                    app:tint="@color/success_green"
-                    android:layout_marginEnd="6dp"/>
+                    app:tint="@color/success_green_dark"
+                    android:contentDescription="@null"
+                    android:layout_marginEnd="6dp" />
 
                 <TextView
                     android:id="@+id/textBatteryLevel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="98%"
+                    android:text="Bateria boa"
                     android:textColor="@color/slate_900"
                     android:textStyle="bold"
-                    android:textSize="18sp" />
+                    android:textSize="15sp" />
             </LinearLayout>
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
-
-            <ImageView
-                android:id="@+id/backButton"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:src="@drawable/ic_close_24"
-                android:background="@drawable/bg_sos_back_button"
-                android:padding="12dp"
-                android:clickable="true"
-                android:focusable="true"
-                app:tint="@color/slate_900" />
         </LinearLayout>
 
         <TextView
+            android:id="@+id/contactsTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="FAVORITOS"
+            android:text="@string/favorites_title"
             android:textColor="@color/slate_900"
-            android:textSize="48sp"
+            android:textSize="32sp"
             android:textStyle="bold"
             android:gravity="center" />
     </LinearLayout>
 
-    <!-- Texto quando vazio -->
+    <!-- Estado Vazio Amigável (Nunca manda abrir outro app) -->
     <TextView
         android:id="@+id/emptyText"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:text="Nenhum contato favorito encontrado.\n\nAbra o app de Contatos e marque alguns contatos como favoritos ⭐"
-        android:textSize="20sp"
-        android:textColor="@color/text_secondary"
+        android:text="@string/favorites_empty_friendly"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:textColor="@color/slate_600"
         android:gravity="center"
-        android:padding="32dp"
+        android:padding="28dp"
         android:visibility="gone" />
 
-    <!-- Grade de Contatos -->
+    <!-- Lista de Favoritos com Foto Grande e Botões Ligar / Mensagem -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/contactsRecyclerView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp"
-        android:paddingTop="24dp"
-        android:paddingBottom="100dp" />
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="16dp" />
 
-    <!-- Navigation Bar -->
+    <!-- Botão Grande e Escrito para Adicionar Favorito no Próprio App -->
     <LinearLayout
+        android:id="@+id/contactsFooter"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
         android:background="@color/white"
-        android:elevation="16dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="20dp">
+        android:elevation="12dp"
+        android:padding="14dp">
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="2dp"
-            android:background="@color/slate_200" />
-
-        <LinearLayout
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnAddFavorite"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            android:paddingTop="8dp">
-
-            <LinearLayout
-                android:id="@+id/navContactsHome"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:minHeight="64dp"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:clickable="true"
-                android:focusable="true"
-                android:padding="8dp">
-
-                <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:src="@drawable/ic_launcher_foreground"
-                    android:contentDescription="@null"
-                    app:tint="@color/slate_600" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/home_title"
-                    android:textColor="@color/slate_600"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="4dp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/navContactsFavorites"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:minHeight="64dp"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:clickable="true"
-                android:focusable="true"
-                android:padding="8dp"
-                android:background="@drawable/bg_nav_item_active">
-
-                <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:src="@drawable/ic_contacts"
-                    android:contentDescription="@null"
-                    app:tint="@color/white" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Favoritos"
-                    android:textColor="@color/white"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="4dp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/navContactsSystem"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:minHeight="64dp"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:clickable="true"
-                android:focusable="true"
-                android:padding="8dp">
-
-                <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:src="@drawable/ic_person_add"
-                    android:contentDescription="@null"
-                    app:tint="@color/slate_600" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/contacts"
-                    android:textColor="@color/slate_600"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="4dp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/navContactsSettings"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:minHeight="64dp"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:clickable="true"
-                android:focusable="true"
-                android:padding="8dp">
-
-                <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:src="@drawable/ic_settings"
-                    android:contentDescription="@null"
-                    app:tint="@color/slate_600" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/setup_label"
-                    android:textColor="@color/slate_600"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="4dp" />
-            </LinearLayout>
-        </LinearLayout>
+            android:minHeight="72dp"
+            android:backgroundTint="@color/primary_blue_dark"
+            android:text="@string/favorites_add_button"
+            android:textColor="@color/white"
+            android:textSize="21sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
 </LinearLayout>

@@ -88,6 +88,12 @@ class SetupWizardActivity : AppCompatActivity() {
             val isLowVision = visionGroup.checkedRadioButtonId == R.id.visionBaixa
             val hasTremor = motorGroup.checkedRadioButtonId == R.id.motorTremor
 
+            com.abb.launcher.utils.SeniorPrefs.setTremorGuardEnabled(this, hasTremor)
+            com.abb.launcher.utils.SeniorPrefs.setFontTier(
+                this,
+                if (isLowVision) com.abb.launcher.utils.FontTier.EXTRA_LARGE else com.abb.launcher.utils.FontTier.LARGE
+            )
+
             val config = generateAiConfig(isLowVision, hasTremor, existingConfig)
 
             if (ConfigLoader.saveConfig(this, config)) {
