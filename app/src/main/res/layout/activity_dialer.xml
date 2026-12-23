@@ -112,7 +112,7 @@
             android:layout_weight="1"
             android:layout_height="wrap_content"
             android:minHeight="72dp"
-            android:backgroundTint="#FEF08A"
+            android:backgroundTint="@color/abb_background"
             android:text="@string/dialer_undo_written"
             android:textColor="@color/black"
             android:textSize="19sp"

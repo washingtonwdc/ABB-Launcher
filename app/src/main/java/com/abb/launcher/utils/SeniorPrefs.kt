@@ -25,6 +25,8 @@ object SeniorPrefs {
     private const val KEY_SOS_TEST_DONE = "senior_sos_test_done"
     private const val KEY_TAP_HOLD_SECONDS = "senior_tap_hold_seconds"
     private const val KEY_VOICE_RATE = "senior_voice_rate"
+    private const val KEY_FALL_SENSITIVITY = "senior_fall_sensitivity"
+    private const val KEY_RINGTONE = "senior_ringtone"
 
     const val MIN_SOS_HOLD_SECONDS = 2
     const val MAX_SOS_HOLD_SECONDS = 5
@@ -149,5 +151,52 @@ object SeniorPrefs {
 
     fun setVoiceRate(context: Context, rate: Float) {
         prefs(context).edit().putFloat(KEY_VOICE_RATE, rate.coerceIn(0.75f, 1.25f)).apply()
+    }
+
+    /** Sensibilidade calibrada da detecção de queda (padrão = limiares históricos). */
+    fun getFallSensitivity(context: Context): FallSensitivity =
+        FallSensitivity.fromId(prefs(context).getString(KEY_FALL_SENSITIVITY, FallSensitivity.MEDIUM.id))
+
+    fun setFallSensitivity(context: Context, sensitivity: FallSensitivity) {
+        prefs(context).edit().putString(KEY_FALL_SENSITIVITY, sensitivity.id).apply()
+    }
+
+    /** Toque próprio do app (bem alto), escolhido nas Configurações. */
+    fun getRingtoneChoice(context: Context): RingtoneChoice =
+        RingtoneChoice.fromId(prefs(context).getString(KEY_RINGTONE, RingtoneChoice.CLASSIC.id))
+
+    fun setRingtoneChoice(context: Context, choice: RingtoneChoice) {
+        prefs(context).edit().putString(KEY_RINGTONE, choice.id).apply()
+    }
+}
+
+/**
+ * Calibração da detecção de queda. MEDIUM preserva exatamente os limiares
+ * originais do FallDetector (queda livre 3.5 m/s², impacto 27.0 m/s²).
+ */
+enum class FallSensitivity(
+    val id: String,
+    val freeFallThreshold: Double,
+    val impactThreshold: Double
+) {
+    HIGH("high", 4.5, 20.0),    // mais sensível: detecta quedas mais leves
+    MEDIUM("medium", 3.5, 27.0), // padrão histórico
+    LOW("low", 2.5, 35.0);       // menos sensível: menos alarmes falsos
+
+    companion object {
+        fun fromId(id: String?): FallSensitivity =
+            values().firstOrNull { it.id == id } ?: MEDIUM
+    }
+}
+
+/** Toques gerados pelo próprio app (res/raw), sem áudio de terceiros. */
+enum class RingtoneChoice(val id: String) {
+    CLASSIC("classic"),
+    BELLS("bells"),
+    ALERT("alert");
+
+    companion object {
+        fun fromId(id: String?): RingtoneChoice =
+            values().firstOrNull { it.id == id } ?: CLASSIC
     }
 }

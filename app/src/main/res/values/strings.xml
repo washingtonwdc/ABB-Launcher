@@ -365,5 +365,23 @@
     <string name="default_launcher_card_title">Tela Inicial Padrão do Celular</string>
     <string name="default_launcher_active">Ativo como launcher padrão</string>
     <string name="default_launcher_inactive">Toque para substituir o launcher do Android</string>
+    <string name="agenda_title">Agenda</string>
+    <string name="agenda_search_hint">Buscar pelo nome ou número</string>
+    <string name="agenda_empty">Nenhum contato encontrado no aparelho.</string>
+    <string name="agenda_no_results">Nenhum contato com esse nome ou número.</string>
+    <string name="agenda_permission_needed">Para ver a agenda, permita o acesso aos contatos nas configurações do aparelho.</string>
+    <string name="agenda_open_button">📖 AGENDA COMPLETA</string>
+    <string name="fall_sensitivity_title">Calibrar Detecção de Queda</string>
+    <string name="fall_sensitivity_button">Calibrar sensibilidade: %1$s</string>
+    <string name="fall_sensitivity_high">Alta (detecta quedas leves)</string>
+    <string name="fall_sensitivity_medium">Média (recomendada)</string>
+    <string name="fall_sensitivity_low">Baixa (menos alarmes falsos)</string>
+    <string name="fall_sensitivity_saved">Sensibilidade da queda: %1$s</string>
+    <string name="ringtone_title">Toque do Celular (bem alto)</string>
+    <string name="ringtone_button">Toque: %1$s — toque para ouvir e trocar</string>
+    <string name="ringtone_classic">Clássico</string>
+    <string name="ringtone_bells">Sinos</string>
+    <string name="ringtone_alert">Alerta</string>
+    <string name="dialer_invalid_number">Número incompleto. Confira e tente de novo.</string>
 </resources>
 

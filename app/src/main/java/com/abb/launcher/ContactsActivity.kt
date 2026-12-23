@@ -146,6 +146,10 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         TouchGuard.attachSafeClick(backButton, this, "contacts_back") { finish() }
 
+        TouchGuard.attachSafeClick(findViewById(R.id.btnOpenAgenda), this, "contacts_open_agenda") {
+            startActivity(Intent(this, AgendaActivity::class.java))
+        }
+
         TouchGuard.attachSafeClick(btnAddFavorite, this, "contacts_add_favorite") {
             CaregiverLockDialog.runWithCaregiverGuard(this) {
                 showAddFavoriteChoiceDialog()

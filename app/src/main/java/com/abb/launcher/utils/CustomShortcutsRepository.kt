@@ -14,6 +14,7 @@ data class CustomShortcut(
     val type: CustomShortcutType,
     val label: String,
     val phone: String? = null,
+    val photoUri: String? = null,
     val packageName: String? = null,
     val colSpan: Int = 1,
     val rowSpan: Int = 1,

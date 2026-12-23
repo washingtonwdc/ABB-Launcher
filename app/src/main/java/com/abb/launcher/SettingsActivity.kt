@@ -27,6 +27,9 @@ import com.abb.launcher.features.remote.RemoteCommandParser
 import com.abb.launcher.features.remote.RemoteConfigReceiver
 import com.abb.launcher.utils.CaregiverLockDialog
 import com.abb.launcher.utils.ConfigLoader
+import com.abb.launcher.utils.FallSensitivity
+import com.abb.launcher.utils.RingtoneChoice
+import com.abb.launcher.utils.SeniorRingtoneHelper
 import com.abb.launcher.utils.FontTier
 import com.abb.launcher.utils.HardwareUtils
 import com.abb.launcher.utils.SeniorPrefs
@@ -67,6 +70,8 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var switchSpam: SwitchCompat
     private lateinit var switchNotificationReader: SwitchCompat
     private lateinit var switchFallDetection: SwitchCompat
+    private lateinit var btnFallSensitivity: AppCompatButton
+    private lateinit var btnRingtoneChoice: AppCompatButton
     private lateinit var switchRemoteConfig: SwitchCompat
     private lateinit var remotePinStatus: TextView
 
@@ -146,6 +151,8 @@ class SettingsActivity : AppCompatActivity() {
         switchSpam = findViewById(R.id.switchSpam)
         switchNotificationReader = findViewById(R.id.switchNotificationReader)
         switchFallDetection = findViewById(R.id.switchFallDetection)
+        btnFallSensitivity = findViewById(R.id.btnFallSensitivity)
+        btnRingtoneChoice = findViewById(R.id.btnRingtoneChoice)
         switchRemoteConfig = findViewById(R.id.switchRemoteConfig)
         remotePinStatus = findViewById(R.id.remotePinStatus)
 
@@ -449,6 +456,18 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
+        // Calibrador de detecção de queda
+        updateFallSensitivityLabel()
+        TouchGuard.attachSafeClick(btnFallSensitivity, this, "settings_fall_sensitivity") {
+            showFallSensitivityDialog()
+        }
+
+        // Toque próprio bem alto (prévia ao escolher)
+        updateRingtoneLabel()
+        TouchGuard.attachSafeClick(btnRingtoneChoice, this, "settings_ringtone") {
+            showRingtoneDialog()
+        }
+
         // Caregiver Remote SMS Config (opt-in + PIN)
         switchRemoteConfig.isChecked = prefs.getBoolean(RemoteConfigReceiver.PREF_REMOTE_ENABLED, false)
         updateRemotePinSummary()
@@ -471,6 +490,93 @@ class SettingsActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun fallSensitivityLabel(sensitivity: FallSensitivity): String = getString(
+        when (sensitivity) {
+            FallSensitivity.HIGH -> R.string.fall_sensitivity_high
+            FallSensitivity.MEDIUM -> R.string.fall_sensitivity_medium
+            FallSensitivity.LOW -> R.string.fall_sensitivity_low
+        }
+    )
+
+    private fun updateFallSensitivityLabel() {
+        btnFallSensitivity.text = getString(
+            R.string.fall_sensitivity_button,
+            fallSensitivityLabel(SeniorPrefs.getFallSensitivity(this))
+        )
+    }
+
+    private fun showFallSensitivityDialog() {
+        val options = FallSensitivity.values()
+        val labels = options.map { fallSensitivityLabel(it) }.toTypedArray()
+        val current = options.indexOf(SeniorPrefs.getFallSensitivity(this))
+        AlertDialog.Builder(this)
+            .setTitle(R.string.fall_sensitivity_title)
+            .setSingleChoiceItems(labels, current) { dialog, which ->
+                val chosen = options[which]
+                SeniorPrefs.setFallSensitivity(this, chosen)
+                updateFallSensitivityLabel()
+                // Reinicia o monitoramento para aplicar a nova calibração já
+                val prefs = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+                if (prefs.getBoolean(FallDetectionService.PREF_FALL_DETECTION_ENABLED, true)) {
+                    val serviceIntent = Intent(this, FallDetectionService::class.java)
+                    try {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            startForegroundService(serviceIntent)
+                        } else {
+                            startService(serviceIntent)
+                        }
+                    } catch (_: Exception) {
+                    }
+                }
+                Toast.makeText(
+                    this,
+                    getString(R.string.fall_sensitivity_saved, fallSensitivityLabel(chosen)),
+                    Toast.LENGTH_SHORT
+                ).show()
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.sos_cancel, null)
+            .show()
+    }
+
+    private fun ringtoneLabel(choice: RingtoneChoice): String = getString(
+        when (choice) {
+            RingtoneChoice.CLASSIC -> R.string.ringtone_classic
+            RingtoneChoice.BELLS -> R.string.ringtone_bells
+            RingtoneChoice.ALERT -> R.string.ringtone_alert
+        }
+    )
+
+    private fun updateRingtoneLabel() {
+        btnRingtoneChoice.text = getString(
+            R.string.ringtone_button,
+            ringtoneLabel(SeniorPrefs.getRingtoneChoice(this))
+        )
+    }
+
+    private fun showRingtoneDialog() {
+        val options = RingtoneChoice.values()
+        val labels = options.map { ringtoneLabel(it) }.toTypedArray()
+        val current = options.indexOf(SeniorPrefs.getRingtoneChoice(this))
+        AlertDialog.Builder(this)
+            .setTitle(R.string.ringtone_title)
+            .setSingleChoiceItems(labels, current) { _, which ->
+                val chosen = options[which]
+                SeniorPrefs.setRingtoneChoice(this, chosen)
+                updateRingtoneLabel()
+                SeniorRingtoneHelper.preview(this, chosen)
+            }
+            .setPositiveButton(R.string.save_button) { dialog, _ ->
+                SeniorRingtoneHelper.stop()
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.sos_cancel) { dialog, _ ->
+                SeniorRingtoneHelper.stop()
+                dialog.dismiss()
+            }
+            .show()
     }
 
     private fun requestCallScreeningRoleIfNeeded(prefs: android.content.SharedPreferences) {

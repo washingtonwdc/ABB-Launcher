@@ -413,7 +413,7 @@ class SOSActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private fun showMenuState() {
         sosMenuContainer.visibility = View.VISIBLE
         sosActiveContainer.visibility = View.GONE
-        sosActiveContainer.setBackgroundColor(0xFF991B1B.toInt())
+        sosActiveContainer.setBackgroundColor(0xFF9E001B.toInt() /* abb_sos */)
         sosHoldProgressBar.progress = 0
         updateMainSosButtonLabel()
     }
@@ -421,7 +421,7 @@ class SOSActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private fun showActiveState() {
         sosMenuContainer.visibility = View.GONE
         sosActiveContainer.visibility = View.VISIBLE
-        sosActiveContainer.setBackgroundColor(0xFF991B1B.toInt())
+        sosActiveContainer.setBackgroundColor(0xFF9E001B.toInt() /* abb_sos */)
     }
 
     private fun cleanupTimersAndCallbacks() {

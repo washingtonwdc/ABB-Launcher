@@ -769,12 +769,18 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun buildCustomPageItems(): List<GridItem> {
         val shortcuts = CustomShortcutsRepository.getShortcuts(this)
+        // Atalhos criados antes da foto existir herdam a foto do favorito
+        val favoritePhotos = FavoriteContactsRepository.getFavorites(this)
+            .associate { PhoneUtils.normalizeForComparison(it.phone) to it.photoUri }
         val result = shortcuts.map { sc ->
             GridItem(
                 id = "${DynamicGridAdapter.CUSTOM_ID_PREFIX}${sc.id}",
                 type = if (sc.type == CustomShortcutType.APP) ItemType.APP else ItemType.SHORTCUT,
                 label = sc.label,
-                iconName = if (sc.type == CustomShortcutType.CONTACT) "ic_phone" else null,
+                iconName = if (sc.type == CustomShortcutType.CONTACT) "ic_person" else null,
+                photoUri = if (sc.type == CustomShortcutType.CONTACT) {
+                    sc.photoUri ?: sc.phone?.let { favoritePhotos[PhoneUtils.normalizeForComparison(it)] }
+                } else null,
                 packageName = sc.packageName,
                 action = if (sc.type == CustomShortcutType.CONTACT) "CALL_CONTACT:${sc.phone}" else null,
                 rowSpan = sc.rowSpan,
@@ -853,6 +859,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         ) { item ->
             handleItemClick(item)
         }
+        recyclerView.setHasFixedSize(true)
         recyclerView.adapter = adapter
 
         if (paginated && totalPages > 1) {
@@ -947,6 +954,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                         type = CustomShortcutType.CONTACT,
                         label = fav.name,
                         phone = fav.phone,
+                        photoUri = fav.photoUri,
                         colSpan = colSpan,
                         rowSpan = rowSpan,
                         backgroundColorHex = "#1565C0"
@@ -1009,6 +1017,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 when (item.action) {
                     "SOS" -> startActivity(Intent(this, SOSActivity::class.java))
                     "CONTACTS" -> startActivity(Intent(this, ContactsActivity::class.java))
+                    "AGENDA" -> startActivity(Intent(this, AgendaActivity::class.java))
                     "ALL_APPS" -> startActivity(Intent(this, AllAppsActivity::class.java))
                     "DIALER" -> startActivity(Intent(this, DialerActivity::class.java))
                     "MESSAGES_SMART" -> {

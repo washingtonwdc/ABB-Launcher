@@ -29,6 +29,7 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     companion object {
         private const val REQUEST_CALL_PHONE = 1
         private const val MAX_DIGITS = 20
+        private const val STATE_NUMBER = "dialer_number"
     }
 
     private lateinit var dialerRoot: LinearLayout
@@ -54,7 +55,13 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         updateClock()
         setupDialpad()
         setupActions()
+        buffer.restore(savedInstanceState?.getString(STATE_NUMBER))
         syncDisplay()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_NUMBER, buffer.text)
     }
 
     override fun onResume() {
@@ -183,6 +190,13 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             Toast.makeText(this, getString(R.string.error_enter_number), Toast.LENGTH_SHORT).show()
             return
         }
+        // Antes qualquer texto (ex.: "*", "12", "+") ia para a ligação e falhava
+        // sem explicação. Agora valida e avisa em linguagem simples.
+        if (!PhoneUtils.isValidPhoneNumber(number)) {
+            Toast.makeText(this, getString(R.string.dialer_invalid_number), Toast.LENGTH_LONG).show()
+            speakIfEnabled(getString(R.string.dialer_invalid_number))
+            return
+        }
 
         if (SeniorPrefs.isConfirmBeforeCall(this) && !PhoneUtils.isEmergencyNumber(number)) {
             AlertDialog.Builder(this)
@@ -217,6 +231,16 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             val intent = Intent(Intent.ACTION_CALL, PhoneUtils.buildTelUri(number))
             startActivity(intent)
         } catch (_: Exception) {
+            // Sem permissão/telefonia para ACTION_CALL: abre o discador do
+            // sistema já com o número, em vez de só mostrar erro.
+            openSystemDialer(number)
+        }
+    }
+
+    private fun openSystemDialer(number: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_DIAL, PhoneUtils.buildTelUri(number)))
+        } catch (_: Exception) {
             Toast.makeText(this, getString(R.string.error_call_failed), Toast.LENGTH_SHORT).show()
         }
     }
@@ -233,6 +257,7 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 if (number.isNotEmpty()) startCallIntent(number)
             } else {
                 Toast.makeText(this, getString(R.string.permission_call), Toast.LENGTH_LONG).show()
+                if (number.isNotEmpty()) openSystemDialer(number)
             }
         }
     }
