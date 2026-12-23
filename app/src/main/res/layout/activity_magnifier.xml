@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000"
+    android:background="@color/abb_text_primary"
     tools:context=".features.tools.MagnifierActivity">
 
     <androidx.camera.view.PreviewView
@@ -35,7 +35,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:minHeight="72dp"
-            android:backgroundTint="#DC2626"
+            android:backgroundTint="@color/abb_sos"
             android:paddingHorizontal="20dp"
             android:text="@string/back_button_with_arrow"
             android:textColor="@color/white"

@@ -76,7 +76,7 @@
  android:layout_gravity="bottom"
  android:max="100"
  android:progress="0"
- android:progressTint="#FDE047"
+ android:progressTint="@color/abb_background"
  android:progressBackgroundTint="#33000000"
  android:visibility="invisible" />
 

@@ -219,10 +219,10 @@
  android:clickable="true"
  android:focusable="true"
  android:contentDescription="@string/sos_hold_instruction"
- app:cardBackgroundColor="#991B1B"
+ app:cardBackgroundColor="@color/abb_sos"
  app:cardCornerRadius="18dp"
  app:cardElevation="4dp"
- app:strokeColor="#FECACA"
+ app:strokeColor="@color/abb_on_sos"
  app:strokeWidth="2dp">
 
  <LinearLayout
@@ -252,8 +252,8 @@
  android:layout_marginTop="6dp"
  android:max="100"
  android:progress="0"
- android:progressTint="#FDE047"
- android:progressBackgroundTint="#450A0A" />
+ android:progressTint="@color/abb_background"
+ android:progressBackgroundTint="@color/abb_sos" />
  </LinearLayout>
  </com.google.android.material.card.MaterialCardView>
 

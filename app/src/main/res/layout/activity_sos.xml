@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#B91C1C">
+    android:background="@color/abb_sos">
 
     <!-- SOS Menu: Botão SOS Menor na Zona do Polegar com Pressionar e Segurar -->
     <LinearLayout
@@ -20,11 +20,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
-            android:background="#FDE047"
+            android:background="@color/abb_background"
             android:gravity="center"
             android:padding="12dp"
             android:text="@string/sos_test_banner"
-            android:textColor="#000000"
+            android:textColor="@color/abb_text_primary"
             android:textSize="17sp"
             android:textStyle="bold"
             android:visibility="gone" />
@@ -185,7 +185,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="@string/sos_hold_instruction"
-            android:textColor="#FEF08A"
+            android:textColor="@color/abb_background"
             android:textSize="26sp"
             android:textStyle="bold" />
 
@@ -210,8 +210,8 @@
             android:layout_marginBottom="16dp"
             android:max="100"
             android:progress="0"
-            android:progressTint="#FDE047"
-            android:progressBackgroundTint="#450A0A" />
+            android:progressTint="@color/abb_background"
+            android:progressBackgroundTint="@color/abb_sos" />
 
         <!-- Botão SOS Menor (196dp) na Zona do Polegar -->
         <FrameLayout
@@ -238,7 +238,7 @@
                     android:layout_height="52dp"
                     android:src="@drawable/ic_sos"
                     android:contentDescription="@null"
-                    app:tint="#B91C1C" />
+                    app:tint="@color/abb_sos" />
 
                 <TextView
                     android:id="@+id/textSosMainLabel"
@@ -247,7 +247,7 @@
                     android:layout_marginTop="8dp"
                     android:gravity="center"
                     android:text="@string/sos_hold_instruction"
-                    android:textColor="#B91C1C"
+                    android:textColor="@color/abb_sos"
                     android:textSize="20sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -260,7 +260,7 @@
         android:id="@+id/sosActiveContainer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#991B1B"
+        android:background="@color/abb_sos"
         android:gravity="center"
         android:orientation="vertical"
         android:padding="24dp"
@@ -272,11 +272,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            android:background="#FDE047"
+            android:background="@color/abb_background"
             android:gravity="center"
             android:padding="12dp"
             android:text="@string/sos_test_banner"
-            android:textColor="#000000"
+            android:textColor="@color/abb_text_primary"
             android:textSize="18sp"
             android:textStyle="bold"
             android:visibility="gone" />
@@ -287,7 +287,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="ENVIANDO SOCORRO"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/abb_on_sos"
             android:textSize="32sp"
             android:textStyle="bold" />
 
@@ -297,7 +297,7 @@
             android:layout_height="wrap_content"
             android:layout_marginVertical="28dp"
             android:text="5"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/abb_on_sos"
             android:textSize="112sp"
             android:textStyle="bold" />
 
@@ -306,9 +306,9 @@
             android:layout_width="match_parent"
             android:layout_height="108dp"
             android:layout_marginBottom="28dp"
-            android:backgroundTint="#FFFFFF"
+            android:backgroundTint="@color/abb_on_sos"
             android:text="CANCELAR"
-            android:textColor="#000000"
+            android:textColor="@color/abb_text_primary"
             android:textSize="34sp"
             android:textStyle="bold" />
 
@@ -318,7 +318,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="Buscando Localização..."
-            android:textColor="#FEF2F2"
+            android:textColor="@color/abb_background"
             android:textSize="20sp"
             android:textStyle="bold" />
 

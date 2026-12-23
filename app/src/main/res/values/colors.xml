@@ -1,25 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
+    <!-- Paleta unica do ABB Launcher: "Papel Quente" (escolha de Washington, 23/12/2026).
+         Claro quente de alto contraste: creme que reduz o ofuscamento do branco puro,
+         marrom escuro e tons quentes preferidos por idosos. Contraste texto/fundo
+         17,6:1 (WCAG AAA pede 7:1). TODA tela usa estes tokens; nao adicionar cor
+         solta hardcoded em layout/codigo — mapear para o token mais proximo. -->
+    <color name="abb_background">#FFF8EC</color>
+    <color name="abb_surface">#FFFFFF</color>
+    <color name="abb_primary">#7A3E00</color>
+    <color name="abb_on_primary">#FFFFFF</color>
+    <color name="abb_sos">#9E001B</color>
+    <color name="abb_on_sos">#FFFFFF</color>
+    <color name="abb_text_primary">#1A1207</color>
+    <color name="abb_text_secondary">#4A3826</color>
+    <!-- Tons derivados da paleta (bordas/divisores sobre o fundo creme) -->
+    <color name="abb_border">#E4D3B8</color>
+    <color name="abb_surface_variant">#F7ECD7</color>
+
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Modern Senior Palette (High Contrast) -->
-    <color name="slate_50">#F8FAFC</color>
-    <color name="slate_100">#F1F5F9</color>
-    <color name="slate_200">#E2E8F0</color>
-    <color name="slate_300">#CBD5E1</color>
-    <color name="slate_400">#94A3B8</color>
-    <color name="slate_500">#64748B</color>
-    <color name="slate_600">#475569</color>
-    <color name="slate_800">#1E293B</color>
-    <color name="slate_900">#0F172A</color>
+    <!-- Nomes legados remapeados para a paleta unica (telas existentes migram sem
+         trocar layout). Nao usar em codigo novo: preferir os tokens abb_*. -->
+    <color name="slate_50">@color/abb_background</color>
+    <color name="slate_100">@color/abb_surface_variant</color>
+    <color name="slate_200">@color/abb_border</color>
+    <color name="slate_300">@color/abb_border</color>
+    <color name="slate_400">@color/abb_text_secondary</color>
+    <color name="slate_500">@color/abb_text_secondary</color>
+    <color name="slate_600">@color/abb_text_secondary</color>
+    <color name="slate_800">@color/abb_text_primary</color>
+    <color name="slate_900">@color/abb_text_primary</color>
 
-    <!-- Avatar colors -->
+    <!-- Avatar colors: cores de categoria (identificar contato), mantidas de proposito -->
     <color name="blue_100">#DBEAFE</color>
     <color name="pink_100">#FCE7F3</color>
     <color name="green_100">#D1FAE5</color>
@@ -28,27 +41,27 @@
     <color name="orange_500">#EA580C</color>
     <color name="orange_600">#C2410C</color>
 
-    <color name="primary_blue">#2563EB</color>
-    <color name="primary_blue_dark">#1D4ED8</color>
-    <color name="emergency_red">#DC2626</color>
-    <color name="success_green">#16A34A</color>
-    <color name="success_green_dark">#15803D</color>
-    <color name="warning_orange">#EA580C</color>
-    <color name="amber_700">#B45309</color>
+    <color name="primary_blue">@color/abb_primary</color>
+    <color name="primary_blue_dark">@color/abb_primary</color>
+    <color name="emergency_red">@color/abb_sos</color>
+    <!-- Acao principal (ligar/confirmar) usa a primaria da paleta, nao verde solto -->
+    <color name="success_green">@color/abb_primary</color>
+    <color name="success_green_dark">@color/abb_primary</color>
+    <color name="warning_orange">@color/abb_primary</color>
+    <color name="amber_700">@color/abb_primary</color>
 
-    <color name="text_primary">#0F172A</color>
-    <color name="text_secondary">#475569</color>
-    <color name="background_light">#F8FAFC</color>
+    <color name="text_primary">@color/abb_text_primary</color>
+    <color name="text_secondary">@color/abb_text_secondary</color>
+    <color name="background_light">@color/abb_background</color>
 
-    <!-- Mapped Colors -->
-    <color name="card_background">@color/white</color>
-    <color name="button_blue">@color/primary_blue_dark</color>
-    <color name="button_blue_light">#60A5FA</color>
-    <color name="button_green">@color/success_green_dark</color>
-    <color name="accent_yellow">#CA8A04</color>
-    <color name="accent_orange">@color/warning_orange</color>
-    <color name="background_primary">@color/background_light</color>
-    <color name="background_secondary">@color/slate_100</color>
-    <color name="sos_red">@color/emergency_red</color>
-    <color name="sos_red_dark">#B91C1C</color>
+    <color name="card_background">@color/abb_surface</color>
+    <color name="button_blue">@color/abb_primary</color>
+    <color name="button_blue_light">@color/abb_primary</color>
+    <color name="button_green">@color/abb_primary</color>
+    <color name="accent_yellow">@color/abb_primary</color>
+    <color name="accent_orange">@color/abb_primary</color>
+    <color name="background_primary">@color/abb_background</color>
+    <color name="background_secondary">@color/abb_surface_variant</color>
+    <color name="sos_red">@color/abb_sos</color>
+    <color name="sos_red_dark">@color/abb_sos</color>
 </resources>
