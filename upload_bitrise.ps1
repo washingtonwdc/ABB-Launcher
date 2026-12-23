@@ -44,7 +44,7 @@ try {
 Write-Host "2. Enviando arquivo..."
 try {
     # Determinar Content-Type
-    $ContentType = if ($FileName.EndsWith(".aab")) { "application/x-authorware-bin" } else { "application/vnd.android.package-archive" }
+    $ContentType = if ($FileName.EndsWith(".aab")) { "application/octet-stream" } else { "application/vnd.android.package-archive" }
     
     # Headers específicos exigidos pelo Bitrise/Google Storage
     $Headers = @{

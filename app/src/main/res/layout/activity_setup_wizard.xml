@@ -11,19 +11,44 @@
         android:orientation="vertical"
         android:padding="24dp">
 
-        <TextView
-            android:text="Configuração Inteligente"
-            android:textSize="32sp"
-            android:textStyle="bold"
-            android:textColor="@color/text_primary"
-            android:layout_marginBottom="32dp"/>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="24dp">
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnBackWizard"
+                android:layout_width="wrap_content"
+                android:layout_height="56dp"
+                android:minWidth="88dp"
+                android:text="@string/back_button"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_primary"
+                android:backgroundTint="@color/slate_200"
+                android:paddingHorizontal="16dp" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="16dp"
+                android:text="@string/wizard_title"
+                android:textSize="28sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_primary" />
+        </LinearLayout>
 
         <TextView
-            android:text="1. Como é a sua visão?"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/wizard_vision_question"
             android:textSize="24sp"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/text_primary"
             android:textStyle="bold"
-            android:layout_marginBottom="16dp"/>
+            android:layout_marginBottom="12dp"/>
 
         <RadioGroup
             android:id="@+id/radioGroupVision"
@@ -34,7 +59,10 @@
 
             <RadioButton
                 android:id="@+id/visionNormal"
-                android:text="Enxergo Bem"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="56dp"
+                android:text="@string/wizard_vision_normal"
                 android:textSize="20sp"
                 android:textColor="@color/text_primary"
                 android:padding="16dp"
@@ -42,18 +70,23 @@
 
             <RadioButton
                 android:id="@+id/visionBaixa"
-                android:text="Dificuldade (Botões Gigantes)"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="56dp"
+                android:text="@string/wizard_vision_low"
                 android:textSize="20sp"
                 android:textColor="@color/text_primary"
                 android:padding="16dp"/>
         </RadioGroup>
 
         <TextView
-            android:text="2. Uso das Mãos?"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/wizard_motor_question"
             android:textSize="24sp"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/text_primary"
             android:textStyle="bold"
-            android:layout_marginBottom="16dp"/>
+            android:layout_marginBottom="12dp"/>
 
         <RadioGroup
             android:id="@+id/radioGroupMotor"
@@ -64,7 +97,10 @@
 
             <RadioButton
                 android:id="@+id/motorNormal"
-                android:text="Normal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="56dp"
+                android:text="@string/wizard_motor_normal"
                 android:textSize="20sp"
                 android:textColor="@color/text_primary"
                 android:padding="16dp"
@@ -72,19 +108,24 @@
 
             <RadioButton
                 android:id="@+id/motorTremor"
-                android:text="Tremores"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="56dp"
+                android:text="@string/wizard_motor_tremor"
                 android:textSize="20sp"
                 android:textColor="@color/text_primary"
                 android:padding="16dp"/>
         </RadioGroup>
-        
+
         <TextView
-            android:text="3. Emergência (SOS)"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/wizard_sos_question"
             android:textSize="24sp"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/text_primary"
             android:textStyle="bold"
-            android:layout_marginBottom="16dp"/>
-            
+            android:layout_marginBottom="12dp"/>
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -97,31 +138,32 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="64dp"
-                android:text="Selecionar Contato"
+                android:text="@string/wizard_select_contact"
+                android:textSize="20sp"
                 android:backgroundTint="@color/sos_red"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/white"
                 android:textStyle="bold"/>
-                
+
         </LinearLayout>
-        
+
         <TextView
             android:id="@+id/selectedContactText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Nenhum selecionado (Usará padrão)"
+            android:text="@string/wizard_no_contact"
             android:textColor="@color/text_primary"
-            android:textSize="18sp"
+            android:textSize="20sp"
             android:layout_marginBottom="32dp"/>
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnSaveProfile"
             android:layout_width="match_parent"
             android:layout_height="80dp"
-            android:text="SALVAR TUDO"
+            android:text="@string/wizard_save_all"
             android:textSize="24sp"
             android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="@color/button_blue"
+            android:textColor="@color/white"
+            android:backgroundTint="@color/primary_blue_dark"
             android:layout_marginTop="16dp"/>
 
     </LinearLayout>

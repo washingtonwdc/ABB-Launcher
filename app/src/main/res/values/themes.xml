@@ -1,55 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- Tema Principal do ABB Launcher -->
-    <style name="Theme.ABBLauncher" parent="Theme.Material3.Dark.NoActionBar">
-        <!-- Cores primárias -->
-        <item name="colorPrimary">@color/button_blue</item>
-        <item name="colorPrimaryVariant">@color/button_blue_light</item>
+    <!-- Tema Principal Claro e Alto Contraste do ABB Launcher -->
+    <style name="Theme.ABBLauncher" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/primary_blue_dark</item>
+        <item name="colorPrimaryVariant">@color/primary_blue</item>
         <item name="colorOnPrimary">@color/white</item>
-        
-        <!-- Cores secundárias -->
-        <item name="colorSecondary">@color/accent_yellow</item>
+
+        <item name="colorSecondary">@color/amber_700</item>
         <item name="colorSecondaryVariant">@color/accent_orange</item>
-        <item name="colorOnSecondary">@color/black</item>
-        
-        <!-- Fundo -->
+        <item name="colorOnSecondary">@color/white</item>
+
         <item name="android:colorBackground">@color/background_primary</item>
         <item name="colorSurface">@color/card_background</item>
         <item name="colorOnSurface">@color/text_primary</item>
-        
-        <!-- Erro -->
+
         <item name="colorError">@color/sos_red</item>
         <item name="colorOnError">@color/white</item>
-        
-        <!-- Status Bar -->
+
+        <!-- Status Bar clara com ícones escuros visíveis -->
         <item name="android:statusBarColor">@color/background_primary</item>
-        <item name="android:navigationBarColor">@color/background_primary</item>
-        
-        <!-- Texto -->
+        <item name="android:navigationBarColor">@color/white</item>
+        <item name="android:windowLightStatusBar">true</item>
+
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
-        
-        <!-- Sem ActionBar -->
+
         <item name="windowNoTitle">true</item>
         <item name="windowActionBar">false</item>
     </style>
 
-    <!-- Estilo para Cards -->
     <style name="ABBCard">
         <item name="cardBackgroundColor">@color/card_background</item>
         <item name="cardCornerRadius">16dp</item>
         <item name="cardElevation">4dp</item>
     </style>
 
-    <!-- Estilos Base para corrigir herança implícita -->
-    <style name="ABBButton" parent="Widget.Material3.Button">
-    </style>
+    <style name="ABBButton" parent="Widget.Material3.Button" />
 
-    <style name="ABBText" parent="TextAppearance.Material3.BodyMedium">
-    </style>
+    <style name="ABBText" parent="TextAppearance.Material3.BodyMedium" />
 
-    <!-- Estilo para Botões Grandes -->
     <style name="ABBButton.Large">
         <item name="android:textSize">24sp</item>
         <item name="android:textStyle">bold</item>
@@ -57,29 +47,25 @@
         <item name="android:minHeight">64dp</item>
     </style>
 
-    <!-- Estilo para Texto de Título -->
     <style name="ABBText.Title">
         <item name="android:textSize">28sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/text_primary</item>
     </style>
 
-    <!-- Estilo para Texto Normal -->
     <style name="ABBText.Body">
         <item name="android:textSize">20sp</item>
         <item name="android:textColor">@color/text_primary</item>
     </style>
 
-    <!-- Estilo para Texto Secundário -->
     <style name="ABBText.Secondary">
         <item name="android:textSize">18sp</item>
         <item name="android:textColor">@color/text_secondary</item>
     </style>
 
-    <!-- Estilo para Botões do Discador -->
     <style name="DialpadButton" parent="Widget.Material3.Button">
         <item name="android:background">@drawable/bg_dialpad_button</item>
-        <item name="android:textSize">48sp</item>
+        <item name="android:textSize">44sp</item>
         <item name="android:textColor">@android:color/black</item>
         <item name="android:textStyle">bold</item>
         <item name="android:stateListAnimator">@null</item>

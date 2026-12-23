@@ -3,6 +3,8 @@ name: Build Android APK
 on:
   push:
     branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
   workflow_dispatch:
 
 jobs:
@@ -25,8 +27,20 @@ jobs:
       - name: Remove placeholder local.properties if present
         run: rm -f local.properties
 
+      - name: Configure Firebase google-services.json (if secret set)
+        if: env.GOOGLE_SERVICES_JSON_B64 != ''
+        env:
+          GOOGLE_SERVICES_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+        run: echo "$GOOGLE_SERVICES_JSON_B64" | base64 -d > app/google-services.json
+
       - name: Make gradlew executable
         run: chmod +x ./gradlew
+
+      - name: Run Unit Tests
+        run: ./gradlew testDebugUnitTest --stacktrace
+
+      - name: Run Android Lint
+        run: ./gradlew lintDebug --stacktrace
 
       - name: Build Debug APK
         run: ./gradlew assembleDebug --stacktrace
@@ -39,12 +53,13 @@ jobs:
           if-no-files-found: error
 
       - name: Deploy APK to Appetize.io
-        if: env.APPETIZE_API_TOKEN != ''
+        if: github.event_name == 'push' && env.APPETIZE_API_TOKEN != ''
         env:
           APPETIZE_API_TOKEN: ${{ secrets.APPETIZE_API_TOKEN }}
+          APPETIZE_PUBLIC_KEY: ${{ vars.APPETIZE_PUBLIC_KEY || 'zcyewzgnsmhynm2g3pnqflkrj4' }}
         run: |
           curl -f -sS -u "${APPETIZE_API_TOKEN}:" \
-            "https://api.appetize.io/v1/apps/zcyewzgnsmhynm2g3pnqflkrj4" \
+            "https://api.appetize.io/v1/apps/${APPETIZE_PUBLIC_KEY}" \
             -F "file=@app/build/outputs/apk/debug/app-debug.apk" \
             -F "platform=android" \
             -F "note=ABB Launcher Debug Build (${GITHUB_SHA::7})"

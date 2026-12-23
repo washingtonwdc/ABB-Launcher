@@ -90,6 +90,20 @@
             android:elevation="4dp" />
     </LinearLayout>
 
+    <!-- Estado Vazio -->
+    <TextView
+        android:id="@+id/emptyMessagesText"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:padding="32dp"
+        android:text="@string/sms_empty_state"
+        android:textColor="@color/text_secondary"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
     <!-- Lista de Conversas -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/messagesRecyclerView"
@@ -109,22 +123,23 @@
         android:orientation="vertical"
         android:background="@color/white"
         android:elevation="16dp"
-        android:paddingTop="16dp"
-        android:paddingBottom="40dp">
+        android:paddingTop="12dp"
+        android:paddingBottom="20dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp">
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
 
             <LinearLayout
                 android:id="@+id/navButtonHome"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:minHeight="64dp"
                 android:orientation="vertical"
                 android:gravity="center"
                 android:clickable="true"
@@ -135,14 +150,15 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:src="@drawable/ic_launcher_foreground"
-                    app:tint="@color/slate_500" />
+                    android:contentDescription="@null"
+                    app:tint="@color/slate_600" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="INÍCIO"
-                    android:textColor="@color/slate_500"
-                    android:textSize="12sp"
+                    android:textColor="@color/slate_600"
+                    android:textSize="15sp"
                     android:textStyle="bold"
                     android:layout_marginTop="4dp" />
             </LinearLayout>
@@ -152,6 +168,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:minHeight="64dp"
                 android:orientation="vertical"
                 android:gravity="center"
                 android:clickable="true"
@@ -162,14 +179,15 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:src="@drawable/ic_call"
-                    app:tint="@color/slate_500" />
+                    android:contentDescription="@null"
+                    app:tint="@color/slate_600" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="TELEFONE"
-                    android:textColor="@color/slate_500"
-                    android:textSize="12sp"
+                    android:text="LIGAR"
+                    android:textColor="@color/slate_600"
+                    android:textSize="15sp"
                     android:textStyle="bold"
                     android:layout_marginTop="4dp" />
             </LinearLayout>
@@ -179,6 +197,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:minHeight="64dp"
                 android:orientation="vertical"
                 android:gravity="center"
                 android:clickable="true"
@@ -190,14 +209,15 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:src="@drawable/ic_chat"
-                    app:tint="@color/primary_blue" />
+                    android:contentDescription="@null"
+                    app:tint="@color/white" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="MENSAGENS"
-                    android:textColor="@color/primary_blue"
-                    android:textSize="12sp"
+                    android:text="SMS"
+                    android:textColor="@color/white"
+                    android:textSize="15sp"
                     android:textStyle="bold"
                     android:layout_marginTop="4dp" />
             </LinearLayout>
@@ -207,6 +227,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:minHeight="64dp"
                 android:orientation="vertical"
                 android:gravity="center"
                 android:clickable="true"
@@ -217,31 +238,19 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:src="@drawable/ic_settings"
-                    app:tint="@color/slate_500" />
+                    android:contentDescription="@null"
+                    app:tint="@color/slate_600" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="AJUSTES"
-                    android:textColor="@color/slate_500"
-                    android:textSize="12sp"
+                    android:textColor="@color/slate_600"
+                    android:textSize="15sp"
                     android:textStyle="bold"
                     android:layout_marginTop="4dp" />
             </LinearLayout>
         </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="16dp"
-            android:background="@color/slate_200" />
-
-        <View
-            android:layout_width="128dp"
-            android:layout_height="6dp"
-            android:layout_gravity="center"
-            android:layout_marginTop="8dp"
-            android:background="@color/slate_300" />
     </LinearLayout>
 
 </LinearLayout>

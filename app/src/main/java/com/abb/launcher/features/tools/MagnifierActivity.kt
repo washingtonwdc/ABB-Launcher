@@ -3,6 +3,7 @@ package com.abb.launcher.features.tools
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.view.WindowManager
 import android.widget.ImageButton
 import android.widget.SeekBar
 import android.widget.Toast
@@ -16,8 +17,6 @@ import androidx.camera.view.PreviewView
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.abb.launcher.R
-import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
 
 class MagnifierActivity : AppCompatActivity() {
 
@@ -26,12 +25,12 @@ class MagnifierActivity : AppCompatActivity() {
     private lateinit var flashlightButton: AppCompatButton
     private lateinit var backButton: ImageButton
 
-    private var cameraExecutor: ExecutorService? = null
     private var camera: Camera? = null
     private var isFlashlightOn = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContentView(R.layout.activity_magnifier)
 
         viewFinder = findViewById(R.id.viewFinder)
@@ -39,38 +38,42 @@ class MagnifierActivity : AppCompatActivity() {
         flashlightButton = findViewById(R.id.flashlightButton)
         backButton = findViewById(R.id.backButton)
 
-        cameraExecutor = Executors.newSingleThreadExecutor()
-
         backButton.setOnClickListener { finish() }
 
         if (allPermissionsGranted()) {
             startCamera()
         } else {
             ActivityCompat.requestPermissions(
-                this, REQUIRED_PERMISSIONS, REQUEST_CODE_PERMISSIONS
+                this,
+                REQUIRED_PERMISSIONS,
+                REQUEST_CODE_PERMISSIONS
             )
         }
 
         flashlightButton.setOnClickListener {
             toggleFlashlight()
         }
+        updateFlashlightButton()
     }
 
     private fun toggleFlashlight() {
-        camera?.let { cam ->
-            if (cam.cameraInfo.hasFlashUnit()) {
-                isFlashlightOn = !isFlashlightOn
-                cam.cameraControl.enableTorch(isFlashlightOn)
-                updateFlashlightButton()
-            }
+        val cam = camera ?: return
+        if (cam.cameraInfo.hasFlashUnit()) {
+            isFlashlightOn = !isFlashlightOn
+            cam.cameraControl.enableTorch(isFlashlightOn)
+            updateFlashlightButton()
+        } else {
+            Toast.makeText(this, getString(R.string.error_flashlight), Toast.LENGTH_SHORT).show()
         }
     }
 
     private fun updateFlashlightButton() {
-        flashlightButton.text = if (isFlashlightOn) "LANTERNA: ON" else "LANTERNA: OFF"
+        flashlightButton.text = getString(
+            if (isFlashlightOn) R.string.magnifier_torch_on else R.string.magnifier_torch_off
+        )
         flashlightButton.backgroundTintList = ContextCompat.getColorStateList(
             this,
-            if (isFlashlightOn) android.R.color.holo_green_dark else android.R.color.holo_orange_dark
+            if (isFlashlightOn) R.color.success_green_dark else R.color.orange_600
         )
     }
 
@@ -80,41 +83,36 @@ class MagnifierActivity : AppCompatActivity() {
         cameraProviderFuture.addListener({
             try {
                 val cameraProvider: ProcessCameraProvider = cameraProviderFuture.get()
+                val preview = Preview.Builder().build().also {
+                    it.setSurfaceProvider(viewFinder.surfaceProvider)
+                }
 
-                val preview = Preview.Builder()
-                    .build()
-                    .also {
-                        it.setSurfaceProvider(viewFinder.surfaceProvider)
-                    }
-
-                val cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA
+                val selector = if (cameraProvider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA)) {
+                    CameraSelector.DEFAULT_BACK_CAMERA
+                } else {
+                    CameraSelector.DEFAULT_FRONT_CAMERA
+                }
 
                 cameraProvider.unbindAll()
-                camera = cameraProvider.bindToLifecycle(
-                    this, cameraSelector, preview
-                )
+                camera = cameraProvider.bindToLifecycle(this, selector, preview)
+
+                val hasFlash = camera?.cameraInfo?.hasFlashUnit() == true
+                flashlightButton.isEnabled = hasFlash
+                flashlightButton.alpha = if (hasFlash) 1.0f else 0.5f
 
                 setupZoom()
-
-            } catch (exc: Exception) {
-                Toast.makeText(this, "Erro ao iniciar câmera", Toast.LENGTH_SHORT).show()
+            } catch (_: Exception) {
+                Toast.makeText(this, getString(R.string.error_camera_start), Toast.LENGTH_SHORT).show()
             }
-
         }, ContextCompat.getMainExecutor(this))
     }
 
     private fun setupZoom() {
         camera?.let { cam ->
-            val zoomState = cam.cameraInfo.zoomState
-            zoomState.observe(this) { _ ->
-                // Opcional: atualizar UI se zoom mudar externamente
-            }
-
             zoomSeekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                     if (fromUser) {
-                        val linearZoom = progress / 100f
-                        cam.cameraControl.setLinearZoom(linearZoom)
+                        cam.cameraControl.setLinearZoom(progress / 100f)
                     }
                 }
                 override fun onStartTrackingTouch(seekBar: SeekBar?) {}
@@ -128,22 +126,19 @@ class MagnifierActivity : AppCompatActivity() {
     }
 
     override fun onRequestPermissionsResult(
-        requestCode: Int, permissions: Array<String>, grantResults: IntArray
+        requestCode: Int,
+        permissions: Array<String>,
+        grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQUEST_CODE_PERMISSIONS) {
             if (allPermissionsGranted()) {
                 startCamera()
             } else {
-                Toast.makeText(this, "Permissão de câmera necessária.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.permission_camera_required), Toast.LENGTH_SHORT).show()
                 finish()
             }
         }
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        cameraExecutor?.shutdown()
     }
 
     companion object {

@@ -60,13 +60,15 @@
                 android:background="@drawable/bg_home_header_pill"
                 android:gravity="center"
                 android:paddingHorizontal="16dp"
-                android:paddingVertical="8dp">
+                android:paddingVertical="8dp"
+                android:contentDescription="@string/accessibility_battery_status">
 
                 <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
                     android:src="@drawable/ic_battery_full"
-                    app:tint="@color/white" />
+                    android:contentDescription="@null"
+                    app:tint="@color/success_green_dark" />
 
                 <TextView
                     android:id="@+id/textBatteryLevel"
@@ -74,7 +76,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:text="98%"
-                    android:textColor="@color/white"
+                    android:textColor="@color/slate_900"
                     android:textSize="18sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -85,10 +87,10 @@
             android:id="@+id/titleEmergency"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            android:text="EMERGÊNCIA"
+            android:layout_marginTop="24dp"
+            android:text="@string/emergency"
             android:textColor="@color/white"
-            android:textSize="40sp"
+            android:textSize="36sp"
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -100,9 +102,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="TOQUE NO BOTÃO ABAIXO"
-            android:textColor="#E6FFFFFF"
-            android:textSize="16sp"
-            android:letterSpacing="0.1"
+            android:textColor="@color/white"
+            android:textSize="18sp"
+            android:letterSpacing="0.08"
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -113,11 +115,12 @@
             android:id="@+id/btnSosCall"
             android:layout_width="280dp"
             android:layout_height="280dp"
-            android:layout_marginTop="32dp"
+            android:layout_marginTop="24dp"
             android:background="@drawable/bg_sos_main_button"
             android:clickable="true"
             android:focusable="true"
             android:elevation="8dp"
+            android:contentDescription="@string/sos_label"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/subtitleEmergency">
@@ -126,23 +129,25 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:gravity="center"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:padding="16dp">
 
                 <ImageView
-                    android:layout_width="80dp"
-                    android:layout_height="80dp"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
                     android:src="@drawable/ic_sos"
-                    app:tint="#DC2626" />
+                    android:contentDescription="@null"
+                    app:tint="#B91C1C" />
 
                 <TextView
                     android:id="@+id/textSosMainLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="12dp"
                     android:gravity="center"
-                    android:text="LIGAR PARA\nEMERGÊNCIA\n(192)"
-                    android:textColor="#DC2626"
-                    android:textSize="24sp"
+                    android:text="@string/sos_configure_contact_cta"
+                    android:textColor="#B91C1C"
+                    android:textSize="22sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </FrameLayout>

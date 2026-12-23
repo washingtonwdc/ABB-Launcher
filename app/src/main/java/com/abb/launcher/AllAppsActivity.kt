@@ -1,11 +1,13 @@
 package com.abb.launcher
 
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
+import android.graphics.Color
+import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -13,142 +15,125 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
-import com.abb.launcher.utils.ConfigLoader
 import androidx.appcompat.app.AppCompatActivity
 import androidx.cardview.widget.CardView
-import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import kotlinx.coroutines.*
+import com.abb.launcher.utils.ConfigLoader
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.Locale
 
 class AllAppsActivity : AppCompatActivity() {
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var searchBox: EditText
-    // private lateinit var backButton: android.widget.Button // Removed
     private lateinit var loadingIndicator: ProgressBar
-    private var adapter: AppsAdapter? = null
-    private var currentFontScale: Float = 1.0f
+    private lateinit var adapter: AppsAdapter
+    private var effectiveFontScale: Float = 1.0f
     private var allApps: List<AppInfo> = emptyList()
-    
-    private val scope = CoroutineScope(Dispatchers.Main + Job())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_all_apps)
 
         val config = ConfigLoader.loadConfig(this)
-        val fontScale = config?.visualSettings?.fontScale ?: 1.0f
-        currentFontScale = fontScale.coerceIn(1.0f, 1.6f)
+        val rawScale = config?.visualSettings?.fontScale ?: 1.0f
+        val systemScale = resources.configuration.fontScale.coerceAtLeast(1.0f)
+        effectiveFontScale = (rawScale / systemScale).coerceIn(1.0f, 1.35f)
 
-        initViews(fontScale)
+        initViews()
         loadApps()
-        setupSearch(fontScale)
+        setupSearch()
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        scope.cancel()
-    }
-
-    private fun initViews(fontScale: Float) {
+    private fun initViews() {
         recyclerView = findViewById(R.id.recyclerView)
         searchBox = findViewById(R.id.searchBox)
-        
+        loadingIndicator = findViewById(R.id.loadingIndicator)
+
         findViewById<View>(R.id.navButtonHome).setOnClickListener {
-            finish() // Volta para Home
+            finish()
         }
 
         findViewById<View>(R.id.navButtonApps).setOnClickListener {
-            // Já estamos na tela de Apps, talvez rolar para o topo?
             recyclerView.smoothScrollToPosition(0)
         }
 
         findViewById<View>(R.id.navButtonContacts).setOnClickListener {
-            // Abre a tela de Contatos Favoritos
-            val intent = Intent(this, ContactsActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(this, ContactsActivity::class.java))
             finish()
         }
-        
-        // Setup simple loading indicator
-        val root = findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
-        loadingIndicator = ProgressBar(this).apply {
-            layoutParams = ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-            visibility = View.GONE
+
+        recyclerView.layoutManager = LinearLayoutManager(this)
+        adapter = AppsAdapter { appInfo ->
+            launchApp(appInfo.packageName)
         }
-        
-        try {
-            (root as? ViewGroup)?.addView(loadingIndicator)
-            loadingIndicator.x = (resources.displayMetrics.widthPixels / 2).toFloat() - 50
-            loadingIndicator.y = (resources.displayMetrics.heightPixels / 2).toFloat()
-        } catch (e: Exception) {}
+        recyclerView.adapter = adapter
 
-        recyclerView.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
-
-        // Ajusta tamanho da fonte da barra de busca
-        val safeScale = fontScale.coerceIn(1.0f, 1.6f)
-        searchBox.textSize = 24f * safeScale
+        searchBox.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f * effectiveFontScale)
     }
 
     private fun loadApps() {
         loadingIndicator.visibility = View.VISIBLE
         recyclerView.visibility = View.GONE
-        
-        scope.launch(Dispatchers.IO) {
+
+        lifecycleScope.launch(Dispatchers.IO) {
             val pm = packageManager
             val intent = Intent(Intent.ACTION_MAIN, null).apply {
                 addCategory(Intent.CATEGORY_LAUNCHER)
             }
 
             val resolveInfoList: List<ResolveInfo> = pm.queryIntentActivities(intent, 0)
-            
+
             val appsList = resolveInfoList.mapNotNull { resolveInfo ->
                 try {
-                    // Ignora o próprio launcher
-                    if (resolveInfo.activityInfo.packageName == packageName) return@mapNotNull null
+                    val pkg = resolveInfo.activityInfo.packageName
+                    if (pkg == packageName) return@mapNotNull null
 
                     AppInfo(
                         name = resolveInfo.loadLabel(pm).toString(),
-                        packageName = resolveInfo.activityInfo.packageName,
+                        packageName = pkg,
+                        activityName = resolveInfo.activityInfo.name,
                         icon = resolveInfo.loadIcon(pm)
                     )
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                     null
                 }
-            }.sortedBy { it.name.lowercase() }
+            }.sortedBy { it.name.lowercase(Locale.getDefault()) }
 
             withContext(Dispatchers.Main) {
                 allApps = appsList
-                adapter = AppsAdapter(allApps) { appInfo ->
-                    launchApp(appInfo.packageName)
-                }
-                recyclerView.adapter = adapter
+                adapter.submitList(allApps)
                 loadingIndicator.visibility = View.GONE
                 recyclerView.visibility = View.VISIBLE
             }
         }
     }
 
-    private fun setupSearch(fontScale: Float) {
+    private fun setupSearch() {
         searchBox.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
-                filterApps(s.toString(), fontScale)
+                filterApps(s?.toString().orEmpty())
             }
         })
     }
 
-    private fun filterApps(query: String, fontScale: Float) {
-        val filtered = if (query.isEmpty()) {
+    private fun filterApps(query: String) {
+        val trimmed = query.trim()
+        val filtered = if (trimmed.isEmpty()) {
             allApps
         } else {
-            allApps.filter { it.name.lowercase().contains(query.lowercase()) }
+            val lowerQuery = trimmed.lowercase(Locale.getDefault())
+            allApps.filter { it.name.lowercase(Locale.getDefault()).contains(lowerQuery) }
         }
-        adapter?.updateList(filtered, fontScale)
+        adapter.submitList(filtered)
     }
 
     private fun launchApp(packageName: String) {
@@ -165,23 +150,24 @@ class AllAppsActivity : AppCompatActivity() {
     data class AppInfo(
         val name: String,
         val packageName: String,
-        val icon: android.graphics.drawable.Drawable
+        val activityName: String,
+        val icon: Drawable
     )
 
     companion object {
-        private val COLOR_ORANGE = android.graphics.Color.parseColor("#F97316")
-        private val COLOR_SLATE = android.graphics.Color.parseColor("#475569")
-        private val COLOR_RED = android.graphics.Color.parseColor("#F87171")
-        private val COLOR_PURPLE = android.graphics.Color.parseColor("#A855F7")
-        private val COLOR_BLUE = android.graphics.Color.parseColor("#3B82F6")
-        private val COLOR_ROSE = android.graphics.Color.parseColor("#F43F5E")
-        private val COLOR_INDIGO = android.graphics.Color.parseColor("#6366F1")
-        private val COLOR_EMERALD = android.graphics.Color.parseColor("#10B981")
-        private val COLOR_YELLOW = android.graphics.Color.parseColor("#EAB308")
+        private val COLOR_ORANGE = Color.parseColor("#EA580C")
+        private val COLOR_SLATE = Color.parseColor("#475569")
+        private val COLOR_RED = Color.parseColor("#DC2626")
+        private val COLOR_PURPLE = Color.parseColor("#7C3AED")
+        private val COLOR_BLUE = Color.parseColor("#2563EB")
+        private val COLOR_ROSE = Color.parseColor("#E11D48")
+        private val COLOR_INDIGO = Color.parseColor("#4F46E5")
+        private val COLOR_EMERALD = Color.parseColor("#059669")
+        private val COLOR_AMBER = Color.parseColor("#D97706")
 
         private val COLORS_LIST = intArrayOf(
-            COLOR_ORANGE, COLOR_SLATE, COLOR_RED, COLOR_PURPLE, 
-            COLOR_BLUE, COLOR_ROSE, COLOR_INDIGO, COLOR_EMERALD, COLOR_YELLOW
+            COLOR_ORANGE, COLOR_SLATE, COLOR_RED, COLOR_PURPLE,
+            COLOR_BLUE, COLOR_ROSE, COLOR_INDIGO, COLOR_EMERALD, COLOR_AMBER
         )
     }
 
@@ -199,13 +185,8 @@ class AllAppsActivity : AppCompatActivity() {
     }
 
     inner class AppsAdapter(
-        private var apps: List<AppInfo>,
         private val onClick: (AppInfo) -> Unit
-    ) : androidx.recyclerview.widget.ListAdapter<AppInfo, AppsAdapter.ViewHolder>(DiffCallback()) {
-
-        init {
-            submitList(apps)
-        }
+    ) : ListAdapter<AppInfo, AppsAdapter.ViewHolder>(DiffCallback()) {
 
         inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
             val icon: ImageView = view.findViewById(R.id.appIcon)
@@ -223,29 +204,17 @@ class AllAppsActivity : AppCompatActivity() {
             val app = getItem(position)
             holder.icon.setImageDrawable(app.icon)
             holder.name.text = app.name
-            // Ajuste de fonte por acessibilidade
-            holder.name.textSize = 28f * currentFontScale
+            holder.name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f * effectiveFontScale)
             holder.iconContainer.setCardBackgroundColor(getAppColor(app.name))
-            
+            holder.itemView.contentDescription = app.name
             holder.itemView.setOnClickListener { onClick(app) }
-        }
-
-        fun updateList(newApps: List<AppInfo>, fontScale: Float) {
-            val safeScale = fontScale.coerceIn(1.0f, 1.6f)
-            submitList(newApps)
-            // Atualiza tamanho da fonte de todos os itens visíveis
-            recyclerView.post {
-                for (i in 0 until recyclerView.childCount) {
-                    val holder = recyclerView.findViewHolderForAdapterPosition(i) as? ViewHolder
-                    holder?.name?.textSize = 28f * safeScale
-                }
-            }
         }
     }
 
-    private class DiffCallback : androidx.recyclerview.widget.DiffUtil.ItemCallback<AppInfo>() {
+    private class DiffCallback : DiffUtil.ItemCallback<AppInfo>() {
         override fun areItemsTheSame(oldItem: AppInfo, newItem: AppInfo): Boolean {
-            return oldItem.packageName == newItem.packageName
+            return oldItem.packageName == newItem.packageName &&
+                oldItem.activityName == newItem.activityName
         }
 
         override fun areContentsTheSame(oldItem: AppInfo, newItem: AppInfo): Boolean {

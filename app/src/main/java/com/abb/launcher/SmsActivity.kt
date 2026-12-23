@@ -3,12 +3,11 @@ package com.abb.launcher
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.database.Cursor
+import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Bundle
 import android.provider.ContactsContract
 import android.provider.Telephony
-import android.text.format.DateFormat
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -16,22 +15,32 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.AppCompatButton
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import kotlinx.coroutines.*
+import com.abb.launcher.utils.HardwareUtils
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Date
+import java.util.Locale
 
 class SmsActivity : AppCompatActivity() {
 
+    companion object {
+        private const val REQUEST_READ_SMS = 200
+        private const val MAX_CONVERSATIONS = 20
+    }
+
     private lateinit var recyclerView: RecyclerView
-    private lateinit var newMessageButton: androidx.appcompat.widget.AppCompatButton
+    private lateinit var newMessageButton: AppCompatButton
     private lateinit var headerTime: TextView
     private lateinit var textBatteryLevel: TextView
-    private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
-    private var conversations: List<Conversation> = emptyList()
+    private lateinit var emptyMessagesText: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,9 +53,10 @@ class SmsActivity : AppCompatActivity() {
         checkPermissions()
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        scope.cancel()
+    override fun onResume() {
+        super.onResume()
+        updateBatteryLevel()
+        updateClock()
     }
 
     private fun initViews() {
@@ -54,6 +64,7 @@ class SmsActivity : AppCompatActivity() {
         newMessageButton = findViewById(R.id.newMessageButton)
         headerTime = findViewById(R.id.headerTime)
         textBatteryLevel = findViewById(R.id.textBatteryLevel)
+        emptyMessagesText = findViewById(R.id.emptyMessagesText)
 
         recyclerView.layoutManager = LinearLayoutManager(this)
 
@@ -73,7 +84,7 @@ class SmsActivity : AppCompatActivity() {
         }
 
         findViewById<View>(R.id.navButtonMessages).setOnClickListener {
-            // Já estamos aqui
+            recyclerView.smoothScrollToPosition(0)
         }
 
         findViewById<View>(R.id.navButtonSettings).setOnClickListener {
@@ -82,15 +93,8 @@ class SmsActivity : AppCompatActivity() {
     }
 
     private fun updateBatteryLevel() {
-        try {
-            val batteryIntent = registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
-            val level = batteryIntent?.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1) ?: -1
-            val scale = batteryIntent?.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1) ?: -1
-            val batteryPct = if (level >= 0 && scale > 0) (level * 100 / scale) else 0
-            textBatteryLevel.text = "$batteryPct%"
-        } catch (e: Exception) {
-            textBatteryLevel.text = "--%"
-        }
+        val pct = HardwareUtils.readBatteryPercentage(this)
+        textBatteryLevel.text = pct?.let { "$it%" } ?: "--%"
     }
 
     private fun updateClock() {
@@ -99,12 +103,13 @@ class SmsActivity : AppCompatActivity() {
     }
 
     private fun checkPermissions() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_SMS) 
-            != PackageManager.PERMISSION_GRANTED) {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_SMS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
             ActivityCompat.requestPermissions(
                 this,
                 arrayOf(Manifest.permission.READ_SMS),
-                200
+                REQUEST_READ_SMS
             )
         } else {
             loadConversations()
@@ -117,58 +122,72 @@ class SmsActivity : AppCompatActivity() {
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == 200 && grantResults.isNotEmpty() 
-            && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+        if (requestCode == REQUEST_READ_SMS && grantResults.isNotEmpty() &&
+            grantResults[0] == PackageManager.PERMISSION_GRANTED
+        ) {
             loadConversations()
         } else {
-            Toast.makeText(this, "Permissão necessária para ver mensagens", Toast.LENGTH_LONG).show()
+            showEmptyState(getString(R.string.permission_sms_read))
+            Toast.makeText(this, getString(R.string.permission_sms_read), Toast.LENGTH_LONG).show()
         }
     }
 
     private fun loadConversations() {
-        scope.launch(Dispatchers.IO) {
-            val conversationsList = mutableListOf<Conversation>()
+        lifecycleScope.launch(Dispatchers.IO) {
+            val conversationsMap = linkedMapOf<Long, Conversation>()
+            val hasContactsPermission = ContextCompat.checkSelfPermission(
+                this@SmsActivity,
+                Manifest.permission.READ_CONTACTS
+            ) == PackageManager.PERMISSION_GRANTED
+            val contactNameCache = mutableMapOf<String, String?>()
 
             try {
-                val uri = Telephony.Sms.Conversations.CONTENT_URI
+                // Query Telephony.Sms.CONTENT_URI directly (standard across all Android versions, no LIMIT in sortOrder)
                 val projection = arrayOf(
-                    Telephony.Sms.Conversations.THREAD_ID,
-                    Telephony.Sms.Conversations.SNIPPET,
-                    Telephony.Sms.Conversations.MESSAGE_COUNT,
-                    Telephony.Sms.Conversations.DATE
+                    Telephony.Sms.THREAD_ID,
+                    Telephony.Sms.ADDRESS,
+                    Telephony.Sms.BODY,
+                    Telephony.Sms.DATE,
+                    Telephony.Sms.READ
                 )
 
-                val cursor: Cursor? = contentResolver.query(
-                    uri,
+                contentResolver.query(
+                    Telephony.Sms.CONTENT_URI,
                     projection,
                     null,
                     null,
-                    "${Telephony.Sms.Conversations.DATE} DESC LIMIT 20"
-                )
+                    "${Telephony.Sms.DATE} DESC"
+                )?.use { cursor ->
+                    val threadIdIdx = cursor.getColumnIndex(Telephony.Sms.THREAD_ID)
+                    val addressIdx = cursor.getColumnIndex(Telephony.Sms.ADDRESS)
+                    val bodyIdx = cursor.getColumnIndex(Telephony.Sms.BODY)
+                    val dateIdx = cursor.getColumnIndex(Telephony.Sms.DATE)
+                    val readIdx = cursor.getColumnIndex(Telephony.Sms.READ)
 
-                cursor?.use {
-                    val threadIdIndex = it.getColumnIndex(Telephony.Sms.Conversations.THREAD_ID)
-                    val snippetIndex = it.getColumnIndex(Telephony.Sms.Conversations.SNIPPET)
-                    val dateIndex = it.getColumnIndex(Telephony.Sms.Conversations.DATE)
+                    while (cursor.moveToNext() && conversationsMap.size < MAX_CONVERSATIONS) {
+                        val threadId = if (threadIdIdx != -1) cursor.getLong(threadIdIdx) else continue
+                        if (conversationsMap.containsKey(threadId)) continue
 
-                    while (it.moveToNext()) {
-                        val threadId = it.getLong(threadIdIndex)
-                        val snippet = it.getString(snippetIndex) ?: ""
-                        val date = it.getLong(dateIndex)
+                        val phoneNumber = if (addressIdx != -1) cursor.getString(addressIdx).orEmpty() else ""
+                        val body = if (bodyIdx != -1) cursor.getString(bodyIdx).orEmpty() else ""
+                        val date = if (dateIdx != -1) cursor.getLong(dateIdx) else 0L
+                        val isUnread = readIdx != -1 && cursor.getInt(readIdx) == 0
 
-                        // Buscar nome do contato pelo thread_id
-                        val contactName = getContactNameFromThread(threadId)
-                        val phoneNumber = getPhoneNumberFromThread(threadId)
+                        val contactName = if (hasContactsPermission && phoneNumber.isNotBlank()) {
+                            contactNameCache.getOrPut(phoneNumber) {
+                                getContactNameFromPhone(phoneNumber)
+                            }
+                        } else {
+                            null
+                        }
 
-                        conversationsList.add(
-                            Conversation(
-                                threadId = threadId,
-                                contactName = contactName ?: phoneNumber ?: "Desconhecido",
-                                phoneNumber = phoneNumber ?: "",
-                                lastMessage = snippet,
-                                unreadCount = 0, // Simplificado - não verifica não lidas
-                                date = date
-                            )
+                        conversationsMap[threadId] = Conversation(
+                            threadId = threadId,
+                            contactName = contactName ?: phoneNumber.ifBlank { getString(R.string.unknown_contact) },
+                            phoneNumber = phoneNumber,
+                            lastMessage = body,
+                            unreadCount = if (isUnread) 1 else 0,
+                            date = date
                         )
                     }
                 }
@@ -176,61 +195,25 @@ class SmsActivity : AppCompatActivity() {
                 e.printStackTrace()
             }
 
+            val resultList = conversationsMap.values.toList()
             withContext(Dispatchers.Main) {
-                conversations = conversationsList
-                recyclerView.adapter = MessagesAdapter(conversations) { conversation ->
-                    openConversation(conversation)
+                if (resultList.isEmpty()) {
+                    showEmptyState(getString(R.string.sms_empty_state))
+                } else {
+                    emptyMessagesText.visibility = View.GONE
+                    recyclerView.visibility = View.VISIBLE
+                    recyclerView.adapter = MessagesAdapter(resultList) { conversation ->
+                        openConversation(conversation)
+                    }
                 }
             }
         }
     }
 
-    private fun getContactNameFromThread(threadId: Long): String? {
-        return try {
-            val uri = Telephony.Sms.Conversations.CONTENT_URI
-            val cursor = contentResolver.query(
-                uri,
-                arrayOf("recipient_ids"),
-                "${Telephony.Sms.Conversations.THREAD_ID} = ?",
-                arrayOf(threadId.toString()),
-                null
-            )
-
-            cursor?.use {
-                if (it.moveToFirst()) {
-                    val recipientIds = it.getString(0)
-                    if (recipientIds != null) {
-                        val phoneNumber = getPhoneNumberFromThread(threadId)
-                        if (phoneNumber != null) {
-                            getContactNameFromPhone(phoneNumber)
-                        } else null
-                    } else null
-                } else null
-            }
-        } catch (e: Exception) {
-            null
-        }
-    }
-
-    private fun getPhoneNumberFromThread(threadId: Long): String? {
-        return try {
-            val uri = Telephony.Sms.CONTENT_URI
-            val cursor = contentResolver.query(
-                uri,
-                arrayOf(Telephony.Sms.ADDRESS),
-                "${Telephony.Sms.THREAD_ID} = ?",
-                arrayOf(threadId.toString()),
-                "${Telephony.Sms.DATE} DESC LIMIT 1"
-            )
-
-            cursor?.use {
-                if (it.moveToFirst()) {
-                    it.getString(0)
-                } else null
-            }
-        } catch (e: Exception) {
-            null
-        }
+    private fun showEmptyState(message: String) {
+        emptyMessagesText.text = message
+        emptyMessagesText.visibility = View.VISIBLE
+        recyclerView.visibility = View.GONE
     }
 
     private fun getContactNameFromPhone(phoneNumber: String): String? {
@@ -239,43 +222,35 @@ class SmsActivity : AppCompatActivity() {
                 ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
                 Uri.encode(phoneNumber)
             )
-            val cursor = contentResolver.query(
+            contentResolver.query(
                 uri,
                 arrayOf(ContactsContract.PhoneLookup.DISPLAY_NAME),
                 null,
                 null,
                 null
-            )
-
-            cursor?.use {
-                if (it.moveToFirst()) {
-                    it.getString(0)
-                } else null
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0) else null
             }
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             null
         }
     }
 
     private fun openConversation(conversation: Conversation) {
-        val intent = Intent(Intent.ACTION_VIEW)
-        intent.data = Uri.parse("sms:${conversation.phoneNumber}")
-        intent.putExtra("address", conversation.phoneNumber)
-        intent.putExtra("sms_body", "")
+        val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:${Uri.encode(conversation.phoneNumber)}"))
         try {
             startActivity(intent)
-        } catch (e: Exception) {
-            Toast.makeText(this, "Não foi possível abrir a conversa", Toast.LENGTH_SHORT).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, getString(R.string.error_open_sms), Toast.LENGTH_SHORT).show()
         }
     }
 
     private fun openNewMessage() {
-        val intent = Intent(Intent.ACTION_SENDTO)
-        intent.data = Uri.parse("sms:")
+        val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:"))
         try {
             startActivity(intent)
-        } catch (e: Exception) {
-            Toast.makeText(this, "Não foi possível abrir nova mensagem", Toast.LENGTH_SHORT).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, getString(R.string.error_open_sms), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -289,7 +264,7 @@ class SmsActivity : AppCompatActivity() {
     )
 
     inner class MessagesAdapter(
-        private val conversations: List<Conversation>,
+        private val items: List<Conversation>,
         private val onClick: (Conversation) -> Unit
     ) : RecyclerView.Adapter<MessagesAdapter.ViewHolder>() {
 
@@ -308,32 +283,31 @@ class SmsActivity : AppCompatActivity() {
         }
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-            val conversation = conversations[position]
+            val conversation = items[position]
 
-            holder.contactName.text = conversation.contactName.uppercase()
+            holder.contactName.text = conversation.contactName.uppercase(Locale.getDefault())
             holder.lastMessage.text = conversation.lastMessage
 
-            // Cores de avatar baseadas no nome
-            val colors = listOf(
+            val bgColors = listOf(
                 R.color.blue_100, R.color.pink_100, R.color.green_100, R.color.orange_100
             )
-            val colorIndex = (conversation.contactName.hashCode() and 0x7fffffff) % colors.size
-            holder.avatarContainer.setBackgroundColor(
-                ContextCompat.getColor(holder.itemView.context, colors[colorIndex])
-            )
-
             val iconColors = listOf(
-                R.color.primary_blue, R.color.pink_600, R.color.success_green, R.color.orange_500
+                R.color.primary_blue_dark, R.color.pink_600, R.color.success_green_dark, R.color.orange_600
+            )
+            val colorIndex = (conversation.contactName.hashCode() and 0x7fffffff) % bgColors.size
+
+            // Tint background instead of overwriting the circular drawable
+            holder.avatarContainer.backgroundTintList = ColorStateList.valueOf(
+                ContextCompat.getColor(holder.itemView.context, bgColors[colorIndex])
             )
             holder.avatarIcon.setColorFilter(
                 ContextCompat.getColor(holder.itemView.context, iconColors[colorIndex])
             )
 
             holder.unreadIndicator.visibility = if (conversation.unreadCount > 0) View.VISIBLE else View.GONE
-
             holder.itemView.setOnClickListener { onClick(conversation) }
         }
 
-        override fun getItemCount() = conversations.size
+        override fun getItemCount() = items.size
     }
 }

@@ -1,126 +1,152 @@
 package com.abb.launcher.features.remote
 
+import android.Manifest
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
-import android.os.BatteryManager
+import android.os.Handler
+import android.os.Looper
 import android.provider.Telephony
-import android.telephony.SmsManager
 import android.util.Log
 import androidx.core.content.ContextCompat
 import com.abb.launcher.utils.ConfigLoader
+import com.abb.launcher.utils.HardwareUtils
+import com.abb.launcher.utils.PhoneUtils
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import java.util.concurrent.atomic.AtomicBoolean
 
 class RemoteConfigReceiver : BroadcastReceiver() {
 
-    override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Telephony.Sms.Intents.SMS_RECEIVED_ACTION) {
-            val messages = Telephony.Sms.Intents.getMessagesFromIntent(intent)
-            
-            for (sms in messages) {
-                val body = sms.messageBody ?: ""
-                val sender = sms.originatingAddress ?: continue
-                
-                if (body.startsWith("ABB_CMD:")) {
-                    if (isAuthorizedSender(context, sender)) {
-                        handleCommand(context, sender, body.substring("ABB_CMD:".length).trim())
-                    } else {
-                        Log.w("RemoteConfig", "Remetente não autorizado: $sender")
-                    }
-                }
-            }
-        }
+    companion object {
+        private const val TAG = "RemoteConfigReceiver"
+        const val PREF_REMOTE_ENABLED = "remote_config_enabled"
+        const val PREF_REMOTE_PIN = "remote_config_pin"
+        private const val LOCATION_TIMEOUT_MS = 8_000L
     }
 
-    private fun handleCommand(context: Context, sender: String, commandStr: String) {
-        val parts = commandStr.split(":")
-        val command = parts[0].uppercase()
-        val args = if (parts.size > 1) parts[1] else ""
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Telephony.Sms.Intents.SMS_RECEIVED_ACTION) return
 
-        when (command) {
-            "SOS_NUM" -> updateSosNumber(context, sender, args)
-            "STATUS" -> sendStatus(context, sender)
-            else -> sendSms(context, sender, "Comando desconhecido: $command")
+        val prefs = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+        if (!prefs.getBoolean(PREF_REMOTE_ENABLED, false)) return
+
+        val expectedPin = prefs.getString(PREF_REMOTE_PIN, null)
+        if (!RemoteCommandParser.isValidPin(expectedPin)) return
+
+        val messages = Telephony.Sms.Intents.getMessagesFromIntent(intent)
+        if (messages.isNullOrEmpty()) return
+
+        // Concatenate multi-part SMS PDUs per sender
+        val groupedBySender = linkedMapOf<String, StringBuilder>()
+        for (sms in messages) {
+            val sender = sms.originatingAddress ?: continue
+            val body = sms.messageBody ?: continue
+            groupedBySender.getOrPut(sender) { StringBuilder() }.append(body)
+        }
+
+        for ((sender, bodyBuilder) in groupedBySender) {
+            val fullBody = bodyBuilder.toString().trim()
+            if (!fullBody.startsWith(RemoteCommandParser.PREFIX, ignoreCase = true)) continue
+
+            if (!isAuthorizedSender(context, sender)) {
+                Log.w(TAG, "Remetente não autorizado bloqueado.")
+                continue
+            }
+
+            when (val command = RemoteCommandParser.parse(fullBody, expectedPin)) {
+                is RemoteCommand.UpdateSosNumber -> {
+                    updateSosNumber(context, sender, command.phoneNumber)
+                }
+                is RemoteCommand.Status -> {
+                    val pendingResult = goAsync()
+                    sendStatusAsync(context.applicationContext, sender, pendingResult)
+                }
+                is RemoteCommand.Invalid -> {
+                    PhoneUtils.sendSms(context, sender, "ABB Erro: ${command.reason}")
+                }
+                null -> Unit
+            }
         }
     }
 
     private fun updateSosNumber(context: Context, sender: String, newNumber: String) {
-        if (newNumber.isBlank()) {
-            sendSms(context, sender, "Erro: Número inválido.")
-            return
-        }
+        val config = ConfigLoader.loadConfig(context) ?: return
+        val existingValid = config.sosConfiguration.contacts
+            .filter { PhoneUtils.isValidPhoneNumber(it) && !PhoneUtils.numbersMatch(it, newNumber) }
+        val updatedContacts = listOf(newNumber) + existingValid
+        val newSosConfig = config.sosConfiguration.copy(contacts = updatedContacts)
+        val newConfig = config.copy(sosConfiguration = newSosConfig)
 
-        val config = ConfigLoader.loadConfig(context)
-        if (config != null) {
-            // Atualiza a lista de contatos SOS
-            val newSosConfig = config.sosConfiguration.copy(contacts = listOf(newNumber))
-            val newConfig = config.copy(sosConfiguration = newSosConfig)
-            
-            if (ConfigLoader.saveConfig(context, newConfig)) {
-                sendSms(context, sender, "Configuração atualizada! Novo SOS: $newNumber")
-            } else {
-                sendSms(context, sender, "Erro ao salvar configuração.")
-            }
+        if (ConfigLoader.saveConfig(context, newConfig)) {
+            PhoneUtils.sendSms(context, sender, "ABB: Contato principal SOS atualizado para $newNumber")
+        } else {
+            PhoneUtils.sendSms(context, sender, "ABB Erro: Não foi possível salvar configuração.")
         }
     }
 
-    private fun sendStatus(context: Context, sender: String) {
-        // 1. Bateria
-        val batteryStatus: Intent? = context.registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        val level: Int = batteryStatus?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-        val scale: Int = batteryStatus?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
-        val batteryPct = if (level != -1 && scale != -1) (level * 100 / scale) else 0
+    private fun sendStatusAsync(
+        context: Context,
+        sender: String,
+        pendingResult: PendingResult
+    ) {
+        val batteryPct = HardwareUtils.readBatteryPercentage(context)
+        val batteryLabel = batteryPct?.let { "$it%" } ?: "Indisponível"
+        val baseMsg = "ABB Status:\nBateria: $batteryLabel"
 
-        var statusMsg = "ABB Status:\nBateria: $batteryPct%"
+        val hasLocation = ContextCompat.checkSelfPermission(
+            context, Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED ||
+            ContextCompat.checkSelfPermission(
+                context, Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
 
-        // 2. Localização (Async)
+        if (!hasLocation) {
+            PhoneUtils.sendSms(context, sender, "$baseMsg\nLoc: Sem permissão")
+            pendingResult.finish()
+            return
+        }
+
+        val completed = AtomicBoolean(false)
+        val mainHandler = Handler(Looper.getMainLooper())
+        val finishOnce: (String) -> Unit = { finalMsg ->
+            if (completed.compareAndSet(false, true)) {
+                mainHandler.removeCallbacksAndMessages(null)
+                PhoneUtils.sendSms(context, sender, finalMsg)
+                pendingResult.finish()
+            }
+        }
+
+        mainHandler.postDelayed({
+            finishOnce("$baseMsg\nLoc: Tempo esgotado (GPS indisponível)")
+        }, LOCATION_TIMEOUT_MS)
+
         try {
             val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
             fusedLocationClient.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
                 .addOnSuccessListener { location: Location? ->
                     if (location != null) {
-                        statusMsg += "\nLoc: https://maps.google.com/?q=${location.latitude},${location.longitude}"
+                        finishOnce("$baseMsg\nLoc: https://maps.google.com/?q=${location.latitude},${location.longitude}")
                     } else {
-                        statusMsg += "\nLoc: Indisponível (GPS)"
+                        finishOnce("$baseMsg\nLoc: Indisponível (GPS)")
                     }
-                    sendSms(context, sender, statusMsg)
                 }
                 .addOnFailureListener {
-                    statusMsg += "\nLoc: Erro ao obter"
-                    sendSms(context, sender, statusMsg)
+                    finishOnce("$baseMsg\nLoc: Erro ao obter")
                 }
         } catch (e: SecurityException) {
-            statusMsg += "\nLoc: Sem permissão"
-            sendSms(context, sender, statusMsg)
-        }
-    }
-
-    private fun sendSms(context: Context, number: String, message: String) {
-        try {
-            if (ContextCompat.checkSelfPermission(context, android.Manifest.permission.SEND_SMS)
-                != PackageManager.PERMISSION_GRANTED) {
-                Log.w("RemoteConfig", "Permissão SEND_SMS não concedida.")
-                return
-            }
-            val smsManager = context.getSystemService(SmsManager::class.java)
-            smsManager.sendTextMessage(number, null, message, null, null)
-        } catch (e: Exception) {
-            Log.e("RemoteConfig", "Erro ao enviar SMS: ${e.message}")
+            finishOnce("$baseMsg\nLoc: Sem permissão")
         }
     }
 
     private fun isAuthorizedSender(context: Context, sender: String): Boolean {
         val config = ConfigLoader.loadConfig(context)
-        val sosContacts = config?.sosConfiguration?.contacts ?: emptyList()
+        val sosContacts = config?.sosConfiguration?.contacts
+            ?.filter { PhoneUtils.isValidPhoneNumber(it) }
+            ?: emptyList()
         if (sosContacts.isEmpty()) return false
-        val normalizedSender = normalizePhone(sender)
-        return sosContacts.any { normalizePhone(it) == normalizedSender }
-    }
-
-    private fun normalizePhone(number: String): String {
-        return number.filter { it.isDigit() }
+        return sosContacts.any { PhoneUtils.numbersMatch(it, sender) }
     }
 }

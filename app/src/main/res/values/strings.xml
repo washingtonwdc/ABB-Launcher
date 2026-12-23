@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ABB Launcher</string>
-    
+
     <!-- Tela Principal -->
     <string name="home_title">Início</string>
     <string name="all_apps">Todos os Apps</string>
     <string name="contacts">Contatos</string>
     <string name="emergency">EMERGÊNCIA</string>
-    
+
     <!-- Apps -->
     <string name="phone">Telefone</string>
     <string name="messages">Mensagens</string>
@@ -15,81 +15,170 @@
     <string name="camera">Câmera</string>
     <string name="gallery">Galeria</string>
     <string name="settings">Configurações</string>
-    
+
     <!-- SOS -->
     <string name="sos_title">🆘 EMERGÊNCIA 🆘</string>
     <string name="sos_call">LIGAR</string>
     <string name="sos_configure">Configurar</string>
     <string name="sos_cancel">Cancelar</string>
+    <string name="sos_end">ENCERRAR</string>
+    <string name="sos_sending_help">ENVIANDO SOCORRO</string>
+    <string name="sos_notifying_family">Enviando alertas para a família…</string>
+    <string name="sos_call_configured_contact">LIGAR PARA\nEMERGÊNCIA\n(%1$s)</string>
+    <string name="sos_configure_contact_cta">CONFIGURAR\nCONTATO\nDE SOS</string>
+    <string name="sos_my_location_title">Minha Localização</string>
+    <string name="sos_my_location_body">Coordenadas atuais:\n%1$s</string>
+    <string name="sos_open_map">Abrir no Mapa</string>
+    <string name="sos_send_to_family">Enviar para Família</string>
     <string name="emergency_contact">Contato de Emergência:</string>
-    <string name="no_contact_configured">Nenhum contato configurado</string>
-    <string name="configure_emergency_contact">Configure um contato de emergência</string>
+    <string name="no_contact_configured">Nenhum contato SOS configurado</string>
+    <string name="configure_emergency_contact">Selecione um contato de confiança para receber chamadas e alertas de emergência.</string>
     <string name="tap_to_call">Toque no botão vermelho para ligar</string>
     <string name="contact_saved">Contato de emergência salvo!</string>
-    
-    <!-- Contatos -->
+    <string name="msg_sos_default_prefix">SOS! Preciso de ajuda! Estou aqui:</string>
+
+    <!-- Contatos e Chamadas -->
     <string name="favorite_contacts">Contatos Favoritos</string>
     <string name="no_favorites">Nenhum contato favorito encontrado.\n\nAbra o app de Contatos e marque alguns contatos como favoritos ⭐</string>
     <string name="favorites_tip">📌 Marque contatos como favoritos no app de Contatos para eles aparecerem aqui</string>
     <string name="call_contact">Ligar para contato</string>
-    
+    <string name="unknown_contact">Desconhecido</string>
+    <string name="call_incoming">RECEBENDO CHAMADA</string>
+    <string name="call_in_progress">EM CHAMADA</string>
+    <string name="call_reject">REJEITAR</string>
+    <string name="call_hangup">DESLIGAR</string>
+
     <!-- Configurações -->
     <string name="settings_title">Configurações</string>
     <string name="brightness">Brilho da Tela</string>
     <string name="volume">Volume</string>
     <string name="wifi">Wi-Fi</string>
     <string name="flashlight">Lanterna</string>
+    <string name="flashlight_on">Lanterna ligada</string>
+    <string name="flashlight_off">Lanterna desligada</string>
     <string name="more_settings">Mais Configurações</string>
-    
-    <!-- Busca -->
-    <string name="search_apps">🔍  Buscar app...</string>
-    
+    <string name="setup_wizard_button">Perfil Visual e Contato SOS</string>
+    <string name="spam_shield_label">Bloquear Spam</string>
+    <string name="spam_shield_activated">Bloqueador de spam ativado.</string>
+    <string name="spam_shield_role_denied">Defina o ABB Launcher como identificador de chamadas para bloquear spam.</string>
+    <string name="notification_reader_label">Ler Notificações</string>
+    <string name="notification_listener_hint">Ative o ABB Launcher nas configurações de notificações</string>
+    <string name="fall_detection_label">Detecção de Queda</string>
+    <string name="remote_config_label">Controle Remoto SMS</string>
+    <string name="remote_pin_dialog_title">PIN do Cuidador (SMS)</string>
+    <string name="remote_pin_dialog_message">Defina um PIN numérico de 4 a 8 dígitos. Comandos remotos usarão: ABB_CMD:PIN:STATUS ou ABB_CMD:PIN:SOS_NUM:NUMERO</string>
+    <string name="remote_pin_hint">Digite 4 a 8 números</string>
+    <string name="remote_pin_saved">PIN remoto salvo com sucesso.</string>
+    <string name="remote_pin_invalid">O PIN deve ter entre 4 e 8 números.</string>
+    <string name="remote_pin_configured_active">PIN configurado (Toque para alterar)</string>
+    <string name="remote_pin_configured_inactive">PIN configurado (Desativado)</string>
+    <string name="remote_pin_not_set">Toque para definir um PIN</string>
+
+    <!-- Assistente de Perfil -->
+    <string name="wizard_title">Configuração Inteligente</string>
+    <string name="wizard_vision_question">1. Como é a sua visão?</string>
+    <string name="wizard_vision_normal">Enxergo Bem (2 colunas)</string>
+    <string name="wizard_vision_low">Baixa Visão (Botões Gigantes)</string>
+    <string name="wizard_motor_question">2. Uso das Mãos?</string>
+    <string name="wizard_motor_normal">Normal</string>
+    <string name="wizard_motor_tremor">Tremores</string>
+    <string name="wizard_sos_question">3. Contato de Emergência (SOS)</string>
+    <string name="wizard_select_contact">Selecionar Contato</string>
+    <string name="wizard_no_contact">Nenhum contato selecionado</string>
+    <string name="wizard_save_all">SALVAR PERFIL</string>
+
+    <!-- Queda e Bateria -->
+    <string name="fall_channel_monitor_name">Detecção de Queda</string>
+    <string name="fall_channel_alert_name">Alerta de Queda (Emergência)</string>
+    <string name="fall_monitoring_title">Monitoramento de Queda Ativo</string>
+    <string name="fall_monitoring_text">O ABB Launcher está protegendo você.</string>
+    <string name="fall_detected_title">⚠️ QUEDA DETECTADA! ⚠️</string>
+    <string name="fall_detected_notification_text">Toque para abrir ou cancelar o SOS automático.</string>
+    <string name="battery_low_sms_message">ABB Launcher Alerta: A bateria do usuário está abaixo de 15%. Por favor, verifique.</string>
+    <string name="battery_low_notified">Bateria fraca. Cuidador notificado via SMS.</string>
+
+    <!-- Medicamentos -->
+    <string name="medicine_empty_state">Nenhum medicamento cadastrado.\nToque no botão + para adicionar.</string>
+    <string name="medicine_delete_title">Remover Medicamento</string>
+    <string name="medicine_delete_confirm">Deseja excluir o lembrete de "%1$s"?</string>
+    <string name="medicine_deleted">Medicamento removido.</string>
+    <string name="medicine_fill_all_fields">Preencha nome, dosagem e horário.</string>
+    <string name="medicine_saved">Medicamento salvo com lembrete diário!</string>
+    <string name="medicine_notification_title">Hora do Remédio: %1$s</string>
+    <string name="medicine_notification_body">Tomar: %1$s</string>
+
+    <!-- Lupa -->
+    <string name="magnifier_torch_on">LANTERNA: LIGADA</string>
+    <string name="magnifier_torch_off">LANTERNA: DESLIGADA</string>
+    <string name="error_camera_start">Erro ao iniciar câmera</string>
+
+    <!-- Busca e SMS -->
+    <string name="search_apps">Pesquisar apps…</string>
+    <string name="sms_empty_state">Nenhuma mensagem encontrada.</string>
+    <string name="permission_sms_read">Permissão necessária para ver mensagens.</string>
+    <string name="error_open_sms">Não foi possível abrir o app de mensagens.</string>
+
     <!-- Acessibilidade -->
     <string name="app_icon_desc">Ícone do aplicativo</string>
     <string name="accessibility_battery_status">Nível de bateria do telefone</string>
     <string name="accessibility_app_icon">Ícone do atalho ou aplicativo</string>
     <string name="back_button">Voltar</string>
-    
+    <string name="close_button">Fechar</string>
+    <string name="save_button">Salvar</string>
+    <string name="delete_button">Excluir</string>
+    <string name="understood_button">Entendi</string>
+    <string name="not_now_button">Agora não</string>
+    <string name="open_settings_button">Abrir ajustes</string>
+
     <!-- Permissões -->
+    <string name="permissions_dialog_title">Permissões importantes</string>
+    <string name="permissions_dialog_message">Para funcionar bem para você, este launcher precisa de:\n\n• Telefone e Contatos: para fazer ligações e mostrar seus contatos.\n• SMS e Localização: para enviar avisos de SOS com sua localização.\n• Notificações (opcional): para alertas de remédios e leitura em voz alta.\n\nToque em "Entendi" para continuar. Você pode mudar isso depois em Ajustes > Apps.</string>
+    <string name="permissions_blocked_title">Permissões bloqueadas</string>
+    <string name="permissions_blocked_message">Algumas permissões foram bloqueadas. Sem elas, recursos como ligações rápidas e SOS podem não funcionar.\n\nVocê pode ativar depois em Ajustes do sistema > Apps > ABB Launcher > Permissões.</string>
+    <string name="permissions_configured">Permissões configuradas.</string>
     <string name="permission_required">Permissão necessária</string>
     <string name="permission_contacts">Permissão necessária para ver contatos</string>
     <string name="permission_call">Permissão necessária para fazer chamadas</string>
     <string name="permission_sms">Permissão necessária para enviar SMS</string>
+    <string name="permission_camera_required">Permissão de câmera necessária</string>
     <string name="msg_sms_sent">SMS de Emergência Enviado!</string>
-    
+
     <!-- Erros e Avisos -->
-    <string name="error_flashlight">Não foi possível usar a lanterna</string>
+    <string name="error_flashlight">Lanterna indisponível neste aparelho</string>
     <string name="error_location">Localização não disponível</string>
     <string name="error_open_contacts">Não foi possível abrir contatos</string>
     <string name="error_call_failed">Erro ao realizar chamada</string>
     <string name="error_enter_number">Digite um número</string>
+    <string name="error_camera_not_found">Câmera não encontrada</string>
+    <string name="error_gallery_not_found">Galeria não encontrada</string>
+    <string name="error_app_not_installed">App não instalado: %1$s</string>
+    <string name="error_open_app">Erro ao abrir app</string>
+    <string name="error_create_image">Erro ao criar arquivo de imagem</string>
     <string name="msg_add_favorites">Nenhum favorito encontrado.\nToque aqui para adicionar.</string>
-    <string name="msg_no_contacts_config">SEM CONTATOS</string>
-    <string name="msg_config_json">Configure contatos no arquivo JSON</string>
-    <string name="msg_sending_sos">ENVIANDO...</string>
+    <string name="msg_no_contacts_config">Nenhum contato SOS configurado</string>
+    <string name="msg_config_json">Configure contatos no assistente de perfil</string>
+    <string name="msg_sending_sos">ENVIANDO…</string>
     <string name="msg_sos_link">SOS! Preciso de ajuda. Estou aqui: https://maps.google.com/?q=</string>
-    <string name="status_gps_fetching">Obtendo GPS...</string>
+    <string name="status_gps_fetching">Obtendo GPS…</string>
     <string name="status_gps_sent_cache">Localização enviada (Cache)</string>
     <string name="status_gps_sent_fresh">Localização enviada (GPS Preciso)</string>
-    <string name="status_sos_no_location">PEDIDO DE AJUDA! (Sem localização)</string>
-    <string name="status_sos_gps_error">PEDIDO DE AJUDA! (Erro GPS)</string>
-    
+    <string name="status_sos_no_location">(Sem localização)</string>
+    <string name="status_sos_gps_error">(Erro GPS)</string>
+
     <!-- Settings & Setup -->
     <string name="tap_to_allow">Toque para permitir</string>
     <string name="unavailable">Indisponível</string>
     <string name="wifi_system_settings_hint">Use as configurações do sistema para alterar o Wi-Fi</string>
     <string name="permission_denied_number">Permissão negada. Não será possível obter o número.</string>
-    <string name="profile_applied">Perfil IA Aplicado!</string>
+    <string name="profile_applied">Perfil aplicado com sucesso!</string>
     <string name="error_saving">Erro ao salvar</string>
     <string name="selected_prefix">Selecionado: </string>
     <string name="error_number_not_found">Número não encontrado para este contato</string>
-    <string name="sos_end">ENCERRAR</string>
-    
+
     <!-- Grid Labels -->
     <string name="sos_label">SOS</string>
     <string name="apps_label">Apps</string>
-    <string name="setup_label">Configurar</string>
+    <string name="setup_label">Ajustes</string>
     <string name="magnifier_label">Lupa</string>
     <string name="medicine_label">Remédios</string>
-    <string name="fall_detected_title">⚠️ QUEDA DETECTADA! ⚠️</string>
 </resources>
