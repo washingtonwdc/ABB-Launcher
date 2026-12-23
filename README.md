@@ -1,109 +1,92 @@
-# ABB Launcher 🧓📱
+# ABB Launcher
 
-Um launcher Android **inteligente e acessível**, projetado especificamente para idosos e pessoas com dificuldades visuais ou motoras. Combina uma interface simplificada com recursos avançados de configuração via IA.
+Launcher Android nativo (**Kotlin + Material Design 3 + ViewBinding**) projetado para **idosos e pessoas com baixa visão ou pouca familiaridade digital**, focado em clareza visual, prevenção de erros e autonomia segura.
 
-## ✨ Funcionalidades Principais
+- **Baixar APK pronto para instalar:** [Última Release (GitHub Releases)](https://github.com/washingtonwdc/ABB-Launcher/releases/latest)
+- **Testar no navegador (Emulador Android):** [ABB Launcher no Appetize.io](https://appetize.io/app/zcyewzgnsmhynm2g3pnqflkrj4)
+- **Sistema de Design e Diretrizes UI/UX:** [`DESIGN.md`](DESIGN.md)
 
-### 🏠 Interface Adaptativa
-- **Grid Simplificado**: Acesso rápido a até 6 atalhos essenciais (Telefone, WhatsApp, SOS, etc.).
-- **Design de Alto Contraste**: Ícones grandes e textos legíveis (mínimo 20sp) para fácil visualização.
-- **Performance Otimizada**: Carregamento assíncrono de ícones para evitar travamentos em dispositivos mais antigos.
+---
 
-### 🆘 Sistema de Emergência (SOS) Avançado
-- **Acionamento Seguro**: Contagem regressiva de 5 segundos para evitar acionamentos acidentais.
-- **Feedback Sensorial**:
-  - 📳 **Vibração**: Feedback háptico a cada segundo da contagem.
-  - 🔊 **Som**: Bipes de alerta durante a contagem.
-- **Ações Automáticas**:
-  - Envia SMS com localização GPS precisa (ou cache se GPS indisponível).
-  - Realiza chamada automática para o contato de emergência.
-  - Mantém a tela ligada durante toda a operação de emergência.
+## Principais Funcionalidades
 
-### 🤖 Configuração Assistida por IA
-- **Setup Wizard**: Um assistente inicial configura o launcher baseado nas necessidades do usuário:
-  - **Baixa Visão**: Ajusta automaticamente o tamanho da fonte e contraste.
-  - **Tremor nas Mãos**: Aumenta a tolerância ao toque e tamanho dos botões.
-- **Perfis Personalizados**: Criação automática de arquivos de configuração (`config.json`) adaptados ao perfil.
+### Tela Inicial Responsiva em 3 Páginas (Substitui o Launcher Padrão)
+- **Substituição em 1 toque (`ROLE_HOME`)**: banner discreto na Página 1 e card em Configurações para definir o ABB Launcher como a Tela Inicial padrão do Android.
+- **Modo Imersivo Inferior (Immersive Sticky)**: oculta a barra inferior de botões do Android (`◀ ● ■`) para que a barra de paginação do aplicativo (`◀ ANTERIOR | 1 / 3 | PRÓXIMO ▶`) ocupe o rodapé com clareza.
+- **Página 1 — Essenciais**:
+  - Cabeçalho limpo com **Relógio** (fala a hora apenas ao segurar ~0,7s, sem avisos visuais sobrepostos) e botão **Assistente do Google**.
+  - **Painel de Notificações Inteligente**: rotaciona automaticamente a cada **20 segundos** entre remédios pendentes e avisos recebidos; **permanece 100% oculto quando não há notificações**.
+  - Grade `2×3` (ou `3×2` em paisagem) com altura dinâmica calculada pela tela real do aparelho.
+  - Barra **SOS** (`segurar 2s–5s`) exclusiva da Página 1, posicionada acima da paginação.
+- **Página 2 — Utilitários e Ajustes**: 6 botões uniformes (`SMS`, `Lupa`, `Lanterna`, `Galeria`, `Configurações` e `Família`).
+- **Página 3 — Atalhos Personalizáveis**:
+  - Permite adicionar atalhos de **Contatos** (escolhendo o tamanho na grade: `1×1 Normal`, `2×1 Largo`, `2×2 Grande` ou `2×3 Tela Toda`) e **Aplicativos**.
+  - **Exclusão protegida**: para apagar um atalho é necessário segurar o `✕` por **mais de 5 segundos** e confirmar com o **PIN da Família**.
 
-### 🌍 Internacionalização
-- Suporte completo a múltiplos idiomas (Strings extraídas para `strings.xml`).
-- Detecção automática do idioma do sistema para rótulos e mensagens.
+### Acessibilidade, Voz e Prevenção de Erros
+- **Paleta Única de 4 Funções** (ver [`DESIGN.md`](DESIGN.md)):
+  - Verde (`#15803D`): Comunicação & Saúde (`Telefone`, `Mensagens`, `Remédios`, confirmar ações).
+  - Azul (`#1D4ED8`): Pessoas & Navegação (`Favoritos`, `SMS`, paginação ativa).
+  - Grafite (`#1E293B`): Ferramentas do sistema (`Câmera`, `Aplicativos`, `Lupa`, `Lanterna`, `Galeria`, `Configurações`, `Família`).
+  - Vermelho (`#B91C1C`): Exclusivo para **SOS** e encerrar chamada.
+- **3 Temas de Alto Contraste**: Claro Alto Contraste, Escuro OLED e Amarelo e Preto (Baixa Visão).
+- **Tempo do Clique configurável**: `Imediato`, `1 segundo` ou `2 segundos` com barra de progresso e feedback háptico (vibração).
+- **Voz Natural `pt-BR` (`SeniorTtsHelper`)**: seleciona automaticamente a voz neural/natural em português do Brasil instalada no aparelho, com velocidade configurável (`Devagar` ou `Normal`).
+- **Confirmação antes de ligar** e **Desfazer** em remédios e discador.
 
-### 🛠️ Outros Recursos
-- **Lupa Digital**: Ferramenta de acessibilidade com zoom e lanterna para leitura de textos pequenos.
-- **Saúde e Segurança**:
-  - **Lembrete de Medicamentos**: Cadastro visual de remédios com foto e alarmes.
-  - **Detecção de Queda**: Monitoramento via acelerômetro com acionamento automático do SOS.
-  - **Monitor de Bateria**: Alerta cuidadores via SMS se a bateria estiver crítica (< 15%).
-- **Proteção e Acessibilidade**:
-  - **Bloqueador de Spam**: Bloqueia chamadas de números fora da lista de contatos (configurável).
-  - **Leitor de Notificações**: Lê em voz alta (TTS) mensagens do WhatsApp e outros apps selecionados.
-- **Discador Integrado**: Teclas grandes e suporte a chamadas internacionais (long-press no '0' para '+').
-- **Gerenciador de Permissões**: Verificação e solicitação de permissões em tempo de execução (Android 6.0+).
-- **Configurações Rápidas**: Acesso facilitado a Wi-Fi, Lanterna, Brilho e Volume.
+### Saúde, Segurança e Ferramentas
+- **SOS Avançado**: envio de SMS com localização GPS + ligação no viva-voz + **Modo de Teste simulado** (na Área da Família, sem ligar de verdade).
+- **Lupa Digital (Câmera Microscópio)**: câmera traseira em tela cheia, zoom com botões `- / +`, congelamento de imagem e lanterna.
+- **Remédios**: cadastro com lembrete diário, marcação de dose tomada e desfazer.
+- **Detecção de Queda**, **Bloqueador de Spam**, **Monitor de Bateria**, **Leitor de Notificações** e **Controle Remoto por SMS**.
+- **Área da Família protegida por PIN**: checklist inicial de configuração, tempo do SOS e gestão de segurança.
 
-## 📋 Requisitos Técnicos
+---
 
-- **Android 7.0 (Nougat)** ou superior (Android 10+ recomendado).
-- **Permissões Necessárias**:
-  - `CALL_PHONE`: Para realizar chamadas.
-  - `SEND_SMS`: Para envio de alertas SOS.
-  - `ACCESS_FINE_LOCATION`: Para envio de localização no SOS.
-  - `READ_CONTACTS`: Para exibir favoritos e discagem rápida.
-  - `CAMERA`: Para Lupa Digital e foto de medicamentos.
-  - `FOREGROUND_SERVICE`: Para detecção de quedas.
+## Estrutura do Projeto
 
-## 📦 Estrutura do Projeto
-
-```
-ABB/
-├── app/
-│   ├── src/main/
-│   │   ├── java/com/abb/launcher/
-│   │   │   ├── features/          # Novas funcionalidades modulares
-│   │   │   │   ├── health/        # Lembretes, Detecção de Queda
-│   │   │   │   ├── monitor/       # Monitor de Bateria
-│   │   │   │   ├── remote/        # Configuração Remota via SMS
-│   │   │   │   ├── shield/        # Bloqueador de Spam
-│   │   │   │   └── tools/         # Lupa, Leitor de Notificações
-│   │   │   ├── model/             # Modelos de dados
-│   │   │   ├── ui/                # Componentes de UI
-│   │   │   ├── utils/             # Utilitários
-│   │   │   ├── MainActivity.kt    # Tela principal
-│   │   │   └── ...
-│   │   ├── res/
-│   │   │   ├── layout/            # Layouts XML otimizados
-│   │   │   ├── values/            # Strings (i18n), Cores
-│   │   │   └── xml/               # File Provider paths
-│   │   └── AndroidManifest.xml
-│   └── build.gradle.kts
-└── README.md
+```text
+ABB-Launcher/
+├── DESIGN.md                              # Sistema de design sênior anti-slop
+├── .agent/skills/anti-slop-design/        # Skill mobile anti-slop instalada
+├── .github/workflows/build.yml            # CI: testes, lint, APK e deploy Appetize.io
+├── app/src/main/
+│   ├── AndroidManifest.xml                # Filtros CATEGORY_HOME / DEFAULT / LAUNCHER
+│   ├── assets/config_default.json         # Grade padrão (paleta única de 4 cores)
+│   ├── java/com/abb/launcher/
+│   │   ├── MainActivity.kt                # Home responsiva em 3 páginas + Assistente + SOS
+│   │   ├── SettingsActivity.kt            # Configurações de acessibilidade, clique, voz e launcher padrão
+│   │   ├── ui/DynamicGridAdapter.kt       # Grade responsiva + toque longo + exclusão >5s
+│   │   ├── utils/
+│   │   │   ├── DefaultLauncherHelper.kt   # ROLE_HOME / ACTION_HOME_SETTINGS
+│   │   │   ├── CustomShortcutsRepository.kt
+│   │   │   ├── NotificationInboxRepository.kt
+│   │   │   ├── SeniorTtsHelper.kt         # Seleção de voz natural pt-BR
+│   │   │   ├── SeniorPrefs.kt
+│   │   │   ├── SeniorThemePalette.kt      # Temas + Immersive Sticky nav bar
+│   │   │   └── TouchGuard.kt              # Debounce, clique 0s/1s/2s e vibração
+│   │   └── features/                      # Saúde, Monitor, Remoto SMS, Spam, Lupa e Notificações
+│   └── res/                               # Layouts XML, drawables vetoriais e strings pt-BR
+└── app/src/test/                          # Testes unitários JUnit
 ```
 
-## 🚀 Como Compilar
+---
 
-### Opção 1: Android Studio (Local)
-1. Clone o repositório.
-2. Abra no Android Studio Ladybug (ou superior).
-3. Aguarde a sincronização do Gradle.
-4. Execute no dispositivo ou emulador (**Build > Run**).
+## Requisitos e Compilação
 
-### Opção 2: Linha de Comando
+- **Android 7.0 (API 24)** ou superior (Android 10+ recomendado para `RoleManager.ROLE_HOME`).
+- **JDK 17** e Android SDK 34.
+
 ```bash
+# Rodar testes unitários
+./gradlew testDebugUnitTest
+
+# Gerar APK de debug
 ./gradlew assembleDebug
 ```
-O APK será gerado em `app/build/outputs/apk/debug/`.
 
-## 👨‍💻 Melhorias Recentes (Changelog)
+O APK gerado fica em `app/build/outputs/apk/debug/app-debug.apk` e também é publicado automaticamente na aba **Actions** e em **[Releases](https://github.com/washingtonwdc/ABB-Launcher/releases/latest)**.
 
-- **Performance**: Migração para **Kotlin Coroutines** no carregamento de apps e ícones (`AllAppsActivity`, `DynamicGridAdapter`).
-- **Compatibilidade**: Correção da API de SMS para Android 12+ (`SmsManager`).
-- **UX/UI**: 
-  - Adicionado loading spinner ao carregar lista de apps.
-  - Melhorado feedback visual e sonoro no modo SOS.
-  - Tratamento de textos longos e internacionalização completa.
-- **Novas Features**: Lupa Digital, Detector de Quedas, Lembrete de Remédios, Bloqueador de Spam, Leitor de Notificações.
+## Licença
 
-## 📄 Licença
-
-MIT License - Desenvolvido para ajudar.
+MIT License.
