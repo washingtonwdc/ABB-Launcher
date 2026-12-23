@@ -23,6 +23,7 @@ import androidx.appcompat.widget.AppCompatButton
 import androidx.appcompat.widget.SwitchCompat
 import androidx.cardview.widget.CardView
 import com.abb.launcher.features.health.FallDetectionService
+import com.abb.launcher.features.remote.GpsSmsCommand
 import com.abb.launcher.features.remote.RemoteCommandParser
 import com.abb.launcher.features.remote.RemoteConfigReceiver
 import com.abb.launcher.utils.CaregiverLockDialog
@@ -69,6 +70,9 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var switchFallDetection: SwitchCompat
     private lateinit var switchRemoteConfig: SwitchCompat
     private lateinit var remotePinStatus: TextView
+    private lateinit var switchGpsSms: SwitchCompat
+    private lateinit var gpsPasswordStatus: TextView
+    private lateinit var switchSosLocationSms: SwitchCompat
 
     private var isFlashlightOn = false
     private var suppressCaregiverSwitchCallback = false
@@ -112,6 +116,7 @@ class SettingsActivity : AppCompatActivity() {
         setupBrightness()
         updateSeniorControlLabels()
         updateRemotePinSummary()
+        updateGpsPasswordSummary()
     }
 
     private fun initViews() {
@@ -148,6 +153,9 @@ class SettingsActivity : AppCompatActivity() {
         switchFallDetection = findViewById(R.id.switchFallDetection)
         switchRemoteConfig = findViewById(R.id.switchRemoteConfig)
         remotePinStatus = findViewById(R.id.remotePinStatus)
+        switchGpsSms = findViewById(R.id.switchGpsSms)
+        gpsPasswordStatus = findViewById(R.id.gpsPasswordStatus)
+        switchSosLocationSms = findViewById(R.id.switchSosLocationSms)
 
         TouchGuard.attachSafeClick(backButton, this, "settings_back") { finish() }
 
@@ -470,6 +478,78 @@ class SettingsActivity : AppCompatActivity() {
                     showConfigureRemotePinDialog(enableOnSave = true)
                 }
             }
+        }
+
+        // Comando SMS "GPS <senha>" (opt-in + senha guardada só como hash)
+        switchGpsSms.isChecked = SeniorPrefs.isGpsSmsEnabled(this)
+        updateGpsPasswordSummary()
+        TouchGuard.attachSafeClick(gpsPasswordStatus, this, "settings_gps_password") {
+            CaregiverLockDialog.runWithCaregiverGuard(this) {
+                showConfigureGpsPasswordDialog(enableOnSave = false)
+            }
+        }
+        switchGpsSms.setOnCheckedChangeListener { _, isChecked ->
+            if (!isChecked) {
+                SeniorPrefs.setGpsSmsEnabled(this, false)
+                updateGpsPasswordSummary()
+            } else if (SeniorPrefs.getGpsSmsPasswordHash(this) != null) {
+                SeniorPrefs.setGpsSmsEnabled(this, true)
+                updateGpsPasswordSummary()
+            } else {
+                showConfigureGpsPasswordDialog(enableOnSave = true)
+            }
+        }
+
+        // SOS: enviar a localização por SMS (ligado por padrão)
+        switchSosLocationSms.isChecked = SeniorPrefs.isSosLocationSmsEnabled(this)
+        switchSosLocationSms.setOnCheckedChangeListener { _, isChecked ->
+            SeniorPrefs.setSosLocationSmsEnabled(this, isChecked)
+        }
+    }
+
+    private fun showConfigureGpsPasswordDialog(enableOnSave: Boolean) {
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            hint = getString(R.string.gps_password_hint)
+            filters = arrayOf(InputFilter.LengthFilter(GpsSmsCommand.MAX_PASSWORD_LENGTH))
+            setPadding(48, 32, 48, 32)
+            textSize = 22f
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.gps_password_dialog_title)
+            .setMessage(R.string.gps_password_dialog_message)
+            .setView(input)
+            .setPositiveButton(R.string.save_button) { _, _ ->
+                val password = input.text.toString().trim()
+                if (GpsSmsCommand.isValidPassword(password)) {
+                    SeniorPrefs.setGpsSmsPasswordHash(this, GpsSmsCommand.hashPassword(password))
+                    if (enableOnSave) {
+                        SeniorPrefs.setGpsSmsEnabled(this, true)
+                    }
+                    updateGpsPasswordSummary()
+                    Toast.makeText(this, getString(R.string.gps_password_saved), Toast.LENGTH_SHORT).show()
+                } else {
+                    if (enableOnSave) switchGpsSms.isChecked = false
+                    Toast.makeText(this, getString(R.string.gps_password_invalid), Toast.LENGTH_LONG).show()
+                }
+            }
+            .setNegativeButton(R.string.sos_cancel) { _, _ ->
+                if (enableOnSave) switchGpsSms.isChecked = false
+            }
+            .setOnCancelListener {
+                if (enableOnSave) switchGpsSms.isChecked = false
+            }
+            .show()
+    }
+
+    private fun updateGpsPasswordSummary() {
+        val enabled = SeniorPrefs.isGpsSmsEnabled(this)
+        val hasPassword = SeniorPrefs.getGpsSmsPasswordHash(this) != null
+        gpsPasswordStatus.text = when {
+            enabled && hasPassword -> getString(R.string.gps_password_configured_active)
+            hasPassword -> getString(R.string.gps_password_configured_inactive)
+            else -> getString(R.string.gps_password_not_set)
         }
     }
 

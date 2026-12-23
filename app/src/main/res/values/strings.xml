@@ -73,6 +73,17 @@
     <string name="remote_pin_configured_active">PIN configurado (Toque para alterar)</string>
     <string name="remote_pin_configured_inactive">PIN configurado (Desativado)</string>
     <string name="remote_pin_not_set">Toque para definir um PIN</string>
+    <string name="gps_sms_label">Localização por SMS (GPS + senha)</string>
+    <string name="gps_sms_hint">Quem enviar um SMS com GPS e a senha recebe a localização do aparelho no Google Maps.</string>
+    <string name="gps_password_dialog_title">Senha do comando GPS</string>
+    <string name="gps_password_dialog_message">Defina uma senha de 4 a 12 letras ou números. A família envia um SMS assim: GPS suasenha — e recebe a localização. Guarde a senha em segredo.</string>
+    <string name="gps_password_hint">Digite a senha (4 a 12)</string>
+    <string name="gps_password_saved">Senha do comando GPS salva.</string>
+    <string name="gps_password_invalid">A senha deve ter de 4 a 12 letras ou números, sem espaços.</string>
+    <string name="gps_password_configured_active">Senha cadastrada (Toque para alterar)</string>
+    <string name="gps_password_configured_inactive">Senha cadastrada (Desativado)</string>
+    <string name="gps_password_not_set">Toque para cadastrar uma senha</string>
+    <string name="sos_location_sms_label">Enviar localização por SMS no SOS</string>
 
     <!-- Assistente de Perfil -->
     <string name="wizard_title">Configuração Inteligente</string>
