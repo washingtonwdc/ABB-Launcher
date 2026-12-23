@@ -3,6 +3,12 @@ package com.abb.launcher.utils
 import android.app.Activity
 import androidx.core.view.WindowInsetsControllerCompat
 
+/**
+ * Paleta runtime. O tema padrão (LIGHT_HIGH_CONTRAST) é a identidade única
+ * "Papel Quente" (tokens abb_*). DARK_OLED e YELLOW_ON_BLACK são opções de
+ * acessibilidade escolhidas explicitamente pelo usuário/cuidador nas
+ * Configurações (baixa visão noturna), não identidade padrão.
+ */
 enum class SeniorTheme(val id: String) {
     LIGHT_HIGH_CONTRAST("light_high_contrast"),
     DARK_OLED("dark_oled"),
@@ -45,20 +51,23 @@ data class SeniorThemePalette(
     companion object {
         fun forTheme(theme: SeniorTheme): SeniorThemePalette {
             return when (theme) {
+                // Tema padrão = paleta única "Papel Quente", derivada dos
+                // tokens abb_* de colors.xml (mesmos hex). Não divergir:
+                // mudar a identidade é mudar colors.xml e estes valores juntos.
                 SeniorTheme.LIGHT_HIGH_CONTRAST -> SeniorThemePalette(
                     theme = theme,
-                    backgroundColor = 0xFFF1F5F9.toInt(),
-                    surfaceColor = 0xFFFFFFFF.toInt(),
-                    primaryTextColor = 0xFF0F172A.toInt(),
-                    secondaryTextColor = 0xFF1D4ED8.toInt(),
-                    borderColor = 0xFFCBD5E1.toInt(),
-                    accentButtonBg = 0xFF1D4ED8.toInt(),
-                    accentButtonText = 0xFFFFFFFF.toInt(),
+                    backgroundColor = 0xFFFFF8EC.toInt(), // abb_background
+                    surfaceColor = 0xFFFFFFFF.toInt(), // abb_surface
+                    primaryTextColor = 0xFF1A1207.toInt(), // abb_text_primary
+                    secondaryTextColor = 0xFF4A3826.toInt(), // abb_text_secondary
+                    borderColor = 0xFFE4D3B8.toInt(), // abb_border
+                    accentButtonBg = 0xFF7A3E00.toInt(), // abb_primary
+                    accentButtonText = 0xFFFFFFFF.toInt(), // abb_on_primary
                     isLightStatusBar = true,
                     forceHighContrastCards = false,
-                    highContrastCardBg = 0xFFFFFFFF.toInt(),
-                    highContrastCardFg = 0xFF0F172A.toInt(),
-                    highContrastCardStroke = 0xFFCBD5E1.toInt()
+                    highContrastCardBg = 0xFFFFFFFF.toInt(), // abb_surface
+                    highContrastCardFg = 0xFF1A1207.toInt(), // abb_text_primary
+                    highContrastCardStroke = 0xFFE4D3B8.toInt() // abb_border
                 )
 
                 SeniorTheme.DARK_OLED -> SeniorThemePalette(

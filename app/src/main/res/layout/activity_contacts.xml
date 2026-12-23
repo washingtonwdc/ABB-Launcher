@@ -71,7 +71,7 @@
                     android:text="Bateria boa"
                     android:textColor="@color/slate_900"
                     android:textStyle="bold"
-                    android:textSize="15sp" />
+                    android:textSize="16sp" />
             </LinearLayout>
         </LinearLayout>
 

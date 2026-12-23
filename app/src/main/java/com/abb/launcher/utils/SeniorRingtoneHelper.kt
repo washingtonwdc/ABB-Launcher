@@ -8,6 +8,7 @@ import android.media.AudioTrack
 import kotlin.math.PI
 import kotlin.math.min
 import kotlin.math.sin
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Toques próprios do ABB Launcher, sintetizados pelo próprio app em amplitude
@@ -20,6 +21,11 @@ object SeniorRingtoneHelper {
 
     private const val SAMPLE_RATE = 22050
 
+    // Geração de cada reprodução: só a geração atual pode liberar a própria
+    // track/mexer em `playing`. Sem isso, a thread antiga (ao sair do loop)
+    // liberava a track nova e matava o toque recém-iniciado (corrida ao
+    // trocar de toque na prévia ou alerta de queda durante chamada).
+    private val generation = AtomicInteger(0)
     @Volatile
     private var playing = false
     private var track: AudioTrack? = null
@@ -54,11 +60,13 @@ object SeniorRingtoneHelper {
         play(choice, loop = false)
     }
 
+    @Synchronized
     private fun play(choice: RingtoneChoice, loop: Boolean) {
-        stop()
+        val myGeneration = generation.incrementAndGet()
+        releaseTrack()
         val samples = synthesize(melodyFor(choice))
         playing = true
-        thread = Thread {
+        thread = Thread playback@{
             try {
                 val audioTrack = AudioTrack.Builder()
                     .setAudioAttributes(
@@ -77,7 +85,14 @@ object SeniorRingtoneHelper {
                     .setBufferSizeInBytes(samples.size * 2)
                     .setTransferMode(AudioTrack.MODE_STATIC)
                     .build()
-                track = audioTrack
+                synchronized(this@SeniorRingtoneHelper) {
+                    if (generation.get() != myGeneration) {
+                        // Outra reprodução assumiu antes de esta track nascer.
+                        try { audioTrack.release() } catch (_: Exception) {}
+                        return@playback
+                    }
+                    track = audioTrack
+                }
                 audioTrack.write(samples, 0, samples.size)
                 if (loop) {
                     audioTrack.setLoopPoints(0, samples.size, -1)
@@ -87,15 +102,20 @@ object SeniorRingtoneHelper {
                 // Aguarda o fim (ou o stop) para liberar os recursos
                 val durationMs = samples.size * 1000L / SAMPLE_RATE
                 var waited = 0L
-                while (playing && (loop || waited < durationMs + 200)) {
+                while (generation.get() == myGeneration && playing &&
+                    (loop || waited < durationMs + 200)) {
                     Thread.sleep(100)
                     waited += 100
                 }
             } catch (_: Exception) {
                 // Sem áudio disponível: segue sem toque, sem derrubar o app
             } finally {
-                releaseTrack()
-                playing = false
+                synchronized(this@SeniorRingtoneHelper) {
+                    if (generation.get() == myGeneration) {
+                        releaseTrack()
+                        playing = false
+                    }
+                }
             }
         }.apply {
             isDaemon = true
@@ -103,7 +123,9 @@ object SeniorRingtoneHelper {
         }
     }
 
+    @Synchronized
     fun stop() {
+        generation.incrementAndGet()
         playing = false
         releaseTrack()
         thread = null

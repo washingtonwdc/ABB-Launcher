@@ -173,7 +173,7 @@
                     android:layout_height="wrap_content"
                     android:text="INÍCIO"
                     android:textColor="@color/slate_600"
-                    android:textSize="15sp"
+                    android:textSize="16sp"
                     android:textStyle="bold"
                     android:layout_marginTop="4dp" />
             </LinearLayout>
@@ -202,7 +202,7 @@
                     android:layout_height="wrap_content"
                     android:text="LIGAR"
                     android:textColor="@color/slate_600"
-                    android:textSize="15sp"
+                    android:textSize="16sp"
                     android:textStyle="bold"
                     android:layout_marginTop="4dp" />
             </LinearLayout>
@@ -232,7 +232,7 @@
                     android:layout_height="wrap_content"
                     android:text="SMS"
                     android:textColor="@color/white"
-                    android:textSize="15sp"
+                    android:textSize="16sp"
                     android:textStyle="bold"
                     android:layout_marginTop="4dp" />
             </LinearLayout>
@@ -261,7 +261,7 @@
                     android:layout_height="wrap_content"
                     android:text="AJUSTES"
                     android:textColor="@color/slate_600"
-                    android:textSize="15sp"
+                    android:textSize="16sp"
                     android:textStyle="bold"
                     android:layout_marginTop="4dp" />
             </LinearLayout>
