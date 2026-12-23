@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
 import androidx.core.content.ContextCompat
 import com.abb.launcher.telecom.CallManager
+import com.abb.launcher.utils.SeniorRingtoneHelper
 
 class CallActivity : AppCompatActivity() {
 
@@ -49,6 +50,11 @@ class CallActivity : AppCompatActivity() {
         }
     }
 
+    override fun onDestroy() {
+        SeniorRingtoneHelper.stop()
+        super.onDestroy()
+    }
+
     private fun enableLockScreenDisplay() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(true)
@@ -71,10 +77,13 @@ class CallActivity : AppCompatActivity() {
         infoText.text = callerDisplay
 
         if (CallManager.getCallState(call) == Call.STATE_RINGING) {
+            // Toque próprio bem alto (respeita silencioso/vibrar do aparelho)
+            SeniorRingtoneHelper.startRinging(this)
             statusText.text = getString(R.string.call_incoming)
             btnAnswer.visibility = View.VISIBLE
             btnReject.text = getString(R.string.call_reject)
         } else {
+            SeniorRingtoneHelper.stop()
             statusText.text = getString(R.string.call_in_progress)
             btnAnswer.visibility = View.GONE
             btnReject.text = getString(R.string.call_hangup)

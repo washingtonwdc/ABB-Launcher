@@ -47,4 +47,26 @@ class DialerBufferTest {
         assertTrue(buffer.undo())
         assertEquals("+5511999998888", buffer.text)
     }
+
+    @Test
+    fun `plus only as first character and only once`() {
+        val buffer = DialerBuffer()
+        assertTrue(buffer.append("5"))
+        assertFalse(buffer.append("+"))
+        assertEquals("5", buffer.text)
+
+        val international = DialerBuffer()
+        assertTrue(international.append("+"))
+        assertFalse(international.append("+"))
+        assertTrue(international.append("55"))
+        assertEquals("+55", international.text)
+    }
+
+    @Test
+    fun `restore brings back typed number`() {
+        val buffer = DialerBuffer()
+        buffer.restore("+5511999998888")
+        assertEquals("+5511999998888", buffer.text)
+        assertFalse(buffer.canUndo)
+    }
 }

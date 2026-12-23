@@ -42,7 +42,8 @@ data class GridItem(
     @SerializedName("action") val action: String? = null, // Ação especial: "SOS", "ALL_APPS", "DIALER"
     @SerializedName("row_span") val rowSpan: Int = 1,
     @SerializedName("col_span") val colSpan: Int = 1,
-    @SerializedName("background_color_hex") val backgroundColor: String? = null // Opcional, override
+    @SerializedName("background_color_hex") val backgroundColor: String? = null, // Opcional, override
+    @SerializedName("photo_uri") val photoUri: String? = null // Foto do contato (atalho de contato)
 )
 
 enum class ItemType {

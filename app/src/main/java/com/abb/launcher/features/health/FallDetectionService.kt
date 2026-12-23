@@ -22,13 +22,15 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.abb.launcher.R
 import com.abb.launcher.SOSActivity
+import com.abb.launcher.utils.SeniorPrefs
+import com.abb.launcher.utils.SeniorRingtoneHelper
 
 class FallDetectionService : Service(), SensorEventListener {
 
     companion object {
         private const val TAG = "FallDetectionService"
         private const val MONITOR_CHANNEL_ID = "fall_detection_channel"
-        private const val ALERT_CHANNEL_ID = "fall_alert_channel"
+        private const val ALERT_CHANNEL_ID = "fall_alert_channel_v2"
         private const val FOREGROUND_NOTIFICATION_ID = 1
         private const val ALERT_NOTIFICATION_ID = 2
         const val PREF_FALL_DETECTION_ENABLED = "fall_detection_enabled"
@@ -36,7 +38,7 @@ class FallDetectionService : Service(), SensorEventListener {
 
     private lateinit var sensorManager: SensorManager
     private var accelerometer: Sensor? = null
-    private val fallDetector = FallDetector()
+    private var fallDetector = FallDetector()
     private var isListenerRegistered = false
 
     override fun onCreate() {
@@ -102,6 +104,13 @@ class FallDetectionService : Service(), SensorEventListener {
             return START_NOT_STICKY
         }
 
+        // Aplica a sensibilidade calibrada nas Configurações (padrão = limiares originais)
+        val sensitivity = SeniorPrefs.getFallSensitivity(this)
+        fallDetector = FallDetector(
+            freeFallThreshold = sensitivity.freeFallThreshold,
+            impactThreshold = sensitivity.impactThreshold
+        )
+
         registerAccelerometer()
         return START_STICKY
     }
@@ -144,6 +153,8 @@ class FallDetectionService : Service(), SensorEventListener {
     }
 
     private fun handleFallDetected() {
+        // Toque próprio bem alto junto do alerta de queda
+        SeniorRingtoneHelper.preview(this, SeniorPrefs.getRingtoneChoice(this))
         val sosIntent = Intent(this, SOSActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             putExtra("AUTO_SOS", true)

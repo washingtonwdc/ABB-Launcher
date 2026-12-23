@@ -889,6 +889,32 @@
  </LinearLayout>
  </androidx.cardview.widget.CardView>
 
+ <!-- Calibrador de Detecção de Queda -->
+ <androidx.appcompat.widget.AppCompatButton
+ android:id="@+id/btnFallSensitivity"
+ android:layout_width="match_parent"
+ android:layout_height="wrap_content"
+ android:minHeight="72dp"
+ android:layout_marginBottom="14dp"
+ android:backgroundTint="@color/primary_blue_dark"
+ android:text="@string/fall_sensitivity_title"
+ android:textColor="@color/white"
+ android:textSize="20sp"
+ android:textStyle="bold" />
+
+ <!-- Toque próprio bem alto -->
+ <androidx.appcompat.widget.AppCompatButton
+ android:id="@+id/btnRingtoneChoice"
+ android:layout_width="match_parent"
+ android:layout_height="wrap_content"
+ android:minHeight="72dp"
+ android:layout_marginBottom="14dp"
+ android:backgroundTint="@color/slate_800"
+ android:text="@string/ringtone_title"
+ android:textColor="@color/white"
+ android:textSize="20sp"
+ android:textStyle="bold" />
+
  <!-- Bloqueador de Spam -->
  <androidx.cardview.widget.CardView
  android:layout_width="match_parent"

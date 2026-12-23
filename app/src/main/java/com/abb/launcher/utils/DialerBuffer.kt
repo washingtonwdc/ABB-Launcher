@@ -17,8 +17,20 @@ class DialerBuffer(private val maxLength: Int = 20) {
 
     fun append(symbol: String): Boolean {
         if (symbol.isEmpty() || current.length + symbol.length > maxLength) return false
-        current += symbol
+        // '+' só faz sentido como primeiro caractere (código do país) e uma
+        // única vez; antes ele podia entrar no meio/fim e gerar número inválido.
+        val candidate = current + symbol
+        if (!candidate.all { it.isDigit() || it == '*' || it == '#' || it == '+' }) return false
+        if (candidate.count { it == '+' } > 1) return false
+        if ('+' in candidate && !candidate.startsWith("+")) return false
+        current = candidate
         return true
+    }
+
+    /** Restaura o número digitado após recriação da tela (rotação/processo). */
+    fun restore(saved: String?) {
+        current = saved.orEmpty().take(maxLength)
+        undoStack.clear()
     }
 
     fun backspace(): Boolean {

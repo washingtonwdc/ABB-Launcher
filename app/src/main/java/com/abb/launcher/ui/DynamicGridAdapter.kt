@@ -22,6 +22,7 @@ import com.abb.launcher.utils.ColorContrastUtils
 import com.abb.launcher.utils.SeniorTheme
 import com.abb.launcher.utils.SeniorThemePalette
 import com.abb.launcher.utils.TouchGuard
+import com.bumptech.glide.Glide
 import com.google.android.material.card.MaterialCardView
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -94,39 +95,27 @@ class DynamicGridAdapter(
             holder.card.layoutParams = lp
         }
 
-        // Responsive height: divide actual RecyclerView height evenly across visible rows
+        // Grade fixa: a célula tem tamanho fixo em dp, independente da altura
+        // do RecyclerView e da quantidade/tamanho dos outros atalhos. Inserir
+        // um atalho menor (1x1) nunca redimensiona os blocos já existentes;
+        // um atalho maior ocupa apenas múltiplos inteiros da mesma célula.
         val isLandscape = context.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
         val totalRows = if (isLandscape) 2 else 3
         val rowSpan = item.rowSpan.coerceIn(1, totalRows)
-        val rv = parentRecyclerView
-        val availableHeight = if (rv != null && rv.height > 0) {
-            rv.height - rv.paddingTop - rv.paddingBottom
-        } else {
-            0
-        }
-        val targetHeightPx = if (availableHeight > 0) {
-            val singleRowPx = (availableHeight / totalRows) - (marginPx * 2)
-            ((singleRowPx * rowSpan) + (marginPx * 2 * (rowSpan - 1))).coerceAtLeast((84 * density).toInt())
-        } else {
-            val fallbackDp = when (rowSpan) {
-                3 -> 320
-                2 -> 212
-                else -> 104
-            }
-            (fallbackDp * density).toInt()
-        }
-        holder.content.minimumHeight = targetHeightPx
+        val singleCellDp = if (isLandscape) 132 else 144
+        val targetHeightPx = ((singleCellDp * rowSpan) + ((marginDp * 2) * (rowSpan - 1))) * density
+        val targetHeightPxInt = targetHeightPx.toInt()
+        holder.content.minimumHeight = targetHeightPxInt
         val contentLp = holder.content.layoutParams
         if (contentLp != null) {
-            contentLp.height = targetHeightPx
+            contentLp.height = targetHeightPxInt
             holder.content.layoutParams = contentLp
         }
 
         val iconDp = when {
             rowSpan >= 3 -> 76
             rowSpan == 2 -> 60
-            targetHeightPx < (100 * density) -> 38
-            else -> 48
+            else -> 52
         }
         val iconLp = holder.icon.layoutParams
         iconLp.width = (iconDp * density).toInt()
@@ -248,6 +237,21 @@ class DynamicGridAdapter(
     @android.annotation.SuppressLint("DiscouragedApi")
     private fun loadIcon(holder: ViewHolder, item: GridItem, accentColor: Int) {
         holder.icon.tag = null
+
+        // Atalho de contato: foto do contato (ou ícone de pessoa sem foto)
+        if (!item.photoUri.isNullOrBlank()) {
+            holder.icon.imageTintList = null
+            holder.icon.scaleType = ImageView.ScaleType.CENTER_CROP
+            Glide.with(context)
+                .load(item.photoUri)
+                .circleCrop()
+                .placeholder(R.drawable.ic_person)
+                .error(R.drawable.ic_person)
+                .into(holder.icon)
+            return
+        }
+        Glide.with(context).clear(holder.icon)
+        holder.icon.scaleType = ImageView.ScaleType.FIT_CENTER
 
         if (item.iconName != null) {
             val resId = resourceCache.getOrPut(item.iconName) {

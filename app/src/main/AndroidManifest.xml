@@ -111,6 +111,14 @@
             android:screenOrientation="portrait"
             android:parentActivityName=".MainActivity" />
 
+        <!-- AgendaActivity - Agenda própria (contatos do aparelho) -->
+        <activity
+            android:name=".AgendaActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:parentActivityName=".MainActivity"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- DialerActivity - Discador Próprio -->
         <activity
             android:name=".DialerActivity"
