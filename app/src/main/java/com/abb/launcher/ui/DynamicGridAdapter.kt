@@ -10,6 +10,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
@@ -34,21 +36,40 @@ class DynamicGridAdapter(
     private val fontScale: Float = 1.0f,
     private val palette: SeniorThemePalette = SeniorThemePalette.forTheme(SeniorTheme.LIGHT_HIGH_CONTRAST),
     private val tremorGuard: Boolean = true,
+    private val onDeleteShortcut: ((GridItem) -> Unit)? = null,
+    private val onDeleteShortHold: (() -> Unit)? = null,
     private val onItemClick: (GridItem) -> Unit
 ) : RecyclerView.Adapter<DynamicGridAdapter.ViewHolder>() {
+
+    companion object {
+        const val ACTION_ADD_SHORTCUT = "ADD_CUSTOM_SHORTCUT"
+        const val CUSTOM_ID_PREFIX = "custom_"
+        private const val DELETE_HOLD_DURATION_MS = 5200L
+    }
 
     private val iconCache = mutableMapOf<String, Drawable>()
     private val resourceCache = mutableMapOf<String, Int>()
     private val adapterScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+    private var parentRecyclerView: RecyclerView? = null
 
     inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val card: MaterialCardView = view.findViewById(R.id.cardContainer)
+        val content: LinearLayout = view.findViewById(R.id.tileContent)
         val icon: ImageView = view.findViewById(R.id.itemIcon)
         val label: TextView = view.findViewById(R.id.itemLabel)
+        val deleteBtn: TextView = view.findViewById(R.id.btnDeleteShortcut)
+        val holdProgress: ProgressBar = view.findViewById(R.id.tileHoldProgress)
+    }
+
+    override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
+        super.onAttachedToRecyclerView(recyclerView)
+        parentRecyclerView = recyclerView
+        recyclerView.post { notifyDataSetChanged() }
     }
 
     override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
         super.onDetachedFromRecyclerView(recyclerView)
+        parentRecyclerView = null
         adapterScope.cancel()
     }
 
@@ -60,22 +81,66 @@ class DynamicGridAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = items[position]
+        val density = context.resources.displayMetrics.density
 
         holder.label.text = item.label
         holder.card.contentDescription = item.label
 
-        // Extra spacing between tiles when Tremor Guard is active to reduce accidental neighbor taps
+        val marginDp = if (tremorGuard) 8 else 6
+        val marginPx = (marginDp * density).toInt()
         val lp = holder.card.layoutParams as? ViewGroup.MarginLayoutParams
         if (lp != null) {
-            val marginDp = if (tremorGuard) 12 else 8
-            val marginPx = (marginDp * context.resources.displayMetrics.density).toInt()
             lp.setMargins(marginPx, marginPx, marginPx, marginPx)
             holder.card.layoutParams = lp
         }
 
+        // Responsive height: divide actual RecyclerView height evenly across visible rows
+        val isLandscape = context.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        val totalRows = if (isLandscape) 2 else 3
+        val rowSpan = item.rowSpan.coerceIn(1, totalRows)
+        val rv = parentRecyclerView
+        val availableHeight = if (rv != null && rv.height > 0) {
+            rv.height - rv.paddingTop - rv.paddingBottom
+        } else {
+            0
+        }
+        val targetHeightPx = if (availableHeight > 0) {
+            val singleRowPx = (availableHeight / totalRows) - (marginPx * 2)
+            ((singleRowPx * rowSpan) + (marginPx * 2 * (rowSpan - 1))).coerceAtLeast((84 * density).toInt())
+        } else {
+            val fallbackDp = when (rowSpan) {
+                3 -> 320
+                2 -> 212
+                else -> 104
+            }
+            (fallbackDp * density).toInt()
+        }
+        holder.content.minimumHeight = targetHeightPx
+        val contentLp = holder.content.layoutParams
+        if (contentLp != null) {
+            contentLp.height = targetHeightPx
+            holder.content.layoutParams = contentLp
+        }
+
+        val iconDp = when {
+            rowSpan >= 3 -> 76
+            rowSpan == 2 -> 60
+            targetHeightPx < (100 * density) -> 38
+            else -> 48
+        }
+        val iconLp = holder.icon.layoutParams
+        iconLp.width = (iconDp * density).toInt()
+        iconLp.height = (iconDp * density).toInt()
+        holder.icon.layoutParams = iconLp
+
         val systemScale = context.resources.configuration.fontScale.coerceAtLeast(1.0f)
-        val effectiveScale = (fontScale / systemScale).coerceIn(1.0f, 1.40f)
-        holder.label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21f * effectiveScale)
+        val effectiveScale = (fontScale / systemScale).coerceIn(1.0f, 1.35f)
+        val baseSp = when (rowSpan) {
+            3 -> 25f
+            2 -> 22f
+            else -> 18.5f
+        }
+        holder.label.setTextSize(TypedValue.COMPLEX_UNIT_SP, baseSp * effectiveScale)
 
         val colorHex = item.backgroundColor ?: "#1E293B"
         val parsedBgColor = try {
@@ -85,11 +150,18 @@ class DynamicGridAdapter(
         }
 
         val isSos = item.action.equals("SOS", ignoreCase = true)
+        val isAddTile = item.action == ACTION_ADD_SHORTCUT
         val isShortcut = item.type == ItemType.SHORTCUT
 
         when {
+            isAddTile -> {
+                holder.card.setCardBackgroundColor(palette.surfaceColor)
+                holder.card.strokeWidth = (3 * density).toInt()
+                holder.card.strokeColor = palette.accentButtonBg
+                holder.label.setTextColor(palette.accentButtonBg)
+                holder.icon.imageTintList = ColorStateList.valueOf(palette.accentButtonBg)
+            }
             palette.forceHighContrastCards && isSos -> {
-                // Keep Emergency unmistakably red with thick high-contrast yellow border
                 holder.card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.sos_red))
                 holder.card.strokeWidth = 6
                 holder.card.strokeColor = palette.highContrastCardStroke
@@ -127,8 +199,49 @@ class DynamicGridAdapter(
         val iconFallbackTint = if (palette.forceHighContrastCards) palette.highContrastCardFg else parsedBgColor
         loadIcon(holder, item, iconFallbackTint)
 
-        TouchGuard.attachSafeClick(holder.card, context, "grid_${item.id}") {
-            onItemClick(item)
+        // Configurable tap-hold (0s immediate, 1s or 2s with progress bar + vibration)
+        holder.holdProgress.progressTintList = ColorStateList.valueOf(Color.parseColor("#FDE047"))
+        if (isAddTile) {
+            holder.holdProgress.visibility = View.INVISIBLE
+            TouchGuard.attachSafeClick(holder.card, context, "grid_${item.id}") {
+                onItemClick(item)
+            }
+        } else {
+            TouchGuard.attachConfigurableHoldClick(
+                view = holder.card,
+                progressBar = holder.holdProgress,
+                context = context,
+                key = "grid_${item.id}"
+            ) {
+                onItemClick(item)
+            }
+        }
+
+        // Page 3 custom shortcut delete requires >5s hold + Family PIN
+        val isCustomShortcut = item.id.startsWith(CUSTOM_ID_PREFIX) && onDeleteShortcut != null
+        if (isCustomShortcut) {
+            holder.deleteBtn.visibility = View.VISIBLE
+            holder.deleteBtn.text = "✕"
+            TouchGuard.attachHoldAction(
+                view = holder.deleteBtn,
+                progressBar = holder.holdProgress,
+                context = context,
+                durationMs = DELETE_HOLD_DURATION_MS,
+                onStart = {
+                    holder.holdProgress.progressTintList = ColorStateList.valueOf(Color.parseColor("#EF4444"))
+                },
+                onCancel = {
+                    holder.holdProgress.progressTintList = ColorStateList.valueOf(Color.parseColor("#FDE047"))
+                    onDeleteShortHold?.invoke()
+                },
+                onConfirmed = {
+                    holder.holdProgress.progressTintList = ColorStateList.valueOf(Color.parseColor("#FDE047"))
+                    onDeleteShortcut?.invoke(item)
+                }
+            )
+        } else {
+            holder.deleteBtn.visibility = View.GONE
+            holder.deleteBtn.setOnTouchListener(null)
         }
     }
 

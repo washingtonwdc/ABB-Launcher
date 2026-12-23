@@ -19,7 +19,6 @@ import android.provider.Settings
 import android.speech.tts.TextToSpeech
 import android.view.MotionEvent
 import android.view.View
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -43,13 +42,21 @@ import com.abb.launcher.model.GridItem
 import com.abb.launcher.model.ItemType
 import com.abb.launcher.ui.DynamicGridAdapter
 import com.abb.launcher.utils.BatteryStatusHelper
+import com.abb.launcher.utils.CaregiverLockDialog
 import com.abb.launcher.utils.ConfigLoader
 import com.abb.launcher.utils.CrashReporter
+import com.abb.launcher.utils.CustomShortcut
+import com.abb.launcher.utils.CustomShortcutType
+import com.abb.launcher.utils.CustomShortcutsRepository
+import com.abb.launcher.utils.FavoriteContactsRepository
 import com.abb.launcher.utils.HardwareUtils
+import com.abb.launcher.utils.HomeNotificationItem
+import com.abb.launcher.utils.NotificationInboxRepository
 import com.abb.launcher.utils.PhoneUtils
 import com.abb.launcher.utils.SeniorPrefs
 import com.abb.launcher.utils.SeniorTheme
 import com.abb.launcher.utils.SeniorThemePalette
+import com.abb.launcher.utils.SeniorTtsHelper
 import com.abb.launcher.utils.SosHoldHelper
 import com.abb.launcher.utils.TouchGuard
 import com.google.android.material.card.MaterialCardView
@@ -57,6 +64,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.UUID
 
 class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
@@ -64,7 +72,14 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         private const val REQUEST_PERMISSIONS_CODE = 100
         private const val PREF_PERMISSIONS_DISMISSED = "permissions_prompt_dismissed"
         private const val HOLD_TICK_MS = 40L
+        private const val CLOCK_HOLD_MS = 700L
+        private const val NOTIF_ROTATE_MS = 20_000L
         private val WHATSAPP_PACKAGES = listOf("com.whatsapp", "com.whatsapp.w4b")
+    }
+
+    private sealed class BannerEntry {
+        data class Med(val medicine: Medicine, val todayKey: String, val overdue: Boolean) : BannerEntry()
+        data class Notif(val item: HomeNotificationItem) : BannerEntry()
     }
 
     private val requiredPermissions: Array<String> by lazy {
@@ -82,15 +97,13 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private lateinit var mainRoot: LinearLayout
     private lateinit var clockHeader: LinearLayout
-    private lateinit var batteryPill: LinearLayout
-    private lateinit var batteryIcon: ImageView
     private lateinit var clockText: TextView
+    private lateinit var btnGoogleAssistant: TextView
     private lateinit var dateText: TextView
-    private lateinit var batteryText: TextView
-    private lateinit var btnSpeakClock: TextView
     private lateinit var sosSetupHint: TextView
     private lateinit var nextMedicineCard: MaterialCardView
     private lateinit var nextMedicineTitle: TextView
+    private lateinit var btnNextNotification: TextView
     private lateinit var nextMedicineSubtitle: TextView
     private lateinit var btnMarkMedicineTaken: AppCompatButton
     private lateinit var recyclerView: RecyclerView
@@ -118,11 +131,23 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private var sosHoldStartMs = 0L
     private var sosHoldLastSecondAnnounced = -1
 
+    private var activeBannerEntries: List<BannerEntry> = emptyList()
+    private var bannerIndex: Int = 0
+    private val notifRotateRunnable = object : Runnable {
+        override fun run() {
+            if (currentPageIndex == 0 && activeBannerEntries.size > 1) {
+                bannerIndex = (bannerIndex + 1) % activeBannerEntries.size
+                renderBannerEntry()
+            }
+            holdHandler.postDelayed(this, NOTIF_ROTATE_MS)
+        }
+    }
+
     private val timeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == Intent.ACTION_TIME_TICK) {
                 updateClock()
-                updateNextMedicineBanner()
+                updateNotificationBanner()
             }
         }
     }
@@ -151,7 +176,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             applySeniorTheme()
             updateClock()
             setupDynamicGrid()
-            updateNextMedicineBanner()
+            updateNotificationBanner()
             setupBackPressHandler()
             checkPermissions()
             startFallDetectionIfEnabled()
@@ -169,16 +194,22 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             IntentFilter(Intent.ACTION_TIME_TICK),
             ContextCompat.RECEIVER_NOT_EXPORTED
         )
+        if (isTtsReady) {
+            SeniorTtsHelper.configureBestPortugueseVoice(this, tts)
+        }
         applySeniorTheme()
         updateClock()
         updateHomeSosIdleLabel()
         setupDynamicGrid()
-        updateNextMedicineBanner()
+        updateNotificationBanner()
+        holdHandler.removeCallbacks(notifRotateRunnable)
+        holdHandler.postDelayed(notifRotateRunnable, NOTIF_ROTATE_MS)
     }
 
     override fun onPause() {
         super.onPause()
         cancelHomeSosHold(announceCancel = false)
+        holdHandler.removeCallbacks(notifRotateRunnable)
         try {
             unregisterReceiver(timeReceiver)
         } catch (_: IllegalArgumentException) {
@@ -268,14 +299,13 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
-            val result = tts?.setLanguage(Locale("pt", "BR"))
-            isTtsReady = result != TextToSpeech.LANG_MISSING_DATA &&
-                result != TextToSpeech.LANG_NOT_SUPPORTED
+            isTtsReady = SeniorTtsHelper.configureBestPortugueseVoice(this, tts)
         }
     }
 
     override fun onDestroy() {
         cancelHomeSosHold(announceCancel = false)
+        holdHandler.removeCallbacks(notifRotateRunnable)
         tts?.stop()
         tts?.shutdown()
         tts = null
@@ -303,15 +333,13 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private fun initViews() {
         mainRoot = findViewById(R.id.mainRoot)
         clockHeader = findViewById(R.id.clockHeader)
-        batteryPill = findViewById(R.id.batteryPill)
-        batteryIcon = findViewById(R.id.batteryIcon)
         clockText = findViewById(R.id.clockText)
+        btnGoogleAssistant = findViewById(R.id.btnGoogleAssistant)
         dateText = findViewById(R.id.dateText)
-        batteryText = findViewById(R.id.batteryText)
-        btnSpeakClock = findViewById(R.id.btnSpeakClock)
         sosSetupHint = findViewById(R.id.sosSetupHint)
         nextMedicineCard = findViewById(R.id.nextMedicineCard)
         nextMedicineTitle = findViewById(R.id.nextMedicineTitle)
+        btnNextNotification = findViewById(R.id.btnNextNotification)
         nextMedicineSubtitle = findViewById(R.id.nextMedicineSubtitle)
         btnMarkMedicineTaken = findViewById(R.id.btnMarkMedicineTaken)
         recyclerView = findViewById(R.id.appsRecyclerView)
@@ -323,8 +351,28 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         homeSosHoldLabel = findViewById(R.id.homeSosHoldLabel)
         homeSosHoldProgress = findViewById(R.id.homeSosHoldProgress)
 
-        TouchGuard.attachSafeClick(clockHeader, this, "home_clock") { speakCurrentTimeAndBattery() }
-        TouchGuard.attachSafeClick(btnSpeakClock, this, "home_clock_btn") { speakCurrentTimeAndBattery() }
+        // Relógio fala a hora apenas ao segurar (~0.7s), sem notificação visual
+        TouchGuard.attachHoldAction(
+            view = clockText,
+            progressBar = null,
+            context = this,
+            durationMs = CLOCK_HOLD_MS
+        ) {
+            speakCurrentTimeOnly()
+        }
+
+        TouchGuard.attachSafeClick(btnGoogleAssistant, this, "home_google_assistant") {
+            launchGoogleAssistant()
+        }
+
+        TouchGuard.attachSafeClick(btnNextNotification, this, "home_next_notif") {
+            if (activeBannerEntries.size > 1) {
+                bannerIndex = (bannerIndex + 1) % activeBannerEntries.size
+                renderBannerEntry()
+                holdHandler.removeCallbacks(notifRotateRunnable)
+                holdHandler.postDelayed(notifRotateRunnable, NOTIF_ROTATE_MS)
+            }
+        }
 
         TouchGuard.attachSafeClick(sosSetupHint, this, "home_sos_hint") {
             startActivity(Intent(this, SetupWizardActivity::class.java))
@@ -348,6 +396,24 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
 
         setupHomeThumbSosHold()
+    }
+
+    private fun launchGoogleAssistant() {
+        val voiceIntent = Intent(Intent.ACTION_VOICE_COMMAND).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        }
+        val assistIntent = Intent(Intent.ACTION_ASSIST).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        }
+        try {
+            when {
+                voiceIntent.resolveActivity(packageManager) != null -> startActivity(voiceIntent)
+                assistIntent.resolveActivity(packageManager) != null -> startActivity(assistIntent)
+                else -> speakIfEnabled(getString(R.string.assistant_unavailable))
+            }
+        } catch (_: Exception) {
+            speakIfEnabled(getString(R.string.assistant_unavailable))
+        }
     }
 
     private val homeSosTickRunnable = object : Runnable {
@@ -428,7 +494,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 getString(R.string.sos_hold_cancelled)
             }
             speakIfEnabled(msg)
-            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -455,25 +520,18 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         dateText.setTextColor(palette.secondaryTextColor)
 
         val pillTint = ColorStateList.valueOf(palette.surfaceColor)
-        batteryPill.backgroundTintList = pillTint
-        batteryText.setTextColor(palette.primaryTextColor)
-        batteryIcon.imageTintList = ColorStateList.valueOf(
-            if (palette.theme == SeniorTheme.YELLOW_ON_BLACK) palette.primaryTextColor
-            else ContextCompat.getColor(this, R.color.success_green_dark)
-        )
-
-        btnSpeakClock.backgroundTintList = pillTint
-        btnSpeakClock.setTextColor(palette.primaryTextColor)
+        btnGoogleAssistant.backgroundTintList = pillTint
+        btnGoogleAssistant.setTextColor(palette.primaryTextColor)
 
         nextMedicineCard.setCardBackgroundColor(palette.surfaceColor)
         nextMedicineCard.strokeColor = palette.borderColor
         nextMedicineTitle.setTextColor(palette.secondaryTextColor)
         nextMedicineSubtitle.setTextColor(palette.primaryTextColor)
+        btnNextNotification.backgroundTintList = pillTint
+        btnNextNotification.setTextColor(palette.primaryTextColor)
 
         paginationBar.setBackgroundColor(palette.surfaceColor)
         pageIndicatorText.setTextColor(palette.primaryTextColor)
-        btnNextPage.backgroundTintList = ColorStateList.valueOf(palette.accentButtonBg)
-        btnNextPage.setTextColor(palette.accentButtonText)
     }
 
     private fun speakIfEnabled(text: String) {
@@ -482,28 +540,18 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
     }
 
-    private fun speakCurrentTimeAndBattery() {
+    private fun speakCurrentTimeOnly() {
         val cal = Calendar.getInstance()
         val hour = cal.get(Calendar.HOUR_OF_DAY)
         val minute = cal.get(Calendar.MINUTE)
-        val dateSpoken = SimpleDateFormat("EEEE, d 'de' MMMM 'de' yyyy", Locale("pt", "BR")).format(cal.time)
-        val battery = HardwareUtils.readBatteryPercentage(this)
-        val charging = HardwareUtils.isBatteryCharging(this)
-
         val timePhrase = if (minute == 0) {
             "Agora são $hour horas."
         } else {
             "Agora são $hour horas e $minute minutos."
         }
-        val batteryPhrase = BatteryStatusHelper.formatSpokenPhrase(battery, charging)
-        val fullSpeech = listOf(timePhrase, "Hoje é $dateSpoken.", batteryPhrase)
-            .filter { it.isNotBlank() }
-            .joinToString(" ")
-
         if (isTtsReady) {
-            tts?.speak(fullSpeech, TextToSpeech.QUEUE_FLUSH, null, "abb_clock")
+            tts?.speak(timePhrase, TextToSpeech.QUEUE_FLUSH, null, "abb_clock")
         }
-        Toast.makeText(this, fullSpeech, Toast.LENGTH_LONG).show()
     }
 
     private fun updateClock() {
@@ -517,15 +565,11 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         dateText.text = formattedDate.replaceFirstChar {
             if (it.isLowerCase()) it.titlecase(ptBr) else it.toString()
         }
-
-        val batteryPct = HardwareUtils.readBatteryPercentage(this)
-        val charging = HardwareUtils.isBatteryCharging(this)
-        val simpleBattery = BatteryStatusHelper.formatSimpleLabel(batteryPct, charging)
-        batteryText.text = simpleBattery
-        batteryPill.contentDescription = simpleBattery
     }
 
-    private fun updateNextMedicineBanner() {
+    private fun updateNotificationBanner() {
+        val entries = mutableListOf<BannerEntry>()
+
         val medicines = MedicineRepository.getMedicines(this)
         val now = Calendar.getInstance()
         val todayKey = MedicineScheduleHelper.todayKey(now)
@@ -535,30 +579,78 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             currentHour = now.get(Calendar.HOUR_OF_DAY),
             currentMinute = now.get(Calendar.MINUTE)
         )
+        if (nextMed != null) {
+            val overdue = MedicineScheduleHelper.isOverdue(
+                nextMed,
+                now.get(Calendar.HOUR_OF_DAY),
+                now.get(Calendar.MINUTE)
+            )
+            entries.add(BannerEntry.Med(nextMed, todayKey, overdue))
+        }
 
-        if (nextMed == null) {
+        NotificationInboxRepository.getItems(this).forEach { notif ->
+            entries.add(BannerEntry.Notif(notif))
+        }
+
+        activeBannerEntries = entries
+        if (bannerIndex >= activeBannerEntries.size) {
+            bannerIndex = 0
+        }
+        renderBannerEntry()
+    }
+
+    private fun renderBannerEntry() {
+        if (currentPageIndex != 0 || activeBannerEntries.isEmpty()) {
             nextMedicineCard.visibility = View.GONE
             return
         }
 
-        val overdue = MedicineScheduleHelper.isOverdue(
-            nextMed,
-            now.get(Calendar.HOUR_OF_DAY),
-            now.get(Calendar.MINUTE)
-        )
-        nextMedicineTitle.text = getString(
-            if (overdue) R.string.home_overdue_medicine_label else R.string.home_next_medicine_label
-        )
-        val formattedTime = String.format(Locale.getDefault(), "%02d:%02d", nextMed.timeHour, nextMed.timeMinute)
-        nextMedicineSubtitle.text = "${nextMed.name} • $formattedTime"
         nextMedicineCard.visibility = View.VISIBLE
-
-        TouchGuard.attachSafeClick(nextMedicineCard, this, "home_next_med_open") {
-            startActivity(Intent(this, MedicineActivity::class.java))
+        if (activeBannerEntries.size > 1) {
+            btnNextNotification.visibility = View.VISIBLE
+            btnNextNotification.text = "${bannerIndex + 1} / ${activeBannerEntries.size} ▶"
+        } else {
+            btnNextNotification.visibility = View.GONE
         }
 
-        TouchGuard.attachSafeClick(btnMarkMedicineTaken, this, "home_mark_med_taken") {
-            confirmMarkMedicineTaken(nextMed, todayKey)
+        when (val entry = activeBannerEntries[bannerIndex]) {
+            is BannerEntry.Med -> {
+                nextMedicineTitle.text = getString(
+                    if (entry.overdue) R.string.home_overdue_medicine_label else R.string.home_next_medicine_label
+                )
+                val formattedTime = String.format(
+                    Locale.getDefault(),
+                    "%02d:%02d",
+                    entry.medicine.timeHour,
+                    entry.medicine.timeMinute
+                )
+                nextMedicineSubtitle.text = "${entry.medicine.name} • $formattedTime"
+                btnMarkMedicineTaken.text = getString(R.string.medicine_mark_taken_short)
+                btnMarkMedicineTaken.backgroundTintList =
+                    ContextCompat.getColorStateList(this, R.color.success_green_dark)
+
+                TouchGuard.attachSafeClick(nextMedicineCard, this, "home_next_med_open") {
+                    startActivity(Intent(this, MedicineActivity::class.java))
+                }
+                TouchGuard.attachSafeClick(btnMarkMedicineTaken, this, "home_mark_med_taken") {
+                    confirmMarkMedicineTaken(entry.medicine, entry.todayKey)
+                }
+            }
+            is BannerEntry.Notif -> {
+                nextMedicineTitle.text = entry.item.title
+                nextMedicineSubtitle.text = entry.item.message
+                btnMarkMedicineTaken.text = getString(R.string.home_notif_open)
+                btnMarkMedicineTaken.backgroundTintList =
+                    ContextCompat.getColorStateList(this, R.color.primary_blue_dark)
+
+                val openAction: (View) -> Unit = {
+                    NotificationInboxRepository.dismissById(this, entry.item.id)
+                    entry.item.packageName?.let { launchApp(it) }
+                    updateNotificationBanner()
+                }
+                TouchGuard.attachSafeClick(nextMedicineCard, this, "home_notif_open", onClick = openAction)
+                TouchGuard.attachSafeClick(btnMarkMedicineTaken, this, "home_notif_btn", onClick = openAction)
+            }
         }
     }
 
@@ -569,8 +661,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             .setPositiveButton(R.string.medicine_confirm_yes) { _, _ ->
                 MedicineRepository.markTakenForDate(this, medicine.id, todayKey)
                 speakIfEnabled(getString(R.string.medicine_marked_taken_speech, medicine.name))
-                Toast.makeText(this, getString(R.string.medicine_marked_taken), Toast.LENGTH_SHORT).show()
-                updateNextMedicineBanner()
+                updateNotificationBanner()
             }
             .setNegativeButton(R.string.sos_cancel, null)
             .show()
@@ -591,30 +682,28 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             val config = ConfigLoader.loadConfig(this) ?: return
 
             val hasValidSos = config.sosConfiguration.contacts.any { PhoneUtils.isValidPhoneNumber(it) }
-            sosSetupHint.visibility = if (hasValidSos) View.GONE else View.VISIBLE
+            sosSetupHint.visibility = if (hasValidSos || currentPageIndex != 0) View.GONE else View.VISIBLE
 
             val rawItems = config.gridLayout.pages.firstOrNull()?.items ?: emptyList()
             val hiddenIds = SeniorPrefs.getHiddenShortcuts(this)
             val whatsAppPkg = findInstalledWhatsAppPackage()
 
-            // SOS lives in the protected bottom thumb-zone hold bar so it is never exposed in the middle grid
             allVisibleItems = rawItems
                 .filterNot { it.id in hiddenIds || it.action.equals("SOS", ignoreCase = true) }
                 .map { item ->
                     if (item.action.equals("MESSAGES_SMART", ignoreCase = true)) {
-                        if (whatsAppPkg != null) {
-                            item.copy(label = "WhatsApp")
-                        } else {
-                            item.copy(label = getString(R.string.messages_label))
-                        }
+                        if (whatsAppPkg != null) item.copy(label = "WhatsApp")
+                        else item.copy(label = getString(R.string.messages_label))
                     } else {
                         item
                     }
                 }
 
+            val isLandscape = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
             val isLowVision = config.userProfile.visionLevel.equals("low_vision", ignoreCase = true)
             val rawSpan = config.gridLayout.columns
             currentSpanCount = when {
+                isLandscape -> 3
                 rawSpan == 1 -> 1
                 isLowVision && rawSpan > 2 -> 2
                 rawSpan > 0 -> rawSpan.coerceAtMost(2)
@@ -632,7 +721,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             } else {
                 resources.getDimensionPixelSize(R.dimen.grid_padding_default)
             }
-            recyclerView.setPadding(padding, padding / 2, padding, padding / 2)
+            recyclerView.setPadding(padding, padding / 3, padding, padding / 3)
 
             renderCurrentPage()
         } catch (e: Exception) {
@@ -641,20 +730,68 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
     }
 
-    private fun totalPageCount(): Int {
+    private fun basePageCount(): Int {
         if (allVisibleItems.isEmpty()) return 1
         return ((allVisibleItems.size - 1) / pageSize) + 1
+    }
+
+    private fun totalPageCount(): Int {
+        // Always include the dedicated customizable Shortcuts page as the last page (Page 3)
+        return basePageCount() + 1
+    }
+
+    private fun isCustomShortcutsPage(): Boolean = currentPageIndex == totalPageCount() - 1
+
+    private fun buildCustomPageItems(): List<GridItem> {
+        val shortcuts = CustomShortcutsRepository.getShortcuts(this)
+        val result = shortcuts.map { sc ->
+            GridItem(
+                id = "${DynamicGridAdapter.CUSTOM_ID_PREFIX}${sc.id}",
+                type = if (sc.type == CustomShortcutType.APP) ItemType.APP else ItemType.SHORTCUT,
+                label = sc.label,
+                iconName = if (sc.type == CustomShortcutType.CONTACT) "ic_phone" else null,
+                packageName = sc.packageName,
+                action = if (sc.type == CustomShortcutType.CONTACT) "CALL_CONTACT:${sc.phone}" else null,
+                rowSpan = sc.rowSpan,
+                colSpan = sc.colSpan,
+                backgroundColor = sc.backgroundColorHex
+            )
+        }.toMutableList()
+
+        if (CustomShortcutsRepository.freeSlots(shortcuts) > 0) {
+            result.add(
+                GridItem(
+                    id = "item_add_custom_shortcut",
+                    type = ItemType.SHORTCUT,
+                    label = getString(R.string.shortcut_add_label),
+                    iconName = "ic_apps",
+                    action = DynamicGridAdapter.ACTION_ADD_SHORTCUT,
+                    colSpan = 1,
+                    rowSpan = 1
+                )
+            )
+        }
+        return result
     }
 
     private fun renderCurrentPage() {
         val paginated = SeniorPrefs.isPaginatedHomeEnabled(this)
         val totalPages = totalPageCount()
-        val itemsToDisplay = if (paginated && totalPages > 1) {
-            val start = currentPageIndex * pageSize
-            val end = minOf(start + pageSize, allVisibleItems.size)
-            allVisibleItems.subList(start, end)
-        } else {
-            allVisibleItems
+        val isPage1 = currentPageIndex == 0
+
+        // Relógio, data, notificações e SOS aparecem APENAS na Página 1
+        clockHeader.visibility = if (isPage1) View.VISIBLE else View.GONE
+        homeSosHoldCard.visibility = if (isPage1) View.VISIBLE else View.GONE
+        renderBannerEntry()
+
+        val itemsToDisplay = when {
+            isCustomShortcutsPage() -> buildCustomPageItems()
+            paginated && totalPages > 1 -> {
+                val start = currentPageIndex * pageSize
+                val end = minOf(start + pageSize, allVisibleItems.size)
+                if (start < allVisibleItems.size) allVisibleItems.subList(start, end) else emptyList()
+            }
+            else -> allVisibleItems
         }
 
         val layoutManager = GridLayoutManager(this, currentSpanCount)
@@ -675,7 +812,13 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             items = itemsToDisplay,
             fontScale = fontScale,
             palette = palette,
-            tremorGuard = tremorGuard
+            tremorGuard = tremorGuard,
+            onDeleteShortcut = if (isCustomShortcutsPage()) { item ->
+                confirmDeleteCustomShortcut(item)
+            } else null,
+            onDeleteShortHold = {
+                speakIfEnabled(getString(R.string.shortcut_delete_hold_hint))
+            }
         ) { item ->
             handleItemClick(item)
         }
@@ -684,17 +827,148 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         if (paginated && totalPages > 1) {
             paginationBar.visibility = View.VISIBLE
             pageIndicatorText.text = getString(R.string.home_page_indicator, currentPageIndex + 1, totalPages)
-            btnPrevPage.isEnabled = currentPageIndex > 0
-            btnPrevPage.alpha = if (currentPageIndex > 0) 1.0f else 0.4f
-            btnNextPage.isEnabled = currentPageIndex < totalPages - 1
-            btnNextPage.alpha = if (currentPageIndex < totalPages - 1) 1.0f else 0.4f
+
+            val hasPrev = currentPageIndex > 0
+            val hasNext = currentPageIndex < totalPages - 1
+            btnPrevPage.isEnabled = hasPrev
+            btnNextPage.isEnabled = hasNext
+            btnPrevPage.alpha = if (hasPrev) 1.0f else 0.45f
+            btnNextPage.alpha = if (hasNext) 1.0f else 0.45f
+
+            val inactiveBg = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.slate_200))
+            val inactiveFg = ContextCompat.getColor(this, R.color.slate_900)
+            val activeBg = ColorStateList.valueOf(palette.accentButtonBg)
+            val activeFg = palette.accentButtonText
+
+            btnPrevPage.backgroundTintList = if (hasPrev) activeBg else inactiveBg
+            btnPrevPage.setTextColor(if (hasPrev) activeFg else inactiveFg)
+            btnNextPage.backgroundTintList = if (hasNext) activeBg else inactiveBg
+            btnNextPage.setTextColor(if (hasNext) activeFg else inactiveFg)
         } else {
             paginationBar.visibility = View.GONE
         }
     }
 
+    private fun confirmDeleteCustomShortcut(item: GridItem) {
+        val rawId = item.id.removePrefix(DynamicGridAdapter.CUSTOM_ID_PREFIX)
+        CaregiverLockDialog.runAlwaysGuarded(this) {
+            CustomShortcutsRepository.removeById(this, rawId)
+            speakIfEnabled(getString(R.string.shortcut_deleted))
+            renderCurrentPage()
+        }
+    }
+
+    private fun openAddCustomShortcutDialog() {
+        val current = CustomShortcutsRepository.getShortcuts(this)
+        val free = CustomShortcutsRepository.freeSlots(current)
+        if (free <= 0) {
+            speakIfEnabled(getString(R.string.shortcut_page_full))
+            return
+        }
+
+        val options = arrayOf(
+            getString(R.string.shortcut_type_contact),
+            getString(R.string.shortcut_type_app)
+        )
+        AlertDialog.Builder(this)
+            .setTitle(R.string.shortcut_add_title)
+            .setItems(options) { _, which ->
+                if (which == 0) showContactGridSizePicker(free) else showAppShortcutPicker()
+            }
+            .setNegativeButton(R.string.sos_cancel, null)
+            .show()
+    }
+
+    private fun showContactGridSizePicker(freeSlots: Int) {
+        val sizes = listOf(
+            Triple(1, 1, getString(R.string.shortcut_size_1x1)),
+            Triple(2, 1, getString(R.string.shortcut_size_2x1)),
+            Triple(2, 2, getString(R.string.shortcut_size_2x2)),
+            Triple(2, 3, getString(R.string.shortcut_size_2x3))
+        ).filter { (c, r, _) -> c * r <= freeSlots }
+
+        val labels = sizes.map { it.third }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.shortcut_size_title, freeSlots))
+            .setItems(labels) { _, idx ->
+                val (colSpan, rowSpan, _) = sizes[idx]
+                showContactForShortcutPicker(colSpan, rowSpan)
+            }
+            .setNegativeButton(R.string.sos_cancel, null)
+            .show()
+    }
+
+    private fun showContactForShortcutPicker(colSpan: Int, rowSpan: Int) {
+        val favorites = FavoriteContactsRepository.getFavorites(this)
+        if (favorites.isEmpty()) {
+            startActivity(Intent(this, ContactsActivity::class.java))
+            return
+        }
+        val names = favorites.map { "${it.name} (${it.phone})" }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle(R.string.shortcut_type_contact)
+            .setItems(names) { _, idx ->
+                val fav = favorites[idx]
+                CustomShortcutsRepository.addShortcut(
+                    this,
+                    CustomShortcut(
+                        id = UUID.randomUUID().toString(),
+                        type = CustomShortcutType.CONTACT,
+                        label = fav.name,
+                        phone = fav.phone,
+                        colSpan = colSpan,
+                        rowSpan = rowSpan,
+                        backgroundColorHex = "#1565C0"
+                    )
+                )
+                renderCurrentPage()
+            }
+            .setNegativeButton(R.string.sos_cancel, null)
+            .show()
+    }
+
+    private fun showAppShortcutPicker() {
+        val mainIntent = Intent(Intent.ACTION_MAIN, null).addCategory(Intent.CATEGORY_LAUNCHER)
+        val apps = packageManager.queryIntentActivities(mainIntent, 0)
+            .filter { it.activityInfo.packageName != packageName }
+            .sortedBy { it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()) }
+
+        val labels = apps.map { it.loadLabel(packageManager).toString() }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle(R.string.shortcut_type_app)
+            .setItems(labels) { _, idx ->
+                val app = apps[idx]
+                CustomShortcutsRepository.addShortcut(
+                    this,
+                    CustomShortcut(
+                        id = UUID.randomUUID().toString(),
+                        type = CustomShortcutType.APP,
+                        label = app.loadLabel(packageManager).toString(),
+                        packageName = app.activityInfo.packageName,
+                        colSpan = 1,
+                        rowSpan = 1,
+                        backgroundColorHex = "#1E40AF"
+                    )
+                )
+                renderCurrentPage()
+            }
+            .setNegativeButton(R.string.sos_cancel, null)
+            .show()
+    }
+
     private fun handleItemClick(item: GridItem) {
+        if (item.action == DynamicGridAdapter.ACTION_ADD_SHORTCUT) {
+            openAddCustomShortcutDialog()
+            return
+        }
+
         speakIfEnabled(item.label)
+
+        if (item.action?.startsWith("CALL_CONTACT:") == true) {
+            val phone = item.action.removePrefix("CALL_CONTACT:")
+            confirmAndCall(item.label, phone)
+            return
+        }
 
         when (item.type) {
             ItemType.APP -> {
@@ -708,14 +982,16 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     "DIALER" -> startActivity(Intent(this, DialerActivity::class.java))
                     "MESSAGES_SMART" -> {
                         val wa = findInstalledWhatsAppPackage()
-                        if (wa != null) {
-                            launchApp(wa)
-                        } else {
-                            startActivity(Intent(this, SmsActivity::class.java))
-                        }
+                        if (wa != null) launchApp(wa)
+                        else startActivity(Intent(this, SmsActivity::class.java))
                     }
                     "SMS" -> startActivity(Intent(this, SmsActivity::class.java))
                     "SETUP" -> startActivity(Intent(this, SettingsActivity::class.java))
+                    "FAMILY_AREA" -> {
+                        CaregiverLockDialog.runAlwaysGuarded(this) {
+                            startActivity(Intent(this, CaregiverAreaActivity::class.java))
+                        }
+                    }
                     "MAGNIFIER" -> startActivity(Intent(this, MagnifierActivity::class.java))
                     "FLASHLIGHT" -> toggleFlashlight()
                     "MEDICINE" -> startActivity(Intent(this, MedicineActivity::class.java))
@@ -732,6 +1008,27 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 }
             }
             else -> Unit
+        }
+    }
+
+    private fun confirmAndCall(name: String, phone: String) {
+        val performCall = {
+            val intent = Intent(Intent.ACTION_CALL, Uri.parse("tel:$phone"))
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
+                startActivity(intent)
+            } else {
+                startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone")))
+            }
+        }
+        if (SeniorPrefs.isConfirmBeforeCall(this)) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.confirm_call_title)
+                .setMessage(getString(R.string.confirm_call_contact_message, name, phone))
+                .setPositiveButton(R.string.confirm_call_yes) { _, _ -> performCall() }
+                .setNegativeButton(R.string.confirm_call_no, null)
+                .show()
+        } else {
+            performCall()
         }
     }
 
@@ -776,9 +1073,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             cameraManager.setTorchMode(cameraId, isFlashlightOn)
 
             val statusRes = if (isFlashlightOn) R.string.flashlight_on else R.string.flashlight_off
-            val statusText = getString(statusRes)
-            speakIfEnabled(statusText)
-            Toast.makeText(this, statusText, Toast.LENGTH_SHORT).show()
+            speakIfEnabled(getString(statusRes))
         } catch (_: Exception) {
             Toast.makeText(this, getString(R.string.error_flashlight), Toast.LENGTH_SHORT).show()
             isFlashlightOn = false

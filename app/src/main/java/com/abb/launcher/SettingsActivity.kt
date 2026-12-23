@@ -53,6 +53,10 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var themeValueText: TextView
     private lateinit var fontTierSelectorCard: CardView
     private lateinit var fontTierValueText: TextView
+    private lateinit var tapHoldSelectorCard: CardView
+    private lateinit var tapHoldValueText: TextView
+    private lateinit var voiceRateSelectorCard: CardView
+    private lateinit var voiceRateValueText: TextView
     private lateinit var customizeHomeCard: CardView
     private lateinit var switchPaginatedHome: SwitchCompat
     private lateinit var switchTremorGuard: SwitchCompat
@@ -119,6 +123,10 @@ class SettingsActivity : AppCompatActivity() {
         themeValueText = findViewById(R.id.themeValueText)
         fontTierSelectorCard = findViewById(R.id.fontTierSelectorCard)
         fontTierValueText = findViewById(R.id.fontTierValueText)
+        tapHoldSelectorCard = findViewById(R.id.tapHoldSelectorCard)
+        tapHoldValueText = findViewById(R.id.tapHoldValueText)
+        voiceRateSelectorCard = findViewById(R.id.voiceRateSelectorCard)
+        voiceRateValueText = findViewById(R.id.voiceRateValueText)
         customizeHomeCard = findViewById(R.id.customizeHomeCard)
         switchPaginatedHome = findViewById(R.id.switchPaginatedHome)
         switchTremorGuard = findViewById(R.id.switchTremorGuard)
@@ -162,6 +170,14 @@ class SettingsActivity : AppCompatActivity() {
 
         TouchGuard.attachSafeClick(fontTierSelectorCard, this, "settings_font") {
             showFontTierPickerDialog()
+        }
+
+        TouchGuard.attachSafeClick(tapHoldSelectorCard, this, "settings_tap_hold") {
+            showTapHoldPickerDialog()
+        }
+
+        TouchGuard.attachSafeClick(voiceRateSelectorCard, this, "settings_voice_rate") {
+            showVoiceRatePickerDialog()
         }
 
         TouchGuard.attachSafeClick(customizeHomeCard, this, "settings_customize_home") {
@@ -231,6 +247,55 @@ class SettingsActivity : AppCompatActivity() {
             FontTier.LARGE -> getString(R.string.font_tier_large)
             FontTier.EXTRA_LARGE -> getString(R.string.font_tier_extra_large)
         }
+
+        tapHoldValueText.text = when (SeniorPrefs.getTapHoldSeconds(this)) {
+            1 -> getString(R.string.tap_hold_1s)
+            2 -> getString(R.string.tap_hold_2s)
+            else -> getString(R.string.tap_hold_immediate)
+        }
+
+        voiceRateValueText.text = if (SeniorPrefs.getVoiceRate(this) < 0.94f) {
+            getString(R.string.voice_rate_slow)
+        } else {
+            getString(R.string.voice_rate_normal)
+        }
+    }
+
+    private fun showTapHoldPickerDialog() {
+        val values = intArrayOf(0, 1, 2)
+        val labels = arrayOf(
+            getString(R.string.tap_hold_immediate),
+            getString(R.string.tap_hold_1s),
+            getString(R.string.tap_hold_2s)
+        )
+        val currentIdx = values.indexOf(SeniorPrefs.getTapHoldSeconds(this)).coerceAtLeast(0)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.settings_tap_hold_label)
+            .setSingleChoiceItems(labels, currentIdx) { dialog, which ->
+                SeniorPrefs.setTapHoldSeconds(this, values[which])
+                updateSeniorControlLabels()
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.sos_cancel, null)
+            .show()
+    }
+
+    private fun showVoiceRatePickerDialog() {
+        val rates = floatArrayOf(SeniorPrefs.VOICE_RATE_SLOW, SeniorPrefs.VOICE_RATE_NORMAL)
+        val labels = arrayOf(
+            getString(R.string.voice_rate_slow),
+            getString(R.string.voice_rate_normal)
+        )
+        val currentIdx = if (SeniorPrefs.getVoiceRate(this) < 0.94f) 0 else 1
+        AlertDialog.Builder(this)
+            .setTitle(R.string.settings_voice_rate_label)
+            .setSingleChoiceItems(labels, currentIdx) { dialog, which ->
+                SeniorPrefs.setVoiceRate(this, rates[which])
+                updateSeniorControlLabels()
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.sos_cancel, null)
+            .show()
     }
 
     private fun showThemePickerDialog() {
