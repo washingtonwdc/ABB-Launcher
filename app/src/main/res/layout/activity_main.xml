@@ -261,6 +261,46 @@
  </LinearLayout>
  </com.google.android.material.card.MaterialCardView>
 
+ <!-- Banner do Modo Edição (Segurar e Arrastar Atalhos) -->
+ <LinearLayout
+ android:id="@+id/homeEditModeBanner"
+ android:layout_width="match_parent"
+ android:layout_height="wrap_content"
+ android:layout_marginHorizontal="16dp"
+ android:layout_marginBottom="6dp"
+ android:background="@drawable/bg_home_header_pill"
+ android:gravity="center_vertical"
+ android:orientation="horizontal"
+ android:paddingHorizontal="14dp"
+ android:paddingVertical="8dp"
+ android:visibility="gone">
+
+ <TextView
+ android:id="@+id/homeEditModeText"
+ android:layout_width="0dp"
+ android:layout_height="wrap_content"
+ android:layout_weight="1"
+ android:text="@string/home_drag_edit_banner"
+ android:textColor="@color/abb_text_primary"
+ android:textSize="16sp"
+ android:textStyle="bold" />
+
+ <androidx.appcompat.widget.AppCompatButton
+ android:id="@+id/btnFinishHomeEdit"
+ android:layout_width="wrap_content"
+ android:layout_height="wrap_content"
+ android:minHeight="48dp"
+ android:background="@drawable/bg_btn_standard"
+ android:backgroundTint="@color/abb_primary"
+ android:paddingHorizontal="16dp"
+ android:stateListAnimator="@null"
+ android:text="@string/home_drag_edit_done"
+ android:textAllCaps="false"
+ android:textColor="@color/abb_on_primary"
+ android:textSize="16sp"
+ android:textStyle="bold" />
+ </LinearLayout>
+
  <!-- Grade Dinâmica de Atalhos (3 páginas: 6 botões uniformes por página) -->
  <androidx.recyclerview.widget.RecyclerView
  android:id="@+id/appsRecyclerView"

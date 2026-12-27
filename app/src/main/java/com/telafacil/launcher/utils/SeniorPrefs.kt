@@ -43,6 +43,7 @@ object SeniorPrefs {
     private const val KEY_CALL_FILTER_MODE = "senior_call_filter_mode"
     private const val KEY_DEFAULT_SPEAKER_ENABLED = "senior_default_speaker_enabled"
     private const val KEY_UNPAGINATED_MODE = "senior_unpaginated_mode"
+    private const val KEY_HOME_DRAG_EDIT = "senior_home_drag_edit"
 
     const val MIN_SOS_HOLD_SECONDS = 2
     const val MAX_SOS_HOLD_SECONDS = 5
@@ -156,6 +157,13 @@ object SeniorPrefs {
 
     fun getEffectiveHomeMode(context: Context): HomeScrollMode =
         if (isPaginatedHomeEnabled(context)) HomeScrollMode.BUTTONS else getUnpaginatedMode(context)
+
+    fun isHomeDragEditEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_HOME_DRAG_EDIT, false)
+
+    fun setHomeDragEditEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_HOME_DRAG_EDIT, enabled).apply()
+    }
 
     fun getSosHoldSeconds(context: Context): Int =
         prefs(context).getInt(KEY_SOS_HOLD_SECONDS, DEFAULT_SOS_HOLD_SECONDS)

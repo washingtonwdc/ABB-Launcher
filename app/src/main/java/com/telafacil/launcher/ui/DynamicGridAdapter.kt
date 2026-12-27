@@ -33,16 +33,19 @@ import kotlinx.coroutines.withContext
 
 class DynamicGridAdapter(
     private val context: Context,
-    private var items: List<GridItem>,
+    initialItems: List<GridItem>,
     private val fontScale: Float = 1.0f,
     private val palette: SeniorThemePalette = SeniorThemePalette.forTheme(SeniorTheme.LIGHT_HIGH_CONTRAST),
     private val tremorGuard: Boolean = true,
     private val spanCount: Int = 2,
     private val gridRows: Int = 3,
+    private val dragEditMode: Boolean = false,
     private val onDeleteShortcut: ((GridItem) -> Unit)? = null,
     private val onDeleteShortHold: (() -> Unit)? = null,
     private val onItemClick: (GridItem) -> Unit
 ) : RecyclerView.Adapter<DynamicGridAdapter.ViewHolder>() {
+
+    private var items: MutableList<GridItem> = initialItems.toMutableList()
 
     companion object {
         const val ACTION_ADD_SHORTCUT = "ADD_CUSTOM_SHORTCUT"
@@ -212,12 +215,21 @@ class DynamicGridAdapter(
 
         // Configurable tap-hold (0s immediate, 1s or 2s with progress bar + vibration)
         holder.holdProgress.progressTintList = ColorStateList.valueOf(Color.parseColor("#FDE047"))
-        if (isAddTile) {
+        if (dragEditMode && !isAddTile) {
+            holder.holdProgress.visibility = View.INVISIBLE
+            holder.card.setOnTouchListener(null)
+            holder.card.setOnClickListener(null)
+            holder.card.isClickable = false
+            holder.card.isLongClickable = true
+            holder.card.strokeWidth = (3 * density).toInt()
+            holder.card.strokeColor = palette.accentButtonBg
+        } else if (isAddTile) {
             holder.holdProgress.visibility = View.INVISIBLE
             TouchGuard.attachSafeClick(holder.card, context, "grid_${item.id}") {
                 onItemClick(item)
             }
         } else {
+            holder.card.isClickable = true
             TouchGuard.attachConfigurableHoldClick(
                 view = holder.card,
                 progressBar = holder.holdProgress,
@@ -228,11 +240,18 @@ class DynamicGridAdapter(
             }
         }
 
-        // Page 3 custom shortcut delete requires >5s hold + Family PIN
+        // Page 3 custom shortcut delete requires >5s hold + Family PIN (or drag badge in edit mode)
         val isCustomShortcut = item.id.startsWith(CUSTOM_ID_PREFIX) && onDeleteShortcut != null
-        if (isCustomShortcut) {
+        if (dragEditMode && !isAddTile) {
+            holder.deleteBtn.visibility = View.VISIBLE
+            holder.deleteBtn.text = "✥"
+            holder.deleteBtn.backgroundTintList = ColorStateList.valueOf(palette.accentButtonBg)
+            holder.deleteBtn.setTextColor(palette.accentButtonText)
+            holder.deleteBtn.setOnTouchListener(null)
+        } else if (isCustomShortcut) {
             holder.deleteBtn.visibility = View.VISIBLE
             holder.deleteBtn.text = "✕"
+            holder.deleteBtn.backgroundTintList = null
             TouchGuard.attachHoldAction(
                 view = holder.deleteBtn,
                 progressBar = holder.holdProgress,
@@ -326,8 +345,31 @@ class DynamicGridAdapter(
 
     override fun getItemCount() = items.size
 
+    fun isDraggablePosition(position: Int): Boolean {
+        val item = items.getOrNull(position) ?: return false
+        return item.action != ACTION_ADD_SHORTCUT
+    }
+
+    fun moveItem(fromPosition: Int, toPosition: Int): Boolean {
+        if (fromPosition == toPosition) return false
+        if (!isDraggablePosition(fromPosition) || !isDraggablePosition(toPosition)) return false
+        if (fromPosition < toPosition) {
+            for (i in fromPosition until toPosition) {
+                java.util.Collections.swap(items, i, i + 1)
+            }
+        } else {
+            for (i in fromPosition downTo toPosition + 1) {
+                java.util.Collections.swap(items, i, i - 1)
+            }
+        }
+        notifyItemMoved(fromPosition, toPosition)
+        return true
+    }
+
+    fun currentItems(): List<GridItem> = items.toList()
+
     fun updateItems(newItems: List<GridItem>) {
-        items = newItems
+        items = newItems.toMutableList()
         notifyDataSetChanged()
     }
 }

@@ -127,6 +127,9 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private lateinit var btnNextNotification: TextView
     private lateinit var nextMedicineSubtitle: TextView
     private lateinit var btnMarkMedicineTaken: AppCompatButton
+    private lateinit var homeEditModeBanner: LinearLayout
+    private lateinit var homeEditModeText: TextView
+    private lateinit var btnFinishHomeEdit: AppCompatButton
     private lateinit var recyclerView: RecyclerView
     private lateinit var paginationBar: LinearLayout
     private lateinit var btnPrevPage: AppCompatButton
@@ -138,6 +141,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private var lastMarkedTakenMed: Medicine? = null
 
     private var adapter: DynamicGridAdapter? = null
+    private var homeDragTouchHelper: androidx.recyclerview.widget.ItemTouchHelper? = null
     private var tts: TextToSpeech? = null
     private var isTtsReady = false
     private var batteryReceiver: BatteryReceiver? = null
@@ -540,6 +544,13 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         btnNextNotification = findViewById(R.id.btnNextNotification)
         nextMedicineSubtitle = findViewById(R.id.nextMedicineSubtitle)
         btnMarkMedicineTaken = findViewById(R.id.btnMarkMedicineTaken)
+        homeEditModeBanner = findViewById(R.id.homeEditModeBanner)
+        homeEditModeText = findViewById(R.id.homeEditModeText)
+        btnFinishHomeEdit = findViewById(R.id.btnFinishHomeEdit)
+        TouchGuard.attachSafeClick(btnFinishHomeEdit, this, "home_finish_drag_edit") {
+            SeniorPrefs.setHomeDragEditEnabled(this, false)
+            renderCurrentPage()
+        }
         recyclerView = findViewById(R.id.appsRecyclerView)
         paginationBar = findViewById(R.id.paginationBar)
         btnPrevPage = findViewById(R.id.btnPrevPage)
@@ -1383,16 +1394,28 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         val allowDeleteShortcuts = isCustomShortcutsPage() ||
             homeMode == com.telafacil.launcher.utils.HomeScrollMode.INFINITE
+        val dragEditEnabled = SeniorPrefs.isHomeDragEditEnabled(this)
+
+        if (dragEditEnabled) {
+            homeEditModeBanner.visibility = View.VISIBLE
+            homeEditModeBanner.backgroundTintList = ColorStateList.valueOf(palette.surfaceColor)
+            homeEditModeText.setTextColor(palette.primaryTextColor)
+            btnFinishHomeEdit.backgroundTintList = ColorStateList.valueOf(palette.accentButtonBg)
+            btnFinishHomeEdit.setTextColor(palette.accentButtonText)
+        } else {
+            homeEditModeBanner.visibility = View.GONE
+        }
 
         adapter = DynamicGridAdapter(
             context = this,
-            items = itemsToDisplay,
+            initialItems = itemsToDisplay,
             fontScale = fontScale,
             palette = palette,
             tremorGuard = tremorGuard,
             spanCount = currentSpanCount,
             gridRows = gridRows,
-            onDeleteShortcut = if (allowDeleteShortcuts) { item ->
+            dragEditMode = dragEditEnabled,
+            onDeleteShortcut = if (allowDeleteShortcuts && !dragEditEnabled) { item ->
                 confirmDeleteCustomShortcut(item)
             } else null,
             onDeleteShortHold = {
@@ -1403,6 +1426,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
         recyclerView.setHasFixedSize(homeMode != com.telafacil.launcher.utils.HomeScrollMode.INFINITE)
         recyclerView.adapter = adapter
+        configureHomeDragHelper(dragEditEnabled)
 
         when {
             homeMode == com.telafacil.launcher.utils.HomeScrollMode.BUTTONS && totalPages > 1 -> {
@@ -1438,6 +1462,142 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 paginationBar.visibility = View.GONE
             }
         }
+    }
+
+    private fun configureHomeDragHelper(enabled: Boolean) {
+        homeDragTouchHelper?.attachToRecyclerView(null)
+        homeDragTouchHelper = null
+        if (!enabled) return
+
+        val callback = object : androidx.recyclerview.widget.ItemTouchHelper.SimpleCallback(
+            androidx.recyclerview.widget.ItemTouchHelper.UP or
+                androidx.recyclerview.widget.ItemTouchHelper.DOWN or
+                androidx.recyclerview.widget.ItemTouchHelper.LEFT or
+                androidx.recyclerview.widget.ItemTouchHelper.RIGHT,
+            0
+        ) {
+            override fun isLongPressDragEnabled(): Boolean = true
+            override fun isItemViewSwipeEnabled(): Boolean = false
+
+            override fun getMovementFlags(
+                rv: RecyclerView,
+                viewHolder: RecyclerView.ViewHolder
+            ): Int {
+                val pos = viewHolder.bindingAdapterPosition
+                val gridAdapter = adapter ?: return 0
+                if (pos == RecyclerView.NO_POSITION || !gridAdapter.isDraggablePosition(pos)) {
+                    return 0
+                }
+                return super.getMovementFlags(rv, viewHolder)
+            }
+
+            override fun onMove(
+                rv: RecyclerView,
+                viewHolder: RecyclerView.ViewHolder,
+                target: RecyclerView.ViewHolder
+            ): Boolean {
+                val gridAdapter = adapter ?: return false
+                val fromPos = viewHolder.bindingAdapterPosition
+                val toPos = target.bindingAdapterPosition
+                if (fromPos == RecyclerView.NO_POSITION || toPos == RecyclerView.NO_POSITION) return false
+                if (!gridAdapter.isDraggablePosition(fromPos) || !gridAdapter.isDraggablePosition(toPos)) {
+                    return false
+                }
+                val current = gridAdapter.currentItems()
+                val fromIsCustom = current.getOrNull(fromPos)?.id?.startsWith(DynamicGridAdapter.CUSTOM_ID_PREFIX) == true
+                val toIsCustom = current.getOrNull(toPos)?.id?.startsWith(DynamicGridAdapter.CUSTOM_ID_PREFIX) == true
+                if (fromIsCustom != toIsCustom) return false
+
+                return gridAdapter.moveItem(fromPos, toPos)
+            }
+
+            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {}
+
+            override fun onSelectedChanged(viewHolder: RecyclerView.ViewHolder?, actionState: Int) {
+                super.onSelectedChanged(viewHolder, actionState)
+                if (actionState == androidx.recyclerview.widget.ItemTouchHelper.ACTION_STATE_DRAG && viewHolder != null) {
+                    viewHolder.itemView.animate().scaleX(1.06f).scaleY(1.06f).alpha(0.92f).setDuration(120).start()
+                    TouchGuard.performGentleHaptic(viewHolder.itemView, SeniorPrefs.isHapticFeedbackEnabled(this@MainActivity))
+                }
+            }
+
+            override fun clearView(rv: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
+                super.clearView(rv, viewHolder)
+                viewHolder.itemView.animate().scaleX(1.0f).scaleY(1.0f).alpha(1.0f).setDuration(120).start()
+                persistHomeDragOrder()
+            }
+        }
+        val helper = androidx.recyclerview.widget.ItemTouchHelper(callback)
+        helper.attachToRecyclerView(recyclerView)
+        homeDragTouchHelper = helper
+    }
+
+    private fun persistHomeDragOrder() {
+        val current = adapter?.currentItems() ?: return
+        val homeMode = SeniorPrefs.getEffectiveHomeMode(this)
+
+        if (homeMode == com.telafacil.launcher.utils.HomeScrollMode.INFINITE) {
+            val visibleMain = current.filter {
+                !it.id.startsWith(DynamicGridAdapter.CUSTOM_ID_PREFIX) &&
+                    it.action != DynamicGridAdapter.ACTION_ADD_SHORTCUT
+            }
+            val customIds = current.filter { it.id.startsWith(DynamicGridAdapter.CUSTOM_ID_PREFIX) }
+                .map { it.id.removePrefix(DynamicGridAdapter.CUSTOM_ID_PREFIX) }
+            saveVisibleOrderToConfig(visibleMain)
+            saveCustomOrderByIds(customIds)
+            Toast.makeText(this, getString(R.string.home_drag_edit_saved), Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (isCustomShortcutsPage()) {
+            val customIds = current.filter { it.id.startsWith(DynamicGridAdapter.CUSTOM_ID_PREFIX) }
+                .map { it.id.removePrefix(DynamicGridAdapter.CUSTOM_ID_PREFIX) }
+            saveCustomOrderByIds(customIds)
+            Toast.makeText(this, getString(R.string.home_drag_edit_saved), Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val start = currentPageIndex * pageSize
+        if (start >= 0 && start < allVisibleItems.size) {
+            val mutableAll = allVisibleItems.toMutableList()
+            val end = minOf(start + current.size, mutableAll.size)
+            for (i in 0 until (end - start)) {
+                mutableAll[start + i] = current[i]
+            }
+            saveVisibleOrderToConfig(mutableAll)
+            Toast.makeText(this, getString(R.string.home_drag_edit_saved), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun saveCustomOrderByIds(orderedIds: List<String>) {
+        val existing = CustomShortcutsRepository.getShortcuts(this).associateBy { it.id }
+        val reordered = orderedIds.mapNotNull { existing[it] }
+        val remaining = CustomShortcutsRepository.getShortcuts(this).filterNot { it.id in orderedIds }
+        CustomShortcutsRepository.saveShortcuts(this, reordered + remaining)
+    }
+
+    private fun saveVisibleOrderToConfig(newVisible: List<GridItem>) {
+        allVisibleItems = newVisible
+        val config = ConfigLoader.loadConfig(this) ?: return
+        val firstPage = config.gridLayout.pages.firstOrNull() ?: return
+        val hiddenIds = SeniorPrefs.getHiddenShortcuts(this)
+        val originalById = firstPage.items.associateBy { it.id }
+        val orderedOriginals = newVisible.mapNotNull { originalById[it.id] }
+        var visibleIdx = 0
+        val updatedItems = firstPage.items.map { item ->
+            val isHiddenOrSos = item.id in hiddenIds || item.action.equals("SOS", ignoreCase = true)
+            if (isHiddenOrSos) {
+                item
+            } else if (visibleIdx < orderedOriginals.size) {
+                orderedOriginals[visibleIdx++]
+            } else {
+                item
+            }
+        }
+        val updatedPages = config.gridLayout.pages.mapIndexed { idx, page ->
+            if (idx == 0) page.copy(items = updatedItems) else page
+        }
+        ConfigLoader.saveConfig(this, config.copy(gridLayout = config.gridLayout.copy(pages = updatedPages)))
     }
 
     private fun confirmDeleteCustomShortcut(item: GridItem) {

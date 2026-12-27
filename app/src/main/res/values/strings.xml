@@ -603,4 +603,11 @@
     <string name="home_pinch_shortcuts_page">Página %1$d (Meus Atalhos)</string>
     <string name="home_pinch_infinite_top">Início (topo da lista)</string>
     <string name="home_pinch_infinite_shortcuts">Meus Atalhos (final da lista)</string>
+
+    <!-- Editor de posições por arrastar e soltar -->
+    <string name="settings_home_drag_edit">Editor de posições na tela inicial</string>
+    <string name="settings_home_drag_edit_desc">Segure e arraste os atalhos na área de trabalho para mudar de lugar</string>
+    <string name="home_drag_edit_banner">Modo edição: segure e arraste</string>
+    <string name="home_drag_edit_done">Concluir</string>
+    <string name="home_drag_edit_saved">Posição atualizada</string>
 </resources>

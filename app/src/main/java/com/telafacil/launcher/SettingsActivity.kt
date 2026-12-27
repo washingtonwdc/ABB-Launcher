@@ -101,6 +101,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var switchPaginatedHome: SwitchCompat
     private lateinit var unpaginatedModeRow: android.widget.LinearLayout
     private lateinit var unpaginatedModeValue: TextView
+    private lateinit var switchHomeDragEdit: SwitchCompat
 
     private val wallpaperPickerLauncher = registerForActivityResult(
         ActivityResultContracts.GetContent()
@@ -219,6 +220,7 @@ class SettingsActivity : AppCompatActivity() {
         switchPaginatedHome = findViewById(R.id.switchPaginatedHome)
         unpaginatedModeRow = findViewById(R.id.unpaginatedModeRow)
         unpaginatedModeValue = findViewById(R.id.unpaginatedModeValue)
+        switchHomeDragEdit = findViewById(R.id.switchHomeDragEdit)
         switchTremorGuard = findViewById(R.id.switchTremorGuard)
         tapHoldValueText = findViewById(R.id.tapHoldValueText)
         switchTtsFeedback = findViewById(R.id.switchTtsFeedback)
@@ -462,6 +464,11 @@ class SettingsActivity : AppCompatActivity() {
         }
         TouchGuard.attachSafeClick(unpaginatedModeRow, this, "settings_unpaginated_mode") {
             showUnpaginatedModeDialog()
+        }
+
+        switchHomeDragEdit.isChecked = SeniorPrefs.isHomeDragEditEnabled(this)
+        switchHomeDragEdit.setOnCheckedChangeListener { _, isChecked ->
+            SeniorPrefs.setHomeDragEditEnabled(this, isChecked)
         }
 
         switchTremorGuard.isChecked = SeniorPrefs.isTremorGuardEnabled(this)
