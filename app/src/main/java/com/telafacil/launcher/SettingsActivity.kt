@@ -99,6 +99,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var btnCallBlacklist: AppCompatButton
     private lateinit var btnCallAllowlist: AppCompatButton
     private lateinit var ringtoneValueText: TextView
+    private lateinit var favoritesDisplayValueText: TextView
 
     private lateinit var themeValueText: TextView
     private lateinit var fontTierValueText: TextView
@@ -227,6 +228,7 @@ class SettingsActivity : AppCompatActivity() {
         btnCallBlacklist = findViewById(R.id.btnCallBlacklist)
         btnCallAllowlist = findViewById(R.id.btnCallAllowlist)
         ringtoneValueText = findViewById(R.id.ringtoneValueText)
+        favoritesDisplayValueText = findViewById(R.id.favoritesDisplayValueText)
 
         themeValueText = findViewById(R.id.themeValueText)
         fontTierValueText = findViewById(R.id.fontTierValueText)
@@ -380,6 +382,10 @@ class SettingsActivity : AppCompatActivity() {
 
         TouchGuard.attachSafeClick(findViewById(R.id.ringtoneCard), this, "settings_ringtone") {
             showRingtoneDialog()
+        }
+
+        TouchGuard.attachSafeClick(findViewById(R.id.favoritesDisplaySelectorCard), this, "settings_favorites_display") {
+            showFavoritesDisplayModeDialog()
         }
 
         TouchGuard.attachSafeClick(findViewById(R.id.themeSelectorCard), this, "settings_theme") {
@@ -611,6 +617,13 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         ringtoneValueText.text = ringtoneLabel(SeniorPrefs.getRingtoneChoice(this))
+        favoritesDisplayValueText.text = getString(
+            if (SeniorPrefs.getFavoritesDisplayMode(this) == com.telafacil.launcher.utils.FavoritesDisplayMode.PHOTO_NAME_PILLS) {
+                R.string.favorites_mode_pills
+            } else {
+                R.string.favorites_mode_full
+            }
+        )
 
         themeValueText.text = getString(SeniorPrefs.getTheme(this).labelRes)
 
@@ -1894,6 +1907,33 @@ class SettingsActivity : AppCompatActivity() {
             RingtoneChoice.ALERT -> R.string.ringtone_alert
         }
     )
+
+    private fun showFavoritesDisplayModeDialog() {
+        val current = SeniorPrefs.getFavoritesDisplayMode(this)
+        SeniorOptionDialog.show(
+            context = this,
+            title = getString(R.string.settings_favorites_display_title),
+            subtitle = getString(R.string.settings_favorites_display_subtitle),
+            options = listOf(
+                SeniorOptionDialog.Option(
+                    title = getString(R.string.favorites_mode_full),
+                    subtitle = getString(R.string.favorites_mode_full_desc),
+                    selected = current == com.telafacil.launcher.utils.FavoritesDisplayMode.FULL_CARDS
+                ) {
+                    SeniorPrefs.setFavoritesDisplayMode(this, com.telafacil.launcher.utils.FavoritesDisplayMode.FULL_CARDS)
+                    updateAllLabelsAndChecklist()
+                },
+                SeniorOptionDialog.Option(
+                    title = getString(R.string.favorites_mode_pills),
+                    subtitle = getString(R.string.favorites_mode_pills_desc),
+                    selected = current == com.telafacil.launcher.utils.FavoritesDisplayMode.PHOTO_NAME_PILLS
+                ) {
+                    SeniorPrefs.setFavoritesDisplayMode(this, com.telafacil.launcher.utils.FavoritesDisplayMode.PHOTO_NAME_PILLS)
+                    updateAllLabelsAndChecklist()
+                }
+            )
+        )
+    }
 
     private fun showRingtoneDialog() {
         val current = SeniorPrefs.getRingtoneChoice(this)

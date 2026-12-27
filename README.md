@@ -1,8 +1,8 @@
-# Tela Fácil — Versão 0.02.00
+# Tela Fácil — Versão 0.03.00
 
 Launcher Android nativo (**Kotlin + Material Design 3**) projetado para **idosos e pessoas com baixa visão ou pouca familiaridade digital**, focado em clareza visual, prevenção de erros e autonomia segura.
 
-- **Baixar APK pronto para instalar:** [`releases/Tela-Facil-v0.02.00.apk`](releases/Tela-Facil-v0.02.00.apk) (`versionCode 34`)
+- **Baixar APK pronto para instalar:** [`releases/Tela-Facil-v0.03.00.apk`](releases/Tela-Facil-v0.03.00.apk) (`versionCode 35`)
 - **Testar no navegador (Emulador Android):** [Tela Fácil no Appetize.io](https://appetize.io/app/zcyewzgnsmhynm2g3pnqflkrj4)
 - **Sistema de Design e Diretrizes UI/UX:** [`DESIGN.md`](DESIGN.md)
 - **Versionamento:** [`docs/VERSIONING.md`](docs/VERSIONING.md) — SemVer, `versionCode` e tags de release/teste
@@ -40,7 +40,7 @@ Launcher Android nativo (**Kotlin + Material Design 3**) projetado para **idosos
 Tela Fácil/
 ├── DESIGN.md                              # Sistema de design sênior Papel Quente
 ├── docs/VERSIONING.md                     # Regras de versionamento SemVer e histórico
-├── releases/Tela-Facil-v0.02.00.apk      # APK compilado da versão 0.02.00 (versionCode 34)
+├── releases/Tela-Facil-v0.03.00.apk      # APK compilado da versão 0.03.00 (versionCode 35)
 ├── .github/workflows/build.yml            # CI: testes, lint, APK e release
 ├── app/src/main/
 │   ├── AndroidManifest.xml                # Filtros CATEGORY_HOME / DEFAULT / LAUNCHER
@@ -74,7 +74,7 @@ Tela Fácil/
 ./gradlew assembleDebug
 ```
 
-O APK pronto da versão atual fica em [`releases/Tela-Facil-v0.02.00.apk`](releases/Tela-Facil-v0.02.00.apk) (e o build local em `app/build/outputs/apk/debug/app-debug.apk`), além de ser publicado automaticamente na aba **Actions** e em **[Releases](https://github.com/washingtonwdc/Tela-Facil/releases/latest)**.
+O APK pronto da versão atual fica em [`releases/Tela-Facil-v0.03.00.apk`](releases/Tela-Facil-v0.03.00.apk) (e o build local em `app/build/outputs/apk/debug/app-debug.apk`), além de ser publicado automaticamente na aba **Actions** e em **[Releases](https://github.com/washingtonwdc/Tela-Facil/releases/latest)**.
 
 ### Gerar APK e AAB de Release Assinado (Google Play / Menos avisos do Play Protect)
 

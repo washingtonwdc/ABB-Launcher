@@ -1259,9 +1259,10 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 }
 
             val isLandscape = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+            val isWideScreen = resources.configuration.screenWidthDp >= 600
             val gridPreset = SeniorPrefs.getHomeGridPreset(this)
-            currentSpanCount = if (isLandscape) 3 else gridPreset.columns
-            pageSize = if (isLandscape) 6 else gridPreset.pageSize
+            currentSpanCount = if (isLandscape || isWideScreen) maxOf(gridPreset.columns, 3) else gridPreset.columns
+            pageSize = if (isLandscape) 6 else maxOf(gridPreset.pageSize, currentSpanCount * gridPreset.rows)
             val totalPages = totalPageCount()
             if (currentPageIndex >= totalPages) {
                 currentPageIndex = 0
@@ -1416,6 +1417,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             spanCount = currentSpanCount,
             gridRows = gridRows,
             dragEditMode = dragEditEnabled,
+            adaptToAvailableHeight = homeMode != com.telafacil.launcher.utils.HomeScrollMode.INFINITE,
             onDeleteShortcut = if (allowDeleteShortcuts && !dragEditEnabled) { item ->
                 confirmDeleteCustomShortcut(item)
             } else null,

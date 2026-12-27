@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 0.03.00 | 35 | 2026-12-27 | Alertas de bateria baixa restritos exclusivamente à área de trabalho (Tela 1), opção nas Configurações para exibir Favoritos como pílulas de foto e nome ou cartão completo, e grade/layout responsivos adaptados dinamicamente ao tamanho de qualquer tela |
 | 0.02.00 | 34 | 2026-12-27 | Atalhos de contato na Página 3, Modo Lista e Organizador agora permitem escolher qualquer contato da agenda completa (favorito ou não), com busca rápida e entrada manual |
 | 0.01.01 | 33 | 2026-12-27 | Correção: cadastrar contato de emergência (SOS) no SetupWizard não altera mais a grade de aplicativos (`HomeGridPreset`), tamanho da letra nem anti-tremor quando o usuário não mudou o perfil visual/motor |
 | 0.01.00 | 32 | 2026-12-27 | Primeira versão consolidada (**0.01.00**): Launcher sênior Tela Fácil com identidade Papel Quente, Onboarding com explicação leve de permissões, Configurações Modulares com busca, Editor de posições por segurar e arrastar, Navegação por botões/swipe/rolagem/pinça, Discador amplo com Favoritos, Atendimento automático em viva-voz, Filtro avançado de chamadas, Lupa, Lanterna, Remédios, SOS com localização e papéis de parede |

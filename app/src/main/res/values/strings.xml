@@ -643,4 +643,13 @@
     <string name="settings_hub_home_desc">Grade de ícones, relógio, organizar botões, deslizar e arrastar</string>
     <string name="settings_section_voice_a11y">Voz e acessibilidade</string>
     <string name="settings_hub_voice_desc">Anti-tremor, tempo do clique, leitura em voz alta e vibração</string>
+
+    <!-- Exibição dos Contatos Favoritos -->
+    <string name="settings_favorites_display_label">Exibição dos contatos favoritos</string>
+    <string name="settings_favorites_display_title">Como exibir os Favoritos</string>
+    <string name="settings_favorites_display_subtitle">Escolha entre pílulas com foto e nome ou cartões completos</string>
+    <string name="favorites_mode_full">Cartão completo (foto, nome e botões)</string>
+    <string name="favorites_mode_full_desc">Mostra cartão grande com Ligar, Mensagem e Remover</string>
+    <string name="favorites_mode_pills">Pílulas de foto com nome</string>
+    <string name="favorites_mode_pills_desc">Mostra apenas foto e nome em pílulas; toque para ligar</string>
 </resources>

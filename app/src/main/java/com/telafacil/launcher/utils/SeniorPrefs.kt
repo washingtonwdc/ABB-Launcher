@@ -45,6 +45,7 @@ object SeniorPrefs {
     private const val KEY_UNPAGINATED_MODE = "senior_unpaginated_mode"
     private const val KEY_HOME_DRAG_EDIT = "senior_home_drag_edit"
     private const val KEY_ONBOARDING_COMPLETED = "senior_onboarding_completed"
+    private const val KEY_FAVORITES_DISPLAY_MODE = "senior_favorites_display_mode"
 
     const val MIN_SOS_HOLD_SECONDS = 2
     const val MAX_SOS_HOLD_SECONDS = 5
@@ -171,6 +172,15 @@ object SeniorPrefs {
 
     fun setOnboardingCompleted(context: Context, completed: Boolean) {
         prefs(context).edit().putBoolean(KEY_ONBOARDING_COMPLETED, completed).apply()
+    }
+
+    fun getFavoritesDisplayMode(context: Context): FavoritesDisplayMode =
+        FavoritesDisplayMode.fromId(
+            prefs(context).getString(KEY_FAVORITES_DISPLAY_MODE, FavoritesDisplayMode.FULL_CARDS.id)
+        )
+
+    fun setFavoritesDisplayMode(context: Context, mode: FavoritesDisplayMode) {
+        prefs(context).edit().putString(KEY_FAVORITES_DISPLAY_MODE, mode.id).apply()
     }
 
     fun getSosHoldSeconds(context: Context): Int =
@@ -424,5 +434,15 @@ enum class HomeScrollMode(val id: String) {
     companion object {
         fun fromId(id: String?): HomeScrollMode =
             values().firstOrNull { it.id == id } ?: SWIPE
+    }
+}
+
+enum class FavoritesDisplayMode(val id: String) {
+    FULL_CARDS("full_cards"),
+    PHOTO_NAME_PILLS("photo_name_pills");
+
+    companion object {
+        fun fromId(id: String?): FavoritesDisplayMode =
+            values().firstOrNull { it.id == id } ?: FULL_CARDS
     }
 }

@@ -175,18 +175,57 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             emptyText.visibility = View.GONE
             recyclerView.visibility = View.VISIBLE
             val palette = SeniorPrefs.getPalette(this)
-            recyclerView.adapter = FavoritesAdapter(
-                contacts = favorites,
-                palette = palette,
-                onCallClick = { contact -> requestCallWithSafetyCheck(contact) },
-                onMessageClick = { contact -> openMessageForContact(contact) },
-                onRemoveClick = { contact ->
+            val mode = SeniorPrefs.getFavoritesDisplayMode(this)
+            if (mode == com.telafacil.launcher.utils.FavoritesDisplayMode.PHOTO_NAME_PILLS) {
+                val cols = (resources.configuration.screenWidthDp / 165).coerceIn(2, 4)
+                recyclerView.layoutManager = androidx.recyclerview.widget.GridLayoutManager(this, cols)
+                recyclerView.adapter = FavoritesPillAdapter(
+                    contacts = favorites,
+                    palette = palette,
+                    onPillClick = { contact -> requestCallWithSafetyCheck(contact) },
+                    onPillLongClick = { contact -> showFavoritePillActions(contact) }
+                )
+            } else {
+                recyclerView.layoutManager = LinearLayoutManager(this)
+                recyclerView.adapter = FavoritesAdapter(
+                    contacts = favorites,
+                    palette = palette,
+                    onCallClick = { contact -> requestCallWithSafetyCheck(contact) },
+                    onMessageClick = { contact -> openMessageForContact(contact) },
+                    onRemoveClick = { contact ->
+                        CaregiverLockDialog.runWithCaregiverGuard(this) {
+                            confirmRemoveFavorite(contact)
+                        }
+                    }
+                )
+            }
+        }
+    }
+
+    private fun showFavoritePillActions(contact: FavoriteContact) {
+        SeniorOptionDialog.show(
+            context = this,
+            title = contact.name,
+            subtitle = contact.phone,
+            options = listOf(
+                SeniorOptionDialog.Option(
+                    title = getString(R.string.favorites_call_button),
+                    iconRes = R.drawable.ic_call
+                ) { requestCallWithSafetyCheck(contact) },
+                SeniorOptionDialog.Option(
+                    title = getString(R.string.favorites_message_button),
+                    iconRes = R.drawable.ic_chat
+                ) { openMessageForContact(contact) },
+                SeniorOptionDialog.Option(
+                    title = getString(R.string.favorites_remove_button),
+                    iconRes = android.R.drawable.ic_delete
+                ) {
                     CaregiverLockDialog.runWithCaregiverGuard(this) {
                         confirmRemoveFavorite(contact)
                     }
                 }
             )
-        }
+        )
     }
 
     private fun showAddFavoriteChoiceDialog() {
@@ -552,6 +591,63 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             }
             TouchGuard.attachSafeClick(holder.btnRemove, ctx, "fav_del_${contact.id}") {
                 onRemoveClick(contact)
+            }
+        }
+
+        override fun getItemCount() = contacts.size
+    }
+
+    inner class FavoritesPillAdapter(
+        private val contacts: List<FavoriteContact>,
+        private val palette: SeniorThemePalette,
+        private val onPillClick: (FavoriteContact) -> Unit,
+        private val onPillLongClick: (FavoriteContact) -> Unit
+    ) : RecyclerView.Adapter<FavoritesPillAdapter.PillViewHolder>() {
+
+        inner class PillViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+            val card: MaterialCardView = view.findViewById(R.id.pillCard)
+            val photo: ImageView = view.findViewById(R.id.pillPhoto)
+            val placeholder: ImageView = view.findViewById(R.id.pillPhotoPlaceholder)
+            val name: TextView = view.findViewById(R.id.pillName)
+        }
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PillViewHolder {
+            val view = LayoutInflater.from(parent.context)
+                .inflate(R.layout.item_favorite_pill, parent, false)
+            return PillViewHolder(view)
+        }
+
+        override fun onBindViewHolder(holder: PillViewHolder, position: Int) {
+            val contact = contacts[position]
+            val ctx = holder.itemView.context
+            holder.card.setCardBackgroundColor(palette.surfaceColor)
+            holder.card.strokeColor = palette.borderColor
+            holder.name.text = contact.name
+            holder.name.setTextColor(palette.primaryTextColor)
+            holder.card.contentDescription = contact.name
+
+            if (!contact.photoUri.isNullOrBlank()) {
+                holder.photo.visibility = View.VISIBLE
+                holder.placeholder.visibility = View.GONE
+                Glide.with(ctx)
+                    .load(contact.photoUri)
+                    .circleCrop()
+                    .placeholder(R.drawable.ic_person)
+                    .error(R.drawable.ic_person)
+                    .into(holder.photo)
+            } else {
+                Glide.with(ctx).clear(holder.photo)
+                holder.photo.visibility = View.GONE
+                holder.placeholder.visibility = View.VISIBLE
+                holder.placeholder.imageTintList = android.content.res.ColorStateList.valueOf(palette.accentButtonBg)
+            }
+
+            TouchGuard.attachSafeClick(holder.card, ctx, "fav_pill_${contact.id}") {
+                onPillClick(contact)
+            }
+            holder.card.setOnLongClickListener {
+                onPillLongClick(contact)
+                true
             }
         }
 

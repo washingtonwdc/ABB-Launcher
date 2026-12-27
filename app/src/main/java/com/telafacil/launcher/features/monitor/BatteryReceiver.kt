@@ -26,10 +26,6 @@ class BatteryReceiver : BroadcastReceiver() {
         if (now - lastAlert < ALERT_COOLDOWN_MS) return
 
         prefs.edit().putLong(PREF_LAST_ALERT_MS, now).apply()
-        Toast.makeText(
-            context,
-            context.getString(R.string.battery_low_sms_message),
-            Toast.LENGTH_LONG
-        ).show()
+        // Low-battery alert is displayed exclusively in the Page 1 Home banner
     }
 }

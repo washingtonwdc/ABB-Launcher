@@ -40,6 +40,7 @@ class DynamicGridAdapter(
     private val spanCount: Int = 2,
     private val gridRows: Int = 3,
     private val dragEditMode: Boolean = false,
+    private val adaptToAvailableHeight: Boolean = true,
     private val onDeleteShortcut: ((GridItem) -> Unit)? = null,
     private val onDeleteShortHold: (() -> Unit)? = null,
     private val onItemClick: (GridItem) -> Unit
@@ -113,8 +114,17 @@ class DynamicGridAdapter(
             gridRows <= 2 -> 178
             else -> 144
         }
-        val targetHeightPx = ((singleCellDp * rowSpan) + ((marginDp * 2) * (rowSpan - 1))) * density
-        val targetHeightPxInt = targetHeightPx.toInt()
+        val rv = parentRecyclerView
+        val measuredAvailableH = if (adaptToAvailableHeight && rv != null && rv.height > 0) {
+            rv.height - rv.paddingTop - rv.paddingBottom
+        } else 0
+        val targetHeightPxInt = if (measuredAvailableH > 0) {
+            val baseCellPx = ((measuredAvailableH - (marginPx * 2 * totalRows)) / totalRows)
+                .coerceIn((88 * density).toInt(), (240 * density).toInt())
+            (baseCellPx * rowSpan) + ((marginPx * 2) * (rowSpan - 1))
+        } else {
+            (((singleCellDp * rowSpan) + ((marginDp * 2) * (rowSpan - 1))) * density).toInt()
+        }
         holder.content.minimumHeight = targetHeightPxInt
         val contentLp = holder.content.layoutParams
         if (contentLp != null) {
