@@ -1508,6 +1508,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 context = this@MainActivity,
                 title = getString(R.string.shortcut_type_whatsapp),
                 subtitle = getString(R.string.shortcut_pick_contact_subtitle),
+                searchHint = getString(R.string.call_filter_search_contact_hint),
                 options = options
             )
         }

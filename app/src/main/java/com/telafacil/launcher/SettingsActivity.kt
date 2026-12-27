@@ -99,7 +99,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var switchSeniorLockScreen: SwitchCompat
     private lateinit var switchClockDateLoop: SwitchCompat
     private lateinit var switchPaginatedHome: SwitchCompat
-    private lateinit var unpaginatedModeRow: LinearLayout
+    private lateinit var unpaginatedModeRow: android.widget.LinearLayout
     private lateinit var unpaginatedModeValue: TextView
 
     private val wallpaperPickerLauncher = registerForActivityResult(
