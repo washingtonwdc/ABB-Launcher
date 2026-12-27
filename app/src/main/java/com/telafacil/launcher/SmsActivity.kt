@@ -289,11 +289,15 @@ class SmsActivity : AppCompatActivity() {
 
         val quickRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
+            isBaselineAligned = false
+            gravity = android.view.Gravity.CENTER_VERTICAL
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             )
         }
+        val chipHeightPx = (64 * density).toInt()
+        val chipPadH = (6 * density).toInt()
         listOf(
             getString(R.string.sms_quick_ok),
             getString(R.string.sms_quick_call_me),
@@ -302,10 +306,14 @@ class SmsActivity : AppCompatActivity() {
             val chip = AppCompatButton(this).apply {
                 text = quickText
                 isAllCaps = false
-                textSize = 14f
-                setPadding(pad, pad, pad, pad)
+                textSize = 13.5f
+                maxLines = 2
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                gravity = android.view.Gravity.CENTER
+                minHeight = chipHeightPx
+                setPadding(chipPadH, pad, chipPadH, pad)
                 SeniorOptionDialog.styleSecondaryButton(this, palette)
-                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                layoutParams = LinearLayout.LayoutParams(0, chipHeightPx, 1f).apply {
                     if (idx > 0) marginStart = (6 * density).toInt()
                 }
                 setOnClickListener {

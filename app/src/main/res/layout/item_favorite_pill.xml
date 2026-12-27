@@ -51,6 +51,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:gravity="center"
+            android:minLines="2"
             android:maxLines="2"
             android:text="Contato"
             android:textColor="@color/abb_text_primary"

@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 0.06.02 | 51 | 2026-12-27 | Padroniza altura fixa e alinhamento horizontal (`baselineAligned="false"`) das pílulas de resposta rápida no SMS, pílulas de favoritos e botões em linha em Configurações e Contatos, além de garantir que os botões da página 2, página 3 e seguintes mantenham o mesmo tamanho padrão dos botões da página 1 |
 | 0.06.01 | 50 | 2026-12-27 | Oculta o card de solicitação de permissão no módulo SMS após a permissão `READ_SMS` ser concedida e ajusta o cabeçalho para exibir "Mensagens" por completo |
 | 0.06.00 | 49 | 2026-12-27 | Novo módulo próprio de SMS (`SmsActivity`) com caixa de mensagens, respostas rápidas, seletor de contatos e envio automático em segundo plano via `SmsManager` (incluindo envio automático do SOS com localização) |
 | 0.05.03 | 48 | 2026-12-27 | Correções da auditoria Swarm: envio de SMS no SOS ativo, ForegroundService Android 14 + FullScreenIntent na Tela de Bloqueio, regras ProGuard para modelos Gson, restauração de AudioManager em CallActivity/SOSActivity, permissão pendente no Discador, bloqueio de número oculto no filtro, PIN ao remover atalhos na Lista, telefone visível nos Favoritos, toque no relógio para falar hora e proteção de diálogos/TouchGuard/MediaPlayer |

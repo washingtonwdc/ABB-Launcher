@@ -169,6 +169,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private var currentPageIndex: Int = 0
     private var pageSize: Int = 6
     private var currentSpanCount: Int = 2
+    private var page1RecyclerHeightPx: Int = 0
+    private var page1RecyclerOrientation: Int = android.content.res.Configuration.ORIENTATION_UNDEFINED
 
     private val holdHandler = Handler(Looper.getMainLooper())
     private var sosHoldActive = false
@@ -590,6 +592,15 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             renderCurrentPage()
         }
         recyclerView = findViewById(R.id.appsRecyclerView)
+        recyclerView.addOnLayoutChangeListener { v, _, top, _, bottom, _, _, _, _ ->
+            val h = (bottom - top) - v.paddingTop - v.paddingBottom
+            if (h > 0 && currentPageIndex == 0 &&
+                SeniorPrefs.getEffectiveHomeMode(this) != com.telafacil.launcher.utils.HomeScrollMode.INFINITE
+            ) {
+                page1RecyclerHeightPx = h
+                page1RecyclerOrientation = resources.configuration.orientation
+            }
+        }
         paginationBar = findViewById(R.id.paginationBar)
         btnPrevPage = findViewById(R.id.btnPrevPage)
         btnNextPage = findViewById(R.id.btnNextPage)
@@ -1465,6 +1476,32 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             homeEditModeBanner.visibility = View.GONE
         }
 
+        val currentOrientation = resources.configuration.orientation
+        val referenceHeightPx = if (
+            currentPageIndex > 0 &&
+            homeMode != com.telafacil.launcher.utils.HomeScrollMode.INFINITE
+        ) {
+            if (page1RecyclerOrientation == currentOrientation && page1RecyclerHeightPx > 0) {
+                page1RecyclerHeightPx
+            } else {
+                val rvW = recyclerView.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+                val rvH = recyclerView.height - recyclerView.paddingTop - recyclerView.paddingBottom
+                if (rvH > 0) {
+                    if (clockHeader.measuredHeight <= 0) {
+                        clockHeader.measure(
+                            View.MeasureSpec.makeMeasureSpec(rvW, View.MeasureSpec.EXACTLY),
+                            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+                        )
+                    }
+                    (rvH - clockHeader.measuredHeight).coerceAtLeast(0)
+                } else {
+                    0
+                }
+            }
+        } else {
+            0
+        }
+
         adapter = DynamicGridAdapter(
             context = this,
             initialItems = itemsToDisplay,
@@ -1475,6 +1512,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             gridRows = gridRows,
             dragEditMode = dragEditEnabled,
             adaptToAvailableHeight = homeMode != com.telafacil.launcher.utils.HomeScrollMode.INFINITE,
+            referenceAvailableHeightPx = referenceHeightPx,
             onDeleteShortcut = if (allowDeleteShortcuts && !dragEditEnabled) { item ->
                 confirmDeleteCustomShortcut(item)
             } else null,

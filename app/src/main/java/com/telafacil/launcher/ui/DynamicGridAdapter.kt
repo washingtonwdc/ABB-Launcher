@@ -41,6 +41,7 @@ class DynamicGridAdapter(
     private val gridRows: Int = 3,
     private val dragEditMode: Boolean = false,
     private val adaptToAvailableHeight: Boolean = true,
+    private val referenceAvailableHeightPx: Int = 0,
     private val onDeleteShortcut: ((GridItem) -> Unit)? = null,
     private val onDeleteShortHold: (() -> Unit)? = null,
     private val onItemClick: (GridItem) -> Unit
@@ -115,8 +116,12 @@ class DynamicGridAdapter(
             else -> 144
         }
         val rv = parentRecyclerView
-        val measuredAvailableH = if (adaptToAvailableHeight && rv != null && rv.height > 0) {
-            rv.height - rv.paddingTop - rv.paddingBottom
+        val measuredAvailableH = if (adaptToAvailableHeight) {
+            when {
+                referenceAvailableHeightPx > 0 -> referenceAvailableHeightPx
+                rv != null && rv.height > 0 -> rv.height - rv.paddingTop - rv.paddingBottom
+                else -> 0
+            }
         } else 0
         val targetHeightPxInt = if (measuredAvailableH > 0) {
             val baseCellPx = ((measuredAvailableH - (marginPx * 2 * totalRows)) / totalRows)
