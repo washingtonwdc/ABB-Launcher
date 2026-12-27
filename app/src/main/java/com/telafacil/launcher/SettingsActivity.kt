@@ -2078,7 +2078,7 @@ class SettingsActivity : AppCompatActivity() {
             1 -> getString(R.string.settings_section_quick_setup)
             2 -> getString(R.string.settings_section_safety)
             3 -> getString(R.string.settings_section_calls)
-            4 -> getString(R.string.settings_section_appearance)
+            4 -> getString(R.string.settings_section_accessibility)
             5 -> getString(R.string.settings_section_device)
             else -> getString(R.string.settings_title)
         }

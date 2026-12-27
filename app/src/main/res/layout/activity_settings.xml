@@ -92,7 +92,7 @@
                     android:id="@+id/btnClearSettingsSearch"
                     android:layout_width="36dp"
                     android:layout_height="36dp"
-                    android:contentDescription="@string/close"
+                    android:contentDescription="@null"
                     android:padding="6dp"
                     android:src="@drawable/ic_close_24"
                     android:visibility="gone"
@@ -364,7 +364,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="@string/settings_section_appearance"
+                                android:text="@string/settings_section_accessibility"
                                 android:textColor="@color/abb_text_primary"
                                 android:textSize="20sp"
                                 android:textStyle="bold" />
