@@ -67,6 +67,14 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var defaultLauncherCard: MaterialCardView
     private lateinit var defaultLauncherStatusText: TextView
     private lateinit var statusSosContact: TextView
+    private lateinit var settingsScrollRoot: android.widget.ScrollView
+    private lateinit var settingsSearchInput: EditText
+    private lateinit var btnClearSettingsSearch: android.widget.ImageView
+    private lateinit var settingsSearchEmptyText: TextView
+    private lateinit var settingsCategoryHub: android.widget.LinearLayout
+    private lateinit var sectionContainers: List<android.widget.LinearLayout>
+    private var activeSectionIndex: Int = 0
+
     private lateinit var statusFavorites: TextView
     private lateinit var statusPermissions: TextView
     private lateinit var statusSosTest: TextView
@@ -238,7 +246,52 @@ class SettingsActivity : AppCompatActivity() {
         volumeValue = findViewById(R.id.volumeValue)
         systemSettingsButton = findViewById(R.id.systemSettingsButton)
 
-        TouchGuard.attachSafeClick(backButton, this, "settings_back") { finish() }
+        settingsScrollRoot = findViewById(R.id.settingsScrollRoot)
+        settingsSearchInput = findViewById(R.id.settingsSearchInput)
+        btnClearSettingsSearch = findViewById(R.id.btnClearSettingsSearch)
+        settingsSearchEmptyText = findViewById(R.id.settingsSearchEmptyText)
+        settingsCategoryHub = findViewById(R.id.settingsCategoryHub)
+        sectionContainers = listOf(
+            findViewById(R.id.settingsSection1),
+            findViewById(R.id.settingsSection2),
+            findViewById(R.id.settingsSection3),
+            findViewById(R.id.settingsSection4),
+            findViewById(R.id.settingsSection5)
+        )
+
+        TouchGuard.attachSafeClick(findViewById(R.id.hubModuleQuick), this, "hub_quick") {
+            openSettingsSection(1)
+        }
+        TouchGuard.attachSafeClick(findViewById(R.id.hubModuleSafety), this, "hub_safety") {
+            openSettingsSection(2)
+        }
+        TouchGuard.attachSafeClick(findViewById(R.id.hubModuleCalls), this, "hub_calls") {
+            openSettingsSection(3)
+        }
+        TouchGuard.attachSafeClick(findViewById(R.id.hubModuleAppearance), this, "hub_appearance") {
+            openSettingsSection(4)
+        }
+        TouchGuard.attachSafeClick(findViewById(R.id.hubModuleSystem), this, "hub_system") {
+            openSettingsSection(5)
+        }
+
+        TouchGuard.attachSafeClick(btnClearSettingsSearch, this, "settings_clear_search") {
+            settingsSearchInput.setText("")
+        }
+        settingsSearchInput.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                applySettingsSearch(s?.toString().orEmpty())
+            }
+            override fun afterTextChanged(s: android.text.Editable?) {}
+        })
+
+        TouchGuard.attachSafeClick(backButton, this, "settings_back") { handleSettingsBack() }
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                handleSettingsBack()
+            }
+        })
 
         TouchGuard.attachSafeClick(defaultLauncherCard, this, "settings_default_launcher") {
             try {
@@ -2011,5 +2064,98 @@ class SettingsActivity : AppCompatActivity() {
                 }
             )
         )
+    }
+
+    private fun openSettingsSection(index: Int) {
+        activeSectionIndex = index
+        settingsCategoryHub.visibility = if (index == 0) View.VISIBLE else View.GONE
+        settingsSearchEmptyText.visibility = View.GONE
+        sectionContainers.forEachIndexed { i, container ->
+            restoreAllChildrenVisibility(container)
+            container.visibility = if (index == i + 1) View.VISIBLE else View.GONE
+        }
+        settingsHeaderTitle.text = when (index) {
+            1 -> getString(R.string.settings_section_quick_setup)
+            2 -> getString(R.string.settings_section_safety)
+            3 -> getString(R.string.settings_section_calls)
+            4 -> getString(R.string.settings_section_appearance)
+            5 -> getString(R.string.settings_section_device)
+            else -> getString(R.string.settings_title)
+        }
+        settingsScrollRoot.post { settingsScrollRoot.scrollTo(0, 0) }
+    }
+
+    private fun handleSettingsBack() {
+        if (!settingsSearchInput.text.isNullOrBlank()) {
+            settingsSearchInput.setText("")
+            return
+        }
+        if (activeSectionIndex != 0) {
+            openSettingsSection(0)
+            return
+        }
+        finish()
+    }
+
+    private fun applySettingsSearch(rawQuery: String) {
+        val query = normalizeForSearch(rawQuery)
+        btnClearSettingsSearch.visibility = if (query.isEmpty()) View.GONE else View.VISIBLE
+        if (query.isEmpty()) {
+            openSettingsSection(activeSectionIndex)
+            return
+        }
+
+        settingsCategoryHub.visibility = View.GONE
+        settingsHeaderTitle.text = getString(R.string.settings_title)
+        var totalMatches = 0
+
+        sectionContainers.forEach { container ->
+            var sectionMatches = 0
+            for (i in 0 until container.childCount) {
+                val child = container.getChildAt(i)
+                if (child.tag == "section_header") {
+                    child.visibility = View.GONE
+                    continue
+                }
+                val matched = viewContainsSearchText(child, query)
+                child.visibility = if (matched) View.VISIBLE else View.GONE
+                if (matched) {
+                    sectionMatches++
+                    totalMatches++
+                }
+            }
+            container.visibility = if (sectionMatches > 0) View.VISIBLE else View.GONE
+        }
+
+        if (totalMatches == 0) {
+            settingsSearchEmptyText.text = getString(R.string.settings_search_empty, rawQuery.trim())
+            settingsSearchEmptyText.visibility = View.VISIBLE
+        } else {
+            settingsSearchEmptyText.visibility = View.GONE
+        }
+    }
+
+    private fun restoreAllChildrenVisibility(container: android.view.ViewGroup) {
+        for (i in 0 until container.childCount) {
+            container.getChildAt(i).visibility = View.VISIBLE
+        }
+    }
+
+    private fun viewContainsSearchText(view: View, normalizedQuery: String): Boolean {
+        if (view is TextView && view !is EditText) {
+            val text = normalizeForSearch(view.text?.toString().orEmpty())
+            if (text.contains(normalizedQuery)) return true
+        }
+        if (view is android.view.ViewGroup) {
+            for (i in 0 until view.childCount) {
+                if (viewContainsSearchText(view.getChildAt(i), normalizedQuery)) return true
+            }
+        }
+        return false
+    }
+
+    private fun normalizeForSearch(input: String): String {
+        val decomposed = java.text.Normalizer.normalize(input.trim().lowercase(), java.text.Normalizer.Form.NFD)
+        return decomposed.replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "")
     }
 }

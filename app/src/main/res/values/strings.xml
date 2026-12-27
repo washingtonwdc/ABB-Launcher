@@ -617,4 +617,13 @@
     <string name="dialer_add_save_contact">Salvar número nos Contatos</string>
     <string name="dialer_add_plus_symbol">Inserir símbolo + (internacional)</string>
     <string name="dialer_pick_favorite_title">Ligar para Favorito</string>
+
+    <!-- Estrutura Modular das Configurações -->
+    <string name="settings_search_hint">Pesquisar configuração...</string>
+    <string name="settings_search_empty">Nenhuma configuração encontrada para "%1$s"</string>
+    <string name="settings_hub_quick_desc">Launcher padrão, checklist inicial e assistente</string>
+    <string name="settings_hub_safety_desc">PIN da família, tempo do SOS, teste e queda</string>
+    <string name="settings_hub_calls_desc">Atendimento automático, viva-voz e bloqueio</string>
+    <string name="settings_hub_appearance_desc">Temas, letra, grade, papel de parede, swipe e voz</string>
+    <string name="settings_hub_system_desc">Brilho, volume, Wi-Fi e configurações do Android</string>
 </resources>
