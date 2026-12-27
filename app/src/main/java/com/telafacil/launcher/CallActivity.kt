@@ -94,7 +94,7 @@ class CallActivity : AppCompatActivity() {
             btnReject.text = getString(R.string.call_reject)
         } else {
             SeniorRingtoneHelper.stop()
-            if (isAutoAnswer) {
+            if (isAutoAnswer || com.telafacil.launcher.utils.SeniorPrefs.isDefaultSpeakerEnabled(this)) {
                 enableSpeakerphoneFallback()
             }
             statusText.text = getString(R.string.call_in_progress)

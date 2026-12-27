@@ -193,7 +193,7 @@ class AllAppsActivity : AppCompatActivity() {
     private fun showListModeAddMenu() {
         SeniorOptionDialog.show(
             context = this,
-            title = "+ Adicionar",
+            title = "+ Adicionar ou Remover",
             options = listOf(
                 SeniorOptionDialog.Option(
                     title = getString(R.string.shortcut_type_contact),
@@ -208,8 +208,82 @@ class AllAppsActivity : AppCompatActivity() {
                     iconRes = R.drawable.ic_apps
                 ) {
                     showAddAppToHomePicker()
+                },
+                SeniorOptionDialog.Option(
+                    title = getString(R.string.settings_title),
+                    subtitle = "Adicionar atalho para Configurações na Tela Inicial",
+                    iconRes = R.drawable.ic_settings
+                ) {
+                    com.telafacil.launcher.utils.CustomShortcutsRepository.addShortcut(
+                        this,
+                        com.telafacil.launcher.utils.CustomShortcut(
+                            id = java.util.UUID.randomUUID().toString(),
+                            type = com.telafacil.launcher.utils.CustomShortcutType.APP,
+                            label = getString(R.string.settings_title),
+                            packageName = "$packageName/.SettingsActivity"
+                        )
+                    )
+                    android.widget.Toast.makeText(
+                        this,
+                        getString(R.string.organize_updated),
+                        android.widget.Toast.LENGTH_SHORT
+                    ).show()
+                },
+                SeniorOptionDialog.Option(
+                    title = getString(R.string.organize_remove_shortcut),
+                    subtitle = "Remover um atalho ou ocultar botão da Tela Inicial",
+                    iconRes = android.R.drawable.ic_delete
+                ) {
+                    showRemoveIconFromListDialog()
                 }
             )
+        )
+    }
+
+    private fun showRemoveIconFromListDialog() {
+        val customShortcuts = com.telafacil.launcher.utils.CustomShortcutsRepository.getShortcuts(this)
+        val config = ConfigLoader.loadConfig(this)
+        val homeItems = config?.gridLayout?.pages?.firstOrNull()?.items
+            ?.filterNot {
+                it.id in SeniorPrefs.PROTECTED_SHORTCUT_IDS ||
+                    it.id == "item_family" ||
+                    it.action.equals("SOS", ignoreCase = true)
+            }
+            ?: emptyList()
+        val hidden = SeniorPrefs.getHiddenShortcuts(this).toMutableSet()
+
+        val options = customShortcuts.map { shortcut ->
+            SeniorOptionDialog.Option(
+                title = shortcut.label,
+                subtitle = "Atalho da Página 3 — tocar para remover",
+                iconRes = android.R.drawable.ic_delete
+            ) {
+                com.telafacil.launcher.utils.CustomShortcutsRepository.removeById(this, shortcut.id)
+                android.widget.Toast.makeText(this, getString(R.string.shortcut_deleted), android.widget.Toast.LENGTH_SHORT).show()
+                loadApps()
+            }
+        } + homeItems.filter { it.id !in hidden }.map { item ->
+            SeniorOptionDialog.Option(
+                title = item.label,
+                subtitle = "Botão da Tela Inicial — tocar para ocultar",
+                iconRes = android.R.drawable.ic_delete
+            ) {
+                hidden.add(item.id)
+                SeniorPrefs.setHiddenShortcuts(this, hidden)
+                android.widget.Toast.makeText(this, getString(R.string.organize_updated), android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        if (options.isEmpty()) {
+            android.widget.Toast.makeText(this, getString(R.string.organize_page3_empty), android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        SeniorOptionDialog.show(
+            context = this,
+            title = getString(R.string.organize_remove_shortcut),
+            subtitle = getString(R.string.organize_pick_item_subtitle),
+            options = options
         )
     }
 

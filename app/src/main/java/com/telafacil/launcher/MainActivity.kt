@@ -1107,16 +1107,29 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val favoritePhotos = FavoriteContactsRepository.getFavorites(this)
             .associate { PhoneUtils.normalizeForComparison(it.phone) to it.photoUri }
         val result = shortcuts.map { sc ->
+            val isSettingsShortcut = sc.packageName == "$packageName/.SettingsActivity"
             GridItem(
                 id = "${DynamicGridAdapter.CUSTOM_ID_PREFIX}${sc.id}",
-                type = if (sc.type == CustomShortcutType.APP) ItemType.APP else ItemType.SHORTCUT,
+                type = when {
+                    isSettingsShortcut -> ItemType.SHORTCUT
+                    sc.type == CustomShortcutType.APP -> ItemType.APP
+                    else -> ItemType.SHORTCUT
+                },
                 label = sc.label,
-                iconName = if (sc.type == CustomShortcutType.CONTACT) "ic_person" else null,
+                iconName = when {
+                    isSettingsShortcut -> "ic_settings"
+                    sc.type == CustomShortcutType.CONTACT -> "ic_person"
+                    else -> null
+                },
                 photoUri = if (sc.type == CustomShortcutType.CONTACT) {
                     sc.photoUri ?: sc.phone?.let { favoritePhotos[PhoneUtils.normalizeForComparison(it)] }
                 } else null,
-                packageName = sc.packageName,
-                action = if (sc.type == CustomShortcutType.CONTACT) "CALL_CONTACT:${sc.phone}" else null,
+                packageName = if (isSettingsShortcut) null else sc.packageName,
+                action = when {
+                    isSettingsShortcut -> "SETTINGS"
+                    sc.type == CustomShortcutType.CONTACT -> "CALL_CONTACT:${sc.phone}"
+                    else -> null
+                },
                 rowSpan = sc.rowSpan,
                 colSpan = sc.colSpan,
                 backgroundColor = sc.backgroundColorHex

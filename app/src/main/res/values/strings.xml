@@ -568,4 +568,8 @@
 
     <!-- Novo Modelo de Cores -->
     <string name="theme_sage_serene_name">Verde Sálvia (Calmo e Legível)</string>
+
+    <!-- Viva-voz padrão nas ligações -->
+    <string name="settings_default_speaker_label">Atender no viva-voz por padrão</string>
+    <string name="settings_default_speaker_hint">Ativa automaticamente o alto-falante (viva-voz) ao atender ou fazer ligações.</string>
 </resources>

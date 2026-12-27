@@ -83,6 +83,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private lateinit var autoAnswerStatusText: TextView
     private lateinit var switchConfirmCall: SwitchCompat
+    private lateinit var switchDefaultSpeaker: SwitchCompat
     private lateinit var switchSpam: SwitchCompat
     private lateinit var btnCallFilterMode: AppCompatButton
     private lateinit var btnCallBlacklist: AppCompatButton
@@ -195,6 +196,7 @@ class SettingsActivity : AppCompatActivity() {
 
         autoAnswerStatusText = findViewById(R.id.autoAnswerStatusText)
         switchConfirmCall = findViewById(R.id.switchConfirmCall)
+        switchDefaultSpeaker = findViewById(R.id.switchDefaultSpeaker)
         switchSpam = findViewById(R.id.switchSpam)
         btnCallFilterMode = findViewById(R.id.btnCallFilterMode)
         btnCallBlacklist = findViewById(R.id.btnCallBlacklist)
@@ -411,6 +413,11 @@ class SettingsActivity : AppCompatActivity() {
         switchConfirmCall.isChecked = SeniorPrefs.isConfirmBeforeCall(this)
         switchConfirmCall.setOnCheckedChangeListener { _, isChecked ->
             SeniorPrefs.setConfirmBeforeCall(this, isChecked)
+        }
+
+        switchDefaultSpeaker.isChecked = SeniorPrefs.isDefaultSpeakerEnabled(this)
+        switchDefaultSpeaker.setOnCheckedChangeListener { _, isChecked ->
+            SeniorPrefs.setDefaultSpeakerEnabled(this, isChecked)
         }
 
         switchSpam.isChecked = prefs.getBoolean("shield_enabled", false)

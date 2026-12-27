@@ -34,7 +34,10 @@ class CallService : InCallService() {
             override fun onStateChanged(call: Call, state: Int) {
                 super.onStateChanged(call, state)
                 CallManager.updateCall(call)
-                if (state == Call.STATE_ACTIVE && autoAnsweredCalls.contains(call)) {
+                if (state == Call.STATE_ACTIVE &&
+                    (autoAnsweredCalls.contains(call) ||
+                        com.telafacil.launcher.utils.SeniorPrefs.isDefaultSpeakerEnabled(this@CallService))
+                ) {
                     enableSpeakerphone()
                 } else if (state == Call.STATE_DISCONNECTED) {
                     autoAnsweredCalls.remove(call)

@@ -41,6 +41,7 @@ object SeniorPrefs {
     private const val KEY_CLOCK_DATE_LOOP_ENABLED = "senior_clock_date_loop_enabled"
     private const val KEY_SHOW_SOS_SETUP_PROMPT = "senior_show_sos_setup_prompt"
     private const val KEY_CALL_FILTER_MODE = "senior_call_filter_mode"
+    private const val KEY_DEFAULT_SPEAKER_ENABLED = "senior_default_speaker_enabled"
 
     const val MIN_SOS_HOLD_SECONDS = 2
     const val MAX_SOS_HOLD_SECONDS = 5
@@ -299,6 +300,13 @@ object SeniorPrefs {
 
     fun setCallFilterMode(context: Context, mode: CallFilterMode) {
         prefs(context).edit().putString(KEY_CALL_FILTER_MODE, mode.id).apply()
+    }
+
+    fun isDefaultSpeakerEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_DEFAULT_SPEAKER_ENABLED, true)
+
+    fun setDefaultSpeakerEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_DEFAULT_SPEAKER_ENABLED, enabled).apply()
     }
 }
 
