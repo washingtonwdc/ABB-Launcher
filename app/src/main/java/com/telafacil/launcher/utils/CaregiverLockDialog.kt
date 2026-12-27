@@ -33,6 +33,10 @@ object CaregiverLockDialog {
         unlockedUntilMs = System.currentTimeMillis() + UNLOCK_GRACE_PERIOD_MS
     }
 
+    fun lockNow() {
+        unlockedUntilMs = 0L
+    }
+
     fun isWithinGracePeriod(): Boolean = System.currentTimeMillis() < unlockedUntilMs
 
     fun runWithCaregiverGuard(context: Context, onAllowed: () -> Unit) {

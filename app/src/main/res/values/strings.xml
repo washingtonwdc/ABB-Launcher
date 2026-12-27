@@ -577,4 +577,24 @@
     <string name="shortcut_type_whatsapp">Conversa do WhatsApp</string>
     <string name="shortcut_type_whatsapp_desc">Abrir conversa direta com um contato no WhatsApp</string>
     <string name="shortcut_whatsapp_not_found">Não foi possível abrir o WhatsApp para este número.</string>
+    <string name="shortcut_whatsapp_pick_contacts">Escolher da Agenda completa</string>
+
+    <!-- Melhorias de Lógica (v2.14.0) -->
+    <string name="lock_screen_service_active">Tela de bloqueio sênior ativa</string>
+    <string name="call_blacklist_protected_error">Este número é de emergência (SOS) ou atendimento automático e não pode ser bloqueado.</string>
+    <string name="settings_lock_pin_now">Bloquear PIN agora</string>
+    <string name="settings_lock_pin_now_toast">PIN bloqueado imediatamente!</string>
+    <string name="home_low_battery_title">Bateria fraca (%1$d%%)</string>
+    <string name="home_low_battery_subtitle">Conecte o celular no carregador para não ficar sem contato.</string>
+    <string name="home_low_battery_ok">Entendi</string>
+
+    <!-- Navegação entre telas sem botões (Swipe / Rolagem contínua) -->
+    <string name="settings_unpaginated_mode_label">Ao desmarcar botões: %1$s</string>
+    <string name="settings_unpaginated_mode_title">Navegação entre telas</string>
+    <string name="settings_unpaginated_mode_subtitle">Escolha como navegar na tela inicial quando os botões estiverem desativados</string>
+    <string name="home_mode_swipe">Deslizar entre páginas (circular)</string>
+    <string name="home_mode_swipe_desc">Arraste para os lados para trocar de página em loop</string>
+    <string name="home_mode_infinite">Rolagem contínua (lista única)</string>
+    <string name="home_mode_infinite_desc">Role para cima e para baixo vendo tudo em uma tela</string>
+    <string name="home_swipe_page_hint">◀  %1$d / %2$d  ▶  (Deslize)</string>
 </resources>

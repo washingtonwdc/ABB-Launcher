@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 2.14.0 | 26 | 2026-12-27 | Tela de Bloqueio Sênior independente da detecção de queda e sem interromper chamadas/SOS, proteção de números SOS e atendimento automático no filtro de chamadas, capacidade da Página 3 adaptada à grade selecionada, botão "Bloquear PIN agora" nas Configurações, seletor de Agenda completa no atalho do WhatsApp, aviso discreto de bateria abaixo de 15% na Home, e navegação por Swipe circular ou Rolagem contínua ao desmarcar paginação por botões |
 | 2.13.0 | 25 | 2026-12-27 | Atalho direto de conversa do WhatsApp na Página 3 (selecionando dos Favoritos ou digitando o número) |
 | 2.12.0 | 24 | 2026-12-27 | Viva-voz ativado por padrão ao atender ou fazer chamadas (desabilitável nas Configurações) e botão `+ Adicionar` no Modo Lista com suporte a adicionar Contato, Aplicativo ou Configurações e remover/ocultar ícones |
 | 2.11.0 | 23 | 2026-12-27 | Filtro avançado de chamadas nas Configurações (modos Lista Negra, bloquear não salvos, apenas Favoritos/Lista Permitida ou somente Lista Permitida), novo modelo de cores extensível **Verde Sálvia** aplicado em todos os módulos, ícones reais nos seletores e Modo Lista aprimorado com Favoritos e `+ Adicionar`, além de alinhamento uniforme de botões em Lupa/Câmera, Lista e Discador |

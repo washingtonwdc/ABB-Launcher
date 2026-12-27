@@ -43,18 +43,30 @@ object CustomShortcutsRepository {
         return deserialize(raw)
     }
 
+    fun maxSlotsFor(context: Context): Int =
+        SeniorPrefs.getHomeGridPreset(context).pageSize.coerceAtLeast(3)
+
     fun usedSlots(list: List<CustomShortcut>): Int = list.sumOf { it.slotCost }
 
-    fun freeSlots(list: List<CustomShortcut>): Int = (MAX_SLOTS - usedSlots(list)).coerceAtLeast(0)
+    fun freeSlots(list: List<CustomShortcut>, maxSlots: Int = MAX_SLOTS): Int =
+        (maxSlots - usedSlots(list)).coerceAtLeast(0)
 
-    fun canAdd(list: List<CustomShortcut>, colSpan: Int, rowSpan: Int): Boolean {
+    fun freeSlots(context: Context, list: List<CustomShortcut> = getShortcuts(context)): Int =
+        freeSlots(list, maxSlotsFor(context))
+
+    fun canAdd(
+        list: List<CustomShortcut>,
+        colSpan: Int,
+        rowSpan: Int,
+        maxSlots: Int = MAX_SLOTS
+    ): Boolean {
         val needed = colSpan.coerceIn(1, 2) * rowSpan.coerceIn(1, 3)
-        return needed <= freeSlots(list)
+        return needed <= freeSlots(list, maxSlots)
     }
 
     fun addShortcut(context: Context, shortcut: CustomShortcut): Boolean {
         val current = getShortcuts(context)
-        if (!canAdd(current, shortcut.colSpan, shortcut.rowSpan)) return false
+        if (!canAdd(current, shortcut.colSpan, shortcut.rowSpan, maxSlotsFor(context))) return false
         saveAll(context, current + shortcut)
         return true
     }

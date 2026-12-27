@@ -61,6 +61,16 @@
                 android:value="fall_detection_monitoring" />
         </service>
 
+        <!-- SeniorLockScreenService - Tela de Bloqueio Sênior Independente -->
+        <service
+            android:name=".SeniorLockScreenService"
+            android:foregroundServiceType="specialUse"
+            android:exported="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="senior_lock_screen" />
+        </service>
+
         <!-- CallShieldService - Bloqueador de Spam -->
         <service android:name=".features.shield.CallShieldService"
             android:permission="android.permission.BIND_SCREENING_SERVICE"

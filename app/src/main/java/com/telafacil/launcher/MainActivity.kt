@@ -85,7 +85,10 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         data class Med(val medicine: Medicine, val todayKey: String, val overdue: Boolean) : BannerEntry()
         data class MedTaken(val medicine: Medicine, val todayKey: String) : BannerEntry()
         data class Notif(val item: HomeNotificationItem) : BannerEntry()
+        data class LowBattery(val percent: Int) : BannerEntry()
     }
+
+    private var lowBatteryDismissed = false
 
     private val requiredPermissions: Array<String> by lazy {
         mutableListOf(
@@ -200,6 +203,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             checkPermissions()
             maybePromptInitialFamilyPin()
             startFallDetectionIfEnabled()
+            SeniorLockScreenService.syncState(this)
         } catch (e: Exception) {
             CrashReporter.recordException("MainActivity.onCreate", e)
             Toast.makeText(this, getString(R.string.error_generic_friendly), Toast.LENGTH_LONG).show()
@@ -208,6 +212,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     override fun onResume() {
         super.onResume()
+        SeniorLockScreenService.syncState(this)
         ContextCompat.registerReceiver(
             this,
             timeReceiver,
@@ -609,6 +614,59 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             }
         }
 
+        TouchGuard.attachSafeClick(pageIndicatorText, this, "home_page_indicator_tap") {
+            if (SeniorPrefs.getEffectiveHomeMode(this) == com.telafacil.launcher.utils.HomeScrollMode.SWIPE) {
+                val totalPages = totalPageCount()
+                if (totalPages > 1) {
+                    currentPageIndex = (currentPageIndex + 1) % totalPages
+                    renderCurrentPage()
+                    speakIfEnabled(getString(R.string.home_page_announced, currentPageIndex + 1))
+                }
+            }
+        }
+
+        val swipeDetector = android.view.GestureDetector(
+            this,
+            object : android.view.GestureDetector.SimpleOnGestureListener() {
+                override fun onFling(
+                    e1: MotionEvent?,
+                    e2: MotionEvent,
+                    velocityX: Float,
+                    velocityY: Float
+                ): Boolean {
+                    if (SeniorPrefs.getEffectiveHomeMode(this@MainActivity) != com.telafacil.launcher.utils.HomeScrollMode.SWIPE) {
+                        return false
+                    }
+                    val startX = e1?.x ?: return false
+                    val startY = e1.y
+                    val dx = e2.x - startX
+                    val dy = e2.y - startY
+                    if (kotlin.math.abs(dx) > kotlin.math.abs(dy) * 1.2f &&
+                        kotlin.math.abs(dx) > 90f &&
+                        kotlin.math.abs(velocityX) > 150f
+                    ) {
+                        val totalPages = totalPageCount()
+                        if (totalPages > 1) {
+                            currentPageIndex = if (dx < 0) {
+                                (currentPageIndex + 1) % totalPages
+                            } else {
+                                (currentPageIndex - 1 + totalPages) % totalPages
+                            }
+                            renderCurrentPage()
+                            speakIfEnabled(getString(R.string.home_page_announced, currentPageIndex + 1))
+                            return true
+                        }
+                    }
+                    return false
+                }
+            }
+        )
+        recyclerView.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
+            override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
+                return swipeDetector.onTouchEvent(e)
+            }
+        })
+
         setupHomeThumbSosHold()
     }
 
@@ -894,6 +952,20 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private fun updateNotificationBanner() {
         val entries = mutableListOf<BannerEntry>()
 
+        val batteryIntent = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val level = batteryIntent?.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = batteryIntent?.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1) ?: -1
+        val status = batteryIntent?.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1) ?: -1
+        val isCharging = status == android.os.BatteryManager.BATTERY_STATUS_CHARGING ||
+            status == android.os.BatteryManager.BATTERY_STATUS_FULL
+        val batteryPct = if (level >= 0 && scale > 0) ((level * 100f) / scale).toInt().coerceIn(0, 100) else null
+        if (batteryPct != null && (batteryPct >= 20 || isCharging)) {
+            lowBatteryDismissed = false
+        }
+        if (batteryPct != null && batteryPct < 15 && !isCharging && !lowBatteryDismissed) {
+            entries.add(BannerEntry.LowBattery(batteryPct))
+        }
+
         val medicines = MedicineRepository.getMedicines(this)
         val now = Calendar.getInstance()
         val todayKey = MedicineScheduleHelper.todayKey(now)
@@ -946,6 +1018,23 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
 
         when (val entry = activeBannerEntries[bannerIndex]) {
+            is BannerEntry.LowBattery -> {
+                val sosColor = ContextCompat.getColor(this, R.color.abb_sos)
+                nextMedicineCard.strokeColor = sosColor
+                nextMedicineTitle.text = getString(R.string.home_low_battery_title, entry.percent)
+                nextMedicineTitle.setTextColor(sosColor)
+                nextMedicineSubtitle.text = getString(R.string.home_low_battery_subtitle)
+                btnMarkMedicineTaken.text = getString(R.string.home_low_battery_ok)
+                btnMarkMedicineTaken.backgroundTintList = ColorStateList.valueOf(palette.accentButtonBg)
+                btnMarkMedicineTaken.setTextColor(palette.accentButtonText)
+
+                val dismissAction: (View) -> Unit = {
+                    lowBatteryDismissed = true
+                    updateNotificationBanner()
+                }
+                TouchGuard.attachSafeClick(nextMedicineCard, this, "home_low_battery_card", onClick = dismissAction)
+                TouchGuard.attachSafeClick(btnMarkMedicineTaken, this, "home_low_battery_ok", onClick = dismissAction)
+            }
             is BannerEntry.Med -> {
                 nextMedicineCard.strokeColor = if (entry.overdue) {
                     ContextCompat.getColor(this, R.color.abb_sos)
@@ -1139,7 +1228,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             )
         }.toMutableList()
 
-        if (CustomShortcutsRepository.freeSlots(shortcuts) > 0) {
+        if (CustomShortcutsRepository.freeSlots(this, shortcuts) > 0) {
             result.add(
                 GridItem(
                     id = "item_add_custom_shortcut",
@@ -1161,19 +1250,22 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun renderCurrentPage() {
-        val paginated = SeniorPrefs.isPaginatedHomeEnabled(this)
+        val homeMode = SeniorPrefs.getEffectiveHomeMode(this)
         val totalPages = totalPageCount()
-        val isPage1 = currentPageIndex == 0
+        val isPage1 = currentPageIndex == 0 || homeMode == com.telafacil.launcher.utils.HomeScrollMode.INFINITE
 
-        // Relógio, data e notificações aparecem na Página 1; barra SOS fica sempre acessível
+        // Relógio, data e notificações aparecem na Página 1 (ou no topo em rolagem contínua); barra SOS fica sempre acessível
         clockHeader.visibility = if (isPage1) View.VISIBLE else View.GONE
         homeSosHoldCard.visibility = View.VISIBLE
         updateDefaultLauncherBanner()
         renderBannerEntry()
 
         val itemsToDisplay = when {
+            homeMode == com.telafacil.launcher.utils.HomeScrollMode.INFINITE -> {
+                allVisibleItems + buildCustomPageItems()
+            }
             isCustomShortcutsPage() -> buildCustomPageItems()
-            paginated && totalPages > 1 -> {
+            totalPages > 1 -> {
                 val start = currentPageIndex * pageSize
                 val end = minOf(start + pageSize, allVisibleItems.size)
                 if (start < allVisibleItems.size) allVisibleItems.subList(start, end) else emptyList()
@@ -1197,6 +1289,9 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val isLandscape = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
         val gridRows = if (isLandscape) 2 else SeniorPrefs.getHomeGridPreset(this).rows
 
+        val allowDeleteShortcuts = isCustomShortcutsPage() ||
+            homeMode == com.telafacil.launcher.utils.HomeScrollMode.INFINITE
+
         adapter = DynamicGridAdapter(
             context = this,
             items = itemsToDisplay,
@@ -1205,7 +1300,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             tremorGuard = tremorGuard,
             spanCount = currentSpanCount,
             gridRows = gridRows,
-            onDeleteShortcut = if (isCustomShortcutsPage()) { item ->
+            onDeleteShortcut = if (allowDeleteShortcuts) { item ->
                 confirmDeleteCustomShortcut(item)
             } else null,
             onDeleteShortHold = {
@@ -1214,31 +1309,42 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         ) { item ->
             handleItemClick(item)
         }
-        recyclerView.setHasFixedSize(true)
+        recyclerView.setHasFixedSize(homeMode != com.telafacil.launcher.utils.HomeScrollMode.INFINITE)
         recyclerView.adapter = adapter
 
-        if (paginated && totalPages > 1) {
-            paginationBar.visibility = View.VISIBLE
-            pageIndicatorText.text = getString(R.string.home_page_indicator, currentPageIndex + 1, totalPages)
+        when {
+            homeMode == com.telafacil.launcher.utils.HomeScrollMode.BUTTONS && totalPages > 1 -> {
+                paginationBar.visibility = View.VISIBLE
+                btnPrevPage.visibility = View.VISIBLE
+                btnNextPage.visibility = View.VISIBLE
+                pageIndicatorText.text = getString(R.string.home_page_indicator, currentPageIndex + 1, totalPages)
 
-            val hasPrev = currentPageIndex > 0
-            val hasNext = currentPageIndex < totalPages - 1
-            btnPrevPage.isEnabled = hasPrev
-            btnNextPage.isEnabled = hasNext
-            btnPrevPage.alpha = if (hasPrev) 1.0f else 0.45f
-            btnNextPage.alpha = if (hasNext) 1.0f else 0.45f
+                val hasPrev = currentPageIndex > 0
+                val hasNext = currentPageIndex < totalPages - 1
+                btnPrevPage.isEnabled = hasPrev
+                btnNextPage.isEnabled = hasNext
+                btnPrevPage.alpha = if (hasPrev) 1.0f else 0.45f
+                btnNextPage.alpha = if (hasNext) 1.0f else 0.45f
 
-            val inactiveBg = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.slate_200))
-            val inactiveFg = ContextCompat.getColor(this, R.color.slate_900)
-            val activeBg = ColorStateList.valueOf(palette.accentButtonBg)
-            val activeFg = palette.accentButtonText
+                val inactiveBg = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.slate_200))
+                val inactiveFg = ContextCompat.getColor(this, R.color.slate_900)
+                val activeBg = ColorStateList.valueOf(palette.accentButtonBg)
+                val activeFg = palette.accentButtonText
 
-            btnPrevPage.backgroundTintList = if (hasPrev) activeBg else inactiveBg
-            btnPrevPage.setTextColor(if (hasPrev) activeFg else inactiveFg)
-            btnNextPage.backgroundTintList = if (hasNext) activeBg else inactiveBg
-            btnNextPage.setTextColor(if (hasNext) activeFg else inactiveFg)
-        } else {
-            paginationBar.visibility = View.GONE
+                btnPrevPage.backgroundTintList = if (hasPrev) activeBg else inactiveBg
+                btnPrevPage.setTextColor(if (hasPrev) activeFg else inactiveFg)
+                btnNextPage.backgroundTintList = if (hasNext) activeBg else inactiveBg
+                btnNextPage.setTextColor(if (hasNext) activeFg else inactiveFg)
+            }
+            homeMode == com.telafacil.launcher.utils.HomeScrollMode.SWIPE && totalPages > 1 -> {
+                paginationBar.visibility = View.VISIBLE
+                btnPrevPage.visibility = View.GONE
+                btnNextPage.visibility = View.GONE
+                pageIndicatorText.text = getString(R.string.home_swipe_page_hint, currentPageIndex + 1, totalPages)
+            }
+            else -> {
+                paginationBar.visibility = View.GONE
+            }
         }
     }
 
@@ -1253,7 +1359,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun openAddCustomShortcutDialog() {
         val current = CustomShortcutsRepository.getShortcuts(this)
-        val free = CustomShortcutsRepository.freeSlots(current)
+        val free = CustomShortcutsRepository.freeSlots(this, current)
         if (free <= 0) {
             speakIfEnabled(getString(R.string.shortcut_page_full))
             return
@@ -1308,6 +1414,12 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             }
         } + listOf(
             com.telafacil.launcher.utils.SeniorOptionDialog.Option(
+                title = getString(R.string.shortcut_whatsapp_pick_contacts),
+                iconRes = R.drawable.ic_contacts
+            ) {
+                showWhatsAppPickFromAgenda()
+            },
+            com.telafacil.launcher.utils.SeniorOptionDialog.Option(
                 title = getString(R.string.call_filter_add_manual),
                 iconRes = android.R.drawable.ic_menu_edit
             ) {
@@ -1321,6 +1433,84 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             subtitle = getString(R.string.shortcut_pick_contact_subtitle),
             options = options
         )
+    }
+
+    private fun showWhatsAppPickFromAgenda() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            Toast.makeText(this, getString(R.string.call_filter_no_contacts), Toast.LENGTH_LONG).show()
+            return
+        }
+        val loading = SeniorOptionDialog.showLoading(
+            context = this,
+            title = getString(R.string.shortcut_whatsapp_pick_contacts),
+            message = getString(R.string.shortcut_loading_apps)
+        )
+        lifecycleScope.launch {
+            val contacts = withContext(Dispatchers.IO) {
+                val list = mutableListOf<Triple<String, String, String?>>()
+                val seen = HashSet<String>()
+                contentResolver.query(
+                    android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                    arrayOf(
+                        android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                        android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER,
+                        android.provider.ContactsContract.CommonDataKinds.Phone.PHOTO_URI
+                    ),
+                    null,
+                    null,
+                    "${android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} ASC"
+                )?.use { c ->
+                    val nameIdx = c.getColumnIndex(android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
+                    val numIdx = c.getColumnIndex(android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER)
+                    val photoIdx = c.getColumnIndex(android.provider.ContactsContract.CommonDataKinds.Phone.PHOTO_URI)
+                    while (c.moveToNext()) {
+                        val name = if (nameIdx >= 0) c.getString(nameIdx)?.trim().orEmpty() else ""
+                        val num = if (numIdx >= 0) c.getString(numIdx)?.trim().orEmpty() else ""
+                        val photo = if (photoIdx >= 0) c.getString(photoIdx) else null
+                        if (num.isNotEmpty() && seen.add(PhoneUtils.normalizeForComparison(num))) {
+                            list.add(Triple(if (name.isNotEmpty()) name else num, num, photo))
+                        }
+                    }
+                }
+                list
+            }
+            if (isFinishing || isDestroyed) return@launch
+            if (loading.isShowing) loading.dismiss()
+            if (contacts.isEmpty()) {
+                Toast.makeText(this@MainActivity, getString(R.string.call_filter_no_contacts), Toast.LENGTH_LONG).show()
+                return@launch
+            }
+            val options = contacts.map { (name, num, photo) ->
+                SeniorOptionDialog.Option(
+                    title = name,
+                    subtitle = num,
+                    iconRes = R.drawable.ic_chat
+                ) {
+                    CustomShortcutsRepository.addShortcut(
+                        this@MainActivity,
+                        CustomShortcut(
+                            id = UUID.randomUUID().toString(),
+                            type = CustomShortcutType.WHATSAPP_CHAT,
+                            label = "WhatsApp: $name",
+                            phone = num,
+                            photoUri = photo,
+                            colSpan = 1,
+                            rowSpan = 1,
+                            backgroundColorHex = "#166534"
+                        )
+                    )
+                    renderCurrentPage()
+                }
+            }
+            SeniorOptionDialog.showSearchableOptions(
+                context = this@MainActivity,
+                title = getString(R.string.shortcut_type_whatsapp),
+                subtitle = getString(R.string.shortcut_pick_contact_subtitle),
+                options = options
+            )
+        }
     }
 
     private fun showManualWhatsAppChatDialog() {

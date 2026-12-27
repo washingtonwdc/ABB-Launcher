@@ -42,6 +42,7 @@ object SeniorPrefs {
     private const val KEY_SHOW_SOS_SETUP_PROMPT = "senior_show_sos_setup_prompt"
     private const val KEY_CALL_FILTER_MODE = "senior_call_filter_mode"
     private const val KEY_DEFAULT_SPEAKER_ENABLED = "senior_default_speaker_enabled"
+    private const val KEY_UNPAGINATED_MODE = "senior_unpaginated_mode"
 
     const val MIN_SOS_HOLD_SECONDS = 2
     const val MAX_SOS_HOLD_SECONDS = 5
@@ -139,6 +140,22 @@ object SeniorPrefs {
     fun setPaginatedHomeEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_PAGINATED_HOME, enabled).apply()
     }
+
+    fun getUnpaginatedMode(context: Context): HomeScrollMode {
+        val raw = prefs(context).getString(KEY_UNPAGINATED_MODE, HomeScrollMode.SWIPE.id)
+        return when (HomeScrollMode.fromId(raw)) {
+            HomeScrollMode.INFINITE -> HomeScrollMode.INFINITE
+            else -> HomeScrollMode.SWIPE
+        }
+    }
+
+    fun setUnpaginatedMode(context: Context, mode: HomeScrollMode) {
+        val safeMode = if (mode == HomeScrollMode.INFINITE) HomeScrollMode.INFINITE else HomeScrollMode.SWIPE
+        prefs(context).edit().putString(KEY_UNPAGINATED_MODE, safeMode.id).apply()
+    }
+
+    fun getEffectiveHomeMode(context: Context): HomeScrollMode =
+        if (isPaginatedHomeEnabled(context)) HomeScrollMode.BUTTONS else getUnpaginatedMode(context)
 
     fun getSosHoldSeconds(context: Context): Int =
         prefs(context).getInt(KEY_SOS_HOLD_SECONDS, DEFAULT_SOS_HOLD_SECONDS)
@@ -380,5 +397,16 @@ enum class RingtoneChoice(val id: String) {
     companion object {
         fun fromId(id: String?): RingtoneChoice =
             values().firstOrNull { it.id == id } ?: CLASSIC
+    }
+}
+
+enum class HomeScrollMode(val id: String) {
+    BUTTONS("buttons"),
+    SWIPE("swipe"),
+    INFINITE("infinite");
+
+    companion object {
+        fun fromId(id: String?): HomeScrollMode =
+            values().firstOrNull { it.id == id } ?: SWIPE
     }
 }

@@ -48,8 +48,11 @@ class CallShieldService : CallScreeningService() {
             return
         }
 
-        // Always allow emergency numbers and configured SOS contacts
-        if (PhoneUtils.isEmergencyNumber(phoneNumber) || isSosContact(phoneNumber)) {
+        // Always allow emergency numbers, configured SOS contacts, and trusted auto-answer family number
+        if (PhoneUtils.isEmergencyNumber(phoneNumber) ||
+            isSosContact(phoneNumber) ||
+            com.telafacil.launcher.utils.SeniorPrefs.shouldAutoAnswer(this, phoneNumber)
+        ) {
             respondToCall(callDetails, allowResponse)
             return
         }

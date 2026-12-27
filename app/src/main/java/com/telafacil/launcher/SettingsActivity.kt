@@ -74,6 +74,8 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var setupWizardButton: AppCompatButton
 
     private lateinit var settingsFamilyPinValue: TextView
+    private lateinit var btnLockPinNow: AppCompatButton
+    private var skipGracePeriodOnPause: Boolean = false
     private lateinit var switchCaregiverLock: SwitchCompat
     private lateinit var sosHoldDurationValue: TextView
     private lateinit var switchSosLocationSms: SwitchCompat
@@ -97,6 +99,8 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var switchSeniorLockScreen: SwitchCompat
     private lateinit var switchClockDateLoop: SwitchCompat
     private lateinit var switchPaginatedHome: SwitchCompat
+    private lateinit var unpaginatedModeRow: LinearLayout
+    private lateinit var unpaginatedModeValue: TextView
 
     private val wallpaperPickerLauncher = registerForActivityResult(
         ActivityResultContracts.GetContent()
@@ -169,7 +173,9 @@ class SettingsActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
-        CaregiverLockDialog.markUnlockedForGracePeriod()
+        if (!skipGracePeriodOnPause) {
+            CaregiverLockDialog.markUnlockedForGracePeriod()
+        }
     }
 
     private fun initViews() {
@@ -187,6 +193,7 @@ class SettingsActivity : AppCompatActivity() {
         setupWizardButton = findViewById(R.id.setupWizardButton)
 
         settingsFamilyPinValue = findViewById(R.id.settingsFamilyPinValue)
+        btnLockPinNow = findViewById(R.id.btnLockPinNow)
         switchCaregiverLock = findViewById(R.id.switchCaregiverLock)
         sosHoldDurationValue = findViewById(R.id.sosHoldDurationValue)
         switchSosLocationSms = findViewById(R.id.switchSosLocationSms)
@@ -210,6 +217,8 @@ class SettingsActivity : AppCompatActivity() {
         switchSeniorLockScreen = findViewById(R.id.switchSeniorLockScreen)
         switchClockDateLoop = findViewById(R.id.switchClockDateLoop)
         switchPaginatedHome = findViewById(R.id.switchPaginatedHome)
+        unpaginatedModeRow = findViewById(R.id.unpaginatedModeRow)
+        unpaginatedModeValue = findViewById(R.id.unpaginatedModeValue)
         switchTremorGuard = findViewById(R.id.switchTremorGuard)
         tapHoldValueText = findViewById(R.id.tapHoldValueText)
         switchTtsFeedback = findViewById(R.id.switchTtsFeedback)
@@ -313,8 +322,15 @@ class SettingsActivity : AppCompatActivity() {
         TouchGuard.attachSafeClick(findViewById(R.id.wallpaperSelectorCard), this, "settings_wallpaper") {
             showWallpaperPickerDialog()
         }
+        TouchGuard.attachSafeClick(btnLockPinNow, this, "settings_lock_pin_now") {
+            skipGracePeriodOnPause = true
+            CaregiverLockDialog.lockNow()
+            Toast.makeText(this, getString(R.string.settings_lock_pin_now_toast), Toast.LENGTH_SHORT).show()
+            finish()
+        }
         switchSeniorLockScreen.setOnCheckedChangeListener { _, isChecked ->
             SeniorPrefs.setSeniorLockScreenEnabled(this, isChecked)
+            SeniorLockScreenService.syncState(this)
         }
         switchClockDateLoop.setOnCheckedChangeListener { _, isChecked ->
             SeniorPrefs.setClockDateLoopEnabled(this, isChecked)
@@ -439,8 +455,13 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         switchPaginatedHome.isChecked = SeniorPrefs.isPaginatedHomeEnabled(this)
+        updateUnpaginatedModeRow()
         switchPaginatedHome.setOnCheckedChangeListener { _, isChecked ->
             SeniorPrefs.setPaginatedHomeEnabled(this, isChecked)
+            updateUnpaginatedModeRow()
+        }
+        TouchGuard.attachSafeClick(unpaginatedModeRow, this, "settings_unpaginated_mode") {
+            showUnpaginatedModeDialog()
         }
 
         switchTremorGuard.isChecked = SeniorPrefs.isTremorGuardEnabled(this)
@@ -494,6 +515,7 @@ class SettingsActivity : AppCompatActivity() {
         settingsFamilyPinValue.text = getString(
             if (hasPin) R.string.family_pin_set_status else R.string.family_pin_not_set_status
         )
+        btnLockPinNow.visibility = if (hasPin) View.VISIBLE else View.GONE
 
         val holdSecs = SeniorPrefs.getSosHoldSeconds(this)
         sosHoldDurationValue.text = getString(R.string.sos_hold_duration_value, holdSecs)
@@ -669,6 +691,12 @@ class SettingsActivity : AppCompatActivity() {
                 if (PhoneUtils.isValidPhoneNumber(number)) {
                     SeniorPrefs.setAutoAnswerNumber(this, number)
                     SeniorPrefs.setAutoAnswerEnabled(this, true)
+                    com.telafacil.launcher.utils.CallFilterRepository.removeFromBlacklist(this, number)
+                    com.telafacil.launcher.utils.CallFilterRepository.addToAllowlist(
+                        this,
+                        number,
+                        getString(R.string.auto_answer_title)
+                    )
                     updateAllLabelsAndChecklist()
                     Toast.makeText(this, getString(R.string.auto_answer_saved, number), Toast.LENGTH_LONG).show()
                     ensureDefaultDialerForAutoAnswer()
@@ -693,6 +721,12 @@ class SettingsActivity : AppCompatActivity() {
                             ) {
                                 SeniorPrefs.setAutoAnswerNumber(this, chosen.phone)
                                 SeniorPrefs.setAutoAnswerEnabled(this, true)
+                                com.telafacil.launcher.utils.CallFilterRepository.removeFromBlacklist(this, chosen.phone)
+                                com.telafacil.launcher.utils.CallFilterRepository.addToAllowlist(
+                                    this,
+                                    chosen.phone,
+                                    chosen.name
+                                )
                                 updateAllLabelsAndChecklist()
                                 Toast.makeText(
                                     this,
@@ -957,8 +991,32 @@ class SettingsActivity : AppCompatActivity() {
         )
     }
 
+    private fun isProtectedCallNumber(number: String): Boolean {
+        if (PhoneUtils.isEmergencyNumber(number)) return true
+        val sosContacts = ConfigLoader.loadConfig(this)?.sosConfiguration?.contacts ?: emptyList()
+        if (sosContacts.any { PhoneUtils.isValidPhoneNumber(it) && PhoneUtils.numbersMatch(it, number) }) {
+            return true
+        }
+        val autoNum = SeniorPrefs.getAutoAnswerNumber(this)
+        if (SeniorPrefs.isAutoAnswerEnabled(this) &&
+            !autoNum.isNullOrBlank() &&
+            PhoneUtils.numbersMatch(autoNum, number)
+        ) {
+            return true
+        }
+        return false
+    }
+
     private fun saveCallFilterEntry(isBlacklist: Boolean, number: String, label: String) {
         if (isBlacklist) {
+            if (isProtectedCallNumber(number)) {
+                Toast.makeText(
+                    this,
+                    getString(R.string.call_blacklist_protected_error),
+                    Toast.LENGTH_LONG
+                ).show()
+                return
+            }
             com.telafacil.launcher.utils.CallFilterRepository.addToBlacklist(this, number, label)
             Toast.makeText(this, getString(R.string.call_blacklist_added), Toast.LENGTH_SHORT).show()
         } else {
@@ -1905,5 +1963,46 @@ class SettingsActivity : AppCompatActivity() {
             btnVolumeUp.isEnabled = false
             volumeValue.text = getString(R.string.unavailable)
         }
+    }
+
+    private fun updateUnpaginatedModeRow() {
+        val paginated = SeniorPrefs.isPaginatedHomeEnabled(this)
+        unpaginatedModeRow.visibility = if (paginated) View.GONE else View.VISIBLE
+        val mode = SeniorPrefs.getUnpaginatedMode(this)
+        val modeLabel = getString(
+            if (mode == com.telafacil.launcher.utils.HomeScrollMode.INFINITE) {
+                R.string.home_mode_infinite
+            } else {
+                R.string.home_mode_swipe
+            }
+        )
+        unpaginatedModeValue.text = getString(R.string.settings_unpaginated_mode_label, modeLabel)
+    }
+
+    private fun showUnpaginatedModeDialog() {
+        val current = SeniorPrefs.getUnpaginatedMode(this)
+        SeniorOptionDialog.show(
+            context = this,
+            title = getString(R.string.settings_unpaginated_mode_title),
+            subtitle = getString(R.string.settings_unpaginated_mode_subtitle),
+            options = listOf(
+                SeniorOptionDialog.Option(
+                    title = getString(R.string.home_mode_swipe),
+                    subtitle = getString(R.string.home_mode_swipe_desc),
+                    selected = current == com.telafacil.launcher.utils.HomeScrollMode.SWIPE
+                ) {
+                    SeniorPrefs.setUnpaginatedMode(this, com.telafacil.launcher.utils.HomeScrollMode.SWIPE)
+                    updateUnpaginatedModeRow()
+                },
+                SeniorOptionDialog.Option(
+                    title = getString(R.string.home_mode_infinite),
+                    subtitle = getString(R.string.home_mode_infinite_desc),
+                    selected = current == com.telafacil.launcher.utils.HomeScrollMode.INFINITE
+                ) {
+                    SeniorPrefs.setUnpaginatedMode(this, com.telafacil.launcher.utils.HomeScrollMode.INFINITE)
+                    updateUnpaginatedModeRow()
+                }
+            )
+        )
     }
 }

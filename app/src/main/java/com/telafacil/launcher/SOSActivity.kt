@@ -53,6 +53,10 @@ import java.util.Locale
 class SOSActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     companion object {
+        @Volatile
+        var isCurrentlyShowing: Boolean = false
+            private set
+
         const val EXTRA_HOLD_CONFIRMED = "HOLD_CONFIRMED"
         const val EXTRA_TEST_MODE = "TEST_MODE"
         private const val DEFAULT_DELAY_SECONDS = 5
@@ -156,11 +160,13 @@ class SOSActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     override fun onResume() {
         super.onResume()
+        isCurrentlyShowing = true
         loadSosConfiguration()
         updateBatteryLevel()
     }
 
     override fun onPause() {
+        isCurrentlyShowing = false
         super.onPause()
         cancelHoldGesture(announce = false)
     }
