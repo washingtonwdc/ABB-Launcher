@@ -122,6 +122,24 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     ) {
         updateDefaultLauncherBanner()
     }
+
+    private var pendingContactShortcutSpan: Pair<Int, Int>? = null
+    private var pendingWhatsAppAgendaPick = false
+
+    private val contactsPermissionLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { _ ->
+        val span = pendingContactShortcutSpan
+        pendingContactShortcutSpan = null
+        if (span != null) {
+            showContactForShortcutPicker(span.first, span.second, skipPermissionRequest = true)
+            return@registerForActivityResult
+        }
+        if (pendingWhatsAppAgendaPick) {
+            pendingWhatsAppAgendaPick = false
+            showWhatsAppPickFromAgenda(skipPermissionRequest = true)
+        }
+    }
     private lateinit var nextMedicineCard: MaterialCardView
     private lateinit var nextMedicineTitle: TextView
     private lateinit var btnNextNotification: TextView
@@ -1690,10 +1708,15 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         )
     }
 
-    private fun showWhatsAppPickFromAgenda() {
+    private fun showWhatsAppPickFromAgenda(skipPermissionRequest: Boolean = false) {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS)
             != PackageManager.PERMISSION_GRANTED
         ) {
+            if (!skipPermissionRequest) {
+                pendingWhatsAppAgendaPick = true
+                contactsPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
+                return
+            }
             Toast.makeText(this, getString(R.string.call_filter_no_contacts), Toast.LENGTH_LONG).show()
             return
         }
@@ -1850,7 +1873,21 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         )
     }
 
-    private fun showContactForShortcutPicker(colSpan: Int, rowSpan: Int) {
+    private fun showContactForShortcutPicker(
+        colSpan: Int,
+        rowSpan: Int,
+        skipPermissionRequest: Boolean = false
+    ) {
+        val hasContactsPerm = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.READ_CONTACTS
+        ) == PackageManager.PERMISSION_GRANTED
+        if (!hasContactsPerm && !skipPermissionRequest) {
+            pendingContactShortcutSpan = colSpan to rowSpan
+            contactsPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
+            return
+        }
+
         val loading = SeniorOptionDialog.showLoading(
             context = this,
             title = getString(R.string.shortcut_type_contact),
@@ -1863,10 +1900,69 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             if (isFinishing || isDestroyed) return@launch
             if (loading.isShowing) loading.dismiss()
 
+            val currentPerm = ContextCompat.checkSelfPermission(
+                this@MainActivity,
+                Manifest.permission.READ_CONTACTS
+            ) == PackageManager.PERMISSION_GRANTED
+
             if (allContacts.isEmpty()) {
-                showManualContactShortcutDialog(colSpan, rowSpan)
+                if (!currentPerm) {
+                    SeniorOptionDialog.show(
+                        context = this@MainActivity,
+                        title = getString(R.string.shortcut_type_contact),
+                        subtitle = getString(R.string.call_filter_no_contacts),
+                        options = listOf(
+                            SeniorOptionDialog.Option(
+                                title = getString(R.string.shortcut_contacts_grant_permission),
+                                subtitle = getString(R.string.shortcut_contacts_grant_permission_desc),
+                                iconRes = R.drawable.ic_contacts
+                            ) {
+                                startActivity(
+                                    Intent(
+                                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                        Uri.fromParts("package", packageName, null)
+                                    )
+                                )
+                            },
+                            SeniorOptionDialog.Option(
+                                title = getString(R.string.call_filter_add_manual),
+                                iconRes = android.R.drawable.ic_menu_edit
+                            ) {
+                                showManualContactShortcutDialog(colSpan, rowSpan)
+                            }
+                        )
+                    )
+                } else {
+                    showManualContactShortcutDialog(colSpan, rowSpan)
+                }
                 return@launch
             }
+
+            val extraOptions = mutableListOf<SeniorOptionDialog.Option>()
+            if (!currentPerm) {
+                extraOptions.add(
+                    SeniorOptionDialog.Option(
+                        title = getString(R.string.shortcut_contacts_grant_permission),
+                        subtitle = getString(R.string.shortcut_contacts_grant_permission_desc),
+                        iconRes = R.drawable.ic_contacts
+                    ) {
+                        startActivity(
+                            Intent(
+                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.fromParts("package", packageName, null)
+                            )
+                        )
+                    }
+                )
+            }
+            extraOptions.add(
+                SeniorOptionDialog.Option(
+                    title = getString(R.string.call_filter_add_manual),
+                    iconRes = android.R.drawable.ic_menu_edit
+                ) {
+                    showManualContactShortcutDialog(colSpan, rowSpan)
+                }
+            )
 
             val options = allContacts.map { contact ->
                 SeniorOptionDialog.Option(
@@ -1889,14 +1985,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     )
                     renderCurrentPage()
                 }
-            } + listOf(
-                SeniorOptionDialog.Option(
-                    title = getString(R.string.call_filter_add_manual),
-                    iconRes = android.R.drawable.ic_menu_edit
-                ) {
-                    showManualContactShortcutDialog(colSpan, rowSpan)
-                }
-            )
+            } + extraOptions
 
             SeniorOptionDialog.showSearchableOptions(
                 context = this@MainActivity,

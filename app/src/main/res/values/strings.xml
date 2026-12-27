@@ -653,4 +653,6 @@
     <string name="favorites_mode_full_desc">Mostra cartão grande com Ligar, Mensagem e Remover</string>
     <string name="favorites_mode_pills">Pílulas de foto com nome</string>
     <string name="favorites_mode_pills_desc">Mostra apenas foto e nome em pílulas; toque para ligar</string>
+    <string name="shortcut_contacts_grant_permission">Permitir acesso aos Contatos</string>
+    <string name="shortcut_contacts_grant_permission_desc">Liberar sua agenda do celular para escolher um contato</string>
 </resources>
