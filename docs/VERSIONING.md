@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 1.2.2 | 5 | 2026-12-27 | Novo ícone adaptativo **Tela Fácil** (casa com 4 blocos grandes na paleta Papel Quente `#7A3E00` / `#FFF8EC`) |
 | 1.2.1 | 4 | 2026-12-27 | Novo nome oficial exibido no aplicativo e documentação: **Tela Fácil** (mantendo `applicationId` `com.abb.launcher`) |
 | 1.2.0 | 3 | 2026-12-27 | Novo layout alinhado ao preview: barra de bateria e botão Ouvir hora na Home, relógio centralizado, Desfazer em remédios, barra SOS fixa em todas as páginas, seletor inline de tempo do SOS (2s–5s) na Área da Família e temas Papel Quente / Escuro / Amarelo e Preto aplicados em todas as telas |
 | 1.1.0 | 2 | 2026-12-23 | Agenda própria, foto em atalho de contato, grade fixa, correções do discador, calibrador de detecção de queda, toques próprios altos, paleta Papel Quente, comando GPS por SMS e localização no SOS |
