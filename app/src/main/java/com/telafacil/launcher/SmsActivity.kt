@@ -156,8 +156,7 @@ class SmsActivity : AppCompatActivity() {
 
     private fun refreshPermissionAndMessages() {
         val canRead = hasReadSmsPermission()
-        val canSend = PhoneUtils.hasSendSmsPermission(this)
-        smsPermissionCard.visibility = if (canRead && canSend) View.GONE else View.VISIBLE
+        smsPermissionCard.visibility = if (canRead) View.GONE else View.VISIBLE
 
         if (!canRead) {
             smsRecyclerView.visibility = View.GONE

@@ -22,21 +22,24 @@
             style="@style/TelaFacilButton.Back"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minHeight="68dp"
-            android:paddingHorizontal="20dp"
+            android:minHeight="64dp"
+            android:paddingHorizontal="14dp"
             android:text="@string/back_button_with_arrow" />
 
         <TextView
             android:id="@+id/smsTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="10dp"
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
+            app:autoSizeTextType="uniform"
+            app:autoSizeMinTextSize="18sp"
+            app:autoSizeMaxTextSize="24sp"
             android:text="@string/messages_label"
             android:textColor="@color/abb_text_primary"
-            android:textSize="26sp"
+            android:textSize="24sp"
             android:textStyle="bold" />
 
         <androidx.appcompat.widget.AppCompatButton
@@ -45,10 +48,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:minHeight="68dp"
-            android:paddingHorizontal="18dp"
+            android:minHeight="64dp"
+            android:paddingHorizontal="14dp"
             android:text="@string/sms_new_button"
-            android:textSize="19sp" />
+            android:textSize="18sp" />
     </LinearLayout>
 
     <com.google.android.material.card.MaterialCardView
