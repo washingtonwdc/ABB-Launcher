@@ -133,7 +133,7 @@ class AllAppsActivity : AppCompatActivity() {
             // 1. Contatos Favoritos no topo da lista (com foto ou ícone de contato)
             val fallbackContactIcon = androidx.core.content.ContextCompat.getDrawable(
                 this@AllAppsActivity,
-                R.drawable.ic_contacts_round
+                R.drawable.ic_contacts
             )
             com.telafacil.launcher.utils.FavoriteContactsRepository.getFavorites(this@AllAppsActivity)
                 .forEach { fav ->
@@ -198,7 +198,7 @@ class AllAppsActivity : AppCompatActivity() {
                 SeniorOptionDialog.Option(
                     title = getString(R.string.shortcut_type_contact),
                     subtitle = getString(R.string.shortcut_type_contact_desc),
-                    iconRes = R.drawable.ic_contacts_round
+                    iconRes = R.drawable.ic_contacts
                 ) {
                     startActivity(Intent(this, ContactsActivity::class.java))
                 },
@@ -237,7 +237,7 @@ class AllAppsActivity : AppCompatActivity() {
                     )
                     android.widget.Toast.makeText(
                         this,
-                        getString(R.string.shortcut_added, app.name),
+                        getString(R.string.organize_updated),
                         android.widget.Toast.LENGTH_SHORT
                     ).show()
                 }
