@@ -14,6 +14,7 @@ class NotificationReaderService : NotificationListenerService(), TextToSpeech.On
 
     companion object {
         private const val TAG = "NotificationReader"
+        const val ACTION_INBOX_UPDATED = "com.telafacil.launcher.ACTION_NOTIF_INBOX_UPDATED"
         private val WHITELIST_PACKAGES = setOf(
             "com.whatsapp",
             "com.whatsapp.w4b",
@@ -75,6 +76,7 @@ class NotificationReaderService : NotificationListenerService(), TextToSpeech.On
                     packageName = packageName
                 )
             )
+            sendBroadcast(android.content.Intent(ACTION_INBOX_UPDATED).setPackage(this.packageName))
 
             val prefs = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
             if (isTtsReady && prefs.getBoolean("notification_reader_enabled", false) && !isInPhoneCall()) {
@@ -86,6 +88,13 @@ class NotificationReaderService : NotificationListenerService(), TextToSpeech.On
                 tts?.speak(speech, TextToSpeech.QUEUE_ADD, null, UUID.randomUUID().toString())
             }
         }
+    }
+
+    override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        val pkg = sbn.packageName ?: return
+        if (pkg !in WHITELIST_PACKAGES) return
+        com.telafacil.launcher.utils.NotificationInboxRepository.dismissById(this, "${pkg}_${sbn.id}")
+        sendBroadcast(android.content.Intent(ACTION_INBOX_UPDATED).setPackage(this.packageName))
     }
 
     private fun isInPhoneCall(): Boolean {

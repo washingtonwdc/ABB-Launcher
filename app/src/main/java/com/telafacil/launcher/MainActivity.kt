@@ -196,6 +196,14 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
     }
 
+    private val notifInboxReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == com.telafacil.launcher.features.tools.NotificationReaderService.ACTION_INBOX_UPDATED) {
+                updateNotificationBanner()
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         try {
@@ -242,6 +250,12 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             IntentFilter(Intent.ACTION_TIME_TICK),
             ContextCompat.RECEIVER_NOT_EXPORTED
         )
+        ContextCompat.registerReceiver(
+            this,
+            notifInboxReceiver,
+            IntentFilter(com.telafacil.launcher.features.tools.NotificationReaderService.ACTION_INBOX_UPDATED),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
         if (isTtsReady) {
             SeniorTtsHelper.configureBestPortugueseVoice(this, tts)
         }
@@ -269,6 +283,11 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         holdHandler.removeCallbacks(clockSpeakHoldRunnable)
         try {
             unregisterReceiver(timeReceiver)
+        } catch (_: IllegalArgumentException) {
+            // Not registered
+        }
+        try {
+            unregisterReceiver(notifInboxReceiver)
         } catch (_: IllegalArgumentException) {
             // Not registered
         }
@@ -1125,13 +1144,20 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun renderBannerEntry() {
+        val wasVisible = nextMedicineCard.visibility == View.VISIBLE
         if (currentPageIndex != 0 || activeBannerEntries.isEmpty()) {
             nextMedicineCard.visibility = View.GONE
+            if (wasVisible && ::homeRecyclerView.isInitialized) {
+                homeRecyclerView.post { adapter?.notifyDataSetChanged() }
+            }
             return
         }
 
         val palette = SeniorPrefs.getPalette(this)
         nextMedicineCard.visibility = View.VISIBLE
+        if (!wasVisible && ::homeRecyclerView.isInitialized) {
+            homeRecyclerView.post { adapter?.notifyDataSetChanged() }
+        }
         if (activeBannerEntries.size > 1) {
             btnNextNotification.visibility = View.VISIBLE
             btnNextNotification.text = "${bannerIndex + 1} / ${activeBannerEntries.size} ▶"

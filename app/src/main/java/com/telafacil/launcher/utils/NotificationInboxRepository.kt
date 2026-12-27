@@ -21,6 +21,7 @@ object NotificationInboxRepository {
     private const val PREF_NAME = "abb_notif_inbox_prefs"
     private const val KEY_ITEMS_JSON = "inbox_items_json"
     private const val MAX_ITEMS = 8
+    private const val MAX_AGE_MS = 24L * 60L * 60L * 1000L
 
     private val gson = Gson()
     private val listType = object : TypeToken<List<HomeNotificationItem>>() {}.type
@@ -29,8 +30,10 @@ object NotificationInboxRepository {
         val raw = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             .getString(KEY_ITEMS_JSON, null)
         if (raw.isNullOrBlank()) return emptyList()
+        val now = System.currentTimeMillis()
         return try {
-            gson.fromJson<List<HomeNotificationItem>>(raw, listType) ?: emptyList()
+            val parsed = gson.fromJson<List<HomeNotificationItem>>(raw, listType) ?: emptyList()
+            parsed.filter { now - it.timestampMs <= MAX_AGE_MS }
         } catch (_: Exception) {
             emptyList()
         }

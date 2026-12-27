@@ -125,16 +125,26 @@ class DynamicGridAdapter(
         } else {
             (((singleCellDp * rowSpan) + ((marginDp * 2) * (rowSpan - 1))) * density).toInt()
         }
+        val singleCellMeasuredDp = targetHeightPxInt / (rowSpan * density)
         holder.content.minimumHeight = targetHeightPxInt
         val contentLp = holder.content.layoutParams
         if (contentLp != null) {
             contentLp.height = targetHeightPxInt
             holder.content.layoutParams = contentLp
         }
-        val padPx = ((if (spanCount >= 3) 10 else 16) * density).toInt()
+        val padDp = when {
+            singleCellMeasuredDp < 105f -> 6
+            singleCellMeasuredDp < 126f -> 8
+            spanCount >= 3 -> 10
+            else -> 14
+        }
+        val padPx = (padDp * density).toInt()
         holder.content.setPadding(padPx, padPx, padPx, padPx)
 
         val iconDp = when {
+            singleCellMeasuredDp < 102f -> 30
+            singleCellMeasuredDp < 118f -> 38
+            singleCellMeasuredDp < 134f -> 44
             rowSpan >= 3 -> 76
             rowSpan == 2 -> 60
             spanCount >= 3 -> 42
@@ -146,16 +156,27 @@ class DynamicGridAdapter(
         iconLp.height = (iconDp * density).toInt()
         holder.icon.layoutParams = iconLp
 
+        val labelLp = holder.label.layoutParams as? ViewGroup.MarginLayoutParams
+        if (labelLp != null) {
+            labelLp.topMargin = ((if (singleCellMeasuredDp < 120f) 4 else 10) * density).toInt()
+            holder.label.layoutParams = labelLp
+        }
+        holder.label.visibility = View.VISIBLE
+
         val systemScale = context.resources.configuration.fontScale.coerceAtLeast(1.0f)
         val effectiveScale = (fontScale / systemScale).coerceIn(1.0f, 1.35f)
         val baseSp = when {
+            singleCellMeasuredDp < 102f -> 13f
+            singleCellMeasuredDp < 118f -> 14.5f
+            singleCellMeasuredDp < 134f -> 16f
             rowSpan >= 3 -> 25f
             rowSpan == 2 -> 22f
             spanCount >= 3 -> 15.5f
             gridRows <= 2 -> 21f
             else -> 18.5f
         }
-        holder.label.setTextSize(TypedValue.COMPLEX_UNIT_SP, baseSp * effectiveScale)
+        val maxScaleForCompact = if (singleCellMeasuredDp < 120f) 1.08f else effectiveScale
+        holder.label.setTextSize(TypedValue.COMPLEX_UNIT_SP, baseSp * maxScaleForCompact)
 
         val colorHex = item.backgroundColor ?: "#1E293B"
         val parsedBgColor = try {

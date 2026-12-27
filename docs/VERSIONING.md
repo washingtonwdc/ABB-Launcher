@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 0.04.02 | 40 | 2026-12-27 | Correção do bug dos ícones sem nomes quando há notificações na Tela 1 (ajuste proporcional da grade + re-medição ao exibir banner) e sincronização em tempo real do leitor de notificações com remoção automática ao dispensar e expiração de 24h |
 | 0.04.01 | 39 | 2026-12-27 | Botões do ícone do aplicativo com cores Google (Azul, Verde, Amarelo e Vermelho) e correção no seletor de atalho de contato para solicitar permissão de Contatos e exibir toda a agenda antes do modo manual |
 | 0.04.00 | 38 | 2026-12-27 | Correções na lógica das Configurações (trava de callbacks, PIN ao ativar proteção, busca/scroll e listeners de brilho), paletas de cores com contraste WCAG AAA + novo tema Azul Marinho Clássico e padronização das imagens para Full HD 1080×1920 |
 | 0.03.02 | 37 | 2026-12-27 | Ícone do aplicativo atualizado com botões de Ligação, WhatsApp, Mensagens e SOS dentro da tela do celular |
