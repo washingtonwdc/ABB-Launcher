@@ -91,7 +91,7 @@ data class SeniorThemePalette(
                 SeniorTheme.YELLOW_ON_BLACK -> SeniorThemePalette(
                     theme = theme,
                     backgroundColor = 0xFF000000.toInt(),
-                    surfaceColor = 0xFF121200.toInt(),
+                    surfaceColor = 0xFF0A0A0A.toInt(),
                     primaryTextColor = 0xFFFFE600.toInt(),
                     secondaryTextColor = 0xFFFFFFFF.toInt(),
                     borderColor = 0xFFFFE600.toInt(),
@@ -99,7 +99,7 @@ data class SeniorThemePalette(
                     accentButtonText = 0xFF000000.toInt(),
                     isLightStatusBar = false,
                     forceHighContrastCards = true,
-                    highContrastCardBg = 0xFF121200.toInt(),
+                    highContrastCardBg = 0xFF0A0A0A.toInt(),
                     highContrastCardFg = 0xFFFFE600.toInt(),
                     highContrastCardStroke = 0xFFFFE600.toInt()
                 )
