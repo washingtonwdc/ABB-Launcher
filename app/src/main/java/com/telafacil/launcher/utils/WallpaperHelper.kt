@@ -41,7 +41,7 @@ object WallpaperHelper {
                     imageView.visibility = View.VISIBLE
                     scrimView?.visibility = View.VISIBLE
                     scrimView?.setBackgroundColor(
-                        if (palette.isDark) 0x55000000 else 0x33FFF8EC
+                        if (palette.theme != SeniorTheme.LIGHT_HIGH_CONTRAST) 0x55000000 else 0x33FFF8EC
                     )
                     return
                 }
@@ -63,7 +63,7 @@ object WallpaperHelper {
             imageView.visibility = View.VISIBLE
             scrimView?.visibility = View.VISIBLE
             scrimView?.setBackgroundColor(
-                if (palette.isDark) 0x55000000 else 0x26FFF8EC
+                if (palette.theme != SeniorTheme.LIGHT_HIGH_CONTRAST) 0x55000000 else 0x26FFF8EC
             )
         } else {
             imageView?.setImageDrawable(null)

@@ -719,12 +719,13 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             palette = palette
         )
         val hasWallpaper = com.telafacil.launcher.utils.WallpaperHelper.hasActiveWallpaper(this)
-        mainRoot.setBackgroundColor(if (hasWallpaper) Color.TRANSPARENT else palette.backgroundColor)
+        mainRoot.setBackgroundColor(if (hasWallpaper) android.graphics.Color.TRANSPARENT else palette.backgroundColor)
 
         clockText.setTextColor(palette.primaryTextColor)
         dateText.setTextColor(palette.secondaryTextColor)
         if (hasWallpaper) {
-            val shadowColor = if (palette.isDark) 0xCC000000.toInt() else 0xCCFFF8EC.toInt()
+            val isDarkTheme = palette.theme != com.telafacil.launcher.utils.SeniorTheme.LIGHT_HIGH_CONTRAST
+            val shadowColor = if (isDarkTheme) 0xCC000000.toInt() else 0xCCFFF8EC.toInt()
             clockText.setShadowLayer(8f, 0f, 2f, shadowColor)
             dateText.setShadowLayer(6f, 0f, 1f, shadowColor)
         } else {

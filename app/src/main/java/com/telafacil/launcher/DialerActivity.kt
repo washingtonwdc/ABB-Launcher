@@ -167,7 +167,7 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     SeniorOptionDialog.showConfirm(
                         context = this,
                         title = getString(R.string.confirm_call_title),
-                        message = getString(R.string.confirm_call_message, contact.name),
+                        message = getString(R.string.confirm_call_number_message, "${contact.name} (${contact.phone})"),
                         positiveLabel = getString(R.string.confirm_call_yes),
                         negativeLabel = getString(R.string.confirm_call_no),
                         onPositive = { proceedWithCall(contact.phone) }

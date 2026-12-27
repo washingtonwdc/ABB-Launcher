@@ -95,7 +95,7 @@ class LockScreenActivity : AppCompatActivity() {
         }
 
         TouchGuard.attachSafeClick(btnLockSos, this, "lock_sos") {
-            startActivity(Intent(this, SosActivity::class.java))
+            startActivity(Intent(this, SOSActivity::class.java))
             finish()
         }
 
@@ -163,7 +163,8 @@ class LockScreenActivity : AppCompatActivity() {
         lockHintText.setTextColor(palette.secondaryTextColor)
 
         if (hasWallpaper) {
-            val shadow = if (palette.isDark) 0xCC000000.toInt() else 0xCCFFF8EC.toInt()
+            val isDarkTheme = palette.theme != com.telafacil.launcher.utils.SeniorTheme.LIGHT_HIGH_CONTRAST
+            val shadow = if (isDarkTheme) 0xCC000000.toInt() else 0xCCFFF8EC.toInt()
             lockClockText.setShadowLayer(10f, 0f, 2f, shadow)
             lockDateText.setShadowLayer(6f, 0f, 1f, shadow)
             lockHintText.setShadowLayer(6f, 0f, 1f, shadow)
