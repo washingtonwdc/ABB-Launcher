@@ -27,7 +27,7 @@
             android:minHeight="56dp"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:text="@string/back_button_with_arrow"
+            android:text="← Voltar ao Início"
             android:textSize="17sp" />
 
         <TextView

@@ -65,6 +65,7 @@ class RemindersActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private var tts: TextToSpeech? = null
     private var isTtsReady = false
+    private var isSpeakingSummary = false
     private var timelineItems: List<TimelineItem> = emptyList()
 
     private val voiceRecognizerLauncher = registerForActivityResult(
@@ -113,6 +114,23 @@ class RemindersActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 launchVoiceInput()
             }
         }
+
+        if (!CaregiverLockDialog.isWithinGracePeriod()) {
+            remindersRoot.visibility = View.INVISIBLE
+            CaregiverLockDialog.runAlwaysGuarded(
+                context = this,
+                onDenied = { super.finish() }
+            ) {
+                remindersRoot.visibility = View.VISIBLE
+            }
+        }
+    }
+
+    override fun finish() {
+        if (CaregiverLockDialog.hasConfiguredPin(this)) {
+            CaregiverLockDialog.lockNow()
+        }
+        super.finish()
     }
 
     override fun onInit(status: Int) {
@@ -142,19 +160,43 @@ class RemindersActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun speakAllReminders() {
-        if (timelineItems.isEmpty()) {
-            SeniorTtsHelper.speak(this, tts, isTtsReady, "Você não tem lembretes cadastrados para hoje.", "rem_empty")
+        if (isSpeakingSummary) {
+            tts?.stop()
+            isSpeakingSummary = false
+            btnSpeakReminders.text = "🔊 Ouvir Lembretes em Voz Alta"
             return
         }
-        val pending = timelineItems.filterNot { it.doneToday }
-        val speech = if (pending.isEmpty()) {
-            "Parabéns! Todos os seus lembretes e remédios de hoje já foram concluídos."
+        val speech = if (timelineItems.isEmpty()) {
+            "Você não tem lembretes cadastrados para hoje."
         } else {
-            val summary = pending.joinToString(". ") { item ->
-                String.format(Locale.getDefault(), "Às %02d horas e %02d minutos: %s", item.hour, item.minute, item.title)
+            val pending = timelineItems.filterNot { it.doneToday }
+            if (pending.isEmpty()) {
+                "Parabéns! Você já concluiu todos os seus lembretes de hoje."
+            } else {
+                val summary = pending.joinToString(". ") { item ->
+                    String.format(Locale.getDefault(), "Às %02d horas e %02d minutos: %s", item.hour, item.minute, item.title)
+                }
+                "Você tem ${pending.size} lembretes pendentes hoje. $summary"
             }
-            "Seus próximos lembretes são: $summary"
         }
+        isSpeakingSummary = true
+        btnSpeakReminders.text = "⏹ Parar Leitura em Voz Alta"
+        tts?.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) {}
+            override fun onDone(utteranceId: String?) {
+                runOnUiThread {
+                    isSpeakingSummary = false
+                    btnSpeakReminders.text = "🔊 Ouvir Lembretes em Voz Alta"
+                }
+            }
+            @Deprecated("Deprecated in Java")
+            override fun onError(utteranceId: String?) {
+                runOnUiThread {
+                    isSpeakingSummary = false
+                    btnSpeakReminders.text = "🔊 Ouvir Lembretes em Voz Alta"
+                }
+            }
+        })
         SeniorTtsHelper.speak(this, tts, isTtsReady, speech, "rem_summary")
     }
 
@@ -529,24 +571,45 @@ class RemindersActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 holder.periodHeader.visibility = View.GONE
             }
 
+            val now = Calendar.getInstance()
+            val nowMinutes = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE)
+            val itemMinutes = item.hour * 60 + item.minute
+            val isAlarmDue = !item.doneToday && nowMinutes >= itemMinutes
+
             holder.card.setCardBackgroundColor(palette.surfaceColor)
-            holder.card.strokeColor = if (item.doneToday) palette.accentButtonBg else palette.borderColor
-            holder.icon.setImageResource(if (item.isMedicine) R.drawable.ic_pill else R.drawable.ic_notifications)
-            holder.icon.imageTintList = ColorStateList.valueOf(palette.accentButtonBg)
+            holder.card.strokeColor = when {
+                isAlarmDue -> palette.accentButtonBg
+                item.doneToday -> palette.borderColor
+                else -> palette.borderColor
+            }
+
+            val photoPath = (item as? TimelineItem.MedicineReminder)?.medicine?.photoPath
+            if (!photoPath.isNullOrBlank()) {
+                holder.icon.imageTintList = null
+                com.bumptech.glide.Glide.with(ctx).load(photoPath).centerCrop().into(holder.icon)
+            } else {
+                holder.icon.setImageResource(if (item.isMedicine) R.drawable.ic_pill else R.drawable.ic_notifications)
+                holder.icon.imageTintList = ColorStateList.valueOf(palette.accentButtonBg)
+            }
 
             holder.title.text = String.format(Locale.getDefault(), "%02d:%02d — %s", item.hour, item.minute, item.title)
             holder.title.setTextColor(palette.primaryTextColor)
             holder.subtitle.text = item.subtitle
             holder.subtitle.setTextColor(palette.secondaryTextColor)
 
-            holder.alarmBadge.text = String.format(Locale.getDefault(), "🔔 %02d:%02d", item.hour, item.minute)
-            holder.alarmBadge.setTextColor(palette.secondaryTextColor)
+            holder.alarmBadge.text = when {
+                item.doneToday -> ""
+                isAlarmDue -> "🔔 Alarme Tocando"
+                else -> String.format(Locale.getDefault(), "🔔 Toca às %02d:%02d", item.hour, item.minute)
+            }
+            holder.alarmBadge.visibility = if (item.doneToday) View.GONE else View.VISIBLE
+            holder.alarmBadge.setTextColor(if (isAlarmDue) palette.accentButtonBg else palette.secondaryTextColor)
 
             holder.doneBtn.text = when {
-                item.isMedicine && item.doneToday -> ctx.getString(R.string.medicine_taken_today_badge)
-                item.isMedicine -> ctx.getString(R.string.medicine_mark_taken_short)
-                item.doneToday -> ctx.getString(R.string.reminders_done_today)
-                else -> ctx.getString(R.string.reminders_mark_done)
+                item.isMedicine && item.doneToday -> "✓ Já Tomou"
+                item.doneToday -> "✓ Concluído"
+                item.isMedicine && isAlarmDue -> "CONFIRMAR QUE JÁ TOMOU"
+                else -> "✓ Concluir"
             }
             if (item.doneToday) {
                 SeniorOptionDialog.styleSecondaryButton(holder.doneBtn, palette)

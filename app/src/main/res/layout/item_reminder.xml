@@ -45,10 +45,11 @@
 
                 <ImageView
                     android:id="@+id/reminderIcon"
-                    android:layout_width="38dp"
-                    android:layout_height="38dp"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
                     android:src="@drawable/ic_notifications"
                     android:contentDescription="@null"
+                    android:scaleType="centerCrop"
                     app:tint="@color/abb_primary" />
 
                 <LinearLayout
