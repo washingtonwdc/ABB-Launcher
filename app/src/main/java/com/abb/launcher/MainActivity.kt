@@ -79,6 +79,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private sealed class BannerEntry {
         data class Med(val medicine: Medicine, val todayKey: String, val overdue: Boolean) : BannerEntry()
+        data class MedTaken(val medicine: Medicine, val todayKey: String) : BannerEntry()
         data class Notif(val item: HomeNotificationItem) : BannerEntry()
     }
 
@@ -97,6 +98,10 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private lateinit var mainRoot: LinearLayout
     private lateinit var clockHeader: LinearLayout
+    private lateinit var homeBatteryPill: LinearLayout
+    private lateinit var homeBatteryIcon: android.widget.ImageView
+    private lateinit var homeBatteryText: TextView
+    private lateinit var btnSpeakTime: TextView
     private lateinit var clockText: TextView
     private lateinit var btnGoogleAssistant: TextView
     private lateinit var dateText: TextView
@@ -121,6 +126,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private lateinit var homeSosHoldCard: MaterialCardView
     private lateinit var homeSosHoldLabel: TextView
     private lateinit var homeSosHoldProgress: ProgressBar
+    private var lastMarkedTakenMed: Medicine? = null
 
     private var adapter: DynamicGridAdapter? = null
     private var tts: TextToSpeech? = null
@@ -347,6 +353,10 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private fun initViews() {
         mainRoot = findViewById(R.id.mainRoot)
         clockHeader = findViewById(R.id.clockHeader)
+        homeBatteryPill = findViewById(R.id.homeBatteryPill)
+        homeBatteryIcon = findViewById(R.id.homeBatteryIcon)
+        homeBatteryText = findViewById(R.id.homeBatteryText)
+        btnSpeakTime = findViewById(R.id.btnSpeakTime)
         clockText = findViewById(R.id.clockText)
         btnGoogleAssistant = findViewById(R.id.btnGoogleAssistant)
         dateText = findViewById(R.id.dateText)
@@ -366,7 +376,11 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         homeSosHoldLabel = findViewById(R.id.homeSosHoldLabel)
         homeSosHoldProgress = findViewById(R.id.homeSosHoldProgress)
 
-        // Relógio fala a hora apenas ao segurar (~0.7s), sem notificação visual
+        TouchGuard.attachSafeClick(btnSpeakTime, this, "home_speak_time") {
+            speakCurrentTimeOnly()
+        }
+
+        // Relógio fala a hora também ao segurar (~0.7s)
         TouchGuard.attachHoldAction(
             view = clockText,
             progressBar = null,
@@ -545,6 +559,13 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         dateText.setTextColor(palette.secondaryTextColor)
 
         val pillTint = ColorStateList.valueOf(palette.surfaceColor)
+        homeBatteryPill.backgroundTintList = pillTint
+        homeBatteryText.setTextColor(palette.primaryTextColor)
+        homeBatteryIcon.imageTintList = ColorStateList.valueOf(palette.accentButtonBg)
+
+        btnSpeakTime.backgroundTintList = pillTint
+        btnSpeakTime.setTextColor(palette.primaryTextColor)
+
         btnGoogleAssistant.backgroundTintList = pillTint
         btnGoogleAssistant.setTextColor(palette.primaryTextColor)
 
@@ -557,6 +578,14 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         paginationBar.setBackgroundColor(palette.surfaceColor)
         pageIndicatorText.setTextColor(palette.primaryTextColor)
+
+        val fontScale = SeniorPrefs.getFontTier(this).multiplier
+        val systemScale = resources.configuration.fontScale.coerceAtLeast(1.0f)
+        val effectiveScale = (fontScale / systemScale).coerceIn(1.0f, 1.35f)
+        clockText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 52f * effectiveScale)
+        dateText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 16f * effectiveScale)
+        btnSpeakTime.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 16f * effectiveScale)
+        homeBatteryText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 16f * effectiveScale)
     }
 
     private fun speakIfEnabled(text: String) {
@@ -590,6 +619,24 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         dateText.text = formattedDate.replaceFirstChar {
             if (it.isLowerCase()) it.titlecase(ptBr) else it.toString()
         }
+        updateHomeBattery()
+    }
+
+    private fun updateHomeBattery() {
+        val batteryIntent = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val level = batteryIntent?.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = batteryIntent?.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1) ?: -1
+        val status = batteryIntent?.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1) ?: -1
+        val isCharging = status == android.os.BatteryManager.BATTERY_STATUS_CHARGING ||
+            status == android.os.BatteryManager.BATTERY_STATUS_FULL
+
+        val pct = if (level >= 0 && scale > 0) ((level * 100f) / scale).toInt().coerceIn(0, 100) else null
+        homeBatteryText.text = if (pct != null) {
+            if (isCharging) "$pct% ⚡" else "$pct%"
+        } else {
+            "--%"
+        }
+        homeBatteryPill.contentDescription = BatteryStatusHelper.formatSimpleLabel(pct, isCharging)
     }
 
     private fun updateNotificationBanner() {
@@ -611,6 +658,13 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 now.get(Calendar.MINUTE)
             )
             entries.add(BannerEntry.Med(nextMed, todayKey, overdue))
+        } else {
+            val takenMed = lastMarkedTakenMed?.let { prev ->
+                medicines.firstOrNull { it.id == prev.id && it.lastTakenDate == todayKey }
+            } ?: medicines.firstOrNull { it.lastTakenDate == todayKey }
+            if (takenMed != null) {
+                entries.add(BannerEntry.MedTaken(takenMed, todayKey))
+            }
         }
 
         NotificationInboxRepository.getItems(this).forEach { notif ->
@@ -630,6 +684,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             return
         }
 
+        val palette = SeniorPrefs.getPalette(this)
         nextMedicineCard.visibility = View.VISIBLE
         if (activeBannerEntries.size > 1) {
             btnNextNotification.visibility = View.VISIBLE
@@ -640,8 +695,17 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         when (val entry = activeBannerEntries[bannerIndex]) {
             is BannerEntry.Med -> {
+                nextMedicineCard.strokeColor = if (entry.overdue) {
+                    ContextCompat.getColor(this, R.color.abb_sos)
+                } else {
+                    palette.borderColor
+                }
                 nextMedicineTitle.text = getString(
                     if (entry.overdue) R.string.home_overdue_medicine_label else R.string.home_next_medicine_label
+                )
+                nextMedicineTitle.setTextColor(
+                    if (entry.overdue) ContextCompat.getColor(this, R.color.abb_sos)
+                    else palette.secondaryTextColor
                 )
                 val formattedTime = String.format(
                     Locale.getDefault(),
@@ -651,8 +715,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 )
                 nextMedicineSubtitle.text = "${entry.medicine.name} • $formattedTime"
                 btnMarkMedicineTaken.text = getString(R.string.medicine_mark_taken_short)
-                btnMarkMedicineTaken.backgroundTintList =
-                    ContextCompat.getColorStateList(this, R.color.success_green_dark)
+                btnMarkMedicineTaken.backgroundTintList = ColorStateList.valueOf(palette.accentButtonBg)
+                btnMarkMedicineTaken.setTextColor(palette.accentButtonText)
 
                 TouchGuard.attachSafeClick(nextMedicineCard, this, "home_next_med_open") {
                     startActivity(Intent(this, MedicineActivity::class.java))
@@ -661,12 +725,33 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     confirmMarkMedicineTaken(entry.medicine, entry.todayKey)
                 }
             }
+            is BannerEntry.MedTaken -> {
+                nextMedicineCard.strokeColor = palette.accentButtonBg
+                nextMedicineTitle.text = getString(R.string.medicine_label)
+                nextMedicineTitle.setTextColor(palette.secondaryTextColor)
+                nextMedicineSubtitle.text = getString(R.string.home_medicine_taken_done, entry.medicine.name)
+                btnMarkMedicineTaken.text = getString(R.string.home_medicine_undo)
+                btnMarkMedicineTaken.backgroundTintList = ColorStateList.valueOf(palette.borderColor)
+                btnMarkMedicineTaken.setTextColor(palette.primaryTextColor)
+
+                TouchGuard.attachSafeClick(nextMedicineCard, this, "home_taken_med_open") {
+                    startActivity(Intent(this, MedicineActivity::class.java))
+                }
+                TouchGuard.attachSafeClick(btnMarkMedicineTaken, this, "home_undo_med_taken") {
+                    MedicineRepository.markTakenForDate(this, entry.medicine.id, null)
+                    lastMarkedTakenMed = null
+                    speakIfEnabled(getString(R.string.medicine_undo_taken_title))
+                    updateNotificationBanner()
+                }
+            }
             is BannerEntry.Notif -> {
+                nextMedicineCard.strokeColor = palette.borderColor
+                nextMedicineTitle.setTextColor(palette.secondaryTextColor)
                 nextMedicineTitle.text = entry.item.title
                 nextMedicineSubtitle.text = entry.item.message
                 btnMarkMedicineTaken.text = getString(R.string.home_notif_open)
-                btnMarkMedicineTaken.backgroundTintList =
-                    ContextCompat.getColorStateList(this, R.color.primary_blue_dark)
+                btnMarkMedicineTaken.backgroundTintList = ColorStateList.valueOf(palette.accentButtonBg)
+                btnMarkMedicineTaken.setTextColor(palette.accentButtonText)
 
                 val openAction: (View) -> Unit = {
                     NotificationInboxRepository.dismissById(this, entry.item.id)
@@ -685,6 +770,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             .setMessage(getString(R.string.medicine_confirm_taken_message, medicine.name, medicine.dosage))
             .setPositiveButton(R.string.medicine_confirm_yes) { _, _ ->
                 MedicineRepository.markTakenForDate(this, medicine.id, todayKey)
+                lastMarkedTakenMed = medicine
                 speakIfEnabled(getString(R.string.medicine_marked_taken_speech, medicine.name))
                 updateNotificationBanner()
             }
@@ -815,9 +901,9 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val totalPages = totalPageCount()
         val isPage1 = currentPageIndex == 0
 
-        // Relógio, data, notificações e SOS aparecem APENAS na Página 1
+        // Relógio, data e notificações aparecem na Página 1; barra SOS fica sempre acessível
         clockHeader.visibility = if (isPage1) View.VISIBLE else View.GONE
-        homeSosHoldCard.visibility = if (isPage1) View.VISIBLE else View.GONE
+        homeSosHoldCard.visibility = View.VISIBLE
         updateDefaultLauncherBanner()
         renderBannerEntry()
 

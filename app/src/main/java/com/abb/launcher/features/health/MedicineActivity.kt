@@ -119,6 +119,10 @@ class MedicineActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         nextDoseHighlightCard.setCardBackgroundColor(palette.surfaceColor)
         nextDoseName.setTextColor(palette.primaryTextColor)
         nextDoseInfo.setTextColor(palette.secondaryTextColor)
+        backButton.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.borderColor)
+        backButton.setTextColor(palette.primaryTextColor)
+        btnAddMedicine.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.accentButtonBg)
+        btnAddMedicine.setTextColor(palette.accentButtonText)
     }
 
     private fun loadMedicines() {
@@ -153,6 +157,7 @@ class MedicineActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun renderNextDoseCard(list: List<Medicine>, todayKey: String, now: Calendar) {
+        val palette = SeniorPrefs.getPalette(this)
         val nextMed = MedicineScheduleHelper.findNextPendingMedicine(
             medicines = list,
             todayDateKey = todayKey,
@@ -163,11 +168,24 @@ class MedicineActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         nextDoseHighlightCard.visibility = View.VISIBLE
 
         if (nextMed == null) {
-            nextDoseHighlightCard.strokeColor = ContextCompat.getColor(this, R.color.success_green_dark)
+            nextDoseHighlightCard.strokeColor = palette.accentButtonBg
             nextDoseBadge.text = getString(R.string.medicine_all_taken_today)
-            nextDoseBadge.setTextColor(ContextCompat.getColor(this, R.color.success_green_dark))
+            nextDoseBadge.setTextColor(palette.primaryTextColor)
             nextDoseDetailsRow.visibility = View.GONE
-            btnNextDoseTaken.visibility = View.GONE
+
+            val takenToday = list.lastOrNull { it.lastTakenDate == todayKey }
+            if (takenToday != null) {
+                btnNextDoseTaken.visibility = View.VISIBLE
+                btnNextDoseTaken.text = getString(R.string.home_medicine_undo)
+                btnNextDoseTaken.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.borderColor)
+                btnNextDoseTaken.setTextColor(palette.primaryTextColor)
+                TouchGuard.attachSafeClick(btnNextDoseTaken, this, "med_undo_all_${takenToday.id}") {
+                    MedicineRepository.markTakenForDate(this, takenToday.id, null)
+                    loadMedicines()
+                }
+            } else {
+                btnNextDoseTaken.visibility = View.GONE
+            }
             return
         }
 
@@ -176,10 +194,11 @@ class MedicineActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             now.get(Calendar.HOUR_OF_DAY),
             now.get(Calendar.MINUTE)
         )
-        val highlightColor = ContextCompat.getColor(
-            this,
-            if (overdue) R.color.sos_red else R.color.primary_blue_dark
-        )
+        val highlightColor = if (overdue) {
+            ContextCompat.getColor(this, R.color.abb_sos)
+        } else {
+            palette.accentButtonBg
+        }
         nextDoseHighlightCard.strokeColor = highlightColor
         nextDoseBadge.text = getString(
             if (overdue) R.string.medicine_overdue_dose_title else R.string.medicine_next_dose_title
@@ -188,6 +207,9 @@ class MedicineActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         nextDoseDetailsRow.visibility = View.VISIBLE
         btnNextDoseTaken.visibility = View.VISIBLE
+        btnNextDoseTaken.text = getString(R.string.medicine_mark_taken_short)
+        btnNextDoseTaken.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.accentButtonBg)
+        btnNextDoseTaken.setTextColor(palette.accentButtonText)
         nextDoseName.text = nextMed.name
         val timeFormatted = String.format(Locale.getDefault(), "%02d:%02d", nextMed.timeHour, nextMed.timeMinute)
         nextDoseInfo.text = "${nextMed.dosage} • $timeFormatted"

@@ -128,6 +128,14 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         contactsFooter.setBackgroundColor(palette.surfaceColor)
         contactsTitle.setTextColor(palette.primaryTextColor)
         emptyText.setTextColor(palette.primaryTextColor)
+        backButton.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.borderColor)
+        backButton.setTextColor(palette.primaryTextColor)
+        btnAddFavorite.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.accentButtonBg)
+        btnAddFavorite.setTextColor(palette.accentButtonText)
+        findViewById<AppCompatButton>(R.id.btnOpenAgenda).apply {
+            backgroundTintList = android.content.res.ColorStateList.valueOf(palette.surfaceColor)
+            setTextColor(palette.primaryTextColor)
+        }
     }
 
     private fun initViews() {
@@ -486,6 +494,11 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             holder.nameText.setTextColor(palette.primaryTextColor)
             holder.phoneText.text = contact.phone
             holder.phoneText.setTextColor(palette.secondaryTextColor)
+
+            holder.btnCall.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.accentButtonBg)
+            holder.btnCall.setTextColor(palette.accentButtonText)
+            holder.btnMessage.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.borderColor)
+            holder.btnMessage.setTextColor(palette.primaryTextColor)
 
             if (!contact.photoUri.isNullOrBlank()) {
                 holder.photoImage.visibility = View.VISIBLE

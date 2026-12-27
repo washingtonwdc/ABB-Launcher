@@ -119,7 +119,9 @@ class SettingsActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        SeniorThemePalette.applySystemBars(this, SeniorPrefs.getPalette(this))
+        val palette = SeniorPrefs.getPalette(this)
+        SeniorThemePalette.applySystemBars(this, palette)
+        findViewById<View>(R.id.settingsScrollRoot).setBackgroundColor(palette.backgroundColor)
         setupBrightness()
         updateSeniorControlLabels()
         updateRemotePinSummary()
@@ -358,7 +360,9 @@ class SettingsActivity : AppCompatActivity() {
             .setTitle(R.string.settings_theme_label)
             .setSingleChoiceItems(labels, currentIdx) { dialog, which ->
                 SeniorPrefs.setTheme(this, themes[which])
-                SeniorThemePalette.applySystemBars(this, SeniorPrefs.getPalette(this))
+                val palette = SeniorPrefs.getPalette(this)
+                SeniorThemePalette.applySystemBars(this, palette)
+                findViewById<View>(R.id.settingsScrollRoot).setBackgroundColor(palette.backgroundColor)
                 updateSeniorControlLabels()
                 Toast.makeText(this, getString(R.string.settings_theme_applied), Toast.LENGTH_SHORT).show()
                 dialog.dismiss()

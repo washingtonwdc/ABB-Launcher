@@ -12,6 +12,7 @@ import android.provider.Settings
 import android.text.InputFilter
 import android.text.InputType
 import android.view.View
+import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
@@ -29,8 +30,8 @@ import com.abb.launcher.utils.FavoriteContactsRepository
 import com.abb.launcher.utils.PhoneUtils
 import com.abb.launcher.utils.SeniorPrefs
 import com.abb.launcher.utils.SeniorThemePalette
-import com.abb.launcher.utils.SosHoldHelper
 import com.abb.launcher.utils.TouchGuard
+import com.google.android.material.card.MaterialCardView
 
 /**
  * Separated, protected area dedicated to family members and caregivers.
@@ -126,9 +127,18 @@ class CaregiverAreaActivity : AppCompatActivity() {
             launchSimulatedSosTest()
         }
 
-        // SOS hold duration picker (2s - 5s)
-        TouchGuard.attachSafeClick(findViewById<View>(R.id.cardSosHoldDuration), this, "fam_hold_sec") {
-            showSosHoldDurationDialog()
+        // Inline SOS hold duration buttons (2s - 5s)
+        listOf(
+            2 to R.id.btnHold2s,
+            3 to R.id.btnHold3s,
+            4 to R.id.btnHold4s,
+            5 to R.id.btnHold5s
+        ).forEach { (sec, viewId) ->
+            TouchGuard.attachSafeClick(findViewById<AppCompatButton>(viewId), this, "fam_hold_${sec}s") {
+                SeniorPrefs.setSosHoldSeconds(this, sec)
+                refreshChecklistAndSummaries()
+                Toast.makeText(this, getString(R.string.sos_hold_duration_saved, sec), Toast.LENGTH_SHORT).show()
+            }
         }
 
         // Family PIN setup
@@ -158,32 +168,6 @@ class CaregiverAreaActivity : AppCompatActivity() {
             putExtra(SOSActivity.EXTRA_TEST_MODE, true)
         }
         startActivity(intent)
-    }
-
-    private fun showSosHoldDurationDialog() {
-        val options = intArrayOf(2, 3, 4, 5)
-        val labels = options.map { sec ->
-            if (sec == SosHoldHelper.DEFAULT_SECONDS) {
-                "${getString(R.string.sos_hold_duration_value, sec)} (Padrão)"
-            } else {
-                getString(R.string.sos_hold_duration_value, sec)
-            }
-        }.toTypedArray()
-
-        val current = SeniorPrefs.getSosHoldSeconds(this)
-        val selectedIdx = options.indexOf(current).coerceAtLeast(0)
-
-        AlertDialog.Builder(this)
-            .setTitle(R.string.sos_hold_duration_label)
-            .setSingleChoiceItems(labels, selectedIdx) { dialog, which ->
-                val chosen = options[which]
-                SeniorPrefs.setSosHoldSeconds(this, chosen)
-                refreshChecklistAndSummaries()
-                Toast.makeText(this, getString(R.string.sos_hold_duration_saved, chosen), Toast.LENGTH_SHORT).show()
-                dialog.dismiss()
-            }
-            .setNegativeButton(R.string.sos_cancel, null)
-            .show()
     }
 
     private fun showConfigureFamilyPinDialog(enableRemoteOnSave: Boolean) {
@@ -338,8 +322,37 @@ class CaregiverAreaActivity : AppCompatActivity() {
         bindChecklistStatus(statusSosTest, sosTestDone)
         bindChecklistStatus(statusPin, hasPin)
 
+        val palette = SeniorPrefs.getPalette(this)
+        val rootView = findViewById<View>(R.id.familyAreaRoot)
+        rootView.setBackgroundColor(palette.backgroundColor)
+        applyCardSurfaceTheme(rootView, palette)
+        findViewById<TextView>(R.id.familyHeaderTitle).setTextColor(palette.primaryTextColor)
+        findViewById<AppCompatButton>(R.id.backButton).apply {
+            backgroundTintList = android.content.res.ColorStateList.valueOf(palette.borderColor)
+            setTextColor(palette.primaryTextColor)
+        }
+        findViewById<AppCompatButton>(R.id.btnTestSosSimulated).apply {
+            backgroundTintList = android.content.res.ColorStateList.valueOf(palette.accentButtonBg)
+            setTextColor(palette.accentButtonText)
+        }
+
         val holdSecs = SeniorPrefs.getSosHoldSeconds(this)
         sosHoldDurationValue.text = getString(R.string.sos_hold_duration_value, holdSecs)
+        sosHoldDurationValue.setTextColor(palette.accentButtonBg)
+        listOf(
+            2 to R.id.btnHold2s,
+            3 to R.id.btnHold3s,
+            4 to R.id.btnHold4s,
+            5 to R.id.btnHold5s
+        ).forEach { (sec, viewId) ->
+            val btn = findViewById<AppCompatButton>(viewId)
+            val isSelected = sec == holdSecs
+            btn.backgroundTintList = android.content.res.ColorStateList.valueOf(
+                if (isSelected) palette.accentButtonBg else palette.borderColor
+            )
+            btn.setTextColor(if (isSelected) palette.accentButtonText else palette.primaryTextColor)
+        }
+
         familyPinValue.text = getString(
             if (hasPin) R.string.family_pin_set_status else R.string.family_pin_not_set_status
         )
@@ -351,6 +364,20 @@ class CaregiverAreaActivity : AppCompatActivity() {
             remoteEnabled && hasRemotePin -> getString(R.string.remote_pin_configured_active)
             hasRemotePin -> getString(R.string.remote_pin_configured_inactive)
             else -> getString(R.string.remote_pin_not_set)
+        }
+    }
+
+    private fun applyCardSurfaceTheme(view: View, palette: SeniorThemePalette) {
+        if (view is MaterialCardView) {
+            view.setCardBackgroundColor(palette.surfaceColor)
+            if (view.strokeWidth > 0) {
+                view.strokeColor = palette.borderColor
+            }
+        }
+        if (view is ViewGroup) {
+            for (i in 0 until view.childCount) {
+                applyCardSurfaceTheme(view.getChildAt(i), palette)
+            }
         }
     }
 

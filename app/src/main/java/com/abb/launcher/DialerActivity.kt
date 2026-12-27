@@ -88,6 +88,41 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         SeniorThemePalette.applySystemBars(this, palette)
         dialerRoot.setBackgroundColor(palette.backgroundColor)
         headerTime.setTextColor(palette.primaryTextColor)
+        digitsDisplay.setTextColor(palette.primaryTextColor)
+        digitsDisplay.setHintTextColor(palette.secondaryTextColor)
+
+        (digitsDisplay.parent as? View)?.backgroundTintList =
+            android.content.res.ColorStateList.valueOf(palette.surfaceColor)
+
+        val backBtn = findViewById<AppCompatButton>(R.id.backDialerButton)
+        backBtn.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.borderColor)
+        backBtn.setTextColor(palette.primaryTextColor)
+
+        val plusBtn = findViewById<AppCompatButton>(R.id.plusButton)
+        plusBtn.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.surfaceColor)
+        plusBtn.setTextColor(palette.primaryTextColor)
+
+        val backspaceBtn = findViewById<AppCompatButton>(R.id.backspaceButton)
+        backspaceBtn.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.borderColor)
+        backspaceBtn.setTextColor(palette.primaryTextColor)
+
+        undoButton.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.surfaceColor)
+        undoButton.setTextColor(palette.primaryTextColor)
+
+        val favBtn = findViewById<AppCompatButton>(R.id.addContactButton)
+        favBtn.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.surfaceColor)
+        favBtn.setTextColor(palette.accentButtonBg)
+
+        val callBtn = findViewById<AppCompatButton>(R.id.callButton)
+        callBtn.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.accentButtonBg)
+        callBtn.setTextColor(palette.accentButtonText)
+
+        val dialpadGrid = findViewById<ViewGroup>(R.id.dialpadGrid)
+        for (i in 0 until dialpadGrid.childCount) {
+            val child = dialpadGrid.getChildAt(i) as? AppCompatButton ?: continue
+            child.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.surfaceColor)
+            child.setTextColor(palette.primaryTextColor)
+        }
     }
 
     private fun speakIfEnabled(text: String) {

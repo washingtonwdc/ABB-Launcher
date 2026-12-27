@@ -394,5 +394,12 @@
     <string name="ringtone_bells">Sinos</string>
     <string name="ringtone_alert">Alerta</string>
     <string name="dialer_invalid_number">Número incompleto. Confira e tente de novo.</string>
+
+    <!-- Layout preview alignment -->
+    <string name="home_speak_time_cta">🔊 Ouvir hora</string>
+    <string name="home_medicine_taken_done">✓ %1$s tomado</string>
+    <string name="home_medicine_undo">↶ Desfazer</string>
+    <string name="sos_done_close">Fechar</string>
+    <string name="sos_hold_seconds_short">%1$ds</string>
 </resources>
 
