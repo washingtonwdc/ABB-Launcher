@@ -32,6 +32,8 @@ object SeniorPrefs {
     private const val KEY_SOS_LOCATION_SMS = "sos_location_sms_enabled"
     private const val KEY_FALL_SENSITIVITY = "senior_fall_sensitivity"
     private const val KEY_RINGTONE = "senior_ringtone"
+    private const val KEY_AUTO_ANSWER_ENABLED = "senior_auto_answer_enabled"
+    private const val KEY_AUTO_ANSWER_NUMBER = "senior_auto_answer_number"
 
     const val MIN_SOS_HOLD_SECONDS = 2
     const val MAX_SOS_HOLD_SECONDS = 5
@@ -211,6 +213,36 @@ object SeniorPrefs {
 
     fun setRingtoneChoice(context: Context, choice: RingtoneChoice) {
         prefs(context).edit().putString(KEY_RINGTONE, choice.id).apply()
+    }
+
+    fun isAutoAnswerEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_AUTO_ANSWER_ENABLED, false)
+
+    fun setAutoAnswerEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_AUTO_ANSWER_ENABLED, enabled).apply()
+    }
+
+    fun getAutoAnswerNumber(context: Context): String? =
+        prefs(context).getString(KEY_AUTO_ANSWER_NUMBER, null)
+
+    fun setAutoAnswerNumber(context: Context, number: String?) {
+        prefs(context).edit().putString(KEY_AUTO_ANSWER_NUMBER, number?.trim()).apply()
+    }
+
+    fun shouldAutoAnswer(context: Context, incomingNumber: String?): Boolean {
+        return isAutoAnswerMatch(
+            enabled = isAutoAnswerEnabled(context),
+            savedNumber = getAutoAnswerNumber(context),
+            incomingNumber = incomingNumber
+        )
+    }
+
+    fun isAutoAnswerMatch(enabled: Boolean, savedNumber: String?, incomingNumber: String?): Boolean {
+        if (!enabled) return false
+        val saved = savedNumber?.trim().orEmpty()
+        val incoming = incomingNumber?.trim().orEmpty()
+        if (!PhoneUtils.isValidPhoneNumber(saved) || incoming.isEmpty()) return false
+        return PhoneUtils.numbersMatch(saved, incoming)
     }
 }
 

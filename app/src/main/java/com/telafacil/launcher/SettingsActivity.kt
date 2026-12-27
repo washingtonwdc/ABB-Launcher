@@ -190,6 +190,10 @@ class SettingsActivity : AppCompatActivity() {
             showSettingsFamilyPinDialog()
         }
 
+        TouchGuard.attachSafeClick(findViewById(R.id.autoAnswerCard), this, "settings_auto_answer") {
+            showAutoAnswerConfigDialog()
+        }
+
         TouchGuard.attachSafeClick(setupWizardButton, this, "settings_wizard") {
             startActivity(Intent(this, SetupWizardActivity::class.java))
         }
@@ -305,6 +309,97 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.settingsFamilyPinValue).text = getString(
             if (hasPin) R.string.family_pin_set_status else R.string.family_pin_not_set_status
         )
+
+        val autoAnswerOn = SeniorPrefs.isAutoAnswerEnabled(this)
+        val autoAnswerNum = SeniorPrefs.getAutoAnswerNumber(this).orEmpty()
+        findViewById<TextView>(R.id.autoAnswerStatusText).text = if (autoAnswerOn && autoAnswerNum.isNotBlank()) {
+            getString(R.string.auto_answer_status_active, autoAnswerNum)
+        } else {
+            getString(R.string.auto_answer_status_inactive)
+        }
+    }
+
+    private fun showAutoAnswerConfigDialog() {
+        val currentNum = SeniorPrefs.getAutoAnswerNumber(this).orEmpty()
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_PHONE
+            hint = getString(R.string.auto_answer_number_hint)
+            setText(currentNum)
+            setPadding(48, 32, 48, 32)
+            textSize = 21f
+        }
+
+        val favorites = com.telafacil.launcher.utils.FavoriteContactsRepository.getFavorites(this)
+        val builder = AlertDialog.Builder(this)
+            .setTitle(R.string.auto_answer_title)
+            .setMessage(R.string.auto_answer_dialog_message)
+            .setView(input)
+            .setPositiveButton(R.string.save_button) { _, _ ->
+                val number = input.text.toString().trim()
+                if (com.telafacil.launcher.utils.PhoneUtils.isValidPhoneNumber(number)) {
+                    SeniorPrefs.setAutoAnswerNumber(this, number)
+                    SeniorPrefs.setAutoAnswerEnabled(this, true)
+                    updateSeniorControlLabels()
+                    Toast.makeText(this, getString(R.string.auto_answer_saved, number), Toast.LENGTH_LONG).show()
+                    ensureDefaultDialerForAutoAnswer()
+                } else {
+                    Toast.makeText(this, getString(R.string.dialer_invalid_number), Toast.LENGTH_LONG).show()
+                }
+            }
+            .setNegativeButton(R.string.auto_answer_disable) { _, _ ->
+                SeniorPrefs.setAutoAnswerEnabled(this, false)
+                updateSeniorControlLabels()
+                Toast.makeText(this, getString(R.string.auto_answer_disabled), Toast.LENGTH_SHORT).show()
+            }
+
+        if (favorites.isNotEmpty()) {
+            builder.setNeutralButton(R.string.auto_answer_pick_favorite) { _, _ ->
+                val names = favorites.map { "${it.name} (${it.phone})" }.toTypedArray()
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.auto_answer_pick_favorite)
+                    .setItems(names) { _, idx ->
+                        val chosen = favorites[idx]
+                        SeniorPrefs.setAutoAnswerNumber(this, chosen.phone)
+                        SeniorPrefs.setAutoAnswerEnabled(this, true)
+                        updateSeniorControlLabels()
+                        Toast.makeText(
+                            this,
+                            getString(R.string.auto_answer_saved, "${chosen.name} (${chosen.phone})"),
+                            Toast.LENGTH_LONG
+                        ).show()
+                        ensureDefaultDialerForAutoAnswer()
+                    }
+                    .setNegativeButton(R.string.sos_cancel, null)
+                    .show()
+            }
+        }
+        builder.show()
+    }
+
+    private fun ensureDefaultDialerForAutoAnswer() {
+        val telecomManager = getSystemService(Context.TELECOM_SERVICE) as? android.telecom.TelecomManager ?: return
+        if (telecomManager.defaultDialerPackage == packageName) return
+
+        Toast.makeText(this, getString(R.string.auto_answer_need_dialer_role), Toast.LENGTH_LONG).show()
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val roleManager = getSystemService(RoleManager::class.java)
+                if (roleManager != null &&
+                    roleManager.isRoleAvailable(RoleManager.ROLE_DIALER) &&
+                    !roleManager.isRoleHeld(RoleManager.ROLE_DIALER)
+                ) {
+                    startActivity(roleManager.createRequestRoleIntent(RoleManager.ROLE_DIALER))
+                    return
+                }
+            }
+            @Suppress("DEPRECATION")
+            val intent = Intent(android.telecom.TelecomManager.ACTION_CHANGE_DEFAULT_DIALER).apply {
+                putExtra(android.telecom.TelecomManager.EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME, packageName)
+            }
+            startActivity(intent)
+        } catch (_: Exception) {
+            // System may restrict role change on some OEMs
+        }
     }
 
     private fun showSettingsFamilyPinDialog() {

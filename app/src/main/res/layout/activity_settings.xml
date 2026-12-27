@@ -176,6 +176,54 @@
  </LinearLayout>
  </androidx.cardview.widget.CardView>
 
+ <!-- Atendimento Automático em Viva-Voz (Escuta do Familiar) -->
+ <androidx.cardview.widget.CardView
+ android:id="@+id/autoAnswerCard"
+ android:layout_width="match_parent"
+ android:layout_height="wrap_content"
+ android:clickable="true"
+ android:focusable="true"
+ app:cardCornerRadius="18dp"
+ app:cardElevation="4dp"
+ app:cardBackgroundColor="@color/abb_surface"
+ android:layout_marginBottom="14dp">
+
+ <LinearLayout
+ android:layout_width="match_parent"
+ android:layout_height="wrap_content"
+ android:minHeight="84dp"
+ android:orientation="vertical"
+ android:gravity="center_vertical"
+ android:padding="18dp">
+
+ <TextView
+ android:layout_width="match_parent"
+ android:layout_height="wrap_content"
+ android:text="@string/auto_answer_title"
+ android:textSize="21sp"
+ android:textColor="@color/abb_text_primary"
+ android:textStyle="bold" />
+
+ <TextView
+ android:layout_width="match_parent"
+ android:layout_height="wrap_content"
+ android:layout_marginTop="4dp"
+ android:text="@string/auto_answer_subtitle"
+ android:textSize="15sp"
+ android:textColor="@color/abb_text_secondary" />
+
+ <TextView
+ android:id="@+id/autoAnswerStatusText"
+ android:layout_width="match_parent"
+ android:layout_height="wrap_content"
+ android:layout_marginTop="6dp"
+ android:text="@string/auto_answer_status_inactive"
+ android:textSize="17sp"
+ android:textColor="@color/abb_primary"
+ android:textStyle="bold" />
+ </LinearLayout>
+ </androidx.cardview.widget.CardView>
+
  <!-- Botão Assistente de Perfil e Contato SOS -->
  <androidx.cardview.widget.CardView
  android:id="@+id/setupWizardButton"

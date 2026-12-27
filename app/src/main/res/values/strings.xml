@@ -428,5 +428,18 @@
     <string name="fall_test_metrics_fmt">Atual: %.2fg • Pico: %.2fg • Limite: %.2fg</string>
     <string name="fall_test_reset">Zerar pico</string>
     <string name="fall_test_no_sensor">Este aparelho não possui sensor acelerômetro disponível.</string>
+
+    <!-- Atendimento Automático com Viva-Voz (Escuta do Familiar) -->
+    <string name="auto_answer_title">Atendimento Automático (Viva-Voz)</string>
+    <string name="auto_answer_subtitle">Quando o número cadastrado ligar, o celular atende sozinho no viva-voz para o familiar falar com o idoso.</string>
+    <string name="auto_answer_status_active">Ativo para: %1$s</string>
+    <string name="auto_answer_status_inactive">Desativado — toque para cadastrar número</string>
+    <string name="auto_answer_dialog_message">Digite o número do familiar autorizado a falar automaticamente no viva-voz (ou escolha dos Favoritos).</string>
+    <string name="auto_answer_number_hint">Telefone do familiar (ex: 11 99999-8888)</string>
+    <string name="auto_answer_pick_favorite">Escolher dos Favoritos</string>
+    <string name="auto_answer_disable">Desativar</string>
+    <string name="auto_answer_saved">Atendimento automático ativado para %1$s!</string>
+    <string name="auto_answer_disabled">Atendimento automático desativado.</string>
+    <string name="auto_answer_need_dialer_role">Para atender ligações automaticamente, defina o Tela Fácil como aplicativo de Telefone padrão.</string>
 </resources>
 

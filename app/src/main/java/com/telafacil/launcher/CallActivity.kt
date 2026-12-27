@@ -73,21 +73,49 @@ class CallActivity : AppCompatActivity() {
         val callerDisplay = call.details?.callerDisplayName?.takeIf { it.isNotBlank() }
             ?: number?.let { lookupContactName(it) ?: it }
             ?: getString(R.string.unknown_contact)
+        val isAutoAnswer = com.telafacil.launcher.utils.SeniorPrefs.shouldAutoAnswer(this, number)
 
         infoText.text = callerDisplay
 
         if (CallManager.getCallState(call) == Call.STATE_RINGING) {
-            // Toque próprio bem alto (respeita silencioso/vibrar do aparelho)
-            SeniorRingtoneHelper.startRinging(this)
+            if (!isAutoAnswer) {
+                // Toque próprio bem alto (respeita silencioso/vibrar do aparelho)
+                SeniorRingtoneHelper.startRinging(this)
+            } else {
+                SeniorRingtoneHelper.stop()
+                enableSpeakerphoneFallback()
+            }
             statusText.text = getString(R.string.call_incoming)
             btnAnswer.visibility = View.VISIBLE
             btnReject.text = getString(R.string.call_reject)
         } else {
             SeniorRingtoneHelper.stop()
+            if (isAutoAnswer) {
+                enableSpeakerphoneFallback()
+            }
             statusText.text = getString(R.string.call_in_progress)
             btnAnswer.visibility = View.GONE
             btnReject.text = getString(R.string.call_hangup)
             btnReject.setBackgroundColor(ContextCompat.getColor(this, R.color.sos_red))
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun enableSpeakerphoneFallback() {
+        runCatching {
+            val audioManager = getSystemService(android.content.Context.AUDIO_SERVICE)
+                as? android.media.AudioManager ?: return
+            audioManager.mode = android.media.AudioManager.MODE_IN_CALL
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                val speaker = audioManager.availableCommunicationDevices.firstOrNull {
+                    it.type == android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
+                }
+                if (speaker != null) {
+                    audioManager.setCommunicationDevice(speaker)
+                }
+            } else {
+                audioManager.isSpeakerphoneOn = true
+            }
         }
     }
 
