@@ -1147,16 +1147,16 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val wasVisible = nextMedicineCard.visibility == View.VISIBLE
         if (currentPageIndex != 0 || activeBannerEntries.isEmpty()) {
             nextMedicineCard.visibility = View.GONE
-            if (wasVisible && ::homeRecyclerView.isInitialized) {
-                homeRecyclerView.post { adapter?.notifyDataSetChanged() }
+            if (wasVisible && ::recyclerView.isInitialized) {
+                recyclerView.post { adapter?.notifyDataSetChanged() }
             }
             return
         }
 
         val palette = SeniorPrefs.getPalette(this)
         nextMedicineCard.visibility = View.VISIBLE
-        if (!wasVisible && ::homeRecyclerView.isInitialized) {
-            homeRecyclerView.post { adapter?.notifyDataSetChanged() }
+        if (!wasVisible && ::recyclerView.isInitialized) {
+            recyclerView.post { adapter?.notifyDataSetChanged() }
         }
         if (activeBannerEntries.size > 1) {
             btnNextNotification.visibility = View.VISIBLE
