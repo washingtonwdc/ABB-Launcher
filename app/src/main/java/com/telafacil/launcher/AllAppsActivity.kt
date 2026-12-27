@@ -310,7 +310,7 @@ class AllAppsActivity : AppCompatActivity() {
                 subtitle = "Atalho da Página 3 — tocar para remover",
                 iconRes = android.R.drawable.ic_delete
             ) {
-                CaregiverLockDialog.runAlwaysGuarded(this) {
+                com.telafacil.launcher.utils.CaregiverLockDialog.runAlwaysGuarded(this) {
                     com.telafacil.launcher.utils.CustomShortcutsRepository.removeById(this, shortcut.id)
                     android.widget.Toast.makeText(this, getString(R.string.shortcut_deleted), android.widget.Toast.LENGTH_SHORT).show()
                     loadApps()
@@ -322,7 +322,7 @@ class AllAppsActivity : AppCompatActivity() {
                 subtitle = "Botão da Tela Inicial — tocar para ocultar",
                 iconRes = android.R.drawable.ic_delete
             ) {
-                CaregiverLockDialog.runAlwaysGuarded(this) {
+                com.telafacil.launcher.utils.CaregiverLockDialog.runAlwaysGuarded(this) {
                     hidden.add(item.id)
                     SeniorPrefs.setHiddenShortcuts(this, hidden)
                     android.widget.Toast.makeText(this, getString(R.string.organize_updated), android.widget.Toast.LENGTH_SHORT).show()
