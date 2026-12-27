@@ -1847,28 +1847,37 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun showContactForShortcutPicker(colSpan: Int, rowSpan: Int) {
-        val favorites = FavoriteContactsRepository.getFavorites(this)
-        if (favorites.isEmpty()) {
-            startActivity(Intent(this, ContactsActivity::class.java))
-            return
-        }
-        com.telafacil.launcher.utils.SeniorOptionDialog.show(
+        val loading = SeniorOptionDialog.showLoading(
             context = this,
             title = getString(R.string.shortcut_type_contact),
-            subtitle = getString(R.string.shortcut_pick_contact_subtitle),
-            options = favorites.map { fav ->
-                com.telafacil.launcher.utils.SeniorOptionDialog.Option(
-                    title = fav.name,
+            message = getString(R.string.shortcut_loading_apps)
+        )
+        lifecycleScope.launch {
+            val allContacts = withContext(Dispatchers.IO) {
+                FavoriteContactsRepository.getAllContactsIncludingFavorites(this@MainActivity)
+            }
+            if (isFinishing || isDestroyed) return@launch
+            if (loading.isShowing) loading.dismiss()
+
+            if (allContacts.isEmpty()) {
+                showManualContactShortcutDialog(colSpan, rowSpan)
+                return@launch
+            }
+
+            val options = allContacts.map { contact ->
+                SeniorOptionDialog.Option(
+                    title = contact.name,
+                    subtitle = contact.phone,
                     iconRes = R.drawable.ic_contacts
                 ) {
                     CustomShortcutsRepository.addShortcut(
-                        this,
+                        this@MainActivity,
                         CustomShortcut(
                             id = UUID.randomUUID().toString(),
                             type = CustomShortcutType.CONTACT,
-                            label = fav.name,
-                            phone = fav.phone,
-                            photoUri = fav.photoUri,
+                            label = contact.name,
+                            phone = contact.phone,
+                            photoUri = contact.photoUri,
                             colSpan = colSpan,
                             rowSpan = rowSpan,
                             backgroundColorHex = "#7A3E00"
@@ -1876,7 +1885,78 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     )
                     renderCurrentPage()
                 }
-            }
+            } + listOf(
+                SeniorOptionDialog.Option(
+                    title = getString(R.string.call_filter_add_manual),
+                    iconRes = android.R.drawable.ic_menu_edit
+                ) {
+                    showManualContactShortcutDialog(colSpan, rowSpan)
+                }
+            )
+
+            SeniorOptionDialog.showSearchableOptions(
+                context = this@MainActivity,
+                title = getString(R.string.shortcut_type_contact),
+                subtitle = getString(R.string.shortcut_pick_contact_subtitle),
+                searchHint = getString(R.string.call_filter_search_contact_hint),
+                options = options
+            )
+        }
+    }
+
+    private fun showManualContactShortcutDialog(colSpan: Int, rowSpan: Int) {
+        val palette = SeniorPrefs.getPalette(this)
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        val nameInput = android.widget.EditText(this).apply {
+            hint = getString(R.string.call_filter_label_hint)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS
+            textSize = 18f
+            SeniorOptionDialog.styleEditText(this, palette)
+        }
+        val phoneInput = android.widget.EditText(this).apply {
+            hint = getString(R.string.call_filter_number_hint)
+            inputType = android.text.InputType.TYPE_CLASS_PHONE
+            textSize = 20f
+            SeniorOptionDialog.styleEditText(this, palette)
+        }
+        container.addView(nameInput)
+        container.addView(phoneInput)
+
+        SeniorOptionDialog.showCustom(
+            context = this,
+            title = getString(R.string.shortcut_type_contact),
+            contentView = container,
+            actions = listOf(
+                SeniorOptionDialog.ActionButton(
+                    label = getString(R.string.save_button),
+                    isPrimary = true,
+                    dismissOnClick = false
+                ) {
+                    val number = phoneInput.text?.toString()?.trim().orEmpty()
+                    if (!PhoneUtils.isValidPhoneNumber(number)) {
+                        Toast.makeText(this, getString(R.string.dialer_invalid_number), Toast.LENGTH_SHORT).show()
+                        return@ActionButton
+                    }
+                    val label = nameInput.text?.toString()?.trim().orEmpty().ifEmpty { number }
+                    CustomShortcutsRepository.addShortcut(
+                        this,
+                        CustomShortcut(
+                            id = UUID.randomUUID().toString(),
+                            type = CustomShortcutType.CONTACT,
+                            label = label,
+                            phone = number,
+                            colSpan = colSpan,
+                            rowSpan = rowSpan,
+                            backgroundColorHex = "#7A3E00"
+                        )
+                    )
+                    renderCurrentPage()
+                    SeniorOptionDialog.dismissCurrent()
+                },
+                SeniorOptionDialog.ActionButton(label = getString(R.string.sos_cancel))
+            )
         )
     }
 

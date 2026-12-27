@@ -1656,13 +1656,11 @@ class SettingsActivity : AppCompatActivity() {
                 showReplacePage3WithAppPicker(index)
             }
         )
-        if (FavoriteContactsRepository.getFavorites(this).isNotEmpty()) {
-            options.add(
-                SeniorOptionDialog.Option(title = getString(R.string.organize_replace_contact)) {
-                    showReplacePage3WithContactPicker(index)
-                }
-            )
-        }
+        options.add(
+            SeniorOptionDialog.Option(title = getString(R.string.organize_replace_contact)) {
+                showReplacePage3WithContactPicker(index)
+            }
+        )
         options.add(
             SeniorOptionDialog.Option(title = getString(R.string.organize_remove_shortcut)) {
                 shortcuts.removeAt(index)
@@ -1771,33 +1769,49 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun showReplacePage3WithContactPicker(targetIndex: Int) {
-        val favorites = FavoriteContactsRepository.getFavorites(this)
-        if (favorites.isEmpty()) return
-
-        SeniorOptionDialog.show(
+        val loading = SeniorOptionDialog.showLoading(
             context = this,
             title = getString(R.string.organize_replace_contact),
-            subtitle = getString(R.string.shortcut_pick_contact_subtitle),
-            options = favorites.map { contact ->
-                SeniorOptionDialog.Option(
-                    title = contact.name,
-                    subtitle = contact.phone
-                ) {
-                    val shortcuts = CustomShortcutsRepository.getShortcuts(this).toMutableList()
-                    if (targetIndex !in shortcuts.indices) return@Option
-                    val old = shortcuts[targetIndex]
-                    shortcuts[targetIndex] = old.copy(
-                        type = CustomShortcutType.CONTACT,
-                        label = contact.name,
-                        phone = contact.phone,
-                        photoUri = contact.photoUri,
-                        packageName = null
-                    )
-                    savePage3Shortcuts(shortcuts)
-                    showOrganizePage3Dialog()
-                }
-            }
+            message = getString(R.string.shortcut_loading_apps)
         )
+        lifecycleScope.launch {
+            val allContacts = withContext(Dispatchers.IO) {
+                FavoriteContactsRepository.getAllContactsIncludingFavorites(this@SettingsActivity)
+            }
+            if (isFinishing || isDestroyed) return@launch
+            if (loading.isShowing) loading.dismiss()
+            if (allContacts.isEmpty()) {
+                Toast.makeText(this@SettingsActivity, getString(R.string.call_filter_no_contacts), Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+
+            SeniorOptionDialog.showSearchableOptions(
+                context = this@SettingsActivity,
+                title = getString(R.string.organize_replace_contact),
+                subtitle = getString(R.string.shortcut_pick_contact_subtitle),
+                searchHint = getString(R.string.call_filter_search_contact_hint),
+                options = allContacts.map { contact ->
+                    SeniorOptionDialog.Option(
+                        title = contact.name,
+                        subtitle = contact.phone,
+                        iconRes = R.drawable.ic_contacts
+                    ) {
+                        val shortcuts = CustomShortcutsRepository.getShortcuts(this@SettingsActivity).toMutableList()
+                        if (targetIndex !in shortcuts.indices) return@Option
+                        val old = shortcuts[targetIndex]
+                        shortcuts[targetIndex] = old.copy(
+                            type = CustomShortcutType.CONTACT,
+                            label = contact.name,
+                            phone = contact.phone,
+                            photoUri = contact.photoUri,
+                            packageName = null
+                        )
+                        savePage3Shortcuts(shortcuts)
+                        showOrganizePage3Dialog()
+                    }
+                }
+            )
+        }
     }
 
     private fun showCustomizeHomeShortcutsDialog() {

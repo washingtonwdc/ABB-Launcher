@@ -34,6 +34,58 @@ object FavoriteContactsRepository {
         return updated
     }
 
+    fun getAllContactsIncludingFavorites(context: Context): List<FavoriteContact> {
+        val result = mutableListOf<FavoriteContact>()
+        val seen = HashSet<String>()
+        getFavorites(context).forEach { fav ->
+            val key = PhoneUtils.normalizeForComparison(fav.phone)
+            if (key.isNotEmpty() && seen.add(key)) {
+                result.add(fav)
+            }
+        }
+        val hasPerm = androidx.core.content.ContextCompat.checkSelfPermission(
+            context,
+            android.Manifest.permission.READ_CONTACTS
+        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (!hasPerm) return result
+
+        try {
+            context.contentResolver.query(
+                android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                arrayOf(
+                    android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                    android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER,
+                    android.provider.ContactsContract.CommonDataKinds.Phone.PHOTO_URI
+                ),
+                null,
+                null,
+                "${android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} ASC"
+            )?.use { cursor ->
+                val nameIdx = cursor.getColumnIndex(android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
+                val numIdx = cursor.getColumnIndex(android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER)
+                val photoIdx = cursor.getColumnIndex(android.provider.ContactsContract.CommonDataKinds.Phone.PHOTO_URI)
+                while (cursor.moveToNext()) {
+                    val name = if (nameIdx >= 0) cursor.getString(nameIdx)?.trim().orEmpty() else ""
+                    val num = if (numIdx >= 0) cursor.getString(numIdx)?.trim().orEmpty() else ""
+                    val photo = if (photoIdx >= 0) cursor.getString(photoIdx) else null
+                    val key = PhoneUtils.normalizeForComparison(num)
+                    if (num.isNotEmpty() && key.isNotEmpty() && seen.add(key)) {
+                        result.add(
+                            FavoriteContact(
+                                name = if (name.isNotEmpty()) name else num,
+                                phone = num,
+                                photoUri = photo
+                            )
+                        )
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            // Ignore query failure and return whatever was collected
+        }
+        return result
+    }
+
     private fun saveAll(context: Context, list: List<FavoriteContact>) {
         context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             .edit()
