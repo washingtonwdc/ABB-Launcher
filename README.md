@@ -1,8 +1,8 @@
-# Tela Fácil (Tela Fácil)
+# Tela Fácil — Versão 0.01.00
 
-Launcher Android nativo (**Kotlin + Material Design 3 + ViewBinding**) projetado para **idosos e pessoas com baixa visão ou pouca familiaridade digital**, focado em clareza visual, prevenção de erros e autonomia segura.
+Launcher Android nativo (**Kotlin + Material Design 3**) projetado para **idosos e pessoas com baixa visão ou pouca familiaridade digital**, focado em clareza visual, prevenção de erros e autonomia segura.
 
-- **Baixar APK pronto para instalar:** [Última Release (GitHub Releases)](https://github.com/washingtonwdc/Tela-Facil/releases/latest)
+- **Baixar APK pronto para instalar:** [`releases/Tela-Facil-v0.01.00.apk`](releases/Tela-Facil-v0.01.00.apk) (`versionCode 32`)
 - **Testar no navegador (Emulador Android):** [Tela Fácil no Appetize.io](https://appetize.io/app/zcyewzgnsmhynm2g3pnqflkrj4)
 - **Sistema de Design e Diretrizes UI/UX:** [`DESIGN.md`](DESIGN.md)
 - **Versionamento:** [`docs/VERSIONING.md`](docs/VERSIONING.md) — SemVer, `versionCode` e tags de release/teste
@@ -11,33 +11,26 @@ Launcher Android nativo (**Kotlin + Material Design 3 + ViewBinding**) projetado
 
 ## Principais Funcionalidades
 
-### Tela Inicial Responsiva em 3 Páginas (Substitui o Launcher Padrão)
+### Tela Inicial Flexível e Onboarding Leve
+- **Apresentação Inicial (Onboarding)**: explica brevemente as permissões essenciais com opção de configurar PIN da família e favoritos depois nas Configurações.
 - **Substituição em 1 toque (`ROLE_HOME`)**: banner discreto na Página 1 e card em Configurações para definir o Tela Fácil como a Tela Inicial padrão do Android.
-- **Modo Imersivo Inferior (Immersive Sticky)**: oculta a barra inferior de botões do Android (`◀ ● ■`) para que a barra de paginação do aplicativo (`◀ ANTERIOR | 1 / 3 | PRÓXIMO ▶`) ocupe o rodapé com clareza.
-- **Página 1 — Essenciais**:
-  - Cabeçalho com **pílula de bateria (`%`)** à esquerda, botão **Assistente do Google** (com ícone original) à direita, **Relógio centralizado** (dígitos tabulares `tnum`, fala a hora ao clicar) e **Data centralizada**.
-  - **Painel de Notificações Inteligente**: rotaciona automaticamente a cada **20 segundos** entre remédios pendentes/atrasados (com botão **✓ Já tomei** e estado **↶ Desfazer** após confirmar) e avisos recebidos; **permanece oculto quando não há pendências**.
-  - Grade `2×3` (ou `3×2` em paisagem) com altura fixa por célula.
-- **Barra SOS fixa (`segurar 2s–5s`)**: sempre visível em **todas as páginas** da Tela Inicial, posicionada acima da paginação.
-- **Página 2 — Utilitários e Ajustes**: 6 botões uniformes (`SMS`, `Lupa`, `Lanterna`, `Galeria`, `Configurações` e `Família`).
-- **Página 3 — Atalhos Personalizáveis**:
-  - Permite adicionar atalhos de **Contatos** (com foto e escolha de tamanho na grade: `1×1 Normal`, `2×1 Largo`, `2×2 Grande` ou `2×3 Tela Toda`) e **Aplicativos**.
-  - **Exclusão protegida**: para apagar um atalho é necessário segurar o `✕` por **mais de 5 segundos** e confirmar com o **PIN da Família**.
+- **Navegação adaptável**: escolha entre **botões grandes (`Anterior | 1 / 3 | Próximo`)**, **deslizar entre páginas (swipe circular)** ou **rolagem contínua**, além de **gesto de pinça** para pular direto entre páginas.
+- **Grade configurável (`1×3`, `2×2`, `2×3`, `3×3`)** e **Editor de posições** na área de trabalho (segurar e arrastar quando habilitado nas Configurações).
+- **Página 1 — Essenciais**: cabeçalho compacto com hora (fala a hora ao tocar/segurar) + Google Assistente, painel inteligente de remédios/notificações/bateria baixa (`<15%`).
+- **Barra SOS fixa (`segurar 2s–5s`)**: sempre visível em todas as páginas da Tela Inicial.
+- **Página 3 — Meus Atalhos**: adicione atalhos de **Contatos** (com foto e tamanho variável), **Conversa direta no WhatsApp** (favoritos, agenda completa ou manual) e **Aplicativos**.
 
-### Acessibilidade, Voz e Prevenção de Erros
-- **Identidade Visual Única — Paleta "Papel Quente" (`abb_*`)** (ver [`DESIGN.md`](DESIGN.md)):
-  - Fundo creme suave (`#FFF8EC`) que reduz o ofuscamento do branco puro, superfície `#FFFFFF`, bordas `#E4D3B8`, ação primária marrom quente (`#7A3E00`), texto `#1A1207` (contraste 17,6:1) e SOS vermelho (`#9E001B`).
-- **3 Temas de Alto Contraste**: Papel Quente (Padrão), Escuro OLED e Amarelo e Preto (Baixa Visão), aplicados em todas as telas.
-- **Tempo do Clique configurável**: `Imediato`, `1 segundo` ou `2 segundos` com barra de progresso e feedback háptico (vibração).
-- **Voz Natural `pt-BR` (`SeniorTtsHelper`)**: seleciona automaticamente a voz neural/natural em português do Brasil instalada no aparelho, com velocidade configurável (`Devagar` ou `Normal`).
-- **Confirmação antes de ligar** e **Desfazer** em remédios (Home e tela de Remédios) e no discador.
+### Acessibilidade, Voz e Identidade Visual
+- **Identidade Visual Única — Paleta "Papel Quente" (`abb_*`)** (ver [`DESIGN.md`](DESIGN.md)).
+- **4 Temas de Alto Contraste**: Papel Quente (Padrão), Escuro OLED, Amarelo e Preto e Verde Sálvia, além de **6 papéis de parede** e foto da galeria.
+- **Configurações Modulares com Pesquisa Rápida**: organizadas em 7 módulos claros (*Início rápido*, *Segurança/SOS*, *Chamadas*, *Aparência e estilo*, *Tela inicial e ícones*, *Voz e acessibilidade*, *Tela, áudio e sistema*).
+- **Tempo do Clique configurável** (`Imediato`, `1s` ou `2s`), **Proteção Anti-Tremor** e **Voz Natural `pt-BR`** (`SeniorTtsHelper`).
 
-### Saúde, Segurança e Ferramentas
-- **SOS Avançado**: envio de SMS com localização GPS + ligação no viva-voz + **Modo de Teste simulado** (na Área da Família, sem ligar de verdade).
-- **Lupa Digital (Câmera Microscópio)**: câmera traseira em tela cheia, zoom com botões `- / +`, congelamento de imagem e lanterna.
-- **Remédios**: cadastro com foto da caixa e lembrete diário, marcação de dose tomada e **↶ Desfazer** mesmo quando todas as doses do dia já foram tomadas.
-- **Agenda Própria**, **Detecção de Queda** (com calibrador), **Toques Próprios Altos**, **Bloqueador de Spam**, **Monitor de Bateria**, **Leitor de Notificações** e **Controle Remoto por SMS**.
-- **Área da Família protegida por PIN**: checklist inicial de configuração, seletor inline de tempo do SOS (`2s | 3s | 4s | 5s`) e gestão de segurança.
+### Saúde, Segurança e Comunicação
+- **Discador Amplo**: visor grande, `+ Adicionar`, `Apagar`, tecla `0 / +`, `★ Favorito` para ligar em 1 toque e confirmação opcional antes de ligar.
+- **Chamadas**: **Viva-voz padrão** ao atender/ligar, **Atendimento automático** para número familiar confiável e **Filtro avançado de chamadas** (Lista Negra, bloquear não salvos, Lista Permitida).
+- **SOS Avançado & Tela de Bloqueio Sênior**: envio de SMS com localização GPS, Modo de Teste simulado, Detecção de Queda calibrável e Tela de Bloqueio Sênior independente.
+- **Ferramentas**: Lupa Digital, Lanterna, Remédios (com Desfazer), Agenda Própria, Modo Lista e Leitor de Notificações.
 
 ---
 
@@ -52,22 +45,16 @@ Tela Fácil/
 ├── app/src/main/
 │   ├── AndroidManifest.xml                # Filtros CATEGORY_HOME / DEFAULT / LAUNCHER
 │   ├── assets/config_default.json         # Grade padrão
-│   ├── java/com/abb/launcher/
-│   │   ├── MainActivity.kt                # Home responsiva em 3 páginas + bateria/hora + SOS fixo
+│   ├── java/com/telafacil/launcher/
+│   │   ├── MainActivity.kt                # Home em páginas/swipe/rolagem + pinça + drag-and-drop
+│   │   ├── OnboardingActivity.kt          # Tela de apresentação inicial e permissões
 │   │   ├── ContactsActivity.kt            # Favoritos com foto e confirmação antes de ligar
-│   │   ├── DialerActivity.kt              # Discador com Desfazer e validação de número
-│   │   ├── CaregiverAreaActivity.kt       # Área da Família (PIN, checklist, SOS 2s–5s e teste)
-│   │   ├── SettingsActivity.kt            # Configurações de tema, fonte, clique, voz e launcher
-│   │   ├── ui/DynamicGridAdapter.kt       # Grade fixa + toque longo + exclusão >5s
-│   │   ├── utils/
-│   │   │   ├── DefaultLauncherHelper.kt   # ROLE_HOME / ACTION_HOME_SETTINGS
-│   │   │   ├── CustomShortcutsRepository.kt
-│   │   │   ├── NotificationInboxRepository.kt
-│   │   │   ├── SeniorTtsHelper.kt         # Seleção de voz natural pt-BR
-│   │   │   ├── SeniorPrefs.kt
-│   │   │   ├── SeniorThemePalette.kt      # Papel Quente, Escuro OLED, Amarelo e Preto
-│   │   │   └── TouchGuard.kt              # Debounce, clique 0s/1s/2s e vibração
-│   │   └── features/                      # Remédios, Queda, Monitor, Remoto SMS, Spam e Lupa
+│   │   ├── DialerActivity.kt              # Discador com + Adicionar, Favoritos e Desfazer
+│   │   ├── SettingsActivity.kt            # Configurações modulares com busca em tempo real
+│   │   ├── SeniorLockScreenService.kt     # Tela de Bloqueio Sênior independente
+│   │   ├── ui/DynamicGridAdapter.kt       # Grade fixa + modo edição por arrastar
+│   │   ├── utils/                         # SeniorPrefs, SeniorThemePalette, TouchGuard, etc.
+│   │   └── features/                      # Remédios, Queda, Chamadas, Filtro, Remoto SMS e Lupa
 │   └── res/                               # Layouts XML, tokens abb_* e strings pt-BR
 └── app/src/test/                          # Testes unitários JUnit
 ```
