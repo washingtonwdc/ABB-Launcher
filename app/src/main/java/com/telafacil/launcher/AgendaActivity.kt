@@ -16,7 +16,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
 import androidx.core.app.ActivityCompat
@@ -28,10 +27,12 @@ import com.telafacil.launcher.model.FavoriteContact
 import com.telafacil.launcher.utils.BatteryStatusHelper
 import com.telafacil.launcher.utils.HardwareUtils
 import com.telafacil.launcher.utils.PhoneUtils
+import com.telafacil.launcher.utils.SeniorOptionDialog
 import com.telafacil.launcher.utils.SeniorPrefs
 import com.telafacil.launcher.utils.SeniorThemePalette
 import com.telafacil.launcher.utils.TouchGuard
 import com.bumptech.glide.Glide
+import com.google.android.material.card.MaterialCardView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -122,6 +123,17 @@ class AgendaActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         agendaHeader.setBackgroundColor(palette.surfaceColor)
         agendaTitle.setTextColor(palette.primaryTextColor)
         emptyText.setTextColor(palette.primaryTextColor)
+        SeniorOptionDialog.styleSecondaryButton(findViewById<AppCompatButton>(R.id.agendaBackButton), palette)
+        searchInput.background = SeniorOptionDialog.roundedBoxDrawable(
+            context = this,
+            fillColor = palette.backgroundColor,
+            strokeColor = palette.borderColor,
+            cornerDp = 18,
+            strokeDp = 2
+        )
+        searchInput.setTextColor(palette.primaryTextColor)
+        searchInput.setHintTextColor(palette.secondaryTextColor)
+        renderFiltered(searchInput.text?.toString().orEmpty())
     }
 
     private fun updateBatteryLevel() {
@@ -228,7 +240,7 @@ class AgendaActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         } else {
             emptyText.visibility = View.GONE
             recyclerView.visibility = View.VISIBLE
-            recyclerView.adapter = AgendaAdapter(filtered) { contact ->
+            recyclerView.adapter = AgendaAdapter(filtered, SeniorPrefs.getPalette(this)) { contact ->
                 requestCallWithSafetyCheck(contact)
             }
         }
@@ -237,12 +249,14 @@ class AgendaActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private fun requestCallWithSafetyCheck(contact: FavoriteContact) {
         speakIfEnabled("Ligar para ${contact.name}")
         if (SeniorPrefs.isConfirmBeforeCall(this)) {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.confirm_call_title)
-                .setMessage(getString(R.string.confirm_call_contact_message, contact.name, contact.phone))
-                .setPositiveButton(R.string.confirm_call_yes) { _, _ -> makeCall(contact.phone) }
-                .setNegativeButton(R.string.confirm_call_no, null)
-                .show()
+            SeniorOptionDialog.showConfirm(
+                context = this,
+                title = getString(R.string.confirm_call_title),
+                message = getString(R.string.confirm_call_contact_message, contact.name, contact.phone),
+                positiveLabel = getString(R.string.confirm_call_yes),
+                negativeLabel = getString(R.string.confirm_call_no),
+                onPositive = { makeCall(contact.phone) }
+            )
         } else {
             makeCall(contact.phone)
         }
@@ -265,10 +279,12 @@ class AgendaActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private inner class AgendaAdapter(
         private val contacts: List<FavoriteContact>,
+        private val palette: SeniorThemePalette,
         private val onCallClick: (FavoriteContact) -> Unit
     ) : RecyclerView.Adapter<AgendaAdapter.ViewHolder>() {
 
         inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+            val card: MaterialCardView = view.findViewById(R.id.agendaContactCard)
             val photo: ImageView = view.findViewById(R.id.agendaContactPhoto)
             val initial: TextView = view.findViewById(R.id.agendaContactInitial)
             val name: TextView = view.findViewById(R.id.agendaContactName)
@@ -286,9 +302,15 @@ class AgendaActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val contact = contacts[position]
+            holder.card.setCardBackgroundColor(palette.surfaceColor)
+            holder.card.strokeColor = palette.borderColor
             holder.name.text = contact.name
+            holder.name.setTextColor(palette.primaryTextColor)
             holder.phone.text = contact.phone
+            holder.phone.setTextColor(palette.secondaryTextColor)
             holder.initial.text = contact.name.trim().firstOrNull()?.uppercase() ?: "?"
+            holder.initial.setTextColor(palette.primaryTextColor)
+            SeniorOptionDialog.stylePrimaryButton(holder.callButton, palette)
             if (!contact.photoUri.isNullOrBlank()) {
                 holder.photo.visibility = View.VISIBLE
                 holder.initial.visibility = View.GONE

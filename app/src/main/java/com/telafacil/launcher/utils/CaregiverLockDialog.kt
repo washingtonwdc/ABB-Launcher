@@ -1,8 +1,9 @@
 package com.telafacil.launcher.utils
 
 import android.content.Context
-import android.content.res.ColorStateList
+import android.graphics.Typeface
 import android.os.CountDownTimer
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
 import android.widget.GridLayout
@@ -11,13 +12,12 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.AppCompatButton
-import androidx.core.content.ContextCompat
 import com.telafacil.launcher.R
 import com.telafacil.launcher.features.remote.RemoteCommandParser
 
 /**
  * Protects sensitive configuration or destructive actions when Caregiver Lock is active.
- * Uses an in-app numeric keypad for PIN entry/creation so the system keyboard never opens,
+ * Uses an in-app numeric keypad inside SeniorOptionDialog so the system keyboard never opens,
  * plus a safe 3-second press-and-hold fallback when no PIN is configured.
  */
 object CaregiverLockDialog {
@@ -33,10 +33,6 @@ object CaregiverLockDialog {
         runAlwaysGuarded(context, onAllowed)
     }
 
-    /**
-     * Always enforces caregiver verification (PIN when configured, or 3s press-and-hold),
-     * used to protect entry into protected Settings / Family Area.
-     */
     fun runAlwaysGuarded(context: Context, onAllowed: () -> Unit) {
         val savedPin = SeniorPrefs.getCaregiverPin(context)
         if (RemoteCommandParser.isValidPin(savedPin)) {
@@ -48,32 +44,34 @@ object CaregiverLockDialog {
 
     private fun showPinUnlockDialog(context: Context, expectedPin: String, onAllowed: () -> Unit) {
         val palette = SeniorPrefs.getPalette(context)
-        val (container, pinBuffer) = buildPinPadView(
+        val (container, pinBuffer) = buildPinPadView(context, palette)
+        lateinit var dialog: AlertDialog
+
+        dialog = SeniorOptionDialog.showCustom(
             context = context,
-            palette = palette,
-            subtitle = context.getString(R.string.caregiver_lock_pin_message)
+            title = context.getString(R.string.caregiver_lock_dialog_title),
+            subtitle = context.getString(R.string.caregiver_lock_pin_message),
+            contentView = container,
+            actions = listOf(
+                SeniorOptionDialog.ActionButton(
+                    label = context.getString(R.string.caregiver_unlock_button),
+                    isPrimary = true,
+                    dismissOnClick = false
+                ) {
+                    if (pinBuffer.toString() == expectedPin) {
+                        dialog.dismiss()
+                        onAllowed()
+                    } else {
+                        pinBuffer.clear()
+                        container.findViewWithTag<TextView>("pin_display")?.text = ""
+                        Toast.makeText(context, R.string.caregiver_wrong_pin, Toast.LENGTH_LONG).show()
+                    }
+                },
+                SeniorOptionDialog.ActionButton(
+                    label = context.getString(R.string.sos_cancel)
+                )
+            )
         )
-
-        val dialog = AlertDialog.Builder(context)
-            .setTitle(R.string.caregiver_lock_dialog_title)
-            .setView(container)
-            .setPositiveButton(R.string.caregiver_unlock_button, null)
-            .setNegativeButton(R.string.sos_cancel, null)
-            .create()
-
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                if (pinBuffer.toString() == expectedPin) {
-                    dialog.dismiss()
-                    onAllowed()
-                } else {
-                    pinBuffer.clear()
-                    container.findViewWithTag<TextView>("pin_display")?.text = ""
-                    Toast.makeText(context, R.string.caregiver_wrong_pin, Toast.LENGTH_LONG).show()
-                }
-            }
-        }
-        dialog.show()
     }
 
     /**
@@ -91,76 +89,66 @@ object CaregiverLockDialog {
         onDeferredOrCanceled: (() -> Unit)? = null
     ) {
         val palette = SeniorPrefs.getPalette(context)
-        val (container, pinBuffer) = buildPinPadView(
+        val (container, pinBuffer) = buildPinPadView(context, palette)
+        lateinit var dialog: AlertDialog
+
+        dialog = SeniorOptionDialog.showCustom(
             context = context,
-            palette = palette,
-            subtitle = context.getString(messageRes)
+            title = context.getString(titleRes),
+            subtitle = context.getString(messageRes),
+            contentView = container,
+            cancelable = cancelable,
+            onCancel = onDeferredOrCanceled,
+            actions = listOf(
+                SeniorOptionDialog.ActionButton(
+                    label = context.getString(positiveLabelRes),
+                    isPrimary = true,
+                    dismissOnClick = false
+                ) {
+                    val pin = pinBuffer.toString()
+                    if (RemoteCommandParser.isValidPin(pin)) {
+                        dialog.dismiss()
+                        onPinSaved(pin)
+                    } else {
+                        Toast.makeText(context, R.string.remote_pin_invalid, Toast.LENGTH_LONG).show()
+                    }
+                },
+                SeniorOptionDialog.ActionButton(
+                    label = context.getString(negativeLabelRes),
+                    onClick = { onDeferredOrCanceled?.invoke() }
+                )
+            )
         )
-
-        val dialog = AlertDialog.Builder(context)
-            .setTitle(titleRes)
-            .setView(container)
-            .setPositiveButton(positiveLabelRes, null)
-            .setNegativeButton(negativeLabelRes) { _, _ ->
-                onDeferredOrCanceled?.invoke()
-            }
-            .setCancelable(cancelable)
-            .create()
-
-        if (cancelable) {
-            dialog.setOnCancelListener {
-                onDeferredOrCanceled?.invoke()
-            }
-        }
-
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val pin = pinBuffer.toString()
-                if (RemoteCommandParser.isValidPin(pin)) {
-                    dialog.dismiss()
-                    onPinSaved(pin)
-                } else {
-                    Toast.makeText(context, R.string.remote_pin_invalid, Toast.LENGTH_LONG).show()
-                }
-            }
-        }
-        dialog.show()
     }
 
     private fun buildPinPadView(
         context: Context,
-        palette: SeniorThemePalette,
-        subtitle: String
+        palette: SeniorThemePalette
     ): Pair<LinearLayout, StringBuilder> {
         val density = context.resources.displayMetrics.density
-        val pad = (16 * density).toInt()
         val pinBuffer = StringBuilder()
 
         val container = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(pad, (8 * density).toInt(), pad, (4 * density).toInt())
         }
-
-        val subtitleView = TextView(context).apply {
-            text = subtitle
-            textSize = 16f
-            setTextColor(palette.secondaryTextColor)
-            setPadding(0, 0, 0, (12 * density).toInt())
-        }
-        container.addView(subtitleView)
 
         val display = TextView(context).apply {
             tag = "pin_display"
             hint = context.getString(R.string.caregiver_pin_hint)
             setHintTextColor(palette.secondaryTextColor)
             setTextColor(palette.primaryTextColor)
-            textSize = 28f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 28f)
+            setTypeface(typeface, Typeface.BOLD)
             gravity = Gravity.CENTER
-            minHeight = (58 * density).toInt()
-            background = ContextCompat.getDrawable(context, R.drawable.bg_btn_standard)
-            backgroundTintList = ColorStateList.valueOf(palette.backgroundColor)
-            setPadding((12 * density).toInt(), (8 * density).toInt(), (12 * density).toInt(), (8 * density).toInt())
+            minHeight = (60 * density).toInt()
+            background = SeniorOptionDialog.roundedBoxDrawable(
+                context = context,
+                fillColor = palette.backgroundColor,
+                strokeColor = palette.borderColor,
+                cornerDp = 18,
+                strokeDp = 2
+            )
+            setPadding((12 * density).toInt(), (10 * density).toInt(), (12 * density).toInt(), (10 * density).toInt())
         }
         val displayLp = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
@@ -186,19 +174,22 @@ object CaregiverLockDialog {
             "C", "0", "⌫"
         )
         val marginPx = (4 * density).toInt()
-        val btnHeightPx = (56 * density).toInt()
+        val btnHeightPx = (58 * density).toInt()
 
         keys.forEach { key ->
             val isAction = key == "C" || key == "⌫"
             val btn = AppCompatButton(context).apply {
                 text = key
-                textSize = if (isAction) 18f else 24f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, if (isAction) 18f else 24f)
+                setTypeface(typeface, Typeface.BOLD)
                 isAllCaps = false
                 stateListAnimator = null
-                background = ContextCompat.getDrawable(context, R.drawable.bg_btn_standard)
-                backgroundTintList = ColorStateList.valueOf(
-                    if (isAction) palette.borderColor else palette.surfaceColor
+                background = SeniorOptionDialog.roundedBoxDrawable(
+                    context = context,
+                    fillColor = if (isAction) palette.backgroundColor else palette.surfaceColor,
+                    strokeColor = palette.borderColor,
+                    cornerDp = 16,
+                    strokeDp = 2
                 )
                 setTextColor(palette.primaryTextColor)
                 contentDescription = when (key) {
@@ -230,36 +221,42 @@ object CaregiverLockDialog {
     }
 
     private fun showHoldToUnlockDialog(context: Context, onAllowed: () -> Unit) {
+        val palette = SeniorPrefs.getPalette(context)
+        val density = context.resources.displayMetrics.density
         val container = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(48, 32, 48, 16)
-        }
-
-        val statusLabel = TextView(context).apply {
-            text = context.getString(R.string.caregiver_hold_instruction)
-            textSize = 20f
-            setPadding(0, 0, 0, 24)
         }
 
         val holdButton = AppCompatButton(context).apply {
             text = context.getString(R.string.caregiver_hold_button)
-            textSize = 20f
-            isAllCaps = false
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+            setTypeface(typeface, Typeface.BOLD)
             stateListAnimator = null
-            background = ContextCompat.getDrawable(context, R.drawable.bg_btn_standard)
-            minHeight = 160
+            minimumHeight = (78 * density).toInt()
+            SeniorOptionDialog.stylePrimaryButton(this, palette)
         }
-
-        container.addView(statusLabel)
-        container.addView(holdButton)
-
-        val dialog = AlertDialog.Builder(context)
-            .setTitle(R.string.caregiver_lock_dialog_title)
-            .setView(container)
-            .setNegativeButton(R.string.sos_cancel, null)
-            .create()
+        container.addView(
+            holdButton,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        )
 
         var holdTimer: CountDownTimer? = null
+        lateinit var dialog: AlertDialog
+
+        dialog = SeniorOptionDialog.showCustom(
+            context = context,
+            title = context.getString(R.string.caregiver_lock_dialog_title),
+            subtitle = context.getString(R.string.caregiver_hold_instruction),
+            contentView = container,
+            actions = listOf(
+                SeniorOptionDialog.ActionButton(label = context.getString(R.string.sos_cancel))
+            ),
+            onDismiss = { holdTimer?.cancel() }
+        )
+
         holdButton.setOnTouchListener { view, event ->
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
@@ -287,8 +284,5 @@ object CaregiverLockDialog {
                 else -> false
             }
         }
-
-        dialog.setOnDismissListener { holdTimer?.cancel() }
-        dialog.show()
     }
 }

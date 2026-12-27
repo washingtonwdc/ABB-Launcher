@@ -27,6 +27,10 @@ class CallActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableLockScreenDisplay()
         setContentView(R.layout.activity_call)
+        com.telafacil.launcher.utils.SeniorThemePalette.applySystemBars(
+            this,
+            com.telafacil.launcher.utils.SeniorPrefs.getPalette(this)
+        )
 
         statusText = findViewById(R.id.callStatus)
         infoText = findViewById(R.id.callerInfo)
@@ -96,7 +100,9 @@ class CallActivity : AppCompatActivity() {
             statusText.text = getString(R.string.call_in_progress)
             btnAnswer.visibility = View.GONE
             btnReject.text = getString(R.string.call_hangup)
-            btnReject.setBackgroundColor(ContextCompat.getColor(this, R.color.sos_red))
+            btnReject.backgroundTintList = android.content.res.ColorStateList.valueOf(
+                ContextCompat.getColor(this, R.color.abb_sos)
+            )
         }
     }
 

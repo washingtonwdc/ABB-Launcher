@@ -2,7 +2,7 @@ package com.telafacil.launcher
 
 import android.content.Intent
 import android.content.pm.ResolveInfo
-import android.graphics.Color
+import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.text.Editable
@@ -13,9 +13,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.AppCompatButton
 import androidx.cardview.widget.CardView
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
@@ -23,6 +25,10 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.telafacil.launcher.utils.ConfigLoader
+import com.telafacil.launcher.utils.SeniorOptionDialog
+import com.telafacil.launcher.utils.SeniorPrefs
+import com.telafacil.launcher.utils.SeniorThemePalette
+import com.telafacil.launcher.utils.TouchGuard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -30,12 +36,18 @@ import java.util.Locale
 
 class AllAppsActivity : AppCompatActivity() {
 
+    private lateinit var allAppsRoot: LinearLayout
+    private lateinit var allAppsHeader: LinearLayout
+    private lateinit var allAppsTitle: TextView
+    private lateinit var backButton: AppCompatButton
     private lateinit var recyclerView: RecyclerView
     private lateinit var searchBox: EditText
+    private lateinit var searchIcon: ImageView
     private lateinit var loadingIndicator: ProgressBar
     private lateinit var adapter: AppsAdapter
     private var effectiveFontScale: Float = 1.0f
     private var allApps: List<AppInfo> = emptyList()
+    private var currentPalette: SeniorThemePalette? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,33 +59,27 @@ class AllAppsActivity : AppCompatActivity() {
         effectiveFontScale = (rawScale / systemScale).coerceIn(1.0f, 1.35f)
 
         initViews()
+        applyTheme()
         loadApps()
         setupSearch()
     }
 
+    override fun onResume() {
+        super.onResume()
+        applyTheme()
+    }
+
     private fun initViews() {
+        allAppsRoot = findViewById(R.id.allAppsRoot)
+        allAppsHeader = findViewById(R.id.allAppsHeader)
+        allAppsTitle = findViewById(R.id.allAppsTitle)
+        backButton = findViewById(R.id.backButton)
         recyclerView = findViewById(R.id.recyclerView)
         searchBox = findViewById(R.id.searchBox)
+        searchIcon = findViewById(R.id.searchIcon)
         loadingIndicator = findViewById(R.id.loadingIndicator)
 
-        com.telafacil.launcher.utils.TouchGuard.attachSafeClick(
-            findViewById(R.id.backButton),
-            this,
-            "apps_back"
-        ) { finish() }
-
-        findViewById<View>(R.id.navButtonHome).setOnClickListener {
-            finish()
-        }
-
-        findViewById<View>(R.id.navButtonApps).setOnClickListener {
-            recyclerView.smoothScrollToPosition(0)
-        }
-
-        findViewById<View>(R.id.navButtonContacts).setOnClickListener {
-            startActivity(Intent(this, ContactsActivity::class.java))
-            finish()
-        }
+        TouchGuard.attachSafeClick(backButton, this, "apps_back") { finish() }
 
         recyclerView.layoutManager = LinearLayoutManager(this)
         adapter = AppsAdapter { appInfo ->
@@ -81,7 +87,29 @@ class AllAppsActivity : AppCompatActivity() {
         }
         recyclerView.adapter = adapter
 
-        searchBox.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f * effectiveFontScale)
+        searchBox.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f * effectiveFontScale)
+    }
+
+    private fun applyTheme() {
+        val palette = SeniorPrefs.getPalette(this)
+        currentPalette = palette
+        SeniorThemePalette.applySystemBars(this, palette)
+        allAppsRoot.setBackgroundColor(palette.backgroundColor)
+        allAppsHeader.setBackgroundColor(palette.surfaceColor)
+        allAppsTitle.setTextColor(palette.primaryTextColor)
+        SeniorOptionDialog.styleSecondaryButton(backButton, palette)
+
+        searchBox.background = SeniorOptionDialog.roundedBoxDrawable(
+            context = this,
+            fillColor = palette.backgroundColor,
+            strokeColor = palette.borderColor,
+            cornerDp = 18,
+            strokeDp = 2
+        )
+        searchBox.setTextColor(palette.primaryTextColor)
+        searchBox.setHintTextColor(palette.secondaryTextColor)
+        searchIcon.imageTintList = ColorStateList.valueOf(palette.secondaryTextColor)
+        adapter.updatePalette(palette)
     }
 
     private fun loadApps() {
@@ -160,39 +188,16 @@ class AllAppsActivity : AppCompatActivity() {
         val icon: Drawable
     )
 
-    companion object {
-        private val COLOR_ORANGE = Color.parseColor("#EA580C")
-        private val COLOR_SLATE = Color.parseColor("#475569")
-        private val COLOR_RED = Color.parseColor("#DC2626")
-        private val COLOR_PURPLE = Color.parseColor("#7C3AED")
-        private val COLOR_BLUE = Color.parseColor("#2563EB")
-        private val COLOR_ROSE = Color.parseColor("#E11D48")
-        private val COLOR_INDIGO = Color.parseColor("#4F46E5")
-        private val COLOR_EMERALD = Color.parseColor("#059669")
-        private val COLOR_AMBER = Color.parseColor("#D97706")
-
-        private val COLORS_LIST = intArrayOf(
-            COLOR_ORANGE, COLOR_SLATE, COLOR_RED, COLOR_PURPLE,
-            COLOR_BLUE, COLOR_ROSE, COLOR_INDIGO, COLOR_EMERALD, COLOR_AMBER
-        )
-    }
-
-    private fun getAppColor(name: String): Int {
-        return when {
-            name.contains("Relógio", true) || name.contains("Clock", true) -> COLOR_ORANGE
-            name.contains("Config", true) || name.contains("Setting", true) -> COLOR_SLATE
-            name.contains("Calen", true) -> COLOR_RED
-            name.contains("Galeria", true) || name.contains("Gallery", true) || name.contains("Photos", true) -> COLOR_PURPLE
-            name.contains("Contato", true) || name.contains("Contact", true) -> COLOR_BLUE
-            name.contains("Câmera", true) || name.contains("Camera", true) -> COLOR_ROSE
-            name.contains("Mensagem", true) || name.contains("Message", true) || name.contains("SMS", true) -> COLOR_INDIGO
-            else -> COLORS_LIST[(name.hashCode() and 0x7fffffff) % COLORS_LIST.size]
-        }
-    }
-
     inner class AppsAdapter(
         private val onClick: (AppInfo) -> Unit
     ) : ListAdapter<AppInfo, AppsAdapter.ViewHolder>(DiffCallback()) {
+
+        private var palette: SeniorThemePalette = SeniorPrefs.getPalette(this@AllAppsActivity)
+
+        fun updatePalette(newPalette: SeniorThemePalette) {
+            palette = newPalette
+            notifyDataSetChanged()
+        }
 
         inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
             val icon: ImageView = view.findViewById(R.id.appIcon)
@@ -208,10 +213,18 @@ class AllAppsActivity : AppCompatActivity() {
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val app = getItem(position)
+            holder.itemView.background = SeniorOptionDialog.roundedBoxDrawable(
+                context = holder.itemView.context,
+                fillColor = palette.surfaceColor,
+                strokeColor = palette.borderColor,
+                cornerDp = 18,
+                strokeDp = 2
+            )
             holder.icon.setImageDrawable(app.icon)
             holder.name.text = app.name
-            holder.name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f * effectiveFontScale)
-            holder.iconContainer.setCardBackgroundColor(getAppColor(app.name))
+            holder.name.setTextColor(palette.primaryTextColor)
+            holder.name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f * effectiveFontScale)
+            holder.iconContainer.setCardBackgroundColor(palette.backgroundColor)
             holder.itemView.contentDescription = app.name
             holder.itemView.setOnClickListener { onClick(app) }
         }

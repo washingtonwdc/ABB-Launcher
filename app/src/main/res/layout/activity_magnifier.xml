@@ -49,7 +49,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_home_header_pill"
-            android:backgroundTint="#CC0F172A"
+            android:backgroundTint="@color/abb_overlay_pill"
             android:paddingHorizontal="18dp"
             android:paddingVertical="10dp"
             android:text="Zoom: 1,0x"
@@ -63,7 +63,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="14dp"
-        app:cardBackgroundColor="#E61A1207"
+        app:cardBackgroundColor="@color/abb_overlay_dark"
         app:cardCornerRadius="20dp"
         app:layout_constraintBottom_toBottomOf="parent">
 

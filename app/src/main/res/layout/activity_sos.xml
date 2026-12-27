@@ -142,7 +142,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
-                    android:text="Avisar família por SMS"
+                    android:text="@string/sos_notify_family_btn"
                     android:textColor="@color/white"
                     android:textSize="19sp"
                     android:textStyle="bold" />
@@ -171,7 +171,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
-                    android:text="Ver minha localização"
+                    android:text="@string/sos_view_location_btn"
                     android:textColor="@color/white"
                     android:textSize="19sp"
                     android:textStyle="bold" />
@@ -293,7 +293,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="ENVIANDO SOCORRO"
+            android:text="@string/sos_sending_help"
             android:textColor="@color/abb_on_sos"
             android:textSize="32sp"
             android:textStyle="bold" />
@@ -309,25 +309,22 @@
             android:textStyle="bold" />
 
         <androidx.appcompat.widget.AppCompatButton
-        android:background="@drawable/bg_btn_standard"
-        android:textAllCaps="false"
-        android:stateListAnimator="@null"
             android:id="@+id/cancelButton"
+            style="@style/TelaFacilButton"
             android:layout_width="match_parent"
-            android:layout_height="108dp"
+            android:layout_height="100dp"
             android:layout_marginBottom="28dp"
             android:backgroundTint="@color/abb_on_sos"
-            android:text="CANCELAR"
+            android:text="@string/sos_cancel"
             android:textColor="@color/abb_text_primary"
-            android:textSize="34sp"
-            android:textStyle="bold" />
+            android:textSize="30sp" />
 
         <TextView
             android:id="@+id/locationStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="Buscando Localização..."
+            android:text="@string/sos_searching_location"
             android:textColor="@color/abb_background"
             android:textSize="20sp"
             android:textStyle="bold" />

@@ -18,7 +18,7 @@ data class CustomShortcut(
     val packageName: String? = null,
     val colSpan: Int = 1,
     val rowSpan: Int = 1,
-    val backgroundColorHex: String = "#1565C0"
+    val backgroundColorHex: String = "#7A3E00"
 ) {
     val slotCost: Int
         get() = (colSpan.coerceIn(1, 2) * rowSpan.coerceIn(1, 3)).coerceIn(1, 6)

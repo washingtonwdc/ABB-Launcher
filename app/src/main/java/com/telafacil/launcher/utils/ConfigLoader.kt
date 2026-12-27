@@ -41,6 +41,8 @@ object ConfigLoader {
         }
     }
 
+    fun loadDefaultConfig(context: Context): LauncherConfig? = loadFromAssets(context)
+
     private fun loadFromAssets(context: Context): LauncherConfig? {
         return try {
             context.assets.open(DEFAULT_ASSET_FILENAME).use { inputStream ->

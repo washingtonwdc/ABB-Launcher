@@ -28,19 +28,13 @@
             android:layout_marginBottom="10dp">
 
             <androidx.appcompat.widget.AppCompatButton
-        android:background="@drawable/bg_btn_standard"
-        android:textAllCaps="false"
-        android:stateListAnimator="@null"
                 android:id="@+id/agendaBackButton"
+                style="@style/TelaFacilButton.Back"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:minHeight="72dp"
-                android:backgroundTint="@color/slate_200"
+                android:minHeight="68dp"
                 android:paddingHorizontal="20dp"
-                android:text="@string/back_button_with_arrow"
-                android:textColor="@color/slate_900"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:text="@string/back_button_with_arrow" />
 
             <View
                 android:layout_width="0dp"

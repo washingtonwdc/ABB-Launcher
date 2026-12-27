@@ -1,1302 +1,1452 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
- xmlns:app="http://schemas.android.com/apk/res-auto"
- android:id="@+id/settingsScrollRoot"
- android:layout_width="match_parent"
- android:layout_height="match_parent"
- android:background="@color/background_primary"
- android:fillViewport="true">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="vertical"
- android:padding="16dp">
-
- <!-- Cabeçalho Consistente com VOLTAR >= 72dp -->
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="horizontal"
- android:gravity="center_vertical"
- android:layout_marginBottom="18dp">
-
- <androidx.cardview.widget.CardView
- android:id="@+id/backButton"
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:clickable="true"
- android:focusable="true"
- android:contentDescription="@string/back_button"
- app:cardCornerRadius="18dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/slate_200">
-
- <TextView
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:minHeight="72dp"
- android:paddingHorizontal="20dp"
- android:text="@string/back_button_with_arrow"
- android:textSize="20sp"
- android:textStyle="bold"
- android:textColor="@color/slate_900"
- android:gravity="center" />
-
- </androidx.cardview.widget.CardView>
-
- <TextView
- android:id="@+id/settingsHeaderTitle"
- android:layout_width="0dp"
- android:layout_height="wrap_content"
- android:layout_weight="1"
- android:text="@string/settings_title"
- android:textSize="28sp"
- android:textColor="@color/text_primary"
- android:textStyle="bold"
- android:gravity="center"
- android:layout_marginStart="12dp" />
-
- </LinearLayout>
-
- <!-- Definir como Launcher Padrão do Android -->
- <androidx.cardview.widget.CardView
- android:id="@+id/defaultLauncherCard"
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:clickable="true"
- android:focusable="true"
- app:cardCornerRadius="18dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/success_green_dark"
- android:layout_marginBottom="14dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:minHeight="76dp"
- android:orientation="vertical"
- android:gravity="center_vertical"
- android:padding="18dp">
-
- <TextView
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:text="@string/default_launcher_card_title"
- android:textSize="21sp"
- android:textColor="@color/white"
- android:textStyle="bold" />
-
- <TextView
- android:id="@+id/defaultLauncherStatusText"
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:layout_marginTop="4dp"
- android:text="@string/default_launcher_inactive"
- android:textSize="16sp"
- android:textColor="@color/abb_on_primary" />
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- <!-- Área da Família / Cuidador (Separada e Protegida) -->
- <androidx.cardview.widget.CardView
- android:id="@+id/familyAreaCard"
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:clickable="true"
- android:focusable="true"
- app:cardCornerRadius="18dp"
- app:cardElevation="5dp"
- app:cardBackgroundColor="@color/primary_blue_dark"
- android:layout_marginBottom="14dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:minHeight="84dp"
- android:orientation="vertical"
- android:gravity="center_vertical"
- android:padding="18dp">
-
- <TextView
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:text="@string/family_area_open_cta"
- android:textSize="22sp"
- android:textColor="@color/white"
- android:textStyle="bold" />
-
- <TextView
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:layout_marginTop="4dp"
- android:text="@string/family_area_subtitle"
- android:textSize="16sp"
- android:textColor="@color/abb_on_primary" />
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- <!-- Senha (PIN) das Configurações e Família -->
- <androidx.cardview.widget.CardView
- android:id="@+id/settingsFamilyPinCard"
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:clickable="true"
- android:focusable="true"
- app:cardCornerRadius="18dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/abb_surface"
- android:layout_marginBottom="14dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:minHeight="76dp"
- android:orientation="vertical"
- android:gravity="center_vertical"
- android:padding="18dp">
-
- <TextView
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:text="@string/settings_family_pin_title"
- android:textSize="21sp"
- android:textColor="@color/abb_text_primary"
- android:textStyle="bold" />
-
- <TextView
- android:id="@+id/settingsFamilyPinValue"
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:layout_marginTop="4dp"
- android:text="@string/family_pin_not_set_status"
- android:textSize="17sp"
- android:textColor="@color/abb_primary"
- android:textStyle="bold" />
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- <!-- Atendimento Automático em Viva-Voz (Escuta do Familiar) -->
- <androidx.cardview.widget.CardView
- android:id="@+id/autoAnswerCard"
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:clickable="true"
- android:focusable="true"
- app:cardCornerRadius="18dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/abb_surface"
- android:layout_marginBottom="14dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:minHeight="84dp"
- android:orientation="vertical"
- android:gravity="center_vertical"
- android:padding="18dp">
-
- <TextView
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:text="@string/auto_answer_title"
- android:textSize="21sp"
- android:textColor="@color/abb_text_primary"
- android:textStyle="bold" />
-
- <TextView
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:layout_marginTop="4dp"
- android:text="@string/auto_answer_subtitle"
- android:textSize="15sp"
- android:textColor="@color/abb_text_secondary" />
-
- <TextView
- android:id="@+id/autoAnswerStatusText"
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:layout_marginTop="6dp"
- android:text="@string/auto_answer_status_inactive"
- android:textSize="17sp"
- android:textColor="@color/abb_primary"
- android:textStyle="bold" />
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- <!-- Botão Assistente de Perfil e Contato SOS -->
- <androidx.cardview.widget.CardView
- android:id="@+id/setupWizardButton"
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:clickable="true"
- android:focusable="true"
- app:cardCornerRadius="16dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/sos_red"
- android:layout_marginBottom="16dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:minHeight="72dp"
- android:orientation="horizontal"
- android:gravity="center"
- android:padding="18dp">
-
- <TextView
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:text="🆘"
- android:textSize="26sp" />
-
- <TextView
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:layout_marginStart="12dp"
- android:text="@string/setup_wizard_button"
- android:textSize="21sp"
- android:textColor="@color/white"
- android:textStyle="bold" />
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- <!-- Tema de Alto Contraste -->
- <androidx.cardview.widget.CardView
- android:id="@+id/themeSelectorCard"
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:clickable="true"
- android:focusable="true"
- app:cardCornerRadius="16dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/card_background"
- android:layout_marginBottom="14dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="vertical"
- android:padding="18dp">
-
- <TextView
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:text="@string/settings_theme_label"
- android:textSize="22sp"
- android:textColor="@color/text_primary"
- android:textStyle="bold" />
-
- <TextView
- android:id="@+id/themeValueText"
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:layout_marginTop="4dp"
- android:text="@string/theme_light_name"
- android:textSize="19sp"
- android:textStyle="bold"
- android:textColor="@color/primary_blue_dark" />
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- <!-- Tamanho da Letra -->
- <androidx.cardview.widget.CardView
- android:id="@+id/fontTierSelectorCard"
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:clickable="true"
- android:focusable="true"
- app:cardCornerRadius="16dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/card_background"
- android:layout_marginBottom="14dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="vertical"
- android:padding="18dp">
-
- <TextView
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:text="@string/settings_font_size_label"
- android:textSize="22sp"
- android:textColor="@color/text_primary"
- android:textStyle="bold" />
-
- <TextView
- android:id="@+id/fontTierValueText"
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:layout_marginTop="4dp"
- android:text="@string/font_tier_large"
- android:textSize="19sp"
- android:textStyle="bold"
- android:textColor="@color/primary_blue_dark" />
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- <!-- Tempo do Clique (Imediato, 1s, 2s) -->
- <androidx.cardview.widget.CardView
- android:id="@+id/tapHoldSelectorCard"
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:clickable="true"
- android:focusable="true"
- app:cardCornerRadius="16dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/card_background"
- android:layout_marginBottom="14dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="vertical"
- android:padding="18dp">
-
- <TextView
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:text="@string/settings_tap_hold_label"
- android:textSize="22sp"
- android:textColor="@color/text_primary"
- android:textStyle="bold" />
-
- <TextView
- android:id="@+id/tapHoldValueText"
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:layout_marginTop="4dp"
- android:text="@string/tap_hold_immediate"
- android:textSize="19sp"
- android:textStyle="bold"
- android:textColor="@color/primary_blue_dark" />
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- <!-- Velocidade da Voz -->
- <androidx.cardview.widget.CardView
- android:id="@+id/voiceRateSelectorCard"
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:clickable="true"
- android:focusable="true"
- app:cardCornerRadius="16dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/card_background"
- android:layout_marginBottom="14dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="vertical"
- android:padding="18dp">
-
- <TextView
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:text="@string/settings_voice_rate_label"
- android:textSize="22sp"
- android:textColor="@color/text_primary"
- android:textStyle="bold" />
-
- <TextView
- android:id="@+id/voiceRateValueText"
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:layout_marginTop="4dp"
- android:text="@string/voice_rate_slow"
- android:textSize="19sp"
- android:textStyle="bold"
- android:textColor="@color/primary_blue_dark" />
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- <!-- Personalizar Botões da Tela Inicial (100% Gratuito) -->
- <androidx.cardview.widget.CardView
- android:id="@+id/customizeHomeCard"
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:clickable="true"
- android:focusable="true"
- app:cardCornerRadius="16dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/card_background"
- android:layout_marginBottom="14dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="vertical"
- android:padding="18dp">
-
- <TextView
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:text="@string/settings_customize_home_title"
- android:textSize="22sp"
- android:textColor="@color/text_primary"
- android:textStyle="bold" />
-
- <TextView
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:layout_marginTop="4dp"
- android:text="@string/settings_customize_home_subtitle"
- android:textSize="17sp"
- android:textColor="@color/text_secondary" />
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- <!-- Brilho com botões grandes - e + -->
- <androidx.cardview.widget.CardView
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- app:cardCornerRadius="16dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/card_background"
- android:layout_marginBottom="14dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="vertical"
- android:padding="18dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="horizontal"
- android:gravity="center_vertical">
-
- <TextView
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:text=""
- android:textSize="30sp" />
-
- <TextView
- android:layout_width="0dp"
- android:layout_height="wrap_content"
- android:layout_weight="1"
- android:layout_marginStart="10dp"
- android:text="@string/brightness"
- android:textSize="22sp"
- android:textColor="@color/text_primary"
- android:textStyle="bold" />
-
- <TextView
- android:id="@+id/brightnessValue"
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:text="50%"
- android:textSize="20sp"
- android:textStyle="bold"
- android:textColor="@color/primary_blue_dark" />
- </LinearLayout>
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="horizontal"
- android:gravity="center_vertical"
- android:layout_marginTop="10dp">
-
- <androidx.appcompat.widget.AppCompatButton
-        android:background="@drawable/bg_btn_standard"
-        android:textAllCaps="false"
-        android:stateListAnimator="@null"
- android:id="@+id/btnBrightnessDown"
- android:layout_width="72dp"
- android:layout_height="72dp"
- android:backgroundTint="@color/slate_200"
- android:text="−"
- android:textColor="@color/slate_900"
- android:textSize="32sp"
- android:textStyle="bold"
- android:contentDescription="@string/brightness_decrease" />
-
- <SeekBar
- android:id="@+id/brightnessSeekBar"
- android:layout_width="0dp"
- android:layout_height="wrap_content"
- android:layout_weight="1"
- android:minHeight="48dp"
- android:layout_marginHorizontal="6dp"
- android:thumbTint="@color/primary_blue_dark"
- android:progressTint="@color/primary_blue_dark" />
-
- <androidx.appcompat.widget.AppCompatButton
-        android:background="@drawable/bg_btn_standard"
-        android:textAllCaps="false"
-        android:stateListAnimator="@null"
- android:id="@+id/btnBrightnessUp"
- android:layout_width="72dp"
- android:layout_height="72dp"
- android:backgroundTint="@color/primary_blue_dark"
- android:text="+"
- android:textColor="@color/white"
- android:textSize="32sp"
- android:textStyle="bold"
- android:contentDescription="@string/brightness_increase" />
- </LinearLayout>
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- <!-- Volume com botões grandes - e + -->
- <androidx.cardview.widget.CardView
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- app:cardCornerRadius="16dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/card_background"
- android:layout_marginBottom="14dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="vertical"
- android:padding="18dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="horizontal"
- android:gravity="center_vertical">
-
- <TextView
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:text=""
- android:textSize="30sp" />
-
- <TextView
- android:layout_width="0dp"
- android:layout_height="wrap_content"
- android:layout_weight="1"
- android:layout_marginStart="10dp"
- android:text="@string/volume"
- android:textSize="22sp"
- android:textColor="@color/text_primary"
- android:textStyle="bold" />
-
- <TextView
- android:id="@+id/volumeValue"
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:text="70%"
- android:textSize="20sp"
- android:textStyle="bold"
- android:textColor="@color/primary_blue_dark" />
- </LinearLayout>
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="horizontal"
- android:gravity="center_vertical"
- android:layout_marginTop="10dp">
-
- <androidx.appcompat.widget.AppCompatButton
-        android:background="@drawable/bg_btn_standard"
-        android:textAllCaps="false"
-        android:stateListAnimator="@null"
- android:id="@+id/btnVolumeDown"
- android:layout_width="72dp"
- android:layout_height="72dp"
- android:backgroundTint="@color/slate_200"
- android:text="−"
- android:textColor="@color/slate_900"
- android:textSize="32sp"
- android:textStyle="bold"
- android:contentDescription="@string/volume_decrease" />
-
- <SeekBar
- android:id="@+id/volumeSeekBar"
- android:layout_width="0dp"
- android:layout_height="wrap_content"
- android:layout_weight="1"
- android:minHeight="48dp"
- android:layout_marginHorizontal="6dp"
- android:thumbTint="@color/primary_blue_dark"
- android:progressTint="@color/primary_blue_dark" />
-
- <androidx.appcompat.widget.AppCompatButton
-        android:background="@drawable/bg_btn_standard"
-        android:textAllCaps="false"
-        android:stateListAnimator="@null"
- android:id="@+id/btnVolumeUp"
- android:layout_width="72dp"
- android:layout_height="72dp"
- android:backgroundTint="@color/primary_blue_dark"
- android:text="+"
- android:textColor="@color/white"
- android:textSize="32sp"
- android:textStyle="bold"
- android:contentDescription="@string/volume_increase" />
- </LinearLayout>
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- <!-- Paginação por Botões (Zero rolagem) -->
- <androidx.cardview.widget.CardView
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- app:cardCornerRadius="16dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/card_background"
- android:layout_marginBottom="14dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="horizontal"
- android:gravity="center_vertical"
- android:padding="18dp">
-
- <TextView
- android:layout_width="0dp"
- android:layout_height="wrap_content"
- android:layout_weight="1"
- android:text="@string/settings_paginated_home"
- android:textSize="20sp"
- android:textColor="@color/text_primary"
- android:textStyle="bold" />
-
- <androidx.appcompat.widget.SwitchCompat
- android:id="@+id/switchPaginatedHome"
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:minHeight="48dp"
- android:thumbTint="@color/primary_blue_dark"
- app:trackTint="@color/slate_400" />
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- <!-- Proteção Anti-Tremor -->
- <androidx.cardview.widget.CardView
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- app:cardCornerRadius="16dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/card_background"
- android:layout_marginBottom="14dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="horizontal"
- android:gravity="center_vertical"
- android:padding="18dp">
-
- <TextView
- android:layout_width="0dp"
- android:layout_height="wrap_content"
- android:layout_weight="1"
- android:text="@string/settings_tremor_guard"
- android:textSize="20sp"
- android:textColor="@color/text_primary"
- android:textStyle="bold" />
-
- <androidx.appcompat.widget.SwitchCompat
- android:id="@+id/switchTremorGuard"
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:minHeight="48dp"
- android:thumbTint="@color/primary_blue_dark"
- app:trackTint="@color/slate_400" />
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- <!-- Confirmar Antes de Ligar -->
- <androidx.cardview.widget.CardView
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- app:cardCornerRadius="16dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/card_background"
- android:layout_marginBottom="14dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="horizontal"
- android:gravity="center_vertical"
- android:padding="18dp">
-
- <TextView
- android:layout_width="0dp"
- android:layout_height="wrap_content"
- android:layout_weight="1"
- android:text="@string/settings_confirm_call"
- android:textSize="20sp"
- android:textColor="@color/text_primary"
- android:textStyle="bold" />
-
- <androidx.appcompat.widget.SwitchCompat
- android:id="@+id/switchConfirmCall"
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:minHeight="48dp"
- android:thumbTint="@color/primary_blue_dark"
- app:trackTint="@color/slate_400" />
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- <!-- Ler Botões em Voz Alta (TTS) -->
- <androidx.cardview.widget.CardView
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- app:cardCornerRadius="16dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/card_background"
- android:layout_marginBottom="14dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="horizontal"
- android:gravity="center_vertical"
- android:padding="18dp">
-
- <TextView
- android:layout_width="0dp"
- android:layout_height="wrap_content"
- android:layout_weight="1"
- android:text="@string/settings_tts_feedback"
- android:textSize="20sp"
- android:textColor="@color/text_primary"
- android:textStyle="bold" />
-
- <androidx.appcompat.widget.SwitchCompat
- android:id="@+id/switchTtsFeedback"
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:minHeight="48dp"
- android:thumbTint="@color/primary_blue_dark"
- app:trackTint="@color/slate_400" />
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- <!-- Vibração ao Tocar -->
- <androidx.cardview.widget.CardView
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- app:cardCornerRadius="16dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/card_background"
- android:layout_marginBottom="14dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="horizontal"
- android:gravity="center_vertical"
- android:padding="18dp">
-
- <TextView
- android:layout_width="0dp"
- android:layout_height="wrap_content"
- android:layout_weight="1"
- android:text="@string/settings_haptic_feedback"
- android:textSize="20sp"
- android:textColor="@color/text_primary"
- android:textStyle="bold" />
-
- <androidx.appcompat.widget.SwitchCompat
- android:id="@+id/switchHapticFeedback"
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:minHeight="48dp"
- android:thumbTint="@color/primary_blue_dark"
- app:trackTint="@color/slate_400" />
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- <!-- Modo Protegido (Cuidador) -->
- <androidx.cardview.widget.CardView
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- app:cardCornerRadius="16dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/card_background"
- android:layout_marginBottom="14dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="vertical"
- android:padding="18dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="horizontal"
- android:gravity="center_vertical">
-
- <TextView
- android:layout_width="0dp"
- android:layout_height="wrap_content"
- android:layout_weight="1"
- android:text="@string/settings_caregiver_lock"
- android:textSize="20sp"
- android:textColor="@color/text_primary"
- android:textStyle="bold" />
-
- <androidx.appcompat.widget.SwitchCompat
- android:id="@+id/switchCaregiverLock"
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:minHeight="48dp"
- android:thumbTint="@color/primary_blue_dark"
- app:trackTint="@color/slate_400" />
- </LinearLayout>
-
- <TextView
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:layout_marginTop="4dp"
- android:text="@string/settings_caregiver_lock_hint"
- android:textSize="16sp"
- android:textColor="@color/text_secondary" />
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- <!-- Wi-Fi -->
- <androidx.cardview.widget.CardView
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- app:cardCornerRadius="16dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/card_background"
- android:layout_marginBottom="14dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="horizontal"
- android:gravity="center_vertical"
- android:padding="18dp">
-
- <TextView
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:text=""
- android:textSize="30sp" />
-
- <TextView
- android:layout_width="0dp"
- android:layout_height="wrap_content"
- android:layout_weight="1"
- android:layout_marginStart="10dp"
- android:text="@string/wifi"
- android:textSize="22sp"
- android:textColor="@color/text_primary"
- android:textStyle="bold" />
-
- <androidx.appcompat.widget.SwitchCompat
- android:id="@+id/wifiSwitch"
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:minHeight="48dp"
- android:thumbTint="@color/primary_blue_dark"
- app:trackTint="@color/slate_400" />
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- <!-- Lanterna -->
- <androidx.cardview.widget.CardView
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- app:cardCornerRadius="16dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/card_background"
- android:layout_marginBottom="14dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="horizontal"
- android:gravity="center_vertical"
- android:padding="18dp">
-
- <TextView
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:text=""
- android:textSize="30sp" />
-
- <TextView
- android:layout_width="0dp"
- android:layout_height="wrap_content"
- android:layout_weight="1"
- android:layout_marginStart="10dp"
- android:text="@string/flashlight"
- android:textSize="22sp"
- android:textColor="@color/text_primary"
- android:textStyle="bold" />
-
- <androidx.appcompat.widget.SwitchCompat
- android:id="@+id/flashlightSwitch"
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:minHeight="48dp"
- android:thumbTint="@color/primary_blue_dark"
- app:trackTint="@color/slate_400" />
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- <!-- Detecção de Queda -->
- <androidx.cardview.widget.CardView
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- app:cardCornerRadius="16dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/card_background"
- android:layout_marginBottom="14dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="horizontal"
- android:gravity="center_vertical"
- android:padding="18dp">
-
- <TextView
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:text=""
- android:textSize="30sp" />
-
- <TextView
- android:layout_width="0dp"
- android:layout_height="wrap_content"
- android:layout_weight="1"
- android:layout_marginStart="10dp"
- android:text="@string/fall_detection_label"
- android:textSize="20sp"
- android:textColor="@color/text_primary"
- android:textStyle="bold" />
-
- <androidx.appcompat.widget.SwitchCompat
- android:id="@+id/switchFallDetection"
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:minHeight="48dp"
- android:thumbTint="@color/primary_blue_dark"
- app:trackTint="@color/slate_400" />
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- <!-- Calibrador de Detecção de Queda -->
- <androidx.appcompat.widget.AppCompatButton
-        android:background="@drawable/bg_btn_standard"
-        android:textAllCaps="false"
-        android:stateListAnimator="@null"
- android:id="@+id/btnFallSensitivity"
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:minHeight="72dp"
- android:layout_marginBottom="14dp"
- android:backgroundTint="@color/primary_blue_dark"
- android:text="@string/fall_sensitivity_title"
- android:textColor="@color/white"
- android:textSize="20sp"
- android:textStyle="bold" />
-
- <androidx.appcompat.widget.AppCompatButton
- android:id="@+id/btnTestFallCalibration"
- style="@style/TelaFacilButton.Secondary"
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:minHeight="68dp"
- android:layout_marginBottom="14dp"
- android:text="@string/fall_test_cta"
- android:textSize="19sp" />
-
- <!-- Toque próprio bem alto -->
- <androidx.appcompat.widget.AppCompatButton
-        android:background="@drawable/bg_btn_standard"
-        android:textAllCaps="false"
-        android:stateListAnimator="@null"
- android:id="@+id/btnRingtoneChoice"
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:minHeight="72dp"
- android:layout_marginBottom="14dp"
- android:backgroundTint="@color/slate_800"
- android:text="@string/ringtone_title"
- android:textColor="@color/white"
- android:textSize="20sp"
- android:textStyle="bold" />
-
- <!-- Bloqueador de Spam -->
- <androidx.cardview.widget.CardView
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- app:cardCornerRadius="16dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/card_background"
- android:layout_marginBottom="14dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="horizontal"
- android:gravity="center_vertical"
- android:padding="18dp">
-
- <TextView
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:text=""
- android:textSize="30sp" />
-
- <TextView
- android:layout_width="0dp"
- android:layout_height="wrap_content"
- android:layout_weight="1"
- android:layout_marginStart="10dp"
- android:text="@string/spam_shield_label"
- android:textSize="20sp"
- android:textColor="@color/text_primary"
- android:textStyle="bold" />
-
- <androidx.appcompat.widget.SwitchCompat
- android:id="@+id/switchSpam"
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:minHeight="48dp"
- android:thumbTint="@color/primary_blue_dark"
- app:trackTint="@color/slate_400" />
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- <!-- Leitor de Notificações -->
- <androidx.cardview.widget.CardView
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- app:cardCornerRadius="16dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/card_background"
- android:layout_marginBottom="14dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="horizontal"
- android:gravity="center_vertical"
- android:padding="18dp">
-
- <TextView
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:text=""
- android:textSize="30sp" />
-
- <TextView
- android:layout_width="0dp"
- android:layout_height="wrap_content"
- android:layout_weight="1"
- android:layout_marginStart="10dp"
- android:text="@string/notification_reader_label"
- android:textSize="20sp"
- android:textColor="@color/text_primary"
- android:textStyle="bold" />
-
- <androidx.appcompat.widget.SwitchCompat
- android:id="@+id/switchNotificationReader"
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:minHeight="48dp"
- android:thumbTint="@color/primary_blue_dark"
- app:trackTint="@color/slate_400" />
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- <!-- Controle Remoto via SMS (PIN do Cuidador) -->
- <androidx.cardview.widget.CardView
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- app:cardCornerRadius="16dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/card_background"
- android:layout_marginBottom="14dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="vertical"
- android:padding="18dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="horizontal"
- android:gravity="center_vertical">
-
- <TextView
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:text=""
- android:textSize="30sp" />
-
- <TextView
- android:layout_width="0dp"
- android:layout_height="wrap_content"
- android:layout_weight="1"
- android:layout_marginStart="10dp"
- android:text="@string/remote_config_label"
- android:textSize="20sp"
- android:textColor="@color/text_primary"
- android:textStyle="bold" />
-
- <androidx.appcompat.widget.SwitchCompat
- android:id="@+id/switchRemoteConfig"
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:minHeight="48dp"
- android:thumbTint="@color/primary_blue_dark"
- app:trackTint="@color/slate_400" />
- </LinearLayout>
-
- <TextView
- android:id="@+id/remotePinStatus"
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:minHeight="48dp"
- android:gravity="center_vertical"
- android:layout_marginTop="4dp"
- android:text="@string/remote_pin_not_set"
- android:textSize="18sp"
- android:textStyle="bold"
- android:textColor="@color/primary_blue_dark" />
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- <!-- Localização por SMS (GPS + senha) e SOS -->
- <androidx.cardview.widget.CardView
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- app:cardCornerRadius="16dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/card_background"
- android:layout_marginBottom="14dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="vertical"
- android:padding="18dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="horizontal"
- android:gravity="center_vertical">
-
- <TextView
- android:layout_width="0dp"
- android:layout_height="wrap_content"
- android:layout_weight="1"
- android:text="@string/gps_sms_label"
- android:textSize="20sp"
- android:textColor="@color/text_primary"
- android:textStyle="bold" />
-
- <androidx.appcompat.widget.SwitchCompat
- android:id="@+id/switchGpsSms"
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:minHeight="48dp"
- android:thumbTint="@color/primary_blue_dark"
- app:trackTint="@color/slate_400" />
- </LinearLayout>
-
- <TextView
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:layout_marginTop="4dp"
- android:text="@string/gps_sms_hint"
- android:textSize="17sp"
- android:textColor="@color/text_primary" />
-
- <TextView
- android:id="@+id/gpsPasswordStatus"
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:minHeight="48dp"
- android:gravity="center_vertical"
- android:layout_marginTop="4dp"
- android:text="@string/gps_password_not_set"
- android:textSize="18sp"
- android:textStyle="bold"
- android:textColor="@color/primary_blue_dark" />
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:orientation="horizontal"
- android:gravity="center_vertical"
- android:layout_marginTop="8dp">
-
- <TextView
- android:layout_width="0dp"
- android:layout_height="wrap_content"
- android:layout_weight="1"
- android:text="@string/sos_location_sms_label"
- android:textSize="20sp"
- android:textColor="@color/text_primary"
- android:textStyle="bold" />
-
- <androidx.appcompat.widget.SwitchCompat
- android:id="@+id/switchSosLocationSms"
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:minHeight="48dp"
- android:thumbTint="@color/primary_blue_dark"
- app:trackTint="@color/slate_400" />
- </LinearLayout>
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- <!-- Botão Config do Sistema -->
- <androidx.cardview.widget.CardView
- android:id="@+id/systemSettingsButton"
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:clickable="true"
- android:focusable="true"
- app:cardCornerRadius="16dp"
- app:cardElevation="4dp"
- app:cardBackgroundColor="@color/primary_blue_dark"
- android:layout_marginTop="8dp">
-
- <LinearLayout
- android:layout_width="match_parent"
- android:layout_height="wrap_content"
- android:minHeight="64dp"
- android:orientation="horizontal"
- android:gravity="center"
- android:padding="18dp">
-
- <TextView
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:text=""
- android:textSize="26sp" />
-
- <TextView
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
- android:layout_marginStart="12dp"
- android:text="@string/more_settings"
- android:textSize="21sp"
- android:textColor="@color/white"
- android:textStyle="bold" />
- </LinearLayout>
- </androidx.cardview.widget.CardView>
-
- </LinearLayout>
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/settingsScrollRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/abb_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:id="@+id/settingsContentContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- Cabeçalho Padronizado -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="18dp">
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/backButton"
+                style="@style/TelaFacilButton.Back"
+                android:tag="btn_secondary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="68dp"
+                android:paddingHorizontal="20dp"
+                android:text="@string/back_button_with_arrow" />
+
+            <TextView
+                android:id="@+id/settingsHeaderTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:gravity="center"
+                android:text="@string/settings_title"
+                android:textColor="@color/abb_text_primary"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- ==================== SEÇÃO 1: INÍCIO RÁPIDO E CHECKLIST ==================== -->
+        <TextView
+            android:tag="section_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:paddingHorizontal="4dp"
+            android:text="@string/settings_section_quick_setup"
+            android:textColor="@color/abb_primary"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <!-- Definir como Launcher Padrão do Android -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/defaultLauncherCard"
+            android:tag="cta_primary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/abb_primary"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_primary"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="76dp"
+                android:orientation="vertical"
+                android:gravity="center_vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:tag="cta_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/default_launcher_card_title"
+                    android:textColor="@color/abb_on_primary"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/defaultLauncherStatusText"
+                    android:tag="cta_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/default_launcher_inactive"
+                    android:textColor="@color/abb_on_primary"
+                    android:textSize="15sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Checklist Inicial de Configuração -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/checklistCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="@color/abb_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_border"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:text="@string/family_checklist_title"
+                    android:textColor="@color/abb_text_primary"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:id="@+id/checkRowSosContact"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="64dp"
+                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                    android:paddingVertical="8dp"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/family_check_sos_contact"
+                        android:textColor="@color/abb_text_primary"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/statusSosContact"
+                        android:tag="check_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/family_check_pending"
+                        android:textColor="@color/abb_sos"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <View android:tag="divider" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/abb_border" />
+
+                <LinearLayout
+                    android:id="@+id/checkRowFavorites"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="64dp"
+                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                    android:paddingVertical="8dp"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/family_check_favorites"
+                        android:textColor="@color/abb_text_primary"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/statusFavorites"
+                        android:tag="check_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/family_check_pending"
+                        android:textColor="@color/abb_sos"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <View android:tag="divider" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/abb_border" />
+
+                <LinearLayout
+                    android:id="@+id/checkRowPermissions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="64dp"
+                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                    android:paddingVertical="8dp"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/family_check_permissions"
+                        android:textColor="@color/abb_text_primary"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/statusPermissions"
+                        android:tag="check_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/family_check_pending"
+                        android:textColor="@color/abb_sos"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <View android:tag="divider" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/abb_border" />
+
+                <LinearLayout
+                    android:id="@+id/checkRowSosTest"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="64dp"
+                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                    android:paddingVertical="8dp"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/family_check_sos_test"
+                        android:textColor="@color/abb_text_primary"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/statusSosTest"
+                        android:tag="check_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/family_check_pending"
+                        android:textColor="@color/abb_sos"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <View android:tag="divider" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/abb_border" />
+
+                <LinearLayout
+                    android:id="@+id/checkRowPin"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="64dp"
+                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                    android:paddingVertical="8dp"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/family_check_pin"
+                        android:textColor="@color/abb_text_primary"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/statusPin"
+                        android:tag="check_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/family_check_pending"
+                        android:textColor="@color/abb_sos"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Botão Assistente de Perfil Visual e Contato SOS -->
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/setupWizardButton"
+            style="@style/TelaFacilButton.Primary"
+            android:tag="btn_sos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="68dp"
+            android:layout_marginBottom="20dp"
+            android:text="@string/setup_wizard_button"
+            android:textSize="19sp" />
+
+        <!-- ==================== SEÇÃO 2: SEGURANÇA E EMERGÊNCIA (SOS) ==================== -->
+        <TextView
+            android:tag="section_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:paddingHorizontal="4dp"
+            android:text="@string/settings_section_safety"
+            android:textColor="@color/abb_primary"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <!-- Senha (PIN) das Configurações e Família -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/settingsFamilyPinCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/abb_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_border"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="76dp"
+                android:orientation="vertical"
+                android:gravity="center_vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_family_pin_title"
+                    android:textColor="@color/abb_text_primary"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/settingsFamilyPinValue"
+                    android:tag="value_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/family_pin_not_set_status"
+                    android:textColor="@color/abb_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Modo Protegido (Cuidador) -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/caregiverLockCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="@color/abb_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_border"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_caregiver_lock"
+                        android:textColor="@color/abb_text_primary"
+                        android:textSize="19sp"
+                        android:textStyle="bold" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/switchCaregiverLock"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp" />
+                </LinearLayout>
+
+                <TextView
+                    android:tag="secondary_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/settings_caregiver_lock_hint"
+                    android:textColor="@color/abb_text_secondary"
+                    android:textSize="15sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Tempo para Segurar o SOS (2s a 5s) -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardSosHoldDuration"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="@color/abb_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_border"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/sos_hold_duration_label"
+                    android:textColor="@color/abb_text_primary"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/sosHoldDurationValue"
+                    android:tag="value_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="12dp"
+                    android:text="@string/sos_hold_duration_value"
+                    android:textColor="@color/abb_primary"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnHold2s"
+                        style="@style/TelaFacilButton.Secondary"
+                        android:tag="hold_btn"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:minHeight="64dp"
+                        android:layout_marginEnd="6dp"
+                        android:text="2s" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnHold3s"
+                        style="@style/TelaFacilButton.Secondary"
+                        android:tag="hold_btn"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:minHeight="64dp"
+                        android:layout_marginEnd="6dp"
+                        android:text="3s" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnHold4s"
+                        style="@style/TelaFacilButton.Secondary"
+                        android:tag="hold_btn"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:minHeight="64dp"
+                        android:layout_marginEnd="6dp"
+                        android:text="4s" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnHold5s"
+                        style="@style/TelaFacilButton.Secondary"
+                        android:tag="hold_btn"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:minHeight="64dp"
+                        android:text="5s" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Teste Simulado do SOS -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/testSosCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="@color/abb_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_border"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnTestSosSimulated"
+                    style="@style/TelaFacilButton.Primary"
+                    android:tag="btn_primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="68dp"
+                    android:text="@string/family_test_sos_button" />
+
+                <TextView
+                    android:tag="secondary_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/family_test_sos_hint"
+                    android:textColor="@color/abb_text_secondary"
+                    android:textSize="15sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Enviar localização por SMS no SOS -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/sosLocationSmsCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="@color/abb_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_border"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:text="@string/sos_location_sms_label"
+                    android:textColor="@color/abb_text_primary"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/switchSosLocationSms"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Detecção de Queda + Calibrador + Teste ao Vivo -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/fallDetectionCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
+            app:cardBackgroundColor="@color/abb_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_border"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="12dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:text="@string/fall_detection_label"
+                        android:textColor="@color/abb_text_primary"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/switchFallDetection"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnFallSensitivity"
+                    style="@style/TelaFacilButton.Primary"
+                    android:tag="btn_primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="64dp"
+                    android:layout_marginBottom="10dp"
+                    android:text="@string/fall_sensitivity_title" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnTestFallCalibration"
+                    style="@style/TelaFacilButton.Secondary"
+                    android:tag="btn_secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="64dp"
+                    android:text="@string/fall_test_cta" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ==================== SEÇÃO 3: CHAMADAS E COMUNICAÇÃO ==================== -->
+        <TextView
+            android:tag="section_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:paddingHorizontal="4dp"
+            android:text="@string/settings_section_calls"
+            android:textColor="@color/abb_primary"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <!-- Atendimento Automático em Viva-Voz -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/autoAnswerCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/abb_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_border"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="84dp"
+                android:orientation="vertical"
+                android:gravity="center_vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/auto_answer_title"
+                    android:textColor="@color/abb_text_primary"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:tag="secondary_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/auto_answer_subtitle"
+                    android:textColor="@color/abb_text_secondary"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/autoAnswerStatusText"
+                    android:tag="value_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/auto_answer_status_inactive"
+                    android:textColor="@color/abb_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Confirmar Antes de Ligar -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/confirmCallCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="@color/abb_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_border"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/settings_confirm_call"
+                    android:textColor="@color/abb_text_primary"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/switchConfirmCall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Bloqueador de Spam -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/spamShieldCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="@color/abb_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_border"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/spam_shield_label"
+                    android:textColor="@color/abb_text_primary"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/switchSpam"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Toque Próprio Bem Alto -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/ringtoneCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/abb_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_border"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="76dp"
+                android:orientation="vertical"
+                android:gravity="center_vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/ringtone_title"
+                    android:textColor="@color/abb_text_primary"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/ringtoneValueText"
+                    android:tag="value_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/ringtone_classic"
+                    android:textColor="@color/abb_primary"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ==================== SEÇÃO 4: APARÊNCIA, VOZ E ACESSIBILIDADE ==================== -->
+        <TextView
+            android:tag="section_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:paddingHorizontal="4dp"
+            android:text="@string/settings_section_accessibility"
+            android:textColor="@color/abb_primary"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <!-- Tema de Alto Contraste -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/themeSelectorCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/abb_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_border"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_theme_label"
+                    android:textColor="@color/abb_text_primary"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/themeValueText"
+                    android:tag="value_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/theme_light_name"
+                    android:textColor="@color/abb_primary"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Tamanho da Letra -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/fontTierSelectorCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/abb_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_border"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_font_size_label"
+                    android:textColor="@color/abb_text_primary"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/fontTierValueText"
+                    android:tag="value_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/font_tier_large"
+                    android:textColor="@color/abb_primary"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Personalizar Botões da Tela Inicial -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/customizeHomeCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/abb_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_border"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_customize_home_title"
+                    android:textColor="@color/abb_text_primary"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:tag="secondary_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/settings_customize_home_subtitle"
+                    android:textColor="@color/abb_text_secondary"
+                    android:textSize="15sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Paginação por Botões -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/paginatedHomeCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="@color/abb_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_border"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/settings_paginated_home"
+                    android:textColor="@color/abb_text_primary"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/switchPaginatedHome"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Proteção Anti-Tremor -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/tremorGuardCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="@color/abb_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_border"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/settings_tremor_guard"
+                    android:textColor="@color/abb_text_primary"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/switchTremorGuard"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Tempo do Clique -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/tapHoldSelectorCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/abb_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_border"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_tap_hold_label"
+                    android:textColor="@color/abb_text_primary"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tapHoldValueText"
+                    android:tag="value_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/tap_hold_immediate"
+                    android:textColor="@color/abb_primary"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Ler Botões em Voz Alta -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/ttsFeedbackCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="@color/abb_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_border"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/settings_tts_feedback"
+                    android:textColor="@color/abb_text_primary"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/switchTtsFeedback"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Velocidade da Voz -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/voiceRateSelectorCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/abb_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_border"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_voice_rate_label"
+                    android:textColor="@color/abb_text_primary"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/voiceRateValueText"
+                    android:tag="value_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/voice_rate_slow"
+                    android:textColor="@color/abb_primary"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Vibração ao Tocar -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/hapticFeedbackCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="@color/abb_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_border"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/settings_haptic_feedback"
+                    android:textColor="@color/abb_text_primary"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/switchHapticFeedback"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Leitor de Notificações (NotificationReaderService) -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/notificationReaderCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
+            app:cardBackgroundColor="@color/abb_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_border"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/notification_reader_label"
+                    android:textColor="@color/abb_text_primary"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/switchNotificationReader"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ==================== SEÇÃO 5: TELA, ÁUDIO E SISTEMA ==================== -->
+        <TextView
+            android:tag="section_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:paddingHorizontal="4dp"
+            android:text="@string/settings_section_device"
+            android:textColor="@color/abb_primary"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <!-- Brilho com botões - e + -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/brightnessCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="@color/abb_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_border"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/brightness"
+                        android:textColor="@color/abb_text_primary"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/brightnessValue"
+                        android:tag="value_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="50%"
+                        android:textColor="@color/abb_primary"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="12dp">
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnBrightnessDown"
+                        style="@style/TelaFacilButton.Secondary"
+                        android:tag="btn_secondary"
+                        android:layout_width="68dp"
+                        android:layout_height="68dp"
+                        android:text="−"
+                        android:textSize="30sp"
+                        android:contentDescription="@string/brightness_decrease" />
+
+                    <SeekBar
+                        android:id="@+id/brightnessSeekBar"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="48dp"
+                        android:layout_marginHorizontal="8dp" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnBrightnessUp"
+                        style="@style/TelaFacilButton.Primary"
+                        android:tag="btn_primary"
+                        android:layout_width="68dp"
+                        android:layout_height="68dp"
+                        android:text="+"
+                        android:textSize="30sp"
+                        android:contentDescription="@string/brightness_increase" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Volume com botões - e + -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/volumeCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="@color/abb_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_border"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/volume"
+                        android:textColor="@color/abb_text_primary"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/volumeValue"
+                        android:tag="value_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="70%"
+                        android:textColor="@color/abb_primary"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="12dp">
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnVolumeDown"
+                        style="@style/TelaFacilButton.Secondary"
+                        android:tag="btn_secondary"
+                        android:layout_width="68dp"
+                        android:layout_height="68dp"
+                        android:text="−"
+                        android:textSize="30sp"
+                        android:contentDescription="@string/volume_decrease" />
+
+                    <SeekBar
+                        android:id="@+id/volumeSeekBar"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="48dp"
+                        android:layout_marginHorizontal="8dp" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnVolumeUp"
+                        style="@style/TelaFacilButton.Primary"
+                        android:tag="btn_primary"
+                        android:layout_width="68dp"
+                        android:layout_height="68dp"
+                        android:text="+"
+                        android:textSize="30sp"
+                        android:contentDescription="@string/volume_increase" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Wi-Fi (abre diretamente as redes Wi-Fi, sem switch enganoso) -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/wifiCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/abb_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_border"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="76dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="18dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/wifi"
+                        android:textColor="@color/abb_text_primary"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:tag="secondary_text"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/settings_wifi_subtitle"
+                        android:textColor="@color/abb_text_secondary"
+                        android:textSize="15sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:src="@drawable/ic_chevron_right"
+                    android:contentDescription="@null"
+                    app:tint="@color/abb_text_secondary" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Configurações do Android (único botão) -->
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/systemSettingsButton"
+            style="@style/TelaFacilButton.Secondary"
+            android:tag="btn_secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="68dp"
+            android:layout_marginBottom="20dp"
+            android:text="@string/system_settings"
+            android:textSize="19sp" />
+
+    </LinearLayout>
 </ScrollView>

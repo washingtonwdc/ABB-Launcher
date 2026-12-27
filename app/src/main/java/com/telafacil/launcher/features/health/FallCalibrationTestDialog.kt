@@ -2,17 +2,19 @@ package com.telafacil.launcher.features.health
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Typeface
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.util.TypedValue
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import com.telafacil.launcher.R
 import com.telafacil.launcher.utils.FallSensitivity
+import com.telafacil.launcher.utils.SeniorOptionDialog
 import com.telafacil.launcher.utils.SeniorPrefs
 import com.telafacil.launcher.utils.TouchGuard
 import java.util.Locale
@@ -36,11 +38,9 @@ object FallCalibrationTestDialog {
 
         val palette = SeniorPrefs.getPalette(context)
         val density = context.resources.displayMetrics.density
-        val pad = (20 * density).toInt()
 
         val container = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(pad, (12 * density).toInt(), pad, (8 * density).toInt())
         }
 
         val sensitivityName = when (sensitivity) {
@@ -49,35 +49,28 @@ object FallCalibrationTestDialog {
             FallSensitivity.LOW -> context.getString(R.string.fall_sensitivity_low)
         }
 
-        val instructionText = TextView(context).apply {
-            text = context.getString(R.string.fall_test_instruction, sensitivityName)
-            textSize = 17f
-            setTextColor(palette.secondaryTextColor)
-            setPadding(0, 0, 0, (12 * density).toInt())
-        }
-
         val statusText = TextView(context).apply {
             text = context.getString(R.string.fall_test_waiting)
-            textSize = 20f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+            setTypeface(typeface, Typeface.BOLD)
             setTextColor(palette.primaryTextColor)
-            setPadding(0, 0, 0, (10 * density).toInt())
+            setPadding(0, 0, 0, (12 * density).toInt())
         }
 
         val progressBar = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100
             progress = 0
             progressTintList = ColorStateList.valueOf(palette.accentButtonBg)
+            progressBackgroundTintList = ColorStateList.valueOf(palette.borderColor)
         }
 
         val metricsText = TextView(context).apply {
             text = context.getString(R.string.fall_test_metrics, 1.0, 1.0, sensitivity.impactThreshold / GRAVITY)
-            textSize = 16f
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             setTextColor(palette.secondaryTextColor)
-            setPadding(0, (10 * density).toInt(), 0, 0)
+            setPadding(0, (12 * density).toInt(), 0, 0)
         }
 
-        container.addView(instructionText)
         container.addView(statusText)
         container.addView(progressBar)
         container.addView(metricsText)
@@ -89,7 +82,6 @@ object FallCalibrationTestDialog {
         )
         var peakMagnitude = GRAVITY
         var confirmedCount = 0
-        var joltCount = 0
         var lastJoltUiMs = 0L
 
         val listener = object : SensorEventListener {
@@ -125,7 +117,6 @@ object FallCalibrationTestDialog {
                     statusText.text = context.getString(R.string.fall_test_fall_confirmed, confirmedCount)
                     statusText.setTextColor(palette.accentButtonBg)
                 } else if (magnitude > sensitivity.impactThreshold && now - lastJoltUiMs > 400L) {
-                    joltCount++
                     lastJoltUiMs = now
                     TouchGuard.performGentleHaptic(container, SeniorPrefs.isHapticFeedbackEnabled(context))
                     statusText.text = context.getString(R.string.fall_test_jolt_detected, peakG)
@@ -136,35 +127,41 @@ object FallCalibrationTestDialog {
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
         }
 
-        val dialog = AlertDialog.Builder(context)
-            .setTitle(R.string.fall_test_dialog_title)
-            .setView(container)
-            .setNeutralButton(R.string.fall_test_reset, null)
-            .setPositiveButton(R.string.close_button, null)
-            .create()
-
-        dialog.setOnShowListener {
-            sensorManager.registerListener(listener, accelerometer, SensorManager.SENSOR_DELAY_GAME)
-            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
-                detector.reset()
-                peakMagnitude = GRAVITY
-                confirmedCount = 0
-                joltCount = 0
-                progressBar.progress = 0
-                statusText.text = context.getString(R.string.fall_test_waiting)
-                statusText.setTextColor(palette.primaryTextColor)
-                metricsText.text = String.format(
-                    Locale.getDefault(),
-                    context.getString(R.string.fall_test_metrics_fmt),
-                    1.0,
-                    1.0,
-                    sensitivity.impactThreshold / GRAVITY
+        SeniorOptionDialog.showCustom(
+            context = context,
+            title = context.getString(R.string.fall_test_dialog_title),
+            subtitle = context.getString(R.string.fall_test_instruction, sensitivityName),
+            contentView = container,
+            actions = listOf(
+                SeniorOptionDialog.ActionButton(
+                    label = context.getString(R.string.fall_test_reset),
+                    dismissOnClick = false
+                ) {
+                    detector.reset()
+                    peakMagnitude = GRAVITY
+                    confirmedCount = 0
+                    progressBar.progress = 0
+                    statusText.text = context.getString(R.string.fall_test_waiting)
+                    statusText.setTextColor(palette.primaryTextColor)
+                    metricsText.text = String.format(
+                        Locale.getDefault(),
+                        context.getString(R.string.fall_test_metrics_fmt),
+                        1.0,
+                        1.0,
+                        sensitivity.impactThreshold / GRAVITY
+                    )
+                },
+                SeniorOptionDialog.ActionButton(
+                    label = context.getString(R.string.close_button),
+                    isPrimary = true
                 )
+            ),
+            onShow = {
+                sensorManager.registerListener(listener, accelerometer, SensorManager.SENSOR_DELAY_GAME)
+            },
+            onDismiss = {
+                sensorManager.unregisterListener(listener)
             }
-        }
-        dialog.setOnDismissListener {
-            sensorManager.unregisterListener(listener)
-        }
-        dialog.show()
+        )
     }
 }

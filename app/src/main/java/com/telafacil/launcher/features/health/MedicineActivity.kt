@@ -8,19 +8,20 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.telafacil.launcher.R
-import com.telafacil.launcher.utils.CaregiverLockDialog
-import com.telafacil.launcher.utils.SeniorPrefs
-import com.telafacil.launcher.utils.SeniorThemePalette
-import com.telafacil.launcher.utils.TouchGuard
 import com.bumptech.glide.Glide
 import com.google.android.material.card.MaterialCardView
+import com.telafacil.launcher.R
+import com.telafacil.launcher.utils.CaregiverLockDialog
+import com.telafacil.launcher.utils.SeniorOptionDialog
+import com.telafacil.launcher.utils.SeniorPrefs
+import com.telafacil.launcher.utils.SeniorThemePalette
+import com.telafacil.launcher.utils.SeniorTtsHelper
+import com.telafacil.launcher.utils.TouchGuard
 import java.util.Calendar
 import java.util.Locale
 
@@ -35,7 +36,6 @@ class MedicineActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private lateinit var backButton: AppCompatButton
     private lateinit var emptyView: TextView
 
-    // Next-Dose highlight views
     private lateinit var nextDoseHighlightCard: MaterialCardView
     private lateinit var nextDoseBadge: TextView
     private lateinit var nextDoseDetailsRow: LinearLayout
@@ -85,7 +85,7 @@ class MedicineActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
-            isTtsReady = com.telafacil.launcher.utils.SeniorTtsHelper.configureBestPortugueseVoice(this, tts)
+            isTtsReady = SeniorTtsHelper.configureBestPortugueseVoice(this, tts)
         }
     }
 
@@ -119,16 +119,15 @@ class MedicineActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         nextDoseHighlightCard.setCardBackgroundColor(palette.surfaceColor)
         nextDoseName.setTextColor(palette.primaryTextColor)
         nextDoseInfo.setTextColor(palette.secondaryTextColor)
-        backButton.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.borderColor)
-        backButton.setTextColor(palette.primaryTextColor)
-        btnAddMedicine.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.accentButtonBg)
-        btnAddMedicine.setTextColor(palette.accentButtonText)
+        SeniorOptionDialog.styleSecondaryButton(backButton, palette)
+        SeniorOptionDialog.stylePrimaryButton(btnAddMedicine, palette)
     }
 
     private fun loadMedicines() {
         val list = MedicineRepository.getMedicines(this)
         val now = Calendar.getInstance()
         val todayKey = MedicineScheduleHelper.todayKey(now)
+        val palette = SeniorPrefs.getPalette(this)
 
         if (list.isEmpty()) {
             nextDoseHighlightCard.visibility = View.GONE
@@ -140,11 +139,12 @@ class MedicineActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         emptyView.visibility = View.GONE
         recyclerView.visibility = View.VISIBLE
 
-        renderNextDoseCard(list, todayKey, now)
+        renderNextDoseCard(list, todayKey, now, palette)
 
         recyclerView.adapter = MedicineAdapter(
             medicines = list,
             todayDateKey = todayKey,
+            palette = palette,
             onToggleTakenClick = { medicine, alreadyTaken ->
                 handleToggleTaken(medicine, alreadyTaken, todayKey)
             },
@@ -156,8 +156,12 @@ class MedicineActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         )
     }
 
-    private fun renderNextDoseCard(list: List<Medicine>, todayKey: String, now: Calendar) {
-        val palette = SeniorPrefs.getPalette(this)
+    private fun renderNextDoseCard(
+        list: List<Medicine>,
+        todayKey: String,
+        now: Calendar,
+        palette: SeniorThemePalette
+    ) {
         val nextMed = MedicineScheduleHelper.findNextPendingMedicine(
             medicines = list,
             todayDateKey = todayKey,
@@ -177,8 +181,7 @@ class MedicineActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             if (takenToday != null) {
                 btnNextDoseTaken.visibility = View.VISIBLE
                 btnNextDoseTaken.text = getString(R.string.home_medicine_undo)
-                btnNextDoseTaken.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.borderColor)
-                btnNextDoseTaken.setTextColor(palette.primaryTextColor)
+                SeniorOptionDialog.styleSecondaryButton(btnNextDoseTaken, palette)
                 TouchGuard.attachSafeClick(btnNextDoseTaken, this, "med_undo_all_${takenToday.id}") {
                     MedicineRepository.markTakenForDate(this, takenToday.id, null)
                     loadMedicines()
@@ -208,8 +211,7 @@ class MedicineActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         nextDoseDetailsRow.visibility = View.VISIBLE
         btnNextDoseTaken.visibility = View.VISIBLE
         btnNextDoseTaken.text = getString(R.string.medicine_mark_taken_short)
-        btnNextDoseTaken.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.accentButtonBg)
-        btnNextDoseTaken.setTextColor(palette.accentButtonText)
+        SeniorOptionDialog.stylePrimaryButton(btnNextDoseTaken, palette)
         nextDoseName.text = nextMed.name
         val timeFormatted = String.format(Locale.getDefault(), "%02d:%02d", nextMed.timeHour, nextMed.timeMinute)
         nextDoseInfo.text = "${nextMed.dosage} • $timeFormatted"
@@ -233,41 +235,45 @@ class MedicineActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun handleToggleTaken(medicine: Medicine, alreadyTaken: Boolean, todayKey: String) {
         if (!alreadyTaken) {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.medicine_confirm_taken_title)
-                .setMessage(getString(R.string.medicine_confirm_taken_message, medicine.name, medicine.dosage))
-                .setPositiveButton(R.string.medicine_confirm_yes) { _, _ ->
+            SeniorOptionDialog.showConfirm(
+                context = this,
+                title = getString(R.string.medicine_confirm_taken_title),
+                message = getString(R.string.medicine_confirm_taken_message, medicine.name, medicine.dosage),
+                positiveLabel = getString(R.string.medicine_confirm_yes),
+                onPositive = {
                     MedicineRepository.markTakenForDate(this, medicine.id, todayKey)
                     speakIfEnabled(getString(R.string.medicine_marked_taken_speech, medicine.name))
                     Toast.makeText(this, getString(R.string.medicine_marked_taken), Toast.LENGTH_SHORT).show()
                     loadMedicines()
                 }
-                .setNegativeButton(R.string.sos_cancel, null)
-                .show()
+            )
         } else {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.medicine_undo_taken_title)
-                .setMessage(getString(R.string.medicine_undo_taken_message, medicine.name))
-                .setPositiveButton(R.string.medicine_undo_yes) { _, _ ->
+            SeniorOptionDialog.showConfirm(
+                context = this,
+                title = getString(R.string.medicine_undo_taken_title),
+                message = getString(R.string.medicine_undo_taken_message, medicine.name),
+                positiveLabel = getString(R.string.medicine_undo_yes),
+                onPositive = {
                     MedicineRepository.markTakenForDate(this, medicine.id, null)
                     loadMedicines()
                 }
-                .setNegativeButton(R.string.sos_cancel, null)
-                .show()
+            )
         }
     }
 
     private fun confirmDeleteMedicine(medicine: Medicine) {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.medicine_delete_title)
-            .setMessage(getString(R.string.medicine_delete_confirm, medicine.name))
-            .setPositiveButton(R.string.delete_button) { _, _ ->
+        SeniorOptionDialog.showConfirm(
+            context = this,
+            title = getString(R.string.medicine_delete_title),
+            message = getString(R.string.medicine_delete_confirm, medicine.name),
+            positiveLabel = getString(R.string.delete_button),
+            isDestructive = true,
+            onPositive = {
                 MedicineScheduler.cancel(this, medicine.id)
                 MedicineRepository.deleteMedicine(this, medicine.id)
                 Toast.makeText(this, getString(R.string.medicine_deleted), Toast.LENGTH_SHORT).show()
                 loadMedicines()
             }
-            .setNegativeButton(R.string.sos_cancel, null)
-            .show()
+        )
     }
 }

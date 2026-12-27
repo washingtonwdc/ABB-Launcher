@@ -28,16 +28,17 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
 import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import com.telafacil.launcher.model.LauncherConfig
 import com.telafacil.launcher.utils.BatteryStatusHelper
 import com.telafacil.launcher.utils.ConfigLoader
 import com.telafacil.launcher.utils.CrashReporter
 import com.telafacil.launcher.utils.HardwareUtils
 import com.telafacil.launcher.utils.PhoneUtils
+import com.telafacil.launcher.utils.SeniorOptionDialog
 import com.telafacil.launcher.utils.SeniorPrefs
 import com.telafacil.launcher.utils.SosHoldHelper
 import com.telafacil.launcher.utils.TouchGuard
@@ -373,14 +374,15 @@ class SOSActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun promptConfigureEmergencyContact() {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.no_contact_configured)
-            .setMessage(R.string.configure_emergency_contact)
-            .setPositiveButton(R.string.sos_configure) { _, _ ->
+        SeniorOptionDialog.showConfirm(
+            context = this,
+            title = getString(R.string.no_contact_configured),
+            message = getString(R.string.configure_emergency_contact),
+            positiveLabel = getString(R.string.sos_configure),
+            onPositive = {
                 startActivity(Intent(this, SetupWizardActivity::class.java))
             }
-            .setNegativeButton(R.string.sos_cancel, null)
-            .show()
+        )
     }
 
     private fun applyAccessibilityScale(config: LauncherConfig?) {
@@ -413,7 +415,7 @@ class SOSActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private fun showMenuState() {
         sosMenuContainer.visibility = View.VISIBLE
         sosActiveContainer.visibility = View.GONE
-        sosActiveContainer.setBackgroundColor(0xFF9E001B.toInt() /* abb_sos */)
+        sosActiveContainer.setBackgroundColor(ContextCompat.getColor(this, R.color.abb_sos))
         sosHoldProgressBar.progress = 0
         updateMainSosButtonLabel()
     }
@@ -421,7 +423,7 @@ class SOSActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private fun showActiveState() {
         sosMenuContainer.visibility = View.GONE
         sosActiveContainer.visibility = View.VISIBLE
-        sosActiveContainer.setBackgroundColor(0xFF9E001B.toInt() /* abb_sos */)
+        sosActiveContainer.setBackgroundColor(ContextCompat.getColor(this, R.color.abb_sos))
     }
 
     private fun cleanupTimersAndCallbacks() {
@@ -514,10 +516,10 @@ class SOSActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         if (!SosHoldHelper.shouldDispatchRealEmergency(isTestMode, targetContacts.size)) {
             if (isTestMode) {
                 SeniorPrefs.setSosTestCompleted(this, true)
-                sosActiveContainer.setBackgroundColor(0xFF15803D.toInt())
+                sosActiveContainer.setBackgroundColor(ContextCompat.getColor(this, R.color.abb_primary))
                 statusTitle.text = getString(R.string.sos_test_completed_title)
                 locationStatus.text = getString(R.string.sos_test_completed_body)
-                cancelButton.text = getString(R.string.close_button).uppercase()
+                cancelButton.text = getString(R.string.close_button)
                 speakPrompt(getString(R.string.sos_test_completed_speech))
             }
             return
@@ -549,17 +551,20 @@ class SOSActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
             val coords = String.format(Locale.US, "%.5f, %.5f", location.latitude, location.longitude)
             val mapsUrl = "https://maps.google.com/?q=${location.latitude},${location.longitude}"
-            AlertDialog.Builder(this)
-                .setTitle(R.string.sos_my_location_title)
-                .setMessage(getString(R.string.sos_my_location_body, coords))
-                .setPositiveButton(R.string.sos_open_map) { _, _ ->
+            SeniorOptionDialog.showConfirm(
+                context = this,
+                title = getString(R.string.sos_my_location_title),
+                message = getString(R.string.sos_my_location_body, coords),
+                positiveLabel = getString(R.string.sos_open_map),
+                onPositive = {
                     try {
                         startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(mapsUrl)))
                     } catch (_: Exception) {
                         Toast.makeText(this, getString(R.string.error_location), Toast.LENGTH_SHORT).show()
                     }
-                }
-                .setNeutralButton(R.string.sos_send_to_family) { _, _ ->
+                },
+                neutralLabel = getString(R.string.sos_send_to_family),
+                onNeutral = {
                     if (isTestMode) {
                         Toast.makeText(this, getString(R.string.sos_test_completed_body), Toast.LENGTH_LONG).show()
                     } else if (contacts.isEmpty()) {
@@ -567,9 +572,9 @@ class SOSActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     } else {
                         sendSmsToAll(contacts, createMessage(location))
                     }
-                }
-                .setNegativeButton(R.string.close_button, null)
-                .show()
+                },
+                negativeLabel = getString(R.string.close_button)
+            )
         }.addOnFailureListener {
             Toast.makeText(this, getString(R.string.error_location), Toast.LENGTH_LONG).show()
         }

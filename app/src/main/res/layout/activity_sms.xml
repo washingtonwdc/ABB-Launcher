@@ -1,277 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/smsRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/background_light">
+    android:background="@color/abb_background">
 
-    <!-- Header -->
+    <!-- Header Padronizado (sem barra inferior legada / sem brecha de PIN) -->
     <LinearLayout
+        android:id="@+id/smsHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:background="@color/white"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp"
-        android:paddingTop="16dp"
-        android:paddingBottom="16dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@color/abb_surface"
+        android:padding="16dp"
         android:elevation="4dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/backButton"
+            style="@style/TelaFacilButton.Back"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginBottom="12dp">
-
-            <androidx.appcompat.widget.AppCompatButton
-        android:background="@drawable/bg_btn_standard"
-        android:textAllCaps="false"
-        android:stateListAnimator="@null"
-                android:id="@+id/backButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minHeight="72dp"
-                android:backgroundTint="@color/slate_200"
-                android:paddingHorizontal="20dp"
-                android:text="@string/back_button_with_arrow"
-                android:textColor="@color/slate_900"
-                android:textSize="20sp"
-                android:textStyle="bold" />
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:background="@drawable/bg_home_header_pill"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp"
-                android:layout_marginEnd="8dp"
-                android:gravity="center_vertical">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:src="@drawable/ic_battery_full"
-                    app:tint="@color/success_green_dark"
-                    android:contentDescription="@null"
-                    android:layout_marginEnd="4dp"/>
-
-                <TextView
-                    android:id="@+id/textBatteryLevel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="98%"
-                    android:textColor="@color/slate_900"
-                    android:textStyle="bold"
-                    android:textSize="16sp" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/headerTime"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="10:45"
-                android:textColor="@color/slate_900"
-                android:textSize="20sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+            android:minHeight="68dp"
+            android:paddingHorizontal="20dp"
+            android:text="@string/back_button_with_arrow" />
 
         <TextView
+            android:id="@+id/smsTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="14dp"
+            android:text="@string/messages_label"
+            android:textColor="@color/abb_text_primary"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="24dp">
+
+        <TextView
+            android:id="@+id/emptyMessagesText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="MENSAGENS"
-            android:textColor="@color/slate_900"
-            android:textSize="32sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="12dp" />
+            android:gravity="center"
+            android:layout_marginBottom="28dp"
+            android:text="@string/sms_fallback_message"
+            android:textColor="@color/abb_text_secondary"
+            android:textSize="21sp"
+            android:textStyle="bold" />
 
         <androidx.appcompat.widget.AppCompatButton
-        android:background="@drawable/bg_btn_standard"
-        android:textAllCaps="false"
-        android:stateListAnimator="@null"
             android:id="@+id/newMessageButton"
+            style="@style/TelaFacilButton.Primary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="72dp"
-            android:backgroundTint="@color/primary_blue_dark"
-            android:text="+ NOVA MENSAGEM"
-            android:textColor="@color/white"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:padding="16dp"
-            android:elevation="4dp" />
-    </LinearLayout>
-
-    <!-- Estado Vazio -->
-    <TextView
-        android:id="@+id/emptyMessagesText"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:padding="32dp"
-        android:text="@string/sms_empty_state"
-        android:textColor="@color/text_secondary"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        android:visibility="gone" />
-
-    <!-- Lista de Conversas -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/messagesRecyclerView"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp"
-        android:paddingTop="16dp"
-        android:paddingBottom="100dp"
-        android:clipToPadding="false" />
-
-    <!-- Navigation Bar -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:background="@color/white"
-        android:elevation="16dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="20dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp">
-
-            <LinearLayout
-                android:id="@+id/navButtonHome"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:minHeight="64dp"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:clickable="true"
-                android:focusable="true"
-                android:padding="8dp">
-
-                <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:src="@drawable/ic_launcher_foreground"
-                    android:contentDescription="@null"
-                    app:tint="@color/slate_600" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="INÍCIO"
-                    android:textColor="@color/slate_600"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="4dp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/navButtonPhone"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:minHeight="64dp"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:clickable="true"
-                android:focusable="true"
-                android:padding="8dp">
-
-                <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:src="@drawable/ic_call"
-                    android:contentDescription="@null"
-                    app:tint="@color/slate_600" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="LIGAR"
-                    android:textColor="@color/slate_600"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="4dp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/navButtonMessages"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:minHeight="64dp"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:clickable="true"
-                android:focusable="true"
-                android:padding="8dp"
-                android:background="@drawable/bg_nav_item_active">
-
-                <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:src="@drawable/ic_chat"
-                    android:contentDescription="@null"
-                    app:tint="@color/white" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="SMS"
-                    android:textColor="@color/white"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="4dp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/navButtonSettings"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:minHeight="64dp"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:clickable="true"
-                android:focusable="true"
-                android:padding="8dp">
-
-                <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:src="@drawable/ic_settings"
-                    android:contentDescription="@null"
-                    app:tint="@color/slate_600" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="AJUSTES"
-                    android:textColor="@color/slate_600"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="4dp" />
-            </LinearLayout>
-        </LinearLayout>
+            android:text="@string/sms_open_app_button"
+            android:textSize="20sp" />
     </LinearLayout>
 
 </LinearLayout>

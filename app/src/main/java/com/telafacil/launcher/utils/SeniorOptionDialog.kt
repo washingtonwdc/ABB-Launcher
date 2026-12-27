@@ -1,7 +1,7 @@
 package com.telafacil.launcher.utils
 
-import android.app.AlertDialog
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -10,19 +10,23 @@ import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.annotation.DrawableRes
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.AppCompatButton
 import androidx.core.content.ContextCompat
 import com.telafacil.launcher.R
 
 /**
- * Popup padronizado no estilo Papel Quente (tokens SeniorThemePalette / abb_*),
- * com cantos arredondados, alvos de toque grandes (>= 64dp) e botão Cancelar
- * padronizado para uso por idosos e familiares.
+ * Sistema único de popups padronizados do Tela Fácil (identidade Papel Quente +
+ * suporte completo a DARK_OLED e YELLOW_ON_BLACK).
+ * - Card arredondado de 24dp com borda de 2dp.
+ * - Opções e botões padronizados com cantos de 18dp e altura mínima >= 64dp.
+ * - Sem uso de caixas brancas nativas do Android e sem ALL-CAPS agressivo.
  */
 object SeniorOptionDialog {
 
@@ -30,29 +34,118 @@ object SeniorOptionDialog {
         val title: String,
         val subtitle: String? = null,
         @DrawableRes val iconRes: Int? = null,
+        val selected: Boolean = false,
         val onClick: () -> Unit
     )
 
-    fun show(
-        context: Context,
-        title: String,
-        subtitle: String? = null,
-        options: List<Option>,
-        cancelText: String = context.getString(R.string.sos_cancel)
-    ) {
-        val palette = SeniorPrefs.getPalette(context)
-        val density = context.resources.displayMetrics.density
-        fun dp(value: Int): Int = (value * density).toInt()
+    data class ActionButton(
+        val label: String,
+        val isPrimary: Boolean = false,
+        val isDestructive: Boolean = false,
+        val dismissOnClick: Boolean = true,
+        val onClick: () -> Unit = {}
+    )
 
+    private fun dp(context: Context, value: Int): Int =
+        (value * context.resources.displayMetrics.density).toInt()
+
+    fun roundedBoxDrawable(
+        context: Context,
+        fillColor: Int,
+        strokeColor: Int,
+        cornerDp: Int = 18,
+        strokeDp: Int = 2
+    ): GradientDrawable = GradientDrawable().apply {
+        shape = GradientDrawable.RECTANGLE
+        cornerRadius = dp(context, cornerDp).toFloat()
+        setColor(fillColor)
+        setStroke(dp(context, strokeDp), strokeColor)
+    }
+
+    /**
+     * Estiliza botão secundário com contraste seguro em TODOS os 3 temas
+     * (evita texto amarelo em fundo amarelo no tema YELLOW_ON_BLACK).
+     */
+    fun styleSecondaryButton(button: View, palette: SeniorThemePalette) {
+        button.background = roundedBoxDrawable(
+            context = button.context,
+            fillColor = palette.surfaceColor,
+            strokeColor = palette.borderColor,
+            cornerDp = 18,
+            strokeDp = 2
+        )
+        button.backgroundTintList = null
+        if (button is TextView) {
+            button.setTextColor(palette.primaryTextColor)
+            button.isAllCaps = false
+        }
+    }
+
+    fun stylePrimaryButton(button: View, palette: SeniorThemePalette) {
+        button.background = roundedBoxDrawable(
+            context = button.context,
+            fillColor = palette.accentButtonBg,
+            strokeColor = palette.accentButtonBg,
+            cornerDp = 18,
+            strokeDp = 2
+        )
+        button.backgroundTintList = null
+        if (button is TextView) {
+            button.setTextColor(palette.accentButtonText)
+            button.isAllCaps = false
+        }
+    }
+
+    fun styleDestructiveButton(button: View) {
+        val sosBg = ContextCompat.getColor(button.context, R.color.abb_sos)
+        val sosFg = ContextCompat.getColor(button.context, R.color.abb_on_sos)
+        button.background = roundedBoxDrawable(
+            context = button.context,
+            fillColor = sosBg,
+            strokeColor = sosBg,
+            cornerDp = 18,
+            strokeDp = 2
+        )
+        button.backgroundTintList = null
+        if (button is TextView) {
+            button.setTextColor(sosFg)
+            button.isAllCaps = false
+        }
+    }
+
+    fun styleEditText(editText: EditText, palette: SeniorThemePalette) {
+        val padH = dp(editText.context, 16)
+        val padV = dp(editText.context, 14)
+        editText.background = roundedBoxDrawable(
+            context = editText.context,
+            fillColor = palette.backgroundColor,
+            strokeColor = palette.borderColor,
+            cornerDp = 16,
+            strokeDp = 2
+        )
+        editText.setTextColor(palette.primaryTextColor)
+        editText.setHintTextColor(palette.secondaryTextColor)
+        editText.setPadding(padH, padV, padH, padV)
+        editText.minHeight = dp(editText.context, 60)
+        editText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+    }
+
+    private fun createShell(
+        context: Context,
+        palette: SeniorThemePalette,
+        title: String,
+        subtitle: String?
+    ): LinearLayout {
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(22), dp(20), dp(20))
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = dp(24).toFloat()
-                setColor(palette.surfaceColor)
-                setStroke(dp(2), palette.borderColor)
-            }
+            setPadding(dp(context, 20), dp(context, 22), dp(context, 20), dp(context, 20))
+            background = roundedBoxDrawable(
+                context = context,
+                fillColor = palette.surfaceColor,
+                strokeColor = palette.borderColor,
+                cornerDp = 24,
+                strokeDp = 2
+            )
         }
 
         val titleView = TextView(context).apply {
@@ -60,7 +153,12 @@ object SeniorOptionDialog {
             setTextColor(palette.primaryTextColor)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
             setTypeface(typeface, Typeface.BOLD)
-            setPadding(dp(4), 0, dp(4), if (subtitle.isNullOrBlank()) dp(16) else dp(6))
+            setPadding(
+                dp(context, 4),
+                0,
+                dp(context, 4),
+                if (subtitle.isNullOrBlank()) dp(context, 16) else dp(context, 6)
+            )
         }
         root.addView(titleView)
 
@@ -68,11 +166,99 @@ object SeniorOptionDialog {
             val subtitleView = TextView(context).apply {
                 text = subtitle
                 setTextColor(palette.secondaryTextColor)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-                setPadding(dp(4), 0, dp(4), dp(16))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+                setPadding(dp(context, 4), 0, dp(context, 4), dp(context, 16))
             }
             root.addView(subtitleView)
         }
+
+        return root
+    }
+
+    private fun createActionButton(
+        context: Context,
+        palette: SeniorThemePalette,
+        action: ActionButton,
+        topMarginDp: Int,
+        dialogProvider: () -> AlertDialog
+    ): AppCompatButton {
+        return AppCompatButton(context).apply {
+            text = action.label
+            isAllCaps = false
+            stateListAnimator = null
+            minimumHeight = dp(context, 64)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(dp(context, 16), dp(context, 12), dp(context, 16), dp(context, 12))
+            when {
+                action.isDestructive -> styleDestructiveButton(this)
+                action.isPrimary -> stylePrimaryButton(this, palette)
+                else -> styleSecondaryButton(this, palette)
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = dp(context, topMarginDp)
+            }
+            setOnClickListener { view ->
+                if (SeniorPrefs.isHapticFeedbackEnabled(context)) {
+                    view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                }
+                if (action.dismissOnClick) {
+                    dialogProvider().dismiss()
+                }
+                action.onClick()
+            }
+        }
+    }
+
+    private fun showRoundedDialog(
+        context: Context,
+        root: View,
+        cancelable: Boolean,
+        onShow: ((AlertDialog) -> Unit)? = null,
+        onDismiss: (() -> Unit)? = null,
+        onCancel: (() -> Unit)? = null
+    ): AlertDialog {
+        val dialog = AlertDialog.Builder(context)
+            .setView(root)
+            .setCancelable(cancelable)
+            .create()
+
+        if (onShow != null) {
+            dialog.setOnShowListener { onShow(dialog) }
+        }
+        if (onDismiss != null) {
+            dialog.setOnDismissListener { onDismiss() }
+        }
+        if (onCancel != null) {
+            dialog.setOnCancelListener { onCancel() }
+        }
+
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.show()
+
+        dialog.window?.let { window ->
+            val width = (context.resources.displayMetrics.widthPixels * 0.92f).toInt()
+            window.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
+            window.decorView.setBackgroundColor(Color.TRANSPARENT)
+        }
+        return dialog
+    }
+
+    fun show(
+        context: Context,
+        title: String,
+        subtitle: String? = null,
+        options: List<Option>,
+        cancelText: String = context.getString(R.string.sos_cancel),
+        extraButton: ActionButton? = null,
+        dismissOnOptionClick: Boolean = true,
+        onDismiss: (() -> Unit)? = null
+    ): AlertDialog {
+        val palette = SeniorPrefs.getPalette(context)
+        val root = createShell(context, palette, title, subtitle)
 
         val optionsContainer = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -87,9 +273,8 @@ object SeniorOptionDialog {
             addView(optionsContainer)
         }
 
-        // Limita a altura da lista em listas longas (apps/contatos) para manter o botão Cancelar sempre visível
-        val maxScrollHeight = (context.resources.displayMetrics.heightPixels * 0.48f).toInt()
         if (options.size > 4) {
+            val maxScrollHeight = (context.resources.displayMetrics.heightPixels * 0.48f).toInt()
             scrollView.layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 maxScrollHeight
@@ -98,46 +283,68 @@ object SeniorOptionDialog {
         root.addView(scrollView)
 
         lateinit var dialog: AlertDialog
+        val cardViews = mutableListOf<Pair<LinearLayout, TextView>>()
+
+        fun updateSelectionVisuals(selectedIndex: Int) {
+            cardViews.forEachIndexed { i, (card, badge) ->
+                val isSel = i == selectedIndex
+                card.background = roundedBoxDrawable(
+                    context = context,
+                    fillColor = palette.backgroundColor,
+                    strokeColor = if (isSel) palette.accentButtonBg else palette.borderColor,
+                    cornerDp = 18,
+                    strokeDp = if (isSel) 3 else 2
+                )
+                badge.text = if (isSel) "✓" else "›"
+                badge.setTextColor(if (isSel) palette.accentButtonBg else palette.secondaryTextColor)
+            }
+        }
+
+        var currentSelectedIdx = options.indexOfFirst { it.selected }
 
         options.forEachIndexed { index, option ->
+            val isSel = option.selected
             val card = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                minimumHeight = dp(68)
-                setPadding(dp(16), dp(14), dp(14), dp(14))
+                minimumHeight = dp(context, 68)
+                setPadding(dp(context, 16), dp(context, 14), dp(context, 16), dp(context, 14))
                 isClickable = true
                 isFocusable = true
-                background = GradientDrawable().apply {
-                    shape = GradientDrawable.RECTANGLE
-                    cornerRadius = dp(18).toFloat()
-                    setColor(palette.backgroundColor)
-                    setStroke(dp(2), palette.borderColor)
-                }
+                background = roundedBoxDrawable(
+                    context = context,
+                    fillColor = palette.backgroundColor,
+                    strokeColor = if (isSel) palette.accentButtonBg else palette.borderColor,
+                    cornerDp = 18,
+                    strokeDp = if (isSel) 3 else 2
+                )
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
                 ).apply {
-                    bottomMargin = if (index == options.lastIndex) 0 else dp(12)
+                    bottomMargin = if (index == options.lastIndex) 0 else dp(context, 10)
                 }
             }
 
             if (option.iconRes != null) {
                 val iconBox = LinearLayout(context).apply {
                     gravity = Gravity.CENTER
-                    background = GradientDrawable().apply {
-                        shape = GradientDrawable.RECTANGLE
-                        cornerRadius = dp(14).toFloat()
-                        setColor(palette.surfaceColor)
-                        setStroke(dp(1), palette.borderColor)
-                    }
-                    layoutParams = LinearLayout.LayoutParams(dp(48), dp(48)).apply {
-                        marginEnd = dp(14)
+                    background = roundedBoxDrawable(
+                        context = context,
+                        fillColor = palette.surfaceColor,
+                        strokeColor = palette.borderColor,
+                        cornerDp = 14,
+                        strokeDp = 1
+                    )
+                    layoutParams = LinearLayout.LayoutParams(dp(context, 48), dp(context, 48)).apply {
+                        marginEnd = dp(context, 14)
                     }
                 }
                 val iconView = ImageView(context).apply {
                     setImageDrawable(ContextCompat.getDrawable(context, option.iconRes))
-                    setColorFilter(palette.accentButtonBg)
-                    layoutParams = LinearLayout.LayoutParams(dp(26), dp(26))
+                    imageTintList = ColorStateList.valueOf(palette.accentButtonBg)
+                    contentDescription = null
+                    layoutParams = LinearLayout.LayoutParams(dp(context, 26), dp(context, 26))
                 }
                 iconBox.addView(iconView)
                 card.addView(iconBox)
@@ -145,11 +352,7 @@ object SeniorOptionDialog {
 
             val textCol = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                layoutParams = LinearLayout.LayoutParams(
-                    0,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    1f
-                )
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             }
             val optTitle = TextView(context).apply {
                 text = option.title
@@ -164,74 +367,293 @@ object SeniorOptionDialog {
                     text = option.subtitle
                     setTextColor(palette.secondaryTextColor)
                     setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-                    setPadding(0, dp(2), 0, 0)
+                    setPadding(0, dp(context, 2), 0, 0)
                 }
                 textCol.addView(optSub)
             }
             card.addView(textCol)
 
-            val chevron = ImageView(context).apply {
-                setImageDrawable(ContextCompat.getDrawable(context, R.drawable.ic_chevron_right))
-                setColorFilter(palette.secondaryTextColor)
-                layoutParams = LinearLayout.LayoutParams(dp(24), dp(24)).apply {
-                    marginStart = dp(8)
-                }
+            val indicator = TextView(context).apply {
+                text = if (isSel) "✓" else "›"
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(if (isSel) palette.accentButtonBg else palette.secondaryTextColor)
+                setPadding(dp(context, 10), 0, 0, 0)
             }
-            card.addView(chevron)
+            card.addView(indicator)
+            cardViews.add(card to indicator)
 
             card.setOnClickListener { view ->
                 if (SeniorPrefs.isHapticFeedbackEnabled(context)) {
                     view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                 }
-                dialog.dismiss()
+                if (dismissOnOptionClick) {
+                    dialog.dismiss()
+                } else {
+                    currentSelectedIdx = index
+                    updateSelectionVisuals(currentSelectedIdx)
+                }
                 option.onClick()
             }
 
             optionsContainer.addView(card)
         }
 
-        val cancelBtn = Button(context).apply {
-            text = cancelText
-            isAllCaps = false
-            minimumHeight = dp(64)
+        if (extraButton != null) {
+            root.addView(createActionButton(context, palette, extraButton, topMarginDp = 16) { dialog })
+        }
+
+        root.addView(
+            createActionButton(
+                context = context,
+                palette = palette,
+                action = ActionButton(label = cancelText),
+                topMarginDp = if (extraButton != null) 10 else 16
+            ) { dialog }
+        )
+
+        dialog = showRoundedDialog(context, root, cancelable = true, onDismiss = onDismiss)
+        return dialog
+    }
+
+    fun showConfirm(
+        context: Context,
+        title: String,
+        message: String,
+        positiveLabel: String,
+        onPositive: () -> Unit,
+        negativeLabel: String = context.getString(R.string.sos_cancel),
+        onNegative: (() -> Unit)? = null,
+        neutralLabel: String? = null,
+        onNeutral: (() -> Unit)? = null,
+        isDestructive: Boolean = false,
+        cancelable: Boolean = true
+    ): AlertDialog {
+        val palette = SeniorPrefs.getPalette(context)
+        val root = createShell(context, palette, title, subtitle = null)
+
+        val messageView = TextView(context).apply {
+            text = message
+            setTextColor(palette.secondaryTextColor)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
-            setTypeface(typeface, Typeface.BOLD)
-            setTextColor(palette.primaryTextColor)
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = dp(18).toFloat()
-                setColor(palette.surfaceColor)
-                setStroke(dp(2), palette.borderColor)
-            }
+            setLineSpacing(dp(context, 4).toFloat(), 1.0f)
+            setPadding(dp(context, 4), 0, dp(context, 4), dp(context, 8))
+        }
+        root.addView(messageView)
+
+        lateinit var dialog: AlertDialog
+
+        root.addView(
+            createActionButton(
+                context = context,
+                palette = palette,
+                action = ActionButton(
+                    label = positiveLabel,
+                    isPrimary = !isDestructive,
+                    isDestructive = isDestructive,
+                    onClick = onPositive
+                ),
+                topMarginDp = 14
+            ) { dialog }
+        )
+
+        if (!neutralLabel.isNullOrBlank() && onNeutral != null) {
+            root.addView(
+                createActionButton(
+                    context = context,
+                    palette = palette,
+                    action = ActionButton(label = neutralLabel, onClick = onNeutral),
+                    topMarginDp = 10
+                ) { dialog }
+            )
+        }
+
+        root.addView(
+            createActionButton(
+                context = context,
+                palette = palette,
+                action = ActionButton(label = negativeLabel, onClick = { onNegative?.invoke() }),
+                topMarginDp = 10
+            ) { dialog }
+        )
+
+        dialog = showRoundedDialog(
+            context = context,
+            root = root,
+            cancelable = cancelable,
+            onCancel = onNegative
+        )
+        return dialog
+    }
+
+    fun showMultiChoice(
+        context: Context,
+        title: String,
+        subtitle: String? = null,
+        items: List<Pair<String, Boolean>>,
+        positiveLabel: String,
+        negativeLabel: String = context.getString(R.string.sos_cancel),
+        onSave: (BooleanArray) -> Unit,
+        onCancel: (() -> Unit)? = null
+    ): AlertDialog {
+        val palette = SeniorPrefs.getPalette(context)
+        val root = createShell(context, palette, title, subtitle)
+        val checked = BooleanArray(items.size) { items[it].second }
+
+        val listContainer = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+
+        val scrollView = ScrollView(context).apply {
+            isVerticalScrollBarEnabled = true
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                dp(64)
-            ).apply {
-                topMargin = dp(16)
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            addView(listContainer)
+        }
+        if (items.size > 4) {
+            val maxScrollHeight = (context.resources.displayMetrics.heightPixels * 0.45f).toInt()
+            scrollView.layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                maxScrollHeight
+            )
+        }
+        root.addView(scrollView)
+
+        items.forEachIndexed { index, (label, _) ->
+            val card = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = dp(context, 64)
+                setPadding(dp(context, 16), dp(context, 12), dp(context, 16), dp(context, 12))
+                isClickable = true
+                isFocusable = true
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    bottomMargin = if (index == items.lastIndex) 0 else dp(context, 10)
+                }
             }
-        }
-        root.addView(cancelBtn)
 
-        dialog = AlertDialog.Builder(context)
-            .setView(root)
-            .setCancelable(true)
-            .create()
-
-        cancelBtn.setOnClickListener { view ->
-            if (SeniorPrefs.isHapticFeedbackEnabled(context)) {
-                view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            val badge = TextView(context).apply {
+                gravity = Gravity.CENTER
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+                setTypeface(typeface, Typeface.BOLD)
+                layoutParams = LinearLayout.LayoutParams(dp(context, 36), dp(context, 36)).apply {
+                    marginEnd = dp(context, 14)
+                }
             }
-            dialog.dismiss()
+
+            val labelView = TextView(context).apply {
+                text = label
+                setTextColor(palette.primaryTextColor)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+                setTypeface(typeface, Typeface.BOLD)
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            }
+
+            fun refreshRow() {
+                val isOn = checked[index]
+                card.background = roundedBoxDrawable(
+                    context = context,
+                    fillColor = palette.backgroundColor,
+                    strokeColor = if (isOn) palette.accentButtonBg else palette.borderColor,
+                    cornerDp = 18,
+                    strokeDp = if (isOn) 3 else 2
+                )
+                badge.text = if (isOn) "✓" else ""
+                badge.setTextColor(palette.accentButtonText)
+                badge.background = roundedBoxDrawable(
+                    context = context,
+                    fillColor = if (isOn) palette.accentButtonBg else palette.surfaceColor,
+                    strokeColor = if (isOn) palette.accentButtonBg else palette.borderColor,
+                    cornerDp = 10,
+                    strokeDp = 2
+                )
+            }
+
+            refreshRow()
+            card.addView(badge)
+            card.addView(labelView)
+            card.setOnClickListener { view ->
+                if (SeniorPrefs.isHapticFeedbackEnabled(context)) {
+                    view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                }
+                checked[index] = !checked[index]
+                refreshRow()
+            }
+            listContainer.addView(card)
         }
 
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dialog.show()
+        lateinit var dialog: AlertDialog
 
-        // Margem lateral confortável para o card arredondado
-        dialog.window?.let { window ->
-            val width = (context.resources.displayMetrics.widthPixels * 0.90f).toInt()
-            window.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
-            window.decorView.setBackgroundColor(Color.TRANSPARENT)
+        root.addView(
+            createActionButton(
+                context = context,
+                palette = palette,
+                action = ActionButton(
+                    label = positiveLabel,
+                    isPrimary = true,
+                    onClick = { onSave(checked) }
+                ),
+                topMarginDp = 16
+            ) { dialog }
+        )
+
+        root.addView(
+            createActionButton(
+                context = context,
+                palette = palette,
+                action = ActionButton(
+                    label = negativeLabel,
+                    onClick = { onCancel?.invoke() }
+                ),
+                topMarginDp = 10
+            ) { dialog }
+        )
+
+        dialog = showRoundedDialog(context, root, cancelable = true, onCancel = onCancel)
+        return dialog
+    }
+
+    fun showCustom(
+        context: Context,
+        title: String,
+        subtitle: String? = null,
+        contentView: View,
+        actions: List<ActionButton>,
+        cancelable: Boolean = true,
+        onShow: ((AlertDialog) -> Unit)? = null,
+        onDismiss: (() -> Unit)? = null,
+        onCancel: (() -> Unit)? = null
+    ): AlertDialog {
+        val palette = SeniorPrefs.getPalette(context)
+        val root = createShell(context, palette, title, subtitle)
+        root.addView(contentView)
+
+        lateinit var dialog: AlertDialog
+
+        actions.forEachIndexed { idx, action ->
+            root.addView(
+                createActionButton(
+                    context = context,
+                    palette = palette,
+                    action = action,
+                    topMarginDp = if (idx == 0) 16 else 10
+                ) { dialog }
+            )
         }
+
+        dialog = showRoundedDialog(
+            context = context,
+            root = root,
+            cancelable = cancelable,
+            onShow = onShow,
+            onDismiss = onDismiss,
+            onCancel = onCancel
+        )
+        return dialog
     }
 }

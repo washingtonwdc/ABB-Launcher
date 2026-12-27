@@ -17,7 +17,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
 import androidx.core.app.ActivityCompat
@@ -31,6 +30,7 @@ import com.telafacil.launcher.utils.CaregiverLockDialog
 import com.telafacil.launcher.utils.FavoriteContactsRepository
 import com.telafacil.launcher.utils.HardwareUtils
 import com.telafacil.launcher.utils.PhoneUtils
+import com.telafacil.launcher.utils.SeniorOptionDialog
 import com.telafacil.launcher.utils.SeniorPrefs
 import com.telafacil.launcher.utils.SeniorThemePalette
 import com.telafacil.launcher.utils.TouchGuard
@@ -128,14 +128,9 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         contactsFooter.setBackgroundColor(palette.surfaceColor)
         contactsTitle.setTextColor(palette.primaryTextColor)
         emptyText.setTextColor(palette.primaryTextColor)
-        backButton.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.borderColor)
-        backButton.setTextColor(palette.primaryTextColor)
-        btnAddFavorite.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.accentButtonBg)
-        btnAddFavorite.setTextColor(palette.accentButtonText)
-        findViewById<AppCompatButton>(R.id.btnOpenAgenda).apply {
-            backgroundTintList = android.content.res.ColorStateList.valueOf(palette.surfaceColor)
-            setTextColor(palette.primaryTextColor)
-        }
+        SeniorOptionDialog.styleSecondaryButton(backButton, palette)
+        SeniorOptionDialog.stylePrimaryButton(btnAddFavorite, palette)
+        SeniorOptionDialog.styleSecondaryButton(findViewById<AppCompatButton>(R.id.btnOpenAgenda), palette)
     }
 
     private fun initViews() {
@@ -195,20 +190,20 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun showAddFavoriteChoiceDialog() {
-        val options = arrayOf(
-            getString(R.string.favorites_pick_from_phone),
-            getString(R.string.favorites_enter_manually)
+        SeniorOptionDialog.show(
+            context = this,
+            title = getString(R.string.favorites_add_choice_title),
+            options = listOf(
+                SeniorOptionDialog.Option(
+                    title = getString(R.string.favorites_pick_from_phone),
+                    iconRes = R.drawable.ic_contacts
+                ) { openInAppPhoneContactsPicker() },
+                SeniorOptionDialog.Option(
+                    title = getString(R.string.favorites_enter_manually),
+                    iconRes = R.drawable.ic_person_add
+                ) { showManualAddDialog() }
+            )
         )
-        AlertDialog.Builder(this)
-            .setTitle(R.string.favorites_add_choice_title)
-            .setItems(options) { _, which ->
-                when (which) {
-                    0 -> openInAppPhoneContactsPicker()
-                    1 -> showManualAddDialog()
-                }
-            }
-            .setNegativeButton(R.string.sos_cancel, null)
-            .show()
     }
 
     private fun openInAppPhoneContactsPicker() {
@@ -270,48 +265,57 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     return@withContext
                 }
 
-                val labels = phoneContacts.map { it.name }.toTypedArray()
-                AlertDialog.Builder(this@ContactsActivity)
-                    .setTitle(R.string.favorites_pick_from_phone)
-                    .setItems(labels) { _, idx ->
-                        val chosen = phoneContacts[idx]
-                        FavoriteContactsRepository.addOrUpdate(this@ContactsActivity, chosen)
-                        speakIfEnabled("${chosen.name} adicionado aos favoritos")
-                        Toast.makeText(this@ContactsActivity, getString(R.string.favorites_saved), Toast.LENGTH_SHORT).show()
-                        renderFavorites()
+                SeniorOptionDialog.show(
+                    context = this@ContactsActivity,
+                    title = getString(R.string.favorites_pick_from_phone),
+                    options = phoneContacts.map { chosen ->
+                        SeniorOptionDialog.Option(
+                            title = chosen.name,
+                            iconRes = R.drawable.ic_contacts
+                        ) {
+                            FavoriteContactsRepository.addOrUpdate(this@ContactsActivity, chosen)
+                            speakIfEnabled("${chosen.name} adicionado aos favoritos")
+                            Toast.makeText(this@ContactsActivity, getString(R.string.favorites_saved), Toast.LENGTH_SHORT).show()
+                            renderFavorites()
+                        }
                     }
-                    .setNegativeButton(R.string.sos_cancel, null)
-                    .show()
+                )
             }
         }
     }
 
     private fun showManualAddDialog(prefillPhone: String = "") {
         pendingPhotoPath = null
+        val palette = SeniorPrefs.getPalette(this)
+        val density = resources.displayMetrics.density
 
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(48, 28, 48, 12)
         }
 
         val nameInput = EditText(this).apply {
             hint = getString(R.string.favorites_name_hint)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
-            textSize = 21f
-            minHeight = (60 * resources.displayMetrics.density).toInt()
+            SeniorOptionDialog.styleEditText(this, palette)
+        }
+        val inputLp = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            bottomMargin = (10 * density).toInt()
         }
 
         val phoneInput = EditText(this).apply {
             hint = getString(R.string.favorites_phone_hint)
             inputType = InputType.TYPE_CLASS_PHONE
-            textSize = 21f
-            minHeight = (60 * resources.displayMetrics.density).toInt()
+            SeniorOptionDialog.styleEditText(this, palette)
             if (prefillPhone.isNotEmpty()) setText(prefillPhone)
         }
 
         val photoStatus = TextView(this).apply {
-            textSize = 17f
-            setPadding(0, 12, 0, 8)
+            textSize = 16f
+            setTextColor(palette.secondaryTextColor)
+            setPadding(0, (8 * density).toInt(), 0, 0)
             text = ""
         }
         pendingPhotoStatusLabel = photoStatus
@@ -319,39 +323,61 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val btnChoosePhoto = AppCompatButton(this).apply {
             text = getString(R.string.favorites_choose_photo)
             textSize = 18f
-            minHeight = (64 * resources.displayMetrics.density).toInt()
+            stateListAnimator = null
+            minimumHeight = (64 * density).toInt()
+            SeniorOptionDialog.styleSecondaryButton(this, palette)
             setOnClickListener {
                 pickPhotoLauncher.launch("image/*")
             }
         }
 
-        container.addView(nameInput)
-        container.addView(phoneInput)
-        container.addView(btnChoosePhoto)
+        container.addView(nameInput, inputLp)
+        container.addView(
+            phoneInput,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = (12 * density).toInt() }
+        )
+        container.addView(
+            btnChoosePhoto,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        )
         container.addView(photoStatus)
 
-        AlertDialog.Builder(this)
-            .setTitle(R.string.favorites_add_choice_title)
-            .setView(container)
-            .setPositiveButton(R.string.save_button) { _, _ ->
-                val name = nameInput.text.toString().trim()
-                val phone = phoneInput.text.toString().trim()
-                if (name.isEmpty() || !PhoneUtils.isValidPhoneNumber(phone)) {
-                    Toast.makeText(this, getString(R.string.favorites_fill_name_phone), Toast.LENGTH_LONG).show()
-                    return@setPositiveButton
-                }
-                val favorite = FavoriteContact(
-                    name = name,
-                    phone = phone,
-                    photoUri = pendingPhotoPath
+        SeniorOptionDialog.showCustom(
+            context = this,
+            title = getString(R.string.favorites_add_choice_title),
+            contentView = container,
+            actions = listOf(
+                SeniorOptionDialog.ActionButton(
+                    label = getString(R.string.save_button),
+                    isPrimary = true
+                ) {
+                    val name = nameInput.text.toString().trim()
+                    val phone = phoneInput.text.toString().trim()
+                    if (name.isEmpty() || !PhoneUtils.isValidPhoneNumber(phone)) {
+                        Toast.makeText(this, getString(R.string.favorites_fill_name_phone), Toast.LENGTH_LONG).show()
+                        return@ActionButton
+                    }
+                    val favorite = FavoriteContact(
+                        name = name,
+                        phone = phone,
+                        photoUri = pendingPhotoPath
+                    )
+                    FavoriteContactsRepository.addOrUpdate(this, favorite)
+                    speakIfEnabled("$name adicionado aos favoritos")
+                    Toast.makeText(this, getString(R.string.favorites_saved), Toast.LENGTH_SHORT).show()
+                    renderFavorites()
+                },
+                SeniorOptionDialog.ActionButton(
+                    label = getString(R.string.sos_cancel)
                 )
-                FavoriteContactsRepository.addOrUpdate(this, favorite)
-                speakIfEnabled("$name adicionado aos favoritos")
-                Toast.makeText(this, getString(R.string.favorites_saved), Toast.LENGTH_SHORT).show()
-                renderFavorites()
-            }
-            .setNegativeButton(R.string.sos_cancel, null)
-            .show()
+            )
+        )
     }
 
     private fun copyPhotoToInternalStorage(sourceUri: Uri): String? {
@@ -370,29 +396,31 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun confirmRemoveFavorite(contact: FavoriteContact) {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.favorites_remove_confirm_title)
-            .setMessage(getString(R.string.favorites_remove_confirm_msg, contact.name))
-            .setPositiveButton(R.string.favorites_remove_button) { _, _ ->
+        SeniorOptionDialog.showConfirm(
+            context = this,
+            title = getString(R.string.favorites_remove_confirm_title),
+            message = getString(R.string.favorites_remove_confirm_msg, contact.name),
+            positiveLabel = getString(R.string.favorites_remove_button),
+            isDestructive = true,
+            onPositive = {
                 FavoriteContactsRepository.removeById(this, contact.id)
                 Toast.makeText(this, getString(R.string.favorites_removed), Toast.LENGTH_SHORT).show()
                 renderFavorites()
             }
-            .setNegativeButton(R.string.sos_cancel, null)
-            .show()
+        )
     }
 
     private fun requestCallWithSafetyCheck(contact: FavoriteContact) {
         speakIfEnabled("Ligar para ${contact.name}")
         if (SeniorPrefs.isConfirmBeforeCall(this)) {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.confirm_call_title)
-                .setMessage(getString(R.string.confirm_call_contact_message, contact.name, contact.phone))
-                .setPositiveButton(R.string.confirm_call_yes) { _, _ ->
-                    makeCall(contact.phone)
-                }
-                .setNegativeButton(R.string.confirm_call_no, null)
-                .show()
+            SeniorOptionDialog.showConfirm(
+                context = this,
+                title = getString(R.string.confirm_call_title),
+                message = getString(R.string.confirm_call_contact_message, contact.name, contact.phone),
+                positiveLabel = getString(R.string.confirm_call_yes),
+                negativeLabel = getString(R.string.confirm_call_no),
+                onPositive = { makeCall(contact.phone) }
+            )
         } else {
             makeCall(contact.phone)
         }
@@ -495,10 +523,8 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             holder.phoneText.text = contact.phone
             holder.phoneText.setTextColor(palette.secondaryTextColor)
 
-            holder.btnCall.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.accentButtonBg)
-            holder.btnCall.setTextColor(palette.accentButtonText)
-            holder.btnMessage.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.borderColor)
-            holder.btnMessage.setTextColor(palette.primaryTextColor)
+            SeniorOptionDialog.stylePrimaryButton(holder.btnCall, palette)
+            SeniorOptionDialog.styleSecondaryButton(holder.btnMessage, palette)
 
             if (!contact.photoUri.isNullOrBlank()) {
                 holder.photoImage.visibility = View.VISIBLE

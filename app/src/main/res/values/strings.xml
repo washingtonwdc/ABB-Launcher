@@ -6,7 +6,7 @@
     <string name="home_title">Início</string>
     <string name="all_apps">Todos os Apps</string>
     <string name="contacts">Contatos</string>
-    <string name="emergency">EMERGÊNCIA</string>
+    <string name="emergency">Emergência</string>
 
     <!-- Apps -->
     <string name="phone">Telefone</string>
@@ -17,19 +17,22 @@
     <string name="settings">Configurações</string>
 
     <!-- SOS -->
-    <string name="sos_title">🆘 EMERGÊNCIA 🆘</string>
-    <string name="sos_call">LIGAR</string>
+    <string name="sos_title">Emergência</string>
+    <string name="sos_call">Ligar</string>
     <string name="sos_configure">Configurar</string>
     <string name="sos_cancel">Cancelar</string>
-    <string name="sos_end">ENCERRAR</string>
-    <string name="sos_sending_help">ENVIANDO SOCORRO</string>
+    <string name="sos_end">Encerrar</string>
+    <string name="sos_sending_help">Enviando socorro</string>
     <string name="sos_notifying_family">Enviando alertas para a família…</string>
-    <string name="sos_call_configured_contact">LIGAR PARA\nEMERGÊNCIA\n(%1$s)</string>
-    <string name="sos_configure_contact_cta">CONFIGURAR\nCONTATO\nDE SOS</string>
-    <string name="sos_my_location_title">Minha Localização</string>
+    <string name="sos_call_configured_contact">Ligar para\nemergência\n(%1$s)</string>
+    <string name="sos_configure_contact_cta">Configurar\ncontato\nde SOS</string>
+    <string name="sos_my_location_title">Minha localização</string>
     <string name="sos_my_location_body">Coordenadas atuais:\n%1$s</string>
-    <string name="sos_open_map">Abrir no Mapa</string>
-    <string name="sos_send_to_family">Enviar para Família</string>
+    <string name="sos_open_map">Abrir no mapa</string>
+    <string name="sos_send_to_family">Enviar para família</string>
+    <string name="sos_notify_family_btn">Avisar família por SMS</string>
+    <string name="sos_view_location_btn">Ver minha localização</string>
+    <string name="sos_searching_location">Buscando localização…</string>
     <string name="emergency_contact">Contato de Emergência:</string>
     <string name="no_contact_configured">Nenhum contato SOS configurado</string>
     <string name="configure_emergency_contact">Selecione um contato de confiança para receber chamadas e alertas de emergência.</string>
@@ -39,17 +42,25 @@
 
     <!-- Contatos e Chamadas -->
     <string name="favorite_contacts">Contatos Favoritos</string>
-    <string name="no_favorites">Nenhum contato favorito encontrado.\n\nAbra o app de Contatos e marque alguns contatos como favoritos ⭐</string>
-    <string name="favorites_tip">Marque contatos como favoritos no app de Contatos para eles aparecerem aqui</string>
+    <string name="no_favorites">Nenhum contato favorito encontrado.\n\nToque no botão abaixo para adicionar alguém da sua família.</string>
+    <string name="favorites_tip">Adicione contatos favoritos para eles aparecerem aqui</string>
     <string name="call_contact">Ligar para contato</string>
     <string name="unknown_contact">Desconhecido</string>
-    <string name="call_incoming">RECEBENDO CHAMADA</string>
-    <string name="call_in_progress">EM CHAMADA</string>
-    <string name="call_reject">REJEITAR</string>
-    <string name="call_hangup">DESLIGAR</string>
+    <string name="call_header_label">Chamada</string>
+    <string name="call_answer_button">Atender</string>
+    <string name="call_incoming">Recebendo chamada</string>
+    <string name="call_in_progress">Em chamada</string>
+    <string name="call_reject">Rejeitar</string>
+    <string name="call_hangup">Desligar</string>
 
-    <!-- Configurações -->
+    <!-- Configurações (Unificadas com Área da Família) -->
     <string name="settings_title">Configurações</string>
+    <string name="settings_section_quick_setup">Início rápido e checklist</string>
+    <string name="settings_section_safety">Segurança e emergência (SOS)</string>
+    <string name="settings_section_calls">Chamadas e comunicação</string>
+    <string name="settings_section_accessibility">Aparência, voz e acessibilidade</string>
+    <string name="settings_section_device">Tela, áudio e sistema</string>
+    <string name="settings_wifi_subtitle">Abrir redes Wi-Fi do celular</string>
     <string name="brightness">Brilho da Tela</string>
     <string name="volume">Volume</string>
     <string name="wifi">Wi-Fi</string>
@@ -65,13 +76,13 @@
     <string name="notification_listener_hint">Ative o Tela Fácil nas configurações de notificações</string>
     <string name="fall_detection_label">Detecção de Queda</string>
     <string name="remote_config_label">Controle Remoto SMS</string>
-    <string name="remote_pin_dialog_title">PIN do Cuidador (SMS)</string>
-    <string name="remote_pin_dialog_message">Defina um PIN numérico de 4 a 8 dígitos. Comandos remotos usarão: ABB_CMD:PIN:STATUS ou ABB_CMD:PIN:SOS_NUM:NUMERO</string>
+    <string name="remote_pin_dialog_title">Senha (PIN) da Família</string>
+    <string name="remote_pin_dialog_message">Defina uma senha numérica de 4 a 8 números para proteger as Configurações contra toques acidentais.</string>
     <string name="remote_pin_hint">Digite 4 a 8 números</string>
-    <string name="remote_pin_saved">PIN remoto salvo com sucesso.</string>
+    <string name="remote_pin_saved">Senha (PIN) salva com sucesso.</string>
     <string name="remote_pin_invalid">O PIN deve ter entre 4 e 8 números.</string>
-    <string name="remote_pin_configured_active">PIN configurado (Toque para alterar)</string>
-    <string name="remote_pin_configured_inactive">PIN configurado (Desativado)</string>
+    <string name="remote_pin_configured_active">PIN configurado (toque para alterar)</string>
+    <string name="remote_pin_configured_inactive">PIN configurado (desativado)</string>
     <string name="remote_pin_not_set">Toque para definir um PIN</string>
     <string name="gps_sms_label">Localização por SMS (GPS + senha)</string>
     <string name="gps_sms_hint">Quem enviar um SMS com GPS e a senha recebe a localização do aparelho no Google Maps.</string>
@@ -80,52 +91,65 @@
     <string name="gps_password_hint">Digite a senha (4 a 12)</string>
     <string name="gps_password_saved">Senha do comando GPS salva.</string>
     <string name="gps_password_invalid">A senha deve ter de 4 a 12 letras ou números, sem espaços.</string>
-    <string name="gps_password_configured_active">Senha cadastrada (Toque para alterar)</string>
-    <string name="gps_password_configured_inactive">Senha cadastrada (Desativado)</string>
+    <string name="gps_password_configured_active">Senha cadastrada (toque para alterar)</string>
+    <string name="gps_password_configured_inactive">Senha cadastrada (desativado)</string>
     <string name="gps_password_not_set">Toque para cadastrar uma senha</string>
     <string name="sos_location_sms_label">Enviar localização por SMS no SOS</string>
 
     <!-- Assistente de Perfil -->
-    <string name="wizard_title">Configuração Inteligente</string>
+    <string name="wizard_title">Perfil Visual e SOS</string>
     <string name="wizard_vision_question">1. Como é a sua visão?</string>
-    <string name="wizard_vision_normal">Enxergo Bem (2 colunas)</string>
-    <string name="wizard_vision_low">Baixa Visão (Botões Gigantes)</string>
-    <string name="wizard_motor_question">2. Uso das Mãos?</string>
+    <string name="wizard_vision_normal">Enxergo bem (2 colunas)</string>
+    <string name="wizard_vision_low">Baixa visão (botões grandes)</string>
+    <string name="wizard_motor_question">2. Uso das mãos?</string>
     <string name="wizard_motor_normal">Normal</string>
     <string name="wizard_motor_tremor">Tremores</string>
-    <string name="wizard_sos_question">3. Contato de Emergência (SOS)</string>
-    <string name="wizard_select_contact">Selecionar Contato</string>
+    <string name="wizard_sos_question">3. Contato de emergência (SOS)</string>
+    <string name="wizard_select_contact">Selecionar contato</string>
+    <string name="wizard_pick_contact_subtitle">Escolha o contato de emergência da sua agenda ou digite o número:</string>
+    <string name="wizard_enter_number_manually">Digitar número manualmente</string>
+    <string name="wizard_sos_number_hint">Número de emergência (ex: 11 99999-8888)</string>
     <string name="wizard_no_contact">Nenhum contato selecionado</string>
-    <string name="wizard_save_all">SALVAR PERFIL</string>
+    <string name="wizard_save_all">Salvar perfil</string>
 
     <!-- Queda e Bateria -->
     <string name="fall_channel_monitor_name">Detecção de Queda</string>
     <string name="fall_channel_alert_name">Alerta de Queda (Emergência)</string>
     <string name="fall_monitoring_title">Monitoramento de Queda Ativo</string>
     <string name="fall_monitoring_text">O Tela Fácil está protegendo você.</string>
-    <string name="fall_detected_title">QUEDA DETECTADA!</string>
+    <string name="fall_detected_title">Queda detectada!</string>
     <string name="fall_detected_notification_text">Toque para abrir ou cancelar o SOS automático.</string>
-    <string name="battery_low_sms_message">Tela Fácil Alerta: A bateria do usuário está abaixo de 15%. Por favor, verifique.</string>
-    <string name="battery_low_notified">Bateria fraca. Cuidador notificado via SMS.</string>
+    <string name="battery_low_sms_message">Bateria baixa (menos de 15%). Conecte o carregador.</string>
+    <string name="battery_low_notified">Bateria fraca. Conecte o carregador.</string>
 
     <!-- Medicamentos -->
     <string name="medicine_empty_state">Nenhum medicamento cadastrado.\nToque no botão + para adicionar.</string>
-    <string name="medicine_delete_title">Remover Medicamento</string>
+    <string name="medicine_delete_title">Remover medicamento</string>
     <string name="medicine_delete_confirm">Deseja excluir o lembrete de "%1$s"?</string>
     <string name="medicine_deleted">Medicamento removido.</string>
     <string name="medicine_fill_all_fields">Preencha nome, dosagem e horário.</string>
     <string name="medicine_saved">Medicamento salvo com lembrete diário!</string>
-    <string name="medicine_notification_title">Hora do Remédio: %1$s</string>
+    <string name="medicine_notification_title">Hora do remédio: %1$s</string>
     <string name="medicine_notification_body">Tomar: %1$s</string>
+    <string name="medicine_add_title">Novo remédio</string>
+    <string name="medicine_name_hint">Nome do remédio</string>
+    <string name="medicine_dosage_hint">Dosagem (ex: 1 comprimido)</string>
+    <string name="medicine_photo_btn">Foto da caixa</string>
+    <string name="medicine_photo_desc">Foto do medicamento</string>
+    <string name="medicine_time_btn">Definir horário diário</string>
+    <string name="medicine_time_empty">Horário: --:--</string>
+    <string name="medicine_time_value">Horário: %1$02d:%2$02d</string>
 
     <!-- Lupa -->
-    <string name="magnifier_torch_on">LANTERNA: LIGADA</string>
-    <string name="magnifier_torch_off">LANTERNA: DESLIGADA</string>
+    <string name="magnifier_torch_on">Lanterna: Ligada</string>
+    <string name="magnifier_torch_off">Lanterna: Desligada</string>
     <string name="error_camera_start">Erro ao iniciar câmera</string>
 
     <!-- Busca e SMS -->
     <string name="search_apps">Pesquisar apps…</string>
     <string name="sms_empty_state">Nenhuma mensagem encontrada.</string>
+    <string name="sms_open_app_button">Abrir aplicativo de mensagens</string>
+    <string name="sms_fallback_message">Toque no botão abaixo para abrir o aplicativo de mensagens do celular.</string>
     <string name="permission_sms_read">Permissão necessária para ver mensagens.</string>
     <string name="error_open_sms">Não foi possível abrir o app de mensagens.</string>
 
@@ -143,7 +167,7 @@
 
     <!-- Permissões -->
     <string name="permissions_dialog_title">Permissões importantes</string>
-    <string name="permissions_dialog_message">Para funcionar bem para você, este launcher precisa de:\n\n• Telefone e Contatos: para fazer ligações e mostrar seus contatos.\n• SMS e Localização: para enviar avisos de SOS com sua localização.\n• Notificações (opcional): para alertas de remédios e leitura em voz alta.\n\nToque em "Entendi" para continuar. Você pode mudar isso depois em Ajustes > Apps.</string>
+    <string name="permissions_dialog_message">Para funcionar bem para você, o Tela Fácil precisa de:\n\n• Telefone e Contatos: para fazer ligações e mostrar seus contatos.\n• Localização: para enviar sua localização nos alertas de SOS.\n• Notificações (opcional): para alertas de remédios e leitura em voz alta.\n\nToque em "Entendi" para continuar. Você pode mudar isso depois em Ajustes > Apps.</string>
     <string name="permissions_blocked_title">Permissões bloqueadas</string>
     <string name="permissions_blocked_message">Algumas permissões foram bloqueadas. Sem elas, recursos como ligações rápidas e SOS podem não funcionar.\n\nVocê pode ativar depois em Ajustes do sistema > Apps > Tela Fácil > Permissões.</string>
     <string name="permissions_configured">Permissões configuradas.</string>
@@ -152,7 +176,7 @@
     <string name="permission_call">Permissão necessária para fazer chamadas</string>
     <string name="permission_sms">Permissão necessária para enviar SMS</string>
     <string name="permission_camera_required">Permissão de câmera necessária</string>
-    <string name="msg_sms_sent">SMS de Emergência Enviado!</string>
+    <string name="msg_sms_sent">SMS de emergência enviado!</string>
 
     <!-- Erros e Avisos -->
     <string name="error_flashlight">Lanterna indisponível neste aparelho</string>
@@ -168,11 +192,11 @@
     <string name="msg_add_favorites">Nenhum favorito encontrado.\nToque aqui para adicionar.</string>
     <string name="msg_no_contacts_config">Nenhum contato SOS configurado</string>
     <string name="msg_config_json">Configure contatos no assistente de perfil</string>
-    <string name="msg_sending_sos">ENVIANDO…</string>
+    <string name="msg_sending_sos">Enviando…</string>
     <string name="msg_sos_link">SOS! Preciso de ajuda. Estou aqui: https://maps.google.com/?q=</string>
     <string name="status_gps_fetching">Obtendo GPS…</string>
-    <string name="status_gps_sent_cache">Localização enviada (Cache)</string>
-    <string name="status_gps_sent_fresh">Localização enviada (GPS Preciso)</string>
+    <string name="status_gps_sent_cache">Localização enviada (cache)</string>
+    <string name="status_gps_sent_fresh">Localização enviada (GPS preciso)</string>
     <string name="status_sos_no_location">(Sem localização)</string>
     <string name="status_sos_gps_error">(Erro GPS)</string>
 
@@ -194,65 +218,65 @@
     <string name="medicine_label">Remédios</string>
 
     <!-- Usabilidade Sênior (Home, Voz, Paginação) -->
-    <string name="home_tap_clock_to_hear">Toque para ouvir a hora, a data e a bateria</string>
-    <string name="home_hear_time">Ouvir Hora</string>
+    <string name="home_tap_clock_to_hear">Toque para ouvir a hora</string>
+    <string name="home_hear_time">Ouvir hora</string>
     <string name="home_sos_setup_hint">Toque aqui para definir um contato de emergência (SOS)</string>
     <string name="home_next_medicine_label">Próximo remédio de hoje</string>
-    <string name="home_overdue_medicine_label">⏰ Remédio pendente de hoje</string>
-    <string name="home_prev_page">◀ ANTERIOR</string>
-    <string name="home_next_page">PRÓXIMO ▶</string>
+    <string name="home_overdue_medicine_label">Remédio pendente de hoje</string>
+    <string name="home_prev_page">◀ Anterior</string>
+    <string name="home_next_page">Próximo ▶</string>
     <string name="home_page_indicator">%1$d / %2$d</string>
     <string name="home_page_announced">Página %1$d</string>
-    <string name="back_button_with_arrow">← VOLTAR</string>
+    <string name="back_button_with_arrow">← Voltar</string>
 
     <!-- Medicamentos: Controle Diário -->
-    <string name="medicine_taken_cta">JÁ TOMEI ✓</string>
-    <string name="medicine_take_now_cta">MARCAR COMO TOMADO HOJE</string>
-    <string name="medicine_taken_today_badge">✓ TOMADO HOJE (Toque para desfazer)</string>
+    <string name="medicine_taken_cta">Já tomei ✓</string>
+    <string name="medicine_take_now_cta">Marcar como tomado hoje</string>
+    <string name="medicine_taken_today_badge">✓ Tomado hoje (toque para desfazer)</string>
     <string name="medicine_confirm_taken_title">Confirmar medicamento</string>
     <string name="medicine_confirm_taken_message">Confirmar que você já tomou "%1$s" (%2$s) hoje?</string>
-    <string name="medicine_confirm_yes">SIM, JÁ TOMEI</string>
+    <string name="medicine_confirm_yes">Sim, já tomei</string>
     <string name="medicine_marked_taken">Registrado como tomado hoje!</string>
     <string name="medicine_marked_taken_speech">Remédio %1$s marcado como tomado hoje.</string>
     <string name="medicine_undo_taken_title">Desmarcar medicamento</string>
     <string name="medicine_undo_taken_message">Deseja desmarcar "%1$s" como tomado hoje?</string>
-    <string name="medicine_undo_yes">DESMARCAR</string>
+    <string name="medicine_undo_yes">Desmarcar</string>
 
     <!-- Confirmação de Ligação -->
     <string name="confirm_call_title">Confirmar ligação</string>
     <string name="confirm_call_contact_message">Deseja ligar agora para %1$s (%2$s)?</string>
     <string name="confirm_call_number_message">Deseja ligar agora para %1$s?</string>
-    <string name="confirm_call_yes">SIM, LIGAR</string>
-    <string name="confirm_call_no">NÃO, VOLTAR</string>
+    <string name="confirm_call_yes">Sim, ligar</string>
+    <string name="confirm_call_no">Não, voltar</string>
 
     <!-- Lupa Anti-Tremor -->
-    <string name="magnifier_freeze">CONGELAR</string>
-    <string name="magnifier_resume">▶ RETOMAR</string>
+    <string name="magnifier_freeze">Congelar</string>
+    <string name="magnifier_resume">▶ Retomar</string>
     <string name="magnifier_frozen_desc">Imagem congelada para leitura</string>
     <string name="magnifier_zoom_out">Diminuir zoom</string>
     <string name="magnifier_zoom_in">Aumentar zoom</string>
-    <string name="magnifier_unfreeze_to_zoom">Toque em RETOMAR para ajustar o zoom</string>
+    <string name="magnifier_unfreeze_to_zoom">Toque em Retomar para ajustar o zoom</string>
 
     <!-- Ajustes de Acessibilidade & Modo Protegido -->
-    <string name="settings_theme_label">Tema de Alto Contraste</string>
-    <string name="theme_light_name">Claro Alto Contraste (Padrão)</string>
-    <string name="theme_dark_name">Escuro Alto Contraste (OLED)</string>
-    <string name="theme_yellow_black_name">Amarelo e Preto (Baixa Visão)</string>
+    <string name="settings_theme_label">Tema de alto contraste</string>
+    <string name="theme_light_name">Claro alto contraste (padrão)</string>
+    <string name="theme_dark_name">Escuro alto contraste (OLED)</string>
+    <string name="theme_yellow_black_name">Amarelo e preto (baixa visão)</string>
     <string name="settings_theme_applied">Tema atualizado!</string>
-    <string name="settings_font_size_label">Tamanho da Letra</string>
+    <string name="settings_font_size_label">Tamanho da letra</string>
     <string name="font_tier_normal">Normal</string>
-    <string name="font_tier_large">Grande (Recomendado)</string>
-    <string name="font_tier_extra_large">Extra Grande</string>
+    <string name="font_tier_large">Grande (recomendado)</string>
+    <string name="font_tier_extra_large">Extra grande</string>
     <string name="settings_font_applied">Tamanho da letra atualizado!</string>
-    <string name="settings_customize_home_title">Personalizar Tela Inicial</string>
+    <string name="settings_customize_home_title">Personalizar tela inicial</string>
     <string name="settings_customize_home_subtitle" formatted="false">Escolher quais botões aparecem na tela inicial (100% gratuito)</string>
     <string name="settings_customize_home_saved">Botões da tela inicial atualizados!</string>
-    <string name="settings_paginated_home">Paginação por Botões (Sem rolar)</string>
-    <string name="settings_tremor_guard">✋ Proteção Anti-Tremor</string>
-    <string name="settings_confirm_call">Confirmar Antes de Ligar</string>
-    <string name="settings_tts_feedback">Ler Botões em Voz Alta</string>
-    <string name="settings_haptic_feedback">Vibração ao Tocar</string>
-    <string name="settings_caregiver_lock">Modo Protegido (Cuidador)</string>
+    <string name="settings_paginated_home">Paginação por botões (sem rolar)</string>
+    <string name="settings_tremor_guard">Proteção anti-tremor</string>
+    <string name="settings_confirm_call">Confirmar antes de ligar</string>
+    <string name="settings_tts_feedback">Ler botões em voz alta</string>
+    <string name="settings_haptic_feedback">Vibração ao tocar</string>
+    <string name="settings_caregiver_lock">Modo protegido (cuidador)</string>
     <string name="settings_caregiver_lock_hint">Protege ajustes e exclusão de remédios contra toques acidentais.</string>
     <string name="brightness_decrease">Diminuir brilho</string>
     <string name="brightness_increase">Aumentar brilho</string>
@@ -260,16 +284,16 @@
     <string name="volume_increase">Aumentar volume</string>
 
     <!-- Desbloqueio do Cuidador -->
-    <string name="caregiver_lock_dialog_title">Modo Protegido Ativo</string>
+    <string name="caregiver_lock_dialog_title">Modo protegido ativo</string>
     <string name="caregiver_lock_pin_message">Digite o PIN do cuidador para alterar esta configuração.</string>
     <string name="caregiver_pin_hint">PIN do cuidador</string>
     <string name="caregiver_unlock_button">Destravar</string>
     <string name="caregiver_wrong_pin">PIN incorreto.</string>
     <string name="caregiver_hold_instruction">Para evitar alterações por engano, segure o botão abaixo por 3 segundos para destravar.</string>
-    <string name="caregiver_hold_button">SEGURE POR 3 SEGUNDOS</string>
-    <string name="caregiver_hold_counting">MANTENHA PRESSIONADO (%1$ds)…</string>
-    <string name="caregiver_lock_enabled_msg">Modo Protegido ativado. Ajustes sensíveis protegidos contra toque acidental.</string>
-    <string name="caregiver_lock_disabled_msg">Modo Protegido desativado.</string>
+    <string name="caregiver_hold_button">Segure por 3 segundos</string>
+    <string name="caregiver_hold_counting">Mantenha pressionado (%1$ds)…</string>
+    <string name="caregiver_lock_enabled_msg">Modo protegido ativado. Ajustes sensíveis protegidos contra toque acidental.</string>
+    <string name="caregiver_lock_disabled_msg">Modo protegido desativado.</string>
 
     <!-- Mensagens de Erro Simples (Sem Termos Técnicos) -->
     <string name="error_generic_friendly">Não foi possível abrir agora. Tente novamente.</string>
@@ -282,27 +306,27 @@
     <string name="sos_hold_progress_label">Continue segurando (%1$ds)…</string>
     <string name="sos_hold_cancelled">Pedido de ajuda cancelado.</string>
     <string name="sos_home_bar_label">SOS — Segure para pedir ajuda (%1$ds)</string>
-    <string name="sos_test_banner">MODO DE TESTE — NÃO LIGA NEM ENVIA SMS</string>
-    <string name="sos_test_completed_title">TESTE CONCLUÍDO COM SUCESSO</string>
+    <string name="sos_test_banner">Modo de teste — não liga nem envia SMS</string>
+    <string name="sos_test_completed_title">Teste concluído com sucesso</string>
     <string name="sos_test_completed_body">Simulação finalizada! Nenhuma ligação real foi feita e nenhum SMS foi enviado.</string>
     <string name="sos_test_completed_speech">Teste de emergência concluído com sucesso. Nenhuma ligação real foi feita.</string>
-    <string name="sos_hold_duration_label">⏱ Tempo para Segurar o SOS</string>
+    <string name="sos_hold_duration_label">Tempo para segurar o SOS</string>
     <string name="sos_hold_duration_value">%1$d segundos</string>
     <string name="sos_hold_duration_saved">Tempo do SOS atualizado para %1$d segundos.</string>
 
     <!-- Favoritos Configuráveis no Próprio App -->
     <string name="favorites_title">Meus Favoritos</string>
-    <string name="favorites_add_button">+ ADICIONAR FAVORITO</string>
-    <string name="favorites_empty_friendly">Você ainda não adicionou contatos favoritos.\n\nToque no botão azul abaixo para adicionar alguém da sua família aqui mesmo.</string>
-    <string name="favorites_call_button">LIGAR</string>
-    <string name="favorites_message_button">MENSAGEM</string>
+    <string name="favorites_add_button">+ Adicionar favorito</string>
+    <string name="favorites_empty_friendly">Você ainda não adicionou contatos favoritos.\n\nToque no botão abaixo para adicionar alguém da sua família aqui mesmo.</string>
+    <string name="favorites_call_button">Ligar</string>
+    <string name="favorites_message_button">Mensagem</string>
     <string name="favorites_remove_button">Remover</string>
-    <string name="favorites_add_choice_title">Adicionar Favorito</string>
+    <string name="favorites_add_choice_title">Adicionar favorito</string>
     <string name="favorites_pick_from_phone">Escolher da agenda do celular</string>
     <string name="favorites_enter_manually">Digitar nome e telefone</string>
     <string name="favorites_name_hint">Nome (ex: Filha Maria)</string>
     <string name="favorites_phone_hint">Telefone (ex: 11 99999-8888)</string>
-    <string name="favorites_choose_photo">Escolher Foto</string>
+    <string name="favorites_choose_photo">Escolher foto</string>
     <string name="favorites_photo_selected">Foto selecionada ✓</string>
     <string name="favorites_saved">Favorito salvo!</string>
     <string name="favorites_removed">Favorito removido.</string>
@@ -313,45 +337,47 @@
     <string name="favorites_open_message_error">Não foi possível abrir o aplicativo de mensagens.</string>
 
     <!-- Discador Acessível -->
-    <string name="dialer_call_written">LIGAR</string>
-    <string name="dialer_delete_written">⌫ APAGAR</string>
-    <string name="dialer_undo_written">↶ DESFAZER</string>
+    <string name="dialer_hint">Digite o número</string>
+    <string name="dialer_call_written">Ligar</string>
+    <string name="dialer_delete_written">⌫ Apagar</string>
+    <string name="dialer_undo_written">↶ Desfazer</string>
     <string name="dialer_plus_desc">Sinal de mais para código do país</string>
-    <string name="dialer_save_favorite">⭐ FAVORITO</string>
+    <string name="dialer_save_favorite">★ Favorito</string>
     <string name="dialer_undone_speech">Número recuperado</string>
     <string name="dialer_deleted_speech">Apagado</string>
 
     <!-- Remédios Próxima Dose & CTA Escrito -->
-    <string name="medicine_next_dose_title">⏰ PRÓXIMA DOSE</string>
-    <string name="medicine_overdue_dose_title">DOSE ATRASADA</string>
+    <string name="medicine_next_dose_title">Próxima dose</string>
+    <string name="medicine_overdue_dose_title">Dose atrasada</string>
     <string name="medicine_all_taken_today">✓ Todos os remédios de hoje já foram tomados!</string>
-    <string name="medicine_add_written">+ ADICIONAR REMÉDIO</string>
-    <string name="medicine_mark_taken_short">✓ JÁ TOMEI</string>
+    <string name="medicine_add_written">+ Adicionar remédio</string>
+    <string name="medicine_mark_taken_short">✓ Já tomei</string>
 
-    <!-- Área da Família / Cuidador & Checklist -->
+    <!-- Checklist Inicial & Área da Família Unificada -->
     <string name="family_area_title">Área da Família</string>
-    <string name="family_area_subtitle">Protegida para configurar SOS, checklist inicial, PIN, SMS remoto e acessibilidade</string>
+    <string name="family_area_subtitle">Protegida para configurar SOS, checklist inicial, PIN e acessibilidade</string>
     <string name="family_area_open_cta">Área da Família / Cuidador</string>
-    <string name="family_checklist_title">Checklist Inicial de Configuração</string>
+    <string name="family_checklist_title">Checklist inicial de configuração</string>
     <string name="family_check_sos_contact">Contato de emergência (SOS)</string>
     <string name="family_check_favorites">Pelo menos 1 contato favorito</string>
-    <string name="family_check_permissions">Permissões de ligação, SMS e GPS</string>
+    <string name="family_check_permissions">Permissões de ligação e localização (GPS)</string>
     <string name="family_check_sos_test">Teste do SOS realizado com o idoso</string>
     <string name="family_check_pin">PIN da família configurado</string>
     <string name="family_check_done">✓ Configurado</string>
     <string name="family_check_pending">Pendente — toque para configurar</string>
-    <string name="family_test_sos_button">TESTAR SOS (NÃO LIGA DE VERDADE)</string>
+    <string name="family_test_sos_button">Testar SOS (não liga de verdade)</string>
     <string name="family_test_sos_hint">Treina o botão de segurar e a contagem regressiva sem fazer ligação nem enviar SMS.</string>
-    <string name="family_pin_button">Configurar PIN da Família</string>
+    <string name="family_pin_button">Configurar PIN da família</string>
     <string name="family_pin_set_status">PIN da família ativo ✓</string>
     <string name="family_pin_not_set_status">Sem PIN (usa segurar 3s para destravar)</string>
     <string name="system_settings">Configurações do Android</string>
     <string name="messages_label">Mensagens</string>
+
     <!-- Padrão DESIGN.md: Assistente, Tempo do Clique, Voz e Página 3 -->
-    <string name="home_hold_clock_to_hear">Segure no relógio para ouvir a hora</string>
+    <string name="home_hold_clock_to_hear">Toque no relógio para ouvir a hora</string>
     <string name="home_google_assistant">Assistente</string>
     <string name="assistant_unavailable">Assistente do Google não disponível neste aparelho.</string>
-    <string name="home_notif_open">ABRIR</string>
+    <string name="home_notif_open">Abrir</string>
     <string name="shortcut_add_label">Adicionar Atalho</string>
     <string name="shortcut_delete_desc">Segure por mais de 5 segundos para apagar atalho</string>
     <string name="shortcut_delete_hold_hint">Para apagar, segure o X por mais de 5 segundos.</string>
@@ -370,15 +396,15 @@
     <string name="shortcut_size_2x1">2x1 Largo</string>
     <string name="shortcut_size_2x2">2x2 Grande</string>
     <string name="shortcut_size_2x3">2x3 Tela Toda</string>
-    <string name="settings_tap_hold_label">Tempo do Clique</string>
+    <string name="settings_tap_hold_label">Tempo do clique</string>
     <string name="tap_hold_immediate">Imediato</string>
     <string name="tap_hold_1s">1 segundo</string>
     <string name="tap_hold_2s">2 segundos</string>
-    <string name="settings_voice_rate_label">Velocidade da Voz</string>
-    <string name="voice_rate_slow">Devagar (Recomendado)</string>
+    <string name="settings_voice_rate_label">Velocidade da voz</string>
+    <string name="voice_rate_slow">Devagar (recomendado)</string>
     <string name="voice_rate_normal">Normal</string>
     <string name="default_launcher_banner">Definir Tela Fácil como Tela Inicial padrão</string>
-    <string name="default_launcher_card_title">Tela Inicial Padrão do Celular</string>
+    <string name="default_launcher_card_title">Tela inicial padrão do celular</string>
     <string name="default_launcher_active">Ativo como launcher padrão</string>
     <string name="default_launcher_inactive">Toque para substituir o launcher do Android</string>
     <string name="agenda_title">Agenda</string>
@@ -386,14 +412,14 @@
     <string name="agenda_empty">Nenhum contato encontrado no aparelho.</string>
     <string name="agenda_no_results">Nenhum contato com esse nome ou número.</string>
     <string name="agenda_permission_needed">Para ver a agenda, permita o acesso aos contatos nas configurações do aparelho.</string>
-    <string name="agenda_open_button">📖 AGENDA COMPLETA</string>
-    <string name="fall_sensitivity_title">Calibrar Detecção de Queda</string>
-    <string name="fall_sensitivity_button">Calibrar sensibilidade: %1$s</string>
+    <string name="agenda_open_button">Agenda completa</string>
+    <string name="fall_sensitivity_title">Calibrar detecção de queda</string>
+    <string name="fall_sensitivity_button">Sensibilidade: %1$s</string>
     <string name="fall_sensitivity_high">Alta (detecta quedas leves)</string>
     <string name="fall_sensitivity_medium">Média (recomendada)</string>
     <string name="fall_sensitivity_low">Baixa (menos alarmes falsos)</string>
     <string name="fall_sensitivity_saved">Sensibilidade da queda: %1$s</string>
-    <string name="ringtone_title">Toque do Celular (bem alto)</string>
+    <string name="ringtone_title">Toque do celular (bem alto)</string>
     <string name="ringtone_button">Toque: %1$s — toque para ouvir e trocar</string>
     <string name="ringtone_classic">Clássico</string>
     <string name="ringtone_bells">Sinos</string>
@@ -401,41 +427,41 @@
     <string name="dialer_invalid_number">Número incompleto. Confira e tente de novo.</string>
 
     <!-- Layout preview alignment -->
-    <string name="home_speak_time_cta">🔊 Ouvir hora</string>
+    <string name="home_speak_time_cta">Ouvir hora</string>
     <string name="home_medicine_taken_done">✓ %1$s tomado</string>
     <string name="home_medicine_undo">↶ Desfazer</string>
     <string name="sos_done_close">Fechar</string>
     <string name="sos_hold_seconds_short">%1$ds</string>
 
     <!-- Senha (PIN) da Família na Inicialização -->
-    <string name="startup_pin_title">Senha da Família (Opcional)</string>
+    <string name="startup_pin_title">Senha da Família (opcional)</string>
     <string name="startup_pin_message">Crie uma senha de 4 a 8 números para proteger as Configurações contra alterações acidentais.\n\nVocê pode deixar para depois se preferir.</string>
-    <string name="startup_pin_save">Salvar Senha</string>
+    <string name="startup_pin_save">Salvar senha</string>
     <string name="startup_pin_later">Deixar para depois</string>
     <string name="startup_pin_saved">Senha da família salva! As Configurações agora estão protegidas.</string>
     <string name="settings_family_pin_title">Senha (PIN) das Configurações</string>
 
     <!-- Seleção de Favoritos na Inicialização -->
-    <string name="startup_favorites_title">Escolher Contatos Favoritos</string>
+    <string name="startup_favorites_title">Escolher contatos favoritos</string>
     <string name="startup_favorites_message">Selecione os contatos que ficarão na tela de Favoritos (apenas foto e nome). Você também pode configurar depois.</string>
-    <string name="startup_favorites_save">Salvar Favoritos</string>
+    <string name="startup_favorites_save">Salvar favoritos</string>
     <string name="startup_favorites_open">Escolher agora</string>
     <string name="startup_favorites_saved">%1$d contato(s) salvo(s) nos Favoritos!</string>
 
     <!-- Teste ao vivo da calibração de queda -->
     <string name="fall_test_cta">Testar com solavanco</string>
-    <string name="fall_test_dialog_title">Testar Calibração de Queda</string>
+    <string name="fall_test_dialog_title">Testar calibração de queda</string>
     <string name="fall_test_instruction">Sensibilidade: %1$s.\n\nDê solavancos firmes no celular (ou solte sobre um travesseiro) para ver a resposta em tempo real. Nenhuma ligação ou SOS será disparado.</string>
     <string name="fall_test_waiting">Aguardando solavanco…</string>
-    <string name="fall_test_jolt_detected">⚡ Solavanco forte detectado! Pico: %.2fg (mantenha parado 2s após queda para confirmar)</string>
-    <string name="fall_test_fall_confirmed">✅ Queda confirmada nesta calibração! (%1$dx)</string>
+    <string name="fall_test_jolt_detected">Solavanco forte detectado! Pico: %.2fg (mantenha parado 2s após queda para confirmar)</string>
+    <string name="fall_test_fall_confirmed">Queda confirmada nesta calibração! (%1$dx)</string>
     <string name="fall_test_metrics">Atual: %.2fg • Pico: %.2fg • Limite: %.2fg</string>
     <string name="fall_test_metrics_fmt">Atual: %.2fg • Pico: %.2fg • Limite: %.2fg</string>
     <string name="fall_test_reset">Zerar pico</string>
     <string name="fall_test_no_sensor">Este aparelho não possui sensor acelerômetro disponível.</string>
 
     <!-- Atendimento Automático com Viva-Voz (Escuta do Familiar) -->
-    <string name="auto_answer_title">Atendimento Automático (Viva-Voz)</string>
+    <string name="auto_answer_title">Atendimento automático (viva-voz)</string>
     <string name="auto_answer_subtitle">Quando o número cadastrado ligar, o celular atende sozinho no viva-voz para o familiar falar com o idoso.</string>
     <string name="auto_answer_status_active">Ativo para: %1$s</string>
     <string name="auto_answer_status_inactive">Desativado — toque para cadastrar número</string>
@@ -447,4 +473,3 @@
     <string name="auto_answer_disabled">Atendimento automático desativado.</string>
     <string name="auto_answer_need_dialer_role">Para atender ligações automaticamente, defina o Tela Fácil como aplicativo de Telefone padrão.</string>
 </resources>
-

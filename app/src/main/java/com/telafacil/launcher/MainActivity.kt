@@ -24,7 +24,6 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
 import androidx.core.app.ActivityCompat
@@ -53,6 +52,7 @@ import com.telafacil.launcher.utils.HardwareUtils
 import com.telafacil.launcher.utils.HomeNotificationItem
 import com.telafacil.launcher.utils.NotificationInboxRepository
 import com.telafacil.launcher.utils.PhoneUtils
+import com.telafacil.launcher.utils.SeniorOptionDialog
 import com.telafacil.launcher.utils.SeniorPrefs
 import com.telafacil.launcher.utils.SeniorTheme
 import com.telafacil.launcher.utils.SeniorThemePalette
@@ -251,19 +251,22 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun showPermissionsExplanation(permissions: Array<String>) {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.permissions_dialog_title)
-            .setMessage(R.string.permissions_dialog_message)
-            .setPositiveButton(R.string.understood_button) { _, _ ->
+        SeniorOptionDialog.showConfirm(
+            context = this,
+            title = getString(R.string.permissions_dialog_title),
+            message = getString(R.string.permissions_dialog_message),
+            positiveLabel = getString(R.string.understood_button),
+            onPositive = {
                 ActivityCompat.requestPermissions(this, permissions, REQUEST_PERMISSIONS_CODE)
-            }
-            .setNegativeButton(R.string.not_now_button) { _, _ ->
+            },
+            negativeLabel = getString(R.string.not_now_button),
+            onNegative = {
                 getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
                     .edit()
                     .putBoolean(PREF_PERMISSIONS_DISMISSED, true)
                     .apply()
             }
-            .show()
+        )
     }
 
     private fun maybePromptInitialFamilyPin() {
@@ -306,17 +309,20 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         ) == PackageManager.PERMISSION_GRANTED
 
         if (!hasReadContacts) {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.startup_favorites_title)
-                .setMessage(R.string.startup_favorites_message)
-                .setPositiveButton(R.string.startup_favorites_open) { _, _ ->
+            SeniorOptionDialog.showConfirm(
+                context = this,
+                title = getString(R.string.startup_favorites_title),
+                message = getString(R.string.startup_favorites_message),
+                positiveLabel = getString(R.string.startup_favorites_open),
+                onPositive = {
                     SeniorPrefs.setFavoritesPromptDismissed(this, true)
                     startActivity(Intent(this, ContactsActivity::class.java))
-                }
-                .setNegativeButton(R.string.startup_pin_later) { _, _ ->
+                },
+                negativeLabel = getString(R.string.startup_pin_later),
+                onNegative = {
                     SeniorPrefs.setFavoritesPromptDismissed(this, true)
                 }
-                .show()
+            )
             return
         }
 
@@ -365,28 +371,31 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 if (phoneContacts.isEmpty()) {
-                    AlertDialog.Builder(this)
-                        .setTitle(R.string.startup_favorites_title)
-                        .setMessage(R.string.startup_favorites_message)
-                        .setPositiveButton(R.string.startup_favorites_open) { _, _ ->
+                    SeniorOptionDialog.showConfirm(
+                        context = this,
+                        title = getString(R.string.startup_favorites_title),
+                        message = getString(R.string.startup_favorites_message),
+                        positiveLabel = getString(R.string.startup_favorites_open),
+                        onPositive = {
                             SeniorPrefs.setFavoritesPromptDismissed(this, true)
                             startActivity(Intent(this, ContactsActivity::class.java))
-                        }
-                        .setNegativeButton(R.string.startup_pin_later) { _, _ ->
+                        },
+                        negativeLabel = getString(R.string.startup_pin_later),
+                        onNegative = {
                             SeniorPrefs.setFavoritesPromptDismissed(this, true)
                         }
-                        .show()
+                    )
                     return@runOnUiThread
                 }
 
-                val names = phoneContacts.map { it.name }.toTypedArray()
-                val checked = BooleanArray(phoneContacts.size)
-                AlertDialog.Builder(this)
-                    .setTitle(R.string.startup_favorites_title)
-                    .setMultiChoiceItems(names, checked) { _, which, isChecked ->
-                        checked[which] = isChecked
-                    }
-                    .setPositiveButton(R.string.startup_favorites_save) { _, _ ->
+                SeniorOptionDialog.showMultiChoice(
+                    context = this,
+                    title = getString(R.string.startup_favorites_title),
+                    subtitle = getString(R.string.startup_favorites_message),
+                    items = phoneContacts.map { it.name to false },
+                    positiveLabel = getString(R.string.startup_favorites_save),
+                    negativeLabel = getString(R.string.startup_pin_later),
+                    onSave = { checked ->
                         var count = 0
                         phoneContacts.forEachIndexed { idx, contact ->
                             if (checked[idx]) {
@@ -402,11 +411,11 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                                 Toast.LENGTH_LONG
                             ).show()
                         }
-                    }
-                    .setNegativeButton(R.string.startup_pin_later) { _, _ ->
+                    },
+                    onCancel = {
                         SeniorPrefs.setFavoritesPromptDismissed(this, true)
                     }
-                    .show()
+                )
             }
         }.start()
     }
@@ -429,18 +438,20 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
 
         if (deniedPermanently) {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.permissions_blocked_title)
-                .setMessage(R.string.permissions_blocked_message)
-                .setPositiveButton(R.string.open_settings_button) { _, _ ->
+            SeniorOptionDialog.showConfirm(
+                context = this,
+                title = getString(R.string.permissions_blocked_title),
+                message = getString(R.string.permissions_blocked_message),
+                positiveLabel = getString(R.string.open_settings_button),
+                onPositive = {
                     val intent = Intent(
                         Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                         Uri.fromParts("package", packageName, null)
                     )
                     startActivity(intent)
-                }
-                .setNegativeButton(R.string.close_button, null)
-                .show()
+                },
+                negativeLabel = getString(R.string.close_button)
+            )
         } else {
             Toast.makeText(this, getString(R.string.permissions_configured), Toast.LENGTH_SHORT).show()
         }
@@ -898,17 +909,18 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun confirmMarkMedicineTaken(medicine: Medicine, todayKey: String) {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.medicine_confirm_taken_title)
-            .setMessage(getString(R.string.medicine_confirm_taken_message, medicine.name, medicine.dosage))
-            .setPositiveButton(R.string.medicine_confirm_yes) { _, _ ->
+        SeniorOptionDialog.showConfirm(
+            context = this,
+            title = getString(R.string.medicine_confirm_taken_title),
+            message = getString(R.string.medicine_confirm_taken_message, medicine.name, medicine.dosage),
+            positiveLabel = getString(R.string.medicine_confirm_yes),
+            onPositive = {
                 MedicineRepository.markTakenForDate(this, medicine.id, todayKey)
                 lastMarkedTakenMed = medicine
                 speakIfEnabled(getString(R.string.medicine_marked_taken_speech, medicine.name))
                 updateNotificationBanner()
             }
-            .setNegativeButton(R.string.sos_cancel, null)
-            .show()
+        )
     }
 
     private fun findInstalledWhatsAppPackage(): String? {
@@ -1187,7 +1199,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                             photoUri = fav.photoUri,
                             colSpan = colSpan,
                             rowSpan = rowSpan,
-                            backgroundColorHex = "#1565C0"
+                            backgroundColorHex = "#7A3E00"
                         )
                     )
                     renderCurrentPage()
@@ -1221,7 +1233,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                             packageName = app.activityInfo.packageName,
                             colSpan = 1,
                             rowSpan = 1,
-                            backgroundColorHex = "#1E40AF"
+                            backgroundColorHex = "#7A3E00"
                         )
                     )
                     renderCurrentPage()
@@ -1261,7 +1273,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                         else startActivity(Intent(this, SmsActivity::class.java))
                     }
                     "SMS" -> startActivity(Intent(this, SmsActivity::class.java))
-                    "SETUP" -> {
+                    "SETUP", "FAMILY_AREA" -> {
                         val hasPin = com.telafacil.launcher.features.remote.RemoteCommandParser.isValidPin(
                             SeniorPrefs.getCaregiverPin(this)
                         )
@@ -1271,11 +1283,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                             }
                         } else {
                             startActivity(Intent(this, SettingsActivity::class.java))
-                        }
-                    }
-                    "FAMILY_AREA" -> {
-                        CaregiverLockDialog.runAlwaysGuarded(this) {
-                            startActivity(Intent(this, CaregiverAreaActivity::class.java))
                         }
                     }
                     "MAGNIFIER" -> startActivity(Intent(this, MagnifierActivity::class.java))
@@ -1307,12 +1314,14 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             }
         }
         if (SeniorPrefs.isConfirmBeforeCall(this)) {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.confirm_call_title)
-                .setMessage(getString(R.string.confirm_call_contact_message, name, phone))
-                .setPositiveButton(R.string.confirm_call_yes) { _, _ -> performCall() }
-                .setNegativeButton(R.string.confirm_call_no, null)
-                .show()
+            SeniorOptionDialog.showConfirm(
+                context = this,
+                title = getString(R.string.confirm_call_title),
+                message = getString(R.string.confirm_call_contact_message, name, phone),
+                positiveLabel = getString(R.string.confirm_call_yes),
+                negativeLabel = getString(R.string.confirm_call_no),
+                onPositive = { performCall() }
+            )
         } else {
             performCall()
         }

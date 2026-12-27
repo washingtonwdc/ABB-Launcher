@@ -104,14 +104,6 @@
             "action": "SETUP",
             "icon_name": "ic_settings",
             "background_color_hex": "#1E293B"
-          },
-          {
-            "id": "item_family",
-            "type": "shortcut",
-            "label": "Família",
-            "action": "FAMILY_AREA",
-            "icon_name": "ic_contacts",
-            "background_color_hex": "#1E293B"
           }
         ]
       }

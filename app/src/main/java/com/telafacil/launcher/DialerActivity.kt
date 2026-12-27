@@ -10,13 +10,13 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.telafacil.launcher.utils.DialerBuffer
 import com.telafacil.launcher.utils.PhoneUtils
+import com.telafacil.launcher.utils.SeniorOptionDialog
 import com.telafacil.launcher.utils.SeniorPrefs
 import com.telafacil.launcher.utils.SeniorThemePalette
 import com.telafacil.launcher.utils.TouchGuard
@@ -95,27 +95,22 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             android.content.res.ColorStateList.valueOf(palette.surfaceColor)
 
         val backBtn = findViewById<AppCompatButton>(R.id.backDialerButton)
-        backBtn.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.borderColor)
-        backBtn.setTextColor(palette.primaryTextColor)
+        SeniorOptionDialog.styleSecondaryButton(backBtn, palette)
 
         val plusBtn = findViewById<AppCompatButton>(R.id.plusButton)
-        plusBtn.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.surfaceColor)
-        plusBtn.setTextColor(palette.primaryTextColor)
+        SeniorOptionDialog.styleSecondaryButton(plusBtn, palette)
 
         val backspaceBtn = findViewById<AppCompatButton>(R.id.backspaceButton)
-        backspaceBtn.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.borderColor)
-        backspaceBtn.setTextColor(palette.primaryTextColor)
+        SeniorOptionDialog.styleSecondaryButton(backspaceBtn, palette)
 
-        undoButton.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.surfaceColor)
-        undoButton.setTextColor(palette.primaryTextColor)
+        SeniorOptionDialog.styleSecondaryButton(undoButton, palette)
 
         val favBtn = findViewById<AppCompatButton>(R.id.addContactButton)
-        favBtn.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.surfaceColor)
+        SeniorOptionDialog.styleSecondaryButton(favBtn, palette)
         favBtn.setTextColor(palette.accentButtonBg)
 
         val callBtn = findViewById<AppCompatButton>(R.id.callButton)
-        callBtn.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.accentButtonBg)
-        callBtn.setTextColor(palette.accentButtonText)
+        SeniorOptionDialog.stylePrimaryButton(callBtn, palette)
 
         val dialpadGrid = findViewById<ViewGroup>(R.id.dialpadGrid)
         for (i in 0 until dialpadGrid.childCount) {
@@ -234,14 +229,14 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
 
         if (SeniorPrefs.isConfirmBeforeCall(this) && !PhoneUtils.isEmergencyNumber(number)) {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.confirm_call_title)
-                .setMessage(getString(R.string.confirm_call_number_message, number))
-                .setPositiveButton(R.string.confirm_call_yes) { _, _ ->
-                    proceedWithCall(number)
-                }
-                .setNegativeButton(R.string.confirm_call_no, null)
-                .show()
+            SeniorOptionDialog.showConfirm(
+                context = this,
+                title = getString(R.string.confirm_call_title),
+                message = getString(R.string.confirm_call_number_message, number),
+                positiveLabel = getString(R.string.confirm_call_yes),
+                negativeLabel = getString(R.string.confirm_call_no),
+                onPositive = { proceedWithCall(number) }
+            )
         } else {
             proceedWithCall(number)
         }

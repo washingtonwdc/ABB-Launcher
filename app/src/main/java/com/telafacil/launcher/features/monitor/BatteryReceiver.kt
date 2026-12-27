@@ -5,8 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import com.telafacil.launcher.R
-import com.telafacil.launcher.utils.ConfigLoader
-import com.telafacil.launcher.utils.PhoneUtils
 
 class BatteryReceiver : BroadcastReceiver() {
 
