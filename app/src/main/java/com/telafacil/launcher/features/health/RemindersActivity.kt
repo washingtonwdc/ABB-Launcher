@@ -271,7 +271,7 @@ class RemindersActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     }
                     is TimelineItem.MedicineReminder -> {
                         val newDate = if (item.doneToday) null else todayKey
-                        MedicineRepository.markAsTaken(this, item.medicine.id, newDate)
+                        MedicineRepository.markTakenForDate(this, item.medicine.id, newDate)
                         loadReminders()
                     }
                 }
