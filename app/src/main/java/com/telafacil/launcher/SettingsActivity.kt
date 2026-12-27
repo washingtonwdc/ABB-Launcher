@@ -2093,9 +2093,27 @@ class SettingsActivity : AppCompatActivity() {
 
             val applyVolume: (Int) -> Unit = { target ->
                 val adjusted = target.coerceIn(0, maxVolume)
-                audioManager.setStreamVolume(AudioManager.STREAM_RING, adjusted, AudioManager.FLAG_SHOW_UI)
-                volumeSeekBar.progress = adjusted
-                volumeValue.text = "${(adjusted * 100 / maxVolume)}%"
+                try {
+                    audioManager.setStreamVolume(AudioManager.STREAM_RING, adjusted, AudioManager.FLAG_SHOW_UI)
+                } catch (_: SecurityException) {
+                    Toast.makeText(this, getString(R.string.volume_dnd_blocked), Toast.LENGTH_LONG).show()
+                    try {
+                        val maxMusic = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+                        if (maxMusic > 0) {
+                            val musicTarget = (adjusted * maxMusic / maxVolume).coerceIn(0, maxMusic)
+                            audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, musicTarget, AudioManager.FLAG_SHOW_UI)
+                        }
+                    } catch (_: Exception) {}
+                } catch (_: Exception) {
+                    Toast.makeText(this, getString(R.string.unavailable), Toast.LENGTH_SHORT).show()
+                }
+                val actual = try {
+                    audioManager.getStreamVolume(AudioManager.STREAM_RING).coerceIn(0, maxVolume)
+                } catch (_: Exception) {
+                    adjusted
+                }
+                volumeSeekBar.progress = actual
+                volumeValue.text = "${(actual * 100 / maxVolume)}%"
             }
 
             TouchGuard.attachSafeClick(btnVolumeDown, this, "vol_down", isDialpad = true) {

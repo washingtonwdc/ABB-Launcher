@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 0.05.02 | 47 | 2026-12-27 | Correção de crash ao aumentar/diminuir volume com modo Não Perturbe ativo (`SecurityException` ao alterar `STREAM_RING`) em `SettingsActivity` |
 | 0.05.01 | 46 | 2026-12-27 | Adiciona 15 áudios neurais extras para os dígitos do Discador (`0–9`, `*`, `#`, `+`) e avisos fixos da tela SOS (total de 48 clipes em `res/raw/`) |
 | 0.05.00 | 45 | 2026-12-27 | Voz neural amigável pré-gerada (`pt-BR-FranciscaNeural`) em `res/raw/` para todos os menus, páginas e avisos fixos conhecidos, com fallback automático para `TextToSpeech` em textos dinâmicos |
 | 0.04.06 | 44 | 2026-12-27 | Remove transparência (`alpha 228`) dos blocos da grade inicial quando há papel de parede, eliminando os quadrados translúcidos dentro dos ícones |

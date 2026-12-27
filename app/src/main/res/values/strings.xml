@@ -655,4 +655,5 @@
     <string name="favorites_mode_pills_desc">Mostra apenas foto e nome em pílulas; toque para ligar</string>
     <string name="shortcut_contacts_grant_permission">Permitir acesso aos Contatos</string>
     <string name="shortcut_contacts_grant_permission_desc">Liberar sua agenda do celular para escolher um contato</string>
+    <string name="volume_dnd_blocked">Modo Não Perturbe ativo: desative o Não Perturbe ou libere a permissão para aumentar o toque.</string>
 </resources>
