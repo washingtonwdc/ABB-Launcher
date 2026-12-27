@@ -310,7 +310,6 @@ class CaregiverAreaActivity : AppCompatActivity() {
         val hasFavorites = FavoriteContactsRepository.getFavorites(this).isNotEmpty()
         val hasCorePermissions = listOf(
             Manifest.permission.CALL_PHONE,
-            Manifest.permission.SEND_SMS,
             Manifest.permission.ACCESS_FINE_LOCATION
         ).all { ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED }
         val sosTestDone = SeniorPrefs.isSosTestCompleted(this)

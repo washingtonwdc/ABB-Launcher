@@ -1,13 +1,8 @@
 package com.telafacil.launcher.utils
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
-import android.telephony.SmsManager
 import android.util.Log
-import androidx.core.content.ContextCompat
 
 object PhoneUtils {
 
@@ -69,38 +64,26 @@ object PhoneUtils {
         return Uri.parse("tel:${Uri.encode(number.trim())}")
     }
 
-    fun getSmsManager(context: Context): SmsManager? {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            context.getSystemService(SmsManager::class.java)
-        } else {
-            @Suppress("DEPRECATION")
-            SmsManager.getDefault()
-        }
-    }
-
     fun sendSms(context: Context, number: String, message: String): Boolean {
         if (!isValidPhoneNumber(number)) {
             Log.w(TAG, "Número inválido para envio de SMS.")
             return false
         }
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS)
-            != PackageManager.PERMISSION_GRANTED
-        ) {
-            Log.w(TAG, "Permissão SEND_SMS não concedida.")
-            return false
-        }
 
         return try {
-            val smsManager = getSmsManager(context) ?: return false
-            val parts = smsManager.divideMessage(message)
-            if (parts.size > 1) {
-                smsManager.sendMultipartTextMessage(number.trim(), null, parts, null, null)
-            } else {
-                smsManager.sendTextMessage(number.trim(), null, message, null, null)
+            val smsIntent = android.content.Intent(
+                android.content.Intent.ACTION_SENDTO,
+                Uri.parse("smsto:${Uri.encode(number.trim())}")
+            ).apply {
+                putExtra("sms_body", message)
+                if (context !is android.app.Activity) {
+                    addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
             }
+            context.startActivity(smsIntent)
             true
         } catch (e: Exception) {
-            Log.e(TAG, "Erro ao enviar SMS: ${e.message}")
+            Log.e(TAG, "Erro ao abrir aplicativo de SMS: ${e.message}")
             false
         }
     }

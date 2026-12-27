@@ -27,17 +27,11 @@ class BatteryReceiver : BroadcastReceiver() {
         val lastAlert = prefs.getLong(PREF_LAST_ALERT_MS, 0L)
         if (now - lastAlert < ALERT_COOLDOWN_MS) return
 
-        val config = ConfigLoader.loadConfig(context)
-        val validContacts = config?.sosConfiguration?.contacts
-            ?.filter { PhoneUtils.isValidPhoneNumber(it) }
-            ?: emptyList()
-
-        val primaryContact = validContacts.firstOrNull() ?: return
-        val message = context.getString(R.string.battery_low_sms_message)
-
-        if (PhoneUtils.sendSms(context, primaryContact, message)) {
-            prefs.edit().putLong(PREF_LAST_ALERT_MS, now).apply()
-            Toast.makeText(context, context.getString(R.string.battery_low_notified), Toast.LENGTH_LONG).show()
-        }
+        prefs.edit().putLong(PREF_LAST_ALERT_MS, now).apply()
+        Toast.makeText(
+            context,
+            context.getString(R.string.battery_low_sms_message),
+            Toast.LENGTH_LONG
+        ).show()
     }
 }

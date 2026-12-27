@@ -109,16 +109,17 @@ class SmsActivity : AppCompatActivity() {
     }
 
     private fun checkPermissions() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_SMS)
-            != PackageManager.PERMISSION_GRANTED
-        ) {
-            ActivityCompat.requestPermissions(
-                this,
-                arrayOf(Manifest.permission.READ_SMS),
-                REQUEST_READ_SMS
-            )
-        } else {
-            loadConversations()
+        showEmptyState("Use o botão abaixo para abrir o aplicativo de Mensagens do celular.")
+        try {
+            val messagingIntent = Intent(Intent.ACTION_MAIN).apply {
+                addCategory(Intent.CATEGORY_APP_MESSAGING)
+            }
+            if (messagingIntent.resolveActivity(packageManager) != null) {
+                startActivity(messagingIntent)
+                finish()
+            }
+        } catch (_: Exception) {
+            // Keep friendly empty state visible
         }
     }
 
@@ -128,14 +129,6 @@ class SmsActivity : AppCompatActivity() {
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQUEST_READ_SMS && grantResults.isNotEmpty() &&
-            grantResults[0] == PackageManager.PERMISSION_GRANTED
-        ) {
-            loadConversations()
-        } else {
-            showEmptyState(getString(R.string.permission_sms_read))
-            Toast.makeText(this, getString(R.string.permission_sms_read), Toast.LENGTH_LONG).show()
-        }
     }
 
     private fun loadConversations() {

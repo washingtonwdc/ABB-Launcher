@@ -2,15 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Permissões necessárias -->
+    <!-- Permissões necessárias (sem SEND_SMS/RECEIVE_SMS/READ_SMS para instalação direta sem bloqueio do Play Protect) -->
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
-    <!-- SMS: SEND_SMS envia o SOS com GPS (PhoneUtils/SOSActivity); READ_SMS alimenta
-         a caixa de entrada acessível (SmsActivity); RECEIVE_SMS recebe comandos de
-         configuração do cuidador (RemoteConfigReceiver). Ver declaração no Play Console. -->
-    <uses-permission android:name="android.permission.SEND_SMS" />
-    <uses-permission android:name="android.permission.RECEIVE_SMS" />
-    <uses-permission android:name="android.permission.READ_SMS" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -73,15 +67,6 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.telecom.CallScreeningService"/>
-            </intent-filter>
-        </service>
-
-        <!-- NotificationReaderService - Leitor de Notificações -->
-        <service android:name=".features.tools.NotificationReaderService"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
 
@@ -190,15 +175,6 @@
             android:exported="false"
             android:screenOrientation="portrait"
             android:parentActivityName=".MainActivity" />
-
-        <!-- RemoteConfigReceiver - Configuração via SMS -->
-        <receiver android:name=".features.remote.RemoteConfigReceiver"
-            android:exported="true"
-            android:permission="android.permission.BROADCAST_SMS">
-            <intent-filter>
-                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
-            </intent-filter>
-        </receiver>
 
         <!-- Reagenda lembretes de medicamentos após reinício -->
         <receiver android:name=".features.health.MedicineBootReceiver"

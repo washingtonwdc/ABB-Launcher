@@ -652,19 +652,12 @@ class SOSActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun sendSmsToAll(targetContacts: List<String>, message: String) {
         if (isTestMode) return
-        if (!hasSmsPermission()) {
-            Toast.makeText(this, getString(R.string.permission_sms), Toast.LENGTH_LONG).show()
+        if (sosMenuContainer.visibility != View.VISIBLE) {
+            // Durante a chamada de emergência ativa, não abre o app de SMS por cima da ligação
             return
         }
-
-        var sentCount = 0
-        for (phone in targetContacts) {
-            if (PhoneUtils.sendSms(this, phone, message)) {
-                sentCount++
-            }
-        }
-
-        if (sentCount > 0 && sosMenuContainer.visibility == View.VISIBLE) {
+        val primary = targetContacts.firstOrNull { PhoneUtils.isValidPhoneNumber(it) } ?: return
+        if (PhoneUtils.sendSms(this, primary, message)) {
             Toast.makeText(this, getString(R.string.msg_sms_sent), Toast.LENGTH_LONG).show()
         }
     }
@@ -712,10 +705,7 @@ class SOSActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             PackageManager.PERMISSION_GRANTED
     }
 
-    private fun hasSmsPermission(): Boolean {
-        return ActivityCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS) ==
-            PackageManager.PERMISSION_GRANTED
-    }
+    private fun hasSmsPermission(): Boolean = true
 
     private fun hasCallPermission(): Boolean {
         return ActivityCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) ==
