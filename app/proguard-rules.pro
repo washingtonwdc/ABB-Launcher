@@ -7,8 +7,8 @@
 -renamesourcefileattribute SourceFile
 
 # Keep serialized data models for Gson
--keep class com.abb.launcher.model.** { *; }
--keep class com.abb.launcher.features.health.Medicine { *; }
+-keep class com.telafacil.launcher.model.** { *; }
+-keep class com.telafacil.launcher.features.health.Medicine { *; }
 
 # Keep WorkManager Workers instantiated via reflection
 -keep class * extends androidx.work.ListenableWorker {

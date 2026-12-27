@@ -1,6 +1,6 @@
 # DESIGN.md — Tela Fácil (Sistema de Design Sênior Papel Quente)
 
-> Referência obrigatória de UI/UX para todas as telas do **Tela Fácil** (`com.abb.launcher`, Android nativo: **Kotlin + Material Design 3 + ViewBinding + ConstraintLayout**).  
+> Referência obrigatória de UI/UX para todas as telas do **Tela Fácil** (`com.telafacil.launcher`, Android nativo: **Kotlin + Material Design 3 + ViewBinding + ConstraintLayout**).  
 > Complementa a skill instalada em [`.agent/skills/anti-slop-design/SKILL.md`](.agent/skills/anti-slop-design/SKILL.md) (módulos `16-mobile-app-patterns.md` e `17-app-screen-rules.md`).
 
 ---

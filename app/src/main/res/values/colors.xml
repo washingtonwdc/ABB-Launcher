@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Paleta unica do ABB Launcher: "Papel Quente" (escolha de Washington, 23/12/2026).
+    <!-- Paleta unica do Tela Fácil: "Papel Quente" (escolha de Washington, 23/12/2026).
          Claro quente de alto contraste: creme que reduz o ofuscamento do branco puro,
          marrom escuro e tons quentes preferidos por idosos. Contraste texto/fundo
          17,6:1 (WCAG AAA pede 7:1). TODA tela usa estes tokens; nao adicionar cor

@@ -1,8 +1,8 @@
-# Tela Fácil (ABB Launcher)
+# Tela Fácil (Tela Fácil)
 
 Launcher Android nativo (**Kotlin + Material Design 3 + ViewBinding**) projetado para **idosos e pessoas com baixa visão ou pouca familiaridade digital**, focado em clareza visual, prevenção de erros e autonomia segura.
 
-- **Baixar APK pronto para instalar:** [Última Release (GitHub Releases)](https://github.com/washingtonwdc/ABB-Launcher/releases/latest)
+- **Baixar APK pronto para instalar:** [Última Release (GitHub Releases)](https://github.com/washingtonwdc/Tela-Facil/releases/latest)
 - **Testar no navegador (Emulador Android):** [Tela Fácil no Appetize.io](https://appetize.io/app/zcyewzgnsmhynm2g3pnqflkrj4)
 - **Sistema de Design e Diretrizes UI/UX:** [`DESIGN.md`](DESIGN.md)
 - **Versionamento:** [`docs/VERSIONING.md`](docs/VERSIONING.md) — SemVer, `versionCode` e tags de release/teste
@@ -44,10 +44,10 @@ Launcher Android nativo (**Kotlin + Material Design 3 + ViewBinding**) projetado
 ## Estrutura do Projeto
 
 ```text
-ABB-Launcher/
+Tela Fácil/
 ├── DESIGN.md                              # Sistema de design sênior Papel Quente
 ├── docs/VERSIONING.md                     # Regras de versionamento SemVer e histórico
-├── releases/ABB-Launcher-v1.2.0.apk       # APK compilado da versão 1.2.0 (versionCode 3)
+├── releases/Tela-Facil-v1.2.0.apk       # APK compilado da versão 1.2.0 (versionCode 3)
 ├── .github/workflows/build.yml            # CI: testes, lint, APK e release
 ├── app/src/main/
 │   ├── AndroidManifest.xml                # Filtros CATEGORY_HOME / DEFAULT / LAUNCHER
@@ -87,7 +87,7 @@ ABB-Launcher/
 ./gradlew assembleDebug
 ```
 
-O APK pronto da versão atual fica em [`releases/ABB-Launcher-v1.2.0.apk`](releases/ABB-Launcher-v1.2.0.apk) (e o build local em `app/build/outputs/apk/debug/app-debug.apk`), além de ser publicado automaticamente na aba **Actions** e em **[Releases](https://github.com/washingtonwdc/ABB-Launcher/releases/latest)**.
+O APK pronto da versão atual fica em [`releases/Tela-Facil-v1.2.0.apk`](releases/Tela-Facil-v1.2.0.apk) (e o build local em `app/build/outputs/apk/debug/app-debug.apk`), além de ser publicado automaticamente na aba **Actions** e em **[Releases](https://github.com/washingtonwdc/Tela-Facil/releases/latest)**.
 
 ### Gerar APK e AAB de Release Assinado (Google Play / Menos avisos do Play Protect)
 
@@ -103,7 +103,7 @@ base64 -w 0 abb-release.jks > abb-release.jks.b64
    - `RELEASE_STORE_PASSWORD`: senha do keystore
    - `RELEASE_KEY_ALIAS`: `abb_key`
    - `RELEASE_KEY_PASSWORD`: senha da chave
-3. A cada push na `main` (ou tag `v*`), o GitHub Actions gera o artefato **`ABB-Launcher-release-signed`** (APK + AAB) e anexa automaticamente o APK assinado na Release da tag.
+3. A cada push na `main` (ou tag `v*`), o GitHub Actions gera o artefato **`Tela-Facil-release-signed`** (APK + AAB) e anexa automaticamente o APK assinado na Release da tag.
 
 ## Licença
 

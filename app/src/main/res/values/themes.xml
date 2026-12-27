@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- Tema Principal Claro e Alto Contraste do ABB Launcher -->
+    <!-- Tema Principal Claro e Alto Contraste do Tela Fácil -->
     <style name="Theme.ABBLauncher" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/primary_blue_dark</item>
         <item name="colorPrimaryVariant">@color/primary_blue</item>
