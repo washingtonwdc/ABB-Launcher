@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 0.06.09 | 58 | 2026-12-27 | Amplia a foto do contato nos atalhos para preencher quase todo o botão e aplica correções da auditoria Swarm (keep ProGuard para `Reminder`, `POST_NOTIFICATIONS` + conclusão de lembrete único em `ReminderWorker`, `onDenied` no desbloqueio, tint do ícone em `MedicineAddActivity`, borda nas pílulas do Discador, PIN ao adicionar atalhos/contatos no Discador e confirmação ao desfazer remédio na Home) |
 | 0.06.08 | 57 | 2026-12-27 | Deixa os módulos `Remédios` e `Lembretes` desmarcados e ocultos por padrão, aparecendo na Tela Inicial somente após serem ativados nas Configurações |
 | 0.06.07 | 56 | 2026-12-27 | Protege também o `SetupWizardActivity` com o PIN da família e consolida a separação entre módulos livres para o idoso e módulos privados da família |
 | 0.06.06 | 55 | 2026-12-27 | Refina o módulo `Lembretes` conforme o protótipo HTML: alternância de leitura em voz alta (Ouvir/Parar), miniatura de foto da caixa do remédio e estados visuais `✓ Já Tomou`, `CONFIRMAR QUE JÁ TOMOU`, `Alarme Tocando` e `Toca às HH:mm` |

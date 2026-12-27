@@ -152,7 +152,9 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 minWidthDp = 96,
                 paddingHorizontalDp = 16,
                 marginEndDp = 8
-            )
+            ).apply {
+                SeniorOptionDialog.styleSecondaryButton(this, palette)
+            }
             TouchGuard.attachSafeClick(btn, this, "dial_fav_$idx") {
                 if (SeniorPrefs.isConfirmBeforeCall(this) && !PhoneUtils.isEmergencyNumber(contact.phone)) {
                     SeniorOptionDialog.showConfirm(
@@ -236,12 +238,14 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                         title = getString(R.string.dialer_add_save_contact),
                         iconRes = R.drawable.ic_contacts
                     ) {
-                        val intent = Intent(this, ContactsActivity::class.java).apply {
-                            if (buffer.text.isNotBlank()) {
-                                putExtra(ContactsActivity.EXTRA_PREFILL_PHONE, buffer.text)
+                        com.telafacil.launcher.utils.CaregiverLockDialog.runWithCaregiverGuard(this) {
+                            val intent = Intent(this, ContactsActivity::class.java).apply {
+                                if (buffer.text.isNotBlank()) {
+                                    putExtra(ContactsActivity.EXTRA_PREFILL_PHONE, buffer.text)
+                                }
                             }
+                            startActivity(intent)
                         }
-                        startActivity(intent)
                     },
                     SeniorOptionDialog.Option(
                         title = getString(R.string.dialer_add_plus_symbol),

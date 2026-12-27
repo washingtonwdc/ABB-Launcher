@@ -209,6 +209,7 @@ class MedicineAddActivity : AppCompatActivity() {
         textTime.setTextColor(palette.primaryTextColor)
 
         SeniorOptionDialog.styleEditText(editName, palette)
+        editName.compoundDrawableTintList = ColorStateList.valueOf(palette.accentButtonBg)
         SeniorOptionDialog.styleEditText(editDosage, palette)
         SeniorOptionDialog.styleSecondaryButton(backButton, palette)
         dosagePills.forEach { SeniorOptionDialog.styleSecondaryButton(it, palette) }

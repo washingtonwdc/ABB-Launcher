@@ -1255,10 +1255,19 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     startActivity(Intent(this, MedicineActivity::class.java))
                 }
                 TouchGuard.attachSafeClick(btnMarkMedicineTaken, this, "home_undo_med_taken") {
-                    MedicineRepository.markTakenForDate(this, entry.medicine.id, null)
-                    lastMarkedTakenMed = null
-                    speakIfEnabled(getString(R.string.medicine_undo_taken_title))
-                    updateNotificationBanner()
+                    SeniorOptionDialog.showConfirm(
+                        context = this,
+                        title = getString(R.string.medicine_undo_taken_title),
+                        message = getString(R.string.medicine_undo_taken_message, entry.medicine.name),
+                        positiveLabel = getString(R.string.medicine_undo_yes),
+                        negativeLabel = getString(R.string.sos_cancel),
+                        onPositive = {
+                            MedicineRepository.markTakenForDate(this, entry.medicine.id, null)
+                            lastMarkedTakenMed = null
+                            speakIfEnabled(getString(R.string.medicine_undo_taken_title))
+                            updateNotificationBanner()
+                        }
+                    )
                 }
             }
             is BannerEntry.Notif -> {
@@ -1720,18 +1729,19 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun openAddCustomShortcutDialog() {
-        val current = CustomShortcutsRepository.getShortcuts(this)
-        val free = CustomShortcutsRepository.freeSlots(this, current)
-        if (free <= 0) {
-            speakIfEnabled(getString(R.string.shortcut_page_full))
-            return
-        }
+        CaregiverLockDialog.runAlwaysGuarded(this) {
+            val current = CustomShortcutsRepository.getShortcuts(this)
+            val free = CustomShortcutsRepository.freeSlots(this, current)
+            if (free <= 0) {
+                speakIfEnabled(getString(R.string.shortcut_page_full))
+                return@runAlwaysGuarded
+            }
 
-        com.telafacil.launcher.utils.SeniorOptionDialog.show(
-            context = this,
-            title = getString(R.string.shortcut_add_title),
-            subtitle = getString(R.string.shortcut_add_subtitle),
-            options = listOf(
+            com.telafacil.launcher.utils.SeniorOptionDialog.show(
+                context = this,
+                title = getString(R.string.shortcut_add_title),
+                subtitle = getString(R.string.shortcut_add_subtitle),
+                options = listOf(
                 com.telafacil.launcher.utils.SeniorOptionDialog.Option(
                     title = getString(R.string.shortcut_type_contact),
                     subtitle = getString(R.string.shortcut_type_contact_desc),

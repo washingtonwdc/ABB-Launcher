@@ -1,12 +1,15 @@
 package com.telafacil.launcher.features.health
 
+import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import com.telafacil.launcher.R
@@ -38,11 +41,22 @@ class ReminderWorker(
 
         if (current.repeatDaily) {
             ReminderScheduler.schedule(applicationContext, current)
+        } else {
+            RemindersRepository.saveReminder(applicationContext, current.copy(enabled = false))
         }
         return Result.success()
     }
 
     private fun showNotification(id: String, title: String, hour: Int, minute: Int) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+
         val nm = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
@@ -72,6 +86,9 @@ class ReminderWorker(
             .setContentIntent(pi)
             .build()
 
-        nm.notify(id.hashCode(), notif)
+        try {
+            nm.notify(id.hashCode(), notif)
+        } catch (_: SecurityException) {
+        }
     }
 }

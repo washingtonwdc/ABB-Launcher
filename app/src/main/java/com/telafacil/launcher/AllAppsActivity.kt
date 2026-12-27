@@ -472,7 +472,9 @@ class AllAppsActivity : AppCompatActivity() {
             holder.name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f * effectiveFontScale)
             holder.iconContainer.setCardBackgroundColor(palette.backgroundColor)
             holder.itemView.contentDescription = app.name
-            holder.itemView.setOnClickListener { onClick(app) }
+            TouchGuard.attachSafeClick(holder.itemView, holder.itemView.context, "all_apps_${app.packageName}") {
+                onClick(app)
+            }
         }
     }
 

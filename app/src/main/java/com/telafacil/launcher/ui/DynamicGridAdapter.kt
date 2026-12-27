@@ -137,7 +137,9 @@ class DynamicGridAdapter(
             contentLp.height = targetHeightPxInt
             holder.content.layoutParams = contentLp
         }
+        val hasContactPhoto = !item.photoUri.isNullOrBlank()
         val padDp = when {
+            hasContactPhoto -> 6
             singleCellMeasuredDp < 105f -> 6
             singleCellMeasuredDp < 126f -> 8
             spanCount >= 3 -> 10
@@ -157,13 +159,22 @@ class DynamicGridAdapter(
             else -> 52
         }
         val iconLp = holder.icon.layoutParams
-        iconLp.width = (iconDp * density).toInt()
-        iconLp.height = (iconDp * density).toInt()
+        if (hasContactPhoto) {
+            val colSpan = item.colSpan.coerceIn(1, spanCount.coerceAtLeast(1))
+            val estTileW = (((context.resources.displayMetrics.widthPixels - (32f * density)) / spanCount.coerceAtLeast(1)) * colSpan - (marginPx * 2f) - (padPx * 2f)).toInt()
+            val labelReservePx = (36 * density).toInt()
+            val photoH = (targetHeightPxInt - (padPx * 2) - labelReservePx).coerceAtLeast((56 * density).toInt())
+            iconLp.width = estTileW.coerceAtLeast((56 * density).toInt())
+            iconLp.height = photoH
+        } else {
+            iconLp.width = (iconDp * density).toInt()
+            iconLp.height = (iconDp * density).toInt()
+        }
         holder.icon.layoutParams = iconLp
 
         val labelLp = holder.label.layoutParams as? ViewGroup.MarginLayoutParams
         if (labelLp != null) {
-            labelLp.topMargin = ((if (singleCellMeasuredDp < 120f) 4 else 10) * density).toInt()
+            labelLp.topMargin = ((if (hasContactPhoto || singleCellMeasuredDp < 120f) 4 else 10) * density).toInt()
             holder.label.layoutParams = labelLp
         }
         holder.label.visibility = View.VISIBLE
@@ -185,7 +196,8 @@ class DynamicGridAdapter(
         holder.label.setTextSize(TypedValue.COMPLEX_UNIT_SP, finalSp)
         val longestWord = item.label.trim().split(Regex("\\s+")).maxByOrNull { it.length }.orEmpty()
         if (longestWord.isNotEmpty()) {
-            val estTileTextWidthPx = ((context.resources.displayMetrics.widthPixels - (32f * density)) / spanCount.coerceAtLeast(1)) -
+            val colSpan = item.colSpan.coerceIn(1, spanCount.coerceAtLeast(1))
+            val estTileTextWidthPx = (((context.resources.displayMetrics.widthPixels - (32f * density)) / spanCount.coerceAtLeast(1)) * colSpan) -
                 (marginPx * 2f) - (padPx * 2f) - (4f * density)
             val wordWidthPx = holder.label.paint.measureText(longestWord)
             if (estTileTextWidthPx > 0f && wordWidthPx > estTileTextWidthPx) {
@@ -321,13 +333,17 @@ class DynamicGridAdapter(
     private fun loadIcon(holder: ViewHolder, item: GridItem, accentColor: Int) {
         holder.icon.tag = null
 
-        // Atalho de contato: foto do contato (ou ícone de pessoa sem foto)
+        // Atalho de contato: foto grande preenchendo quase todo o botão
         if (!item.photoUri.isNullOrBlank()) {
+            val radiusPx = (14 * context.resources.displayMetrics.density).toInt()
             holder.icon.imageTintList = null
             holder.icon.scaleType = ImageView.ScaleType.CENTER_CROP
             Glide.with(holder.itemView)
                 .load(item.photoUri)
-                .circleCrop()
+                .transform(
+                    com.bumptech.glide.load.resource.bitmap.CenterCrop(),
+                    com.bumptech.glide.load.resource.bitmap.RoundedCorners(radiusPx)
+                )
                 .placeholder(R.drawable.ic_person)
                 .error(R.drawable.ic_person)
                 .into(holder.icon)

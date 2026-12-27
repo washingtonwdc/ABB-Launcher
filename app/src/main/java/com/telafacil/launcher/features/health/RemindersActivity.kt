@@ -185,15 +185,19 @@ class RemindersActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             override fun onStart(utteranceId: String?) {}
             override fun onDone(utteranceId: String?) {
                 runOnUiThread {
-                    isSpeakingSummary = false
-                    btnSpeakReminders.text = "🔊 Ouvir Lembretes em Voz Alta"
+                    if (!isFinishing && !isDestroyed) {
+                        isSpeakingSummary = false
+                        btnSpeakReminders.text = "🔊 Ouvir Lembretes em Voz Alta"
+                    }
                 }
             }
             @Deprecated("Deprecated in Java")
             override fun onError(utteranceId: String?) {
                 runOnUiThread {
-                    isSpeakingSummary = false
-                    btnSpeakReminders.text = "🔊 Ouvir Lembretes em Voz Alta"
+                    if (!isFinishing && !isDestroyed) {
+                        isSpeakingSummary = false
+                        btnSpeakReminders.text = "🔊 Ouvir Lembretes em Voz Alta"
+                    }
                 }
             }
         })
@@ -574,14 +578,14 @@ class RemindersActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             val now = Calendar.getInstance()
             val nowMinutes = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE)
             val itemMinutes = item.hour * 60 + item.minute
-            val isAlarmDue = !item.doneToday && nowMinutes >= itemMinutes
+            val isEnabled = when (item) {
+                is TimelineItem.GeneralReminder -> item.reminder.enabled
+                is TimelineItem.MedicineReminder -> item.medicine.enabled
+            }
+            val isAlarmDue = isEnabled && !item.doneToday && nowMinutes >= itemMinutes
 
             holder.card.setCardBackgroundColor(palette.surfaceColor)
-            holder.card.strokeColor = when {
-                isAlarmDue -> palette.accentButtonBg
-                item.doneToday -> palette.borderColor
-                else -> palette.borderColor
-            }
+            holder.card.strokeColor = if (isAlarmDue) palette.accentButtonBg else palette.borderColor
 
             val photoPath = (item as? TimelineItem.MedicineReminder)?.medicine?.photoPath
             if (!photoPath.isNullOrBlank()) {
@@ -598,11 +602,11 @@ class RemindersActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             holder.subtitle.setTextColor(palette.secondaryTextColor)
 
             holder.alarmBadge.text = when {
-                item.doneToday -> ""
+                item.doneToday || !isEnabled -> ""
                 isAlarmDue -> "🔔 Alarme Tocando"
                 else -> String.format(Locale.getDefault(), "🔔 Toca às %02d:%02d", item.hour, item.minute)
             }
-            holder.alarmBadge.visibility = if (item.doneToday) View.GONE else View.VISIBLE
+            holder.alarmBadge.visibility = if (item.doneToday || !isEnabled) View.GONE else View.VISIBLE
             holder.alarmBadge.setTextColor(if (isAlarmDue) palette.accentButtonBg else palette.secondaryTextColor)
 
             holder.doneBtn.text = when {
@@ -617,8 +621,8 @@ class RemindersActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 SeniorOptionDialog.stylePrimaryButton(holder.doneBtn, palette)
             }
 
-            holder.doneBtn.setOnClickListener { onToggleDone(item) }
-            holder.deleteBtn.setOnClickListener { onDelete(item) }
+            TouchGuard.attachSafeClick(holder.doneBtn, ctx, "rem_done_$position") { onToggleDone(item) }
+            TouchGuard.attachSafeClick(holder.deleteBtn, ctx, "rem_del_$position") { onDelete(item) }
         }
     }
 }

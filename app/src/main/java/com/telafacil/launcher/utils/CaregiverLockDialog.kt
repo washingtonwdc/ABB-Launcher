@@ -68,7 +68,7 @@ object CaregiverLockDialog {
         if (RemoteCommandParser.isValidPin(savedPin)) {
             showPinUnlockDialog(context, savedPin!!, onDenied, onAllowed)
         } else {
-            showHoldToUnlockDialog(context, onAllowed)
+            showHoldToUnlockDialog(context, onDenied, onAllowed)
         }
     }
 
@@ -264,7 +264,11 @@ object CaregiverLockDialog {
         return container to pinBuffer
     }
 
-    private fun showHoldToUnlockDialog(context: Context, onAllowed: () -> Unit) {
+    private fun showHoldToUnlockDialog(
+        context: Context,
+        onDenied: (() -> Unit)?,
+        onAllowed: () -> Unit
+    ) {
         val palette = SeniorPrefs.getPalette(context)
         val density = context.resources.displayMetrics.density
         val container = LinearLayout(context).apply {
@@ -288,6 +292,7 @@ object CaregiverLockDialog {
         )
 
         var holdTimer: CountDownTimer? = null
+        var unlocked = false
         lateinit var dialog: AlertDialog
 
         dialog = SeniorOptionDialog.showCustom(
@@ -296,9 +301,17 @@ object CaregiverLockDialog {
             subtitle = context.getString(R.string.caregiver_hold_instruction),
             contentView = container,
             actions = listOf(
-                SeniorOptionDialog.ActionButton(label = context.getString(R.string.sos_cancel))
+                SeniorOptionDialog.ActionButton(label = context.getString(R.string.sos_cancel)) {
+                    if (!unlocked) onDenied?.invoke()
+                }
             ),
-            onDismiss = { holdTimer?.cancel() }
+            cancelable = true,
+            onCancel = {
+                if (!unlocked) onDenied?.invoke()
+            },
+            onDismiss = {
+                holdTimer?.cancel()
+            }
         )
 
         holdButton.setOnTouchListener { view, event ->
@@ -312,6 +325,7 @@ object CaregiverLockDialog {
                         }
 
                         override fun onFinish() {
+                            unlocked = true
                             TouchGuard.performGentleHaptic(view, SeniorPrefs.isHapticFeedbackEnabled(context))
                             markUnlockedForGracePeriod()
                             dialog.dismiss()
