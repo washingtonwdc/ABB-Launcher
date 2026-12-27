@@ -270,7 +270,7 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     return@withContext
                 }
 
-                val labels = phoneContacts.map { "${it.name}\n${it.phone}" }.toTypedArray()
+                val labels = phoneContacts.map { it.name }.toTypedArray()
                 AlertDialog.Builder(this@ContactsActivity)
                     .setTitle(R.string.favorites_pick_from_phone)
                     .setItems(labels) { _, idx ->

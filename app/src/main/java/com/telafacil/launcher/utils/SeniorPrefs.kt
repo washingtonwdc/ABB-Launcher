@@ -20,6 +20,7 @@ object SeniorPrefs {
     private const val KEY_CAREGIVER_LOCK = "senior_caregiver_lock"
     private const val KEY_CAREGIVER_PIN = "senior_caregiver_pin"
     private const val KEY_PIN_PROMPT_DISMISSED = "senior_pin_prompt_dismissed"
+    private const val KEY_FAVORITES_PROMPT_DISMISSED = "senior_favorites_prompt_dismissed"
     private const val KEY_HIDDEN_SHORTCUTS = "senior_hidden_shortcuts"
     private const val KEY_PAGINATED_HOME = "senior_paginated_home"
     private const val KEY_SOS_HOLD_SECONDS = "senior_sos_hold_seconds"
@@ -113,6 +114,13 @@ object SeniorPrefs {
 
     fun setPinPromptDismissed(context: Context, dismissed: Boolean) {
         prefs(context).edit().putBoolean(KEY_PIN_PROMPT_DISMISSED, dismissed).apply()
+    }
+
+    fun isFavoritesPromptDismissed(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_FAVORITES_PROMPT_DISMISSED, false)
+
+    fun setFavoritesPromptDismissed(context: Context, dismissed: Boolean) {
+        prefs(context).edit().putBoolean(KEY_FAVORITES_PROMPT_DISMISSED, dismissed).apply()
     }
 
     fun isPaginatedHomeEnabled(context: Context): Boolean =

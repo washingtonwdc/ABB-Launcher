@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 2.3.0 | 10 | 2026-12-27 | Seleção múltipla de favoritos na inicialização, módulo próprio de contatos/favoritos exibindo apenas foto e nome (sem número e sem abrir app nativo) |
 | 2.2.0 | 9 | 2026-12-27 | Senha (PIN) da família solicitada na inicialização (com opção "Deixar para depois"), proteção do ícone de Configurações por senha e acesso unificado à Área da Família e PIN dentro de Configurações |
 | 2.1.0 | 8 | 2026-12-27 | Compatibilidade para distribuição direta de APK (sem bloqueio antifraude do Play Protect): removidas `SEND_SMS`, `RECEIVE_SMS`, `READ_SMS` e `BIND_NOTIFICATION_LISTENER_SERVICE`; envio de SMS via app padrão (`ACTION_SENDTO`) |
 | 2.0.1 | 7 | 2026-12-27 | Auditoria final: renomeação de `Theme.ABBLauncher` para `Theme.TelaFacil` e atualização do APK oficial `Tela-Facil-v2.0.1.apk` |

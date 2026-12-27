@@ -268,8 +268,12 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun maybePromptInitialFamilyPin() {
         val currentPin = SeniorPrefs.getCaregiverPin(this)
-        if (com.telafacil.launcher.features.remote.RemoteCommandParser.isValidPin(currentPin)) return
-        if (SeniorPrefs.isPinPromptDismissed(this)) return
+        if (com.telafacil.launcher.features.remote.RemoteCommandParser.isValidPin(currentPin) ||
+            SeniorPrefs.isPinPromptDismissed(this)
+        ) {
+            maybePromptInitialFavorites()
+            return
+        }
 
         val input = android.widget.EditText(this).apply {
             inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD
@@ -286,6 +290,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             .setPositiveButton(R.string.startup_pin_save, null)
             .setNegativeButton(R.string.startup_pin_later) { _, _ ->
                 SeniorPrefs.setPinPromptDismissed(this, true)
+                maybePromptInitialFavorites()
             }
             .setCancelable(false)
             .create()
@@ -299,12 +304,128 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     SeniorPrefs.setPinPromptDismissed(this, true)
                     Toast.makeText(this, getString(R.string.startup_pin_saved), Toast.LENGTH_LONG).show()
                     dialog.dismiss()
+                    maybePromptInitialFavorites()
                 } else {
                     Toast.makeText(this, getString(R.string.remote_pin_invalid), Toast.LENGTH_LONG).show()
                 }
             }
         }
         dialog.show()
+    }
+
+    private fun maybePromptInitialFavorites() {
+        if (FavoriteContactsRepository.getFavorites(this).isNotEmpty()) return
+        if (SeniorPrefs.isFavoritesPromptDismissed(this)) return
+
+        val hasReadContacts = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.READ_CONTACTS
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (!hasReadContacts) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.startup_favorites_title)
+                .setMessage(R.string.startup_favorites_message)
+                .setPositiveButton(R.string.startup_favorites_open) { _, _ ->
+                    SeniorPrefs.setFavoritesPromptDismissed(this, true)
+                    startActivity(Intent(this, ContactsActivity::class.java))
+                }
+                .setNegativeButton(R.string.startup_pin_later) { _, _ ->
+                    SeniorPrefs.setFavoritesPromptDismissed(this, true)
+                }
+                .show()
+            return
+        }
+
+        Thread {
+            val phoneContacts = mutableListOf<com.telafacil.launcher.model.FavoriteContact>()
+            val seenNumbers = mutableSetOf<String>()
+            try {
+                val projection = arrayOf(
+                    android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                    android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER,
+                    android.provider.ContactsContract.CommonDataKinds.Phone.PHOTO_URI,
+                    android.provider.ContactsContract.CommonDataKinds.Phone.PHOTO_THUMBNAIL_URI
+                )
+                contentResolver.query(
+                    android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                    projection,
+                    null,
+                    null,
+                    "${android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} ASC"
+                )?.use { cursor ->
+                    val nameIdx = cursor.getColumnIndex(android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
+                    val numIdx = cursor.getColumnIndex(android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER)
+                    val photoIdx = cursor.getColumnIndex(android.provider.ContactsContract.CommonDataKinds.Phone.PHOTO_URI)
+                    val thumbIdx = cursor.getColumnIndex(android.provider.ContactsContract.CommonDataKinds.Phone.PHOTO_THUMBNAIL_URI)
+                    while (cursor.moveToNext()) {
+                        val name = if (nameIdx != -1) cursor.getString(nameIdx) else null
+                        val num = if (numIdx != -1) cursor.getString(numIdx) else null
+                        if (name.isNullOrBlank() || num.isNullOrBlank()) continue
+                        val key = PhoneUtils.normalizeForComparison(num)
+                        if (key.isEmpty() || !seenNumbers.add(key)) continue
+                        val photo = (if (photoIdx != -1) cursor.getString(photoIdx) else null)
+                            ?: (if (thumbIdx != -1) cursor.getString(thumbIdx) else null)
+                        phoneContacts.add(
+                            com.telafacil.launcher.model.FavoriteContact(
+                                name = name,
+                                phone = num,
+                                photoUri = photo
+                            )
+                        )
+                    }
+                }
+            } catch (_: Exception) {
+                // Ignore read failure and fall back to manual option
+            }
+
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (phoneContacts.isEmpty()) {
+                    AlertDialog.Builder(this)
+                        .setTitle(R.string.startup_favorites_title)
+                        .setMessage(R.string.startup_favorites_message)
+                        .setPositiveButton(R.string.startup_favorites_open) { _, _ ->
+                            SeniorPrefs.setFavoritesPromptDismissed(this, true)
+                            startActivity(Intent(this, ContactsActivity::class.java))
+                        }
+                        .setNegativeButton(R.string.startup_pin_later) { _, _ ->
+                            SeniorPrefs.setFavoritesPromptDismissed(this, true)
+                        }
+                        .show()
+                    return@runOnUiThread
+                }
+
+                val names = phoneContacts.map { it.name }.toTypedArray()
+                val checked = BooleanArray(phoneContacts.size)
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.startup_favorites_title)
+                    .setMultiChoiceItems(names, checked) { _, which, isChecked ->
+                        checked[which] = isChecked
+                    }
+                    .setPositiveButton(R.string.startup_favorites_save) { _, _ ->
+                        var count = 0
+                        phoneContacts.forEachIndexed { idx, contact ->
+                            if (checked[idx]) {
+                                FavoriteContactsRepository.addOrUpdate(this, contact)
+                                count++
+                            }
+                        }
+                        SeniorPrefs.setFavoritesPromptDismissed(this, true)
+                        if (count > 0) {
+                            Toast.makeText(
+                                this,
+                                getString(R.string.startup_favorites_saved, count),
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                    .setNegativeButton(R.string.startup_pin_later) { _, _ ->
+                        SeniorPrefs.setFavoritesPromptDismissed(this, true)
+                    }
+                    .show()
+            }
+        }.start()
     }
 
     override fun onRequestPermissionsResult(

@@ -74,7 +74,8 @@
                     android:text="(11) 99999-8888"
                     android:textColor="@color/slate_600"
                     android:textSize="19sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    android:visibility="gone" />
 
                 <TextView
                     android:id="@+id/btnRemoveFavorite"

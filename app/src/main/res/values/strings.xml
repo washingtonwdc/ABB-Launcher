@@ -409,5 +409,12 @@
     <string name="startup_pin_later">Deixar para depois</string>
     <string name="startup_pin_saved">Senha da família salva! As Configurações agora estão protegidas.</string>
     <string name="settings_family_pin_title">Senha (PIN) das Configurações</string>
+
+    <!-- Seleção de Favoritos na Inicialização -->
+    <string name="startup_favorites_title">Escolher Contatos Favoritos</string>
+    <string name="startup_favorites_message">Selecione os contatos que ficarão na tela de Favoritos (apenas foto e nome). Você também pode configurar depois.</string>
+    <string name="startup_favorites_save">Salvar Favoritos</string>
+    <string name="startup_favorites_open">Escolher agora</string>
+    <string name="startup_favorites_saved">%1$d contato(s) salvo(s) nos Favoritos!</string>
 </resources>
 
