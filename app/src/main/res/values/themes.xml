@@ -79,4 +79,32 @@
         <item name="android:fontFamily">sans-serif-black</item>
     </style>
 
+    <!-- Padrão único de botões do Tela Fácil (cantos 18dp, altura mínima >= 64dp, sem CAPS agressivo) -->
+    <style name="TelaFacilButton" parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/bg_btn_standard</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="TelaFacilButton.Primary">
+        <item name="backgroundTint">@color/abb_primary</item>
+        <item name="android:textColor">@color/abb_on_primary</item>
+    </style>
+
+    <style name="TelaFacilButton.Secondary">
+        <item name="backgroundTint">@color/abb_border</item>
+        <item name="android:textColor">@color/abb_text_primary</item>
+    </style>
+
+    <style name="TelaFacilButton.Back">
+        <item name="android:minHeight">68dp</item>
+        <item name="backgroundTint">@color/abb_border</item>
+        <item name="android:textColor">@color/abb_text_primary</item>
+        <item name="android:textSize">19sp</item>
+    </style>
+
 </resources>

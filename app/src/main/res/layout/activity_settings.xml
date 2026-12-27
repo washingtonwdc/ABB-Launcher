@@ -456,6 +456,9 @@
  android:layout_marginTop="10dp">
 
  <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
  android:id="@+id/btnBrightnessDown"
  android:layout_width="72dp"
  android:layout_height="72dp"
@@ -477,6 +480,9 @@
  android:progressTint="@color/primary_blue_dark" />
 
  <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
  android:id="@+id/btnBrightnessUp"
  android:layout_width="72dp"
  android:layout_height="72dp"
@@ -545,6 +551,9 @@
  android:layout_marginTop="10dp">
 
  <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
  android:id="@+id/btnVolumeDown"
  android:layout_width="72dp"
  android:layout_height="72dp"
@@ -566,6 +575,9 @@
  android:progressTint="@color/primary_blue_dark" />
 
  <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
  android:id="@+id/btnVolumeUp"
  android:layout_width="72dp"
  android:layout_height="72dp"
@@ -931,6 +943,9 @@
 
  <!-- Calibrador de Detecção de Queda -->
  <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
  android:id="@+id/btnFallSensitivity"
  android:layout_width="match_parent"
  android:layout_height="wrap_content"
@@ -944,6 +959,9 @@
 
  <!-- Toque próprio bem alto -->
  <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
  android:id="@+id/btnRingtoneChoice"
  android:layout_width="match_parent"
  android:layout_height="wrap_content"

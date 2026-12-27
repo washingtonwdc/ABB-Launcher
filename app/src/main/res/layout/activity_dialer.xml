@@ -17,6 +17,9 @@
         android:layout_marginBottom="10dp">
 
         <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
             android:id="@+id/backDialerButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -80,6 +83,9 @@
         android:layout_marginBottom="10dp">
 
         <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
             android:id="@+id/plusButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -94,6 +100,9 @@
             android:contentDescription="@string/dialer_plus_desc" />
 
         <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
             android:id="@+id/backspaceButton"
             android:layout_width="0dp"
             android:layout_weight="1"
@@ -107,6 +116,9 @@
             android:textStyle="bold" />
 
         <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
             android:id="@+id/undoButton"
             android:layout_width="0dp"
             android:layout_weight="1"
@@ -160,6 +172,9 @@
         android:layout_marginTop="10dp">
 
         <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
             android:id="@+id/addContactButton"
             android:layout_width="0dp"
             android:layout_weight="1"
@@ -173,6 +188,9 @@
             android:textStyle="bold" />
 
         <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
             android:id="@+id/callButton"
             android:layout_width="0dp"
             android:layout_weight="2"

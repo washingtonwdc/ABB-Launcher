@@ -26,6 +26,9 @@
             android:layout_marginBottom="12dp">
 
             <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
                 android:id="@+id/backButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -92,6 +95,9 @@
             android:layout_marginBottom="12dp" />
 
         <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
             android:id="@+id/newMessageButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

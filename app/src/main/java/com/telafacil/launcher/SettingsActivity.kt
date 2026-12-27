@@ -308,32 +308,21 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun showSettingsFamilyPinDialog() {
-        val input = EditText(this).apply {
-            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
-            hint = getString(R.string.remote_pin_hint)
-            filters = arrayOf(InputFilter.LengthFilter(8))
-            setPadding(48, 32, 48, 32)
-            textSize = 22f
-        }
-
-        AlertDialog.Builder(this)
-            .setTitle(R.string.settings_family_pin_title)
-            .setMessage(R.string.remote_pin_dialog_message)
-            .setView(input)
-            .setPositiveButton(R.string.save_button) { _, _ ->
-                val pin = input.text.toString().trim()
-                if (RemoteCommandParser.isValidPin(pin)) {
-                    SeniorPrefs.setCaregiverPin(this, pin)
-                    SeniorPrefs.setCaregiverLockEnabled(this, true)
-                    SeniorPrefs.setPinPromptDismissed(this, true)
-                    updateSeniorControlLabels()
-                    Toast.makeText(this, getString(R.string.startup_pin_saved), Toast.LENGTH_LONG).show()
-                } else {
-                    Toast.makeText(this, getString(R.string.remote_pin_invalid), Toast.LENGTH_LONG).show()
-                }
+        CaregiverLockDialog.showCreatePinDialog(
+            context = this,
+            titleRes = R.string.settings_family_pin_title,
+            messageRes = R.string.remote_pin_dialog_message,
+            positiveLabelRes = R.string.save_button,
+            negativeLabelRes = R.string.sos_cancel,
+            cancelable = true,
+            onPinSaved = { pin ->
+                SeniorPrefs.setCaregiverPin(this, pin)
+                SeniorPrefs.setCaregiverLockEnabled(this, true)
+                SeniorPrefs.setPinPromptDismissed(this, true)
+                updateSeniorControlLabels()
+                Toast.makeText(this, getString(R.string.startup_pin_saved), Toast.LENGTH_LONG).show()
             }
-            .setNegativeButton(R.string.sos_cancel, null)
-            .show()
+        )
     }
 
     private fun showTapHoldPickerDialog() {

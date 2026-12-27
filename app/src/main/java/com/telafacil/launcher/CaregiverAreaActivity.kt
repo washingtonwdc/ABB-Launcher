@@ -172,40 +172,27 @@ class CaregiverAreaActivity : AppCompatActivity() {
 
     private fun showConfigureFamilyPinDialog(enableRemoteOnSave: Boolean) {
         val prefs = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-        val input = EditText(this).apply {
-            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
-            hint = getString(R.string.remote_pin_hint)
-            filters = arrayOf(InputFilter.LengthFilter(8))
-            setPadding(48, 32, 48, 32)
-            textSize = 22f
-        }
-
-        AlertDialog.Builder(this)
-            .setTitle(R.string.remote_pin_dialog_title)
-            .setMessage(R.string.remote_pin_dialog_message)
-            .setView(input)
-            .setPositiveButton(R.string.save_button) { _, _ ->
-                val pin = input.text.toString().trim()
-                if (RemoteCommandParser.isValidPin(pin)) {
-                    SeniorPrefs.setCaregiverPin(this, pin)
-                    prefs.edit().putString(RemoteConfigReceiver.PREF_REMOTE_PIN, pin).apply()
-                    if (enableRemoteOnSave) {
-                        prefs.edit().putBoolean(RemoteConfigReceiver.PREF_REMOTE_ENABLED, true).apply()
-                    }
-                    refreshChecklistAndSummaries()
-                    Toast.makeText(this, getString(R.string.remote_pin_saved), Toast.LENGTH_SHORT).show()
-                } else {
-                    if (enableRemoteOnSave) switchRemoteConfig.isChecked = false
-                    Toast.makeText(this, getString(R.string.remote_pin_invalid), Toast.LENGTH_LONG).show()
+        com.telafacil.launcher.utils.CaregiverLockDialog.showCreatePinDialog(
+            context = this,
+            titleRes = R.string.remote_pin_dialog_title,
+            messageRes = R.string.remote_pin_dialog_message,
+            positiveLabelRes = R.string.save_button,
+            negativeLabelRes = R.string.sos_cancel,
+            cancelable = true,
+            onPinSaved = { pin ->
+                SeniorPrefs.setCaregiverPin(this, pin)
+                SeniorPrefs.setPinPromptDismissed(this, true)
+                prefs.edit().putString(RemoteConfigReceiver.PREF_REMOTE_PIN, pin).apply()
+                if (enableRemoteOnSave) {
+                    prefs.edit().putBoolean(RemoteConfigReceiver.PREF_REMOTE_ENABLED, true).apply()
                 }
-            }
-            .setNegativeButton(R.string.sos_cancel) { _, _ ->
+                refreshChecklistAndSummaries()
+                Toast.makeText(this, getString(R.string.remote_pin_saved), Toast.LENGTH_SHORT).show()
+            },
+            onDeferredOrCanceled = {
                 if (enableRemoteOnSave) switchRemoteConfig.isChecked = false
             }
-            .setOnCancelListener {
-                if (enableRemoteOnSave) switchRemoteConfig.isChecked = false
-            }
-            .show()
+        )
     }
 
     private fun showCustomizeHomeShortcutsDialog() {

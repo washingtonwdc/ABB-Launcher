@@ -22,6 +22,9 @@
             android:layout_marginBottom="16dp">
 
             <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
                 android:id="@+id/backButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -249,6 +252,9 @@
                 android:padding="16dp">
 
                 <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
                     android:id="@+id/btnTestSosSimulated"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -310,6 +316,9 @@
                     android:orientation="horizontal">
 
                     <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
                         android:id="@+id/btnHold2s"
                         android:layout_width="0dp"
                         android:layout_weight="1"
@@ -321,6 +330,9 @@
                         android:textStyle="bold" />
 
                     <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
                         android:id="@+id/btnHold3s"
                         android:layout_width="0dp"
                         android:layout_weight="1"
@@ -332,6 +344,9 @@
                         android:textStyle="bold" />
 
                     <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
                         android:id="@+id/btnHold4s"
                         android:layout_width="0dp"
                         android:layout_weight="1"
@@ -343,6 +358,9 @@
                         android:textStyle="bold" />
 
                     <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
                         android:id="@+id/btnHold5s"
                         android:layout_width="0dp"
                         android:layout_weight="1"
@@ -397,6 +415,9 @@
 
         <!-- Assistente de Perfil e Contato SOS -->
         <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
             android:id="@+id/btnFamilySetupWizard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -410,6 +431,9 @@
 
         <!-- Personalizar Botões da Tela Inicial (100% Gratuito) -->
         <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
             android:id="@+id/btnFamilyCustomizeHome"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -621,6 +645,9 @@
 
         <!-- Configurações Avançadas do Android -->
         <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
             android:id="@+id/btnSystemSettings"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

@@ -19,6 +19,9 @@
             android:layout_marginBottom="24dp">
 
             <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
                 android:id="@+id/btnBackWizard"
                 android:layout_width="wrap_content"
                 android:layout_height="56dp"
@@ -134,6 +137,9 @@
             android:layout_marginBottom="8dp">
 
             <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
                 android:id="@+id/btnSelectContact"
                 android:layout_width="0dp"
                 android:layout_weight="1"
@@ -156,6 +162,9 @@
             android:layout_marginBottom="32dp"/>
 
         <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
             android:id="@+id/btnSaveProfile"
             android:layout_width="match_parent"
             android:layout_height="80dp"

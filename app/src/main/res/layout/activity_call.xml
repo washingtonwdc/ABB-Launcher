@@ -28,6 +28,9 @@
         android:layout_marginBottom="64dp"/>
 
     <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
         android:id="@+id/btnAnswer"
         android:layout_width="match_parent"
         android:layout_height="120dp"
@@ -39,6 +42,9 @@
         android:layout_marginBottom="24dp"/>
 
     <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
         android:id="@+id/btnReject"
         android:layout_width="match_parent"
         android:layout_height="120dp"

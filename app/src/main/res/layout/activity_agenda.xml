@@ -28,6 +28,9 @@
             android:layout_marginBottom="10dp">
 
             <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
                 android:id="@+id/agendaBackButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

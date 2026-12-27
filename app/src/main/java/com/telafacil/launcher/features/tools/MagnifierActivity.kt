@@ -104,12 +104,15 @@ class MagnifierActivity : AppCompatActivity() {
     }
 
     private fun updateFreezeButton() {
+        val palette = com.telafacil.launcher.utils.SeniorPrefs.getPalette(this)
         freezeButton.text = getString(
             if (isFrozen) R.string.magnifier_resume else R.string.magnifier_freeze
         )
-        freezeButton.backgroundTintList = ContextCompat.getColorStateList(
-            this,
-            if (isFrozen) R.color.success_green_dark else R.color.primary_blue_dark
+        freezeButton.backgroundTintList = android.content.res.ColorStateList.valueOf(
+            if (isFrozen) palette.borderColor else palette.accentButtonBg
+        )
+        freezeButton.setTextColor(
+            if (isFrozen) palette.primaryTextColor else palette.accentButtonText
         )
     }
 
@@ -125,12 +128,15 @@ class MagnifierActivity : AppCompatActivity() {
     }
 
     private fun updateFlashlightButton() {
+        val palette = com.telafacil.launcher.utils.SeniorPrefs.getPalette(this)
         flashlightButton.text = getString(
             if (isFlashlightOn) R.string.magnifier_torch_on else R.string.magnifier_torch_off
         )
-        flashlightButton.backgroundTintList = ContextCompat.getColorStateList(
-            this,
-            if (isFlashlightOn) R.color.success_green_dark else R.color.orange_600
+        flashlightButton.backgroundTintList = android.content.res.ColorStateList.valueOf(
+            if (isFlashlightOn) palette.accentButtonBg else palette.borderColor
+        )
+        flashlightButton.setTextColor(
+            if (isFlashlightOn) palette.accentButtonText else palette.primaryTextColor
         )
     }
 

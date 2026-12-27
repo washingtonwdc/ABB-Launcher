@@ -102,6 +102,9 @@
             android:layout_marginTop="16dp">
 
             <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
                 android:id="@+id/btnCallFavorite"
                 android:layout_width="0dp"
                 android:layout_weight="1"
@@ -115,6 +118,9 @@
                 android:textStyle="bold" />
 
             <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
                 android:id="@+id/btnMessageFavorite"
                 android:layout_width="0dp"
                 android:layout_weight="1"

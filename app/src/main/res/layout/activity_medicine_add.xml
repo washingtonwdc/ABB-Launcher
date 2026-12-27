@@ -20,6 +20,9 @@
             android:layout_marginBottom="20dp">
 
             <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
                 android:id="@+id/backButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -74,17 +77,15 @@
             android:gravity="center_vertical"
             android:layout_marginTop="20dp">
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnPhoto"
+                style="@style/TelaFacilButton.Primary"
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
                 android:minHeight="72dp"
                 android:text="Foto da Caixa"
                 android:textSize="20sp"
-                android:textStyle="bold"
-                android:textColor="@color/white"
-                android:backgroundTint="@color/primary_blue_dark"
                 android:drawableLeft="@android:drawable/ic_menu_camera"
                 android:drawablePadding="8dp"/>
 
@@ -98,16 +99,14 @@
                 android:scaleType="centerCrop"/>
         </LinearLayout>
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnTime"
+            style="@style/TelaFacilButton.Secondary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="72dp"
             android:text="Definir Horário Diário"
             android:textSize="20sp"
-            android:textStyle="bold"
-            android:textColor="@color/white"
-            android:backgroundTint="@color/slate_800"
             android:layout_marginTop="20dp" />
 
         <TextView
@@ -120,17 +119,15 @@
             android:textStyle="bold"
             android:layout_marginTop="12dp" />
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnSaveMedicine"
+            style="@style/TelaFacilButton.Primary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="76dp"
             android:text="@string/save_button"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:textColor="@color/white"
-            android:layout_marginTop="28dp"
-            android:backgroundTint="@color/success_green_dark" />
+            android:textSize="22sp"
+            android:layout_marginTop="28dp" />
 
     </LinearLayout>
 </ScrollView>

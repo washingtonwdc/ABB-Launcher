@@ -275,42 +275,25 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             return
         }
 
-        val input = android.widget.EditText(this).apply {
-            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD
-            hint = getString(R.string.remote_pin_hint)
-            filters = arrayOf(android.text.InputFilter.LengthFilter(8))
-            setPadding(48, 32, 48, 32)
-            textSize = 22f
-        }
-
-        val dialog = AlertDialog.Builder(this)
-            .setTitle(R.string.startup_pin_title)
-            .setMessage(R.string.startup_pin_message)
-            .setView(input)
-            .setPositiveButton(R.string.startup_pin_save, null)
-            .setNegativeButton(R.string.startup_pin_later) { _, _ ->
+        CaregiverLockDialog.showCreatePinDialog(
+            context = this,
+            titleRes = R.string.startup_pin_title,
+            messageRes = R.string.startup_pin_message,
+            positiveLabelRes = R.string.startup_pin_save,
+            negativeLabelRes = R.string.startup_pin_later,
+            cancelable = false,
+            onPinSaved = { pin ->
+                SeniorPrefs.setCaregiverPin(this, pin)
+                SeniorPrefs.setCaregiverLockEnabled(this, true)
+                SeniorPrefs.setPinPromptDismissed(this, true)
+                Toast.makeText(this, getString(R.string.startup_pin_saved), Toast.LENGTH_LONG).show()
+                maybePromptInitialFavorites()
+            },
+            onDeferredOrCanceled = {
                 SeniorPrefs.setPinPromptDismissed(this, true)
                 maybePromptInitialFavorites()
             }
-            .setCancelable(false)
-            .create()
-
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val pin = input.text.toString().trim()
-                if (com.telafacil.launcher.features.remote.RemoteCommandParser.isValidPin(pin)) {
-                    SeniorPrefs.setCaregiverPin(this, pin)
-                    SeniorPrefs.setCaregiverLockEnabled(this, true)
-                    SeniorPrefs.setPinPromptDismissed(this, true)
-                    Toast.makeText(this, getString(R.string.startup_pin_saved), Toast.LENGTH_LONG).show()
-                    dialog.dismiss()
-                    maybePromptInitialFavorites()
-                } else {
-                    Toast.makeText(this, getString(R.string.remote_pin_invalid), Toast.LENGTH_LONG).show()
-                }
-            }
-        }
-        dialog.show()
+        )
     }
 
     private fun maybePromptInitialFavorites() {
