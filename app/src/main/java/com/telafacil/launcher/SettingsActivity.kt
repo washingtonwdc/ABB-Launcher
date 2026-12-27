@@ -494,6 +494,9 @@ class SettingsActivity : AppCompatActivity() {
         TouchGuard.attachSafeClick(btnFallSensitivity, this, "settings_fall_sensitivity") {
             showFallSensitivityDialog()
         }
+        TouchGuard.attachSafeClick(findViewById(R.id.btnTestFallCalibration), this, "settings_fall_test") {
+            com.telafacil.launcher.features.health.FallCalibrationTestDialog.show(this)
+        }
 
         // Toque próprio bem alto (prévia ao escolher)
         updateRingtoneLabel()
@@ -681,6 +684,9 @@ class SettingsActivity : AppCompatActivity() {
                     Toast.LENGTH_SHORT
                 ).show()
                 dialog.dismiss()
+            }
+            .setNeutralButton(R.string.fall_test_cta) { _, _ ->
+                com.telafacil.launcher.features.health.FallCalibrationTestDialog.show(this)
             }
             .setNegativeButton(R.string.sos_cancel, null)
             .show()

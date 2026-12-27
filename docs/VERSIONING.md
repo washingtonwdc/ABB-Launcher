@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 2.6.0 | 14 | 2026-12-27 | Teste ao vivo da calibração de queda com solavancos do celular (`FallCalibrationTestDialog` com leitura em tempo real do acelerômetro em `g` e confirmação sem disparar SOS) |
 | 2.5.1 | 13 | 2026-12-27 | Correção da tela SOS: pílula de bateria sem corte na borda direita, banner de modo teste arredondado e rótulos sem ALL-CAPS |
 | 2.5.0 | 12 | 2026-12-27 | Padronização anti-slop de todos os botões (`bg_btn_standard` 18dp, `minHeight >= 64dp`, botão Voltar nunca vermelho na Lupa) e teclado numérico próprio para PIN (sem abrir o teclado do celular) |
 | 2.4.0 | 11 | 2026-12-27 | Botão do Google Assistente com ícone original no topo da Home e leitura da hora ao clicar diretamente no relógio |

@@ -416,5 +416,17 @@
     <string name="startup_favorites_save">Salvar Favoritos</string>
     <string name="startup_favorites_open">Escolher agora</string>
     <string name="startup_favorites_saved">%1$d contato(s) salvo(s) nos Favoritos!</string>
+
+    <!-- Teste ao vivo da calibração de queda -->
+    <string name="fall_test_cta">Testar com solavanco</string>
+    <string name="fall_test_dialog_title">Testar Calibração de Queda</string>
+    <string name="fall_test_instruction">Sensibilidade: %1$s.\n\nDê solavancos firmes no celular (ou solte sobre um travesseiro) para ver a resposta em tempo real. Nenhuma ligação ou SOS será disparado.</string>
+    <string name="fall_test_waiting">Aguardando solavanco…</string>
+    <string name="fall_test_jolt_detected">⚡ Solavanco forte detectado! Pico: %.2fg (mantenha parado 2s após queda para confirmar)</string>
+    <string name="fall_test_fall_confirmed">✅ Queda confirmada nesta calibração! (%1$dx)</string>
+    <string name="fall_test_metrics">Atual: %.2fg • Pico: %.2fg • Limite: %.2fg</string>
+    <string name="fall_test_metrics_fmt">Atual: %.2fg • Pico: %.2fg • Limite: %.2fg</string>
+    <string name="fall_test_reset">Zerar pico</string>
+    <string name="fall_test_no_sensor">Este aparelho não possui sensor acelerômetro disponível.</string>
 </resources>
 
