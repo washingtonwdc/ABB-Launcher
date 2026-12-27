@@ -227,6 +227,13 @@
             android:exported="false"
             android:screenOrientation="portrait"
             android:parentActivityName=".features.health.MedicineActivity" />
+
+        <!-- RemindersActivity - Módulo Lembretes -->
+        <activity
+            android:name=".features.health.RemindersActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:parentActivityName=".MainActivity" />
             
         <!-- LockScreenActivity - Tela de Bloqueio Sênior -->
         <activity

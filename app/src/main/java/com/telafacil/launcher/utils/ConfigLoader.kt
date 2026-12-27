@@ -22,6 +22,25 @@ object ConfigLoader {
             val file = File(context.filesDir, CONFIG_FILENAME)
             val customConfig = loadFromFile(file)
             if (customConfig != null) {
+                val pages = customConfig.gridLayout.pages
+                val hasReminders = pages.any { page ->
+                    page.items.any { it.id == "item_reminders" || it.action == "REMINDERS" }
+                }
+                if (!hasReminders && "item_reminders" !in SeniorPrefs.getHiddenShortcuts(context)) {
+                    val defaultReminderItem = loadFromAssets(context)
+                        ?.gridLayout?.pages?.firstOrNull()?.items
+                        ?.firstOrNull { it.id == "item_reminders" }
+                    if (defaultReminderItem != null && pages.isNotEmpty()) {
+                        val updatedPages = pages.mapIndexed { idx, page ->
+                            if (idx == 0) page.copy(items = page.items + defaultReminderItem) else page
+                        }
+                        val migrated = customConfig.copy(
+                            gridLayout = customConfig.gridLayout.copy(pages = updatedPages)
+                        )
+                        saveToFile(file, migrated)
+                        return migrated
+                    }
+                }
                 return customConfig
             }
 

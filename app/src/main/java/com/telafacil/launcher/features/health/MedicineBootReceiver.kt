@@ -10,6 +10,7 @@ class MedicineBootReceiver : BroadcastReceiver() {
             intent.action == Intent.ACTION_MY_PACKAGE_REPLACED
         ) {
             MedicineScheduler.rescheduleAll(context.applicationContext)
+            ReminderScheduler.rescheduleAll(context.applicationContext)
         }
     }
 }

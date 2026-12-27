@@ -2282,6 +2282,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     "MAGNIFIER" -> startActivity(Intent(this, MagnifierActivity::class.java))
                     "FLASHLIGHT" -> toggleFlashlight()
                     "MEDICINE" -> startActivity(Intent(this, MedicineActivity::class.java))
+                    "REMINDERS" -> startActivity(Intent(this, com.telafacil.launcher.features.health.RemindersActivity::class.java))
                     "CAMERA" -> {
                         val intent = Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
                         if (intent.resolveActivity(packageManager) != null) {

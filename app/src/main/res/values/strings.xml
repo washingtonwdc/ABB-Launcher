@@ -673,4 +673,45 @@
     <string name="sms_empty_body_error">Digite uma mensagem antes de enviar.</string>
     <string name="sms_sent_success">Mensagem SMS enviada!</string>
     <string name="sms_sent_failed">Não foi possível enviar o SMS.</string>
+
+    <!-- Nova interface de Medicamentos -->
+    <string name="medicine_name_label">Nome do remédio</string>
+    <string name="medicine_name_hint_example">Digite o nome do remédio (ex: Paracetamol)</string>
+    <string name="medicine_dosage_label">Dosagem</string>
+    <string name="medicine_dosage_hint_example">Ex: 1 comprimido, 5 ml, 10 gotas</string>
+    <string name="medicine_dosage_quick_1">1 comprimido</string>
+    <string name="medicine_dosage_quick_2">2 comprimidos</string>
+    <string name="medicine_dosage_quick_3">5 ml</string>
+    <string name="medicine_dosage_quick_4">10 gotas</string>
+    <string name="medicine_photo_take">Tirar foto</string>
+    <string name="medicine_photo_preview">Visualização</string>
+    <string name="medicine_time_label_prefix">Horário:</string>
+    <string name="medicine_time_change">Alterar</string>
+    <string name="medicine_every_day">Todo dia</string>
+    <string name="medicine_daily_reminder_on">✓ Lembrete diário</string>
+    <string name="medicine_daily_reminder_off">Lembrete desativado</string>
+    <string name="medicine_saved_no_alarm">Medicamento salvo (sem alarme diário).</string>
+
+    <!-- Módulo Lembretes (Página 2) -->
+    <string name="reminders_label">Lembretes</string>
+    <string name="reminders_new_button">+ Novo</string>
+    <string name="reminders_empty_state">Nenhum lembrete cadastrado.\nToque em + Novo para criar um lembrete.</string>
+    <string name="reminders_add_title">Novo lembrete</string>
+    <string name="reminders_title_hint">O que lembrar? (ex: Beber água)</string>
+    <string name="reminders_quick_water">Beber água</string>
+    <string name="reminders_quick_doctor">Consulta médica</string>
+    <string name="reminders_quick_walk">Caminhada</string>
+    <string name="reminders_quick_bill">Pagar conta</string>
+    <string name="reminders_repeat_daily">Todo dia</string>
+    <string name="reminders_once">Só hoje</string>
+    <string name="reminders_save_button">Salvar lembrete</string>
+    <string name="reminders_fill_title">Digite o título do lembrete.</string>
+    <string name="reminders_saved">Lembrete salvo!</string>
+    <string name="reminders_delete_title">Remover lembrete</string>
+    <string name="reminders_delete_confirm">Deseja excluir o lembrete "%1$s"?</string>
+    <string name="reminders_deleted">Lembrete removido.</string>
+    <string name="reminders_mark_done">✓ Concluir</string>
+    <string name="reminders_done_today">✓ Concluído hoje (toque para desfazer)</string>
+    <string name="reminders_notification_title">Lembrete: %1$s</string>
+    <string name="reminders_notification_body">Horário programado: %1$02d:%2$02d</string>
 </resources>

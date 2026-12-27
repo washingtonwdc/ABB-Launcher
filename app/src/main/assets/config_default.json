@@ -104,6 +104,14 @@
             "action": "SETUP",
             "icon_name": "ic_settings",
             "background_color_hex": "#1E293B"
+          },
+          {
+            "id": "item_reminders",
+            "type": "shortcut",
+            "label": "Lembretes",
+            "action": "REMINDERS",
+            "icon_name": "ic_notifications",
+            "background_color_hex": "#D97706"
           }
         ]
       }

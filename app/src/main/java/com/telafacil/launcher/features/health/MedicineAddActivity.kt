@@ -10,6 +10,7 @@ import android.os.Environment
 import android.view.View
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -18,6 +19,7 @@ import androidx.appcompat.widget.AppCompatButton
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.bumptech.glide.Glide
+import com.google.android.material.card.MaterialCardView
 import com.telafacil.launcher.R
 import com.telafacil.launcher.utils.SeniorOptionDialog
 import com.telafacil.launcher.utils.SeniorPrefs
@@ -26,7 +28,6 @@ import com.telafacil.launcher.utils.TouchGuard
 import java.io.File
 import java.io.IOException
 import java.text.SimpleDateFormat
-import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -37,19 +38,25 @@ class MedicineAddActivity : AppCompatActivity() {
         private const val STATE_PHOTO_URI = "state_photo_uri"
         private const val STATE_HOUR = "state_hour"
         private const val STATE_MINUTE = "state_minute"
+        private const val STATE_REMINDER_ENABLED = "state_reminder_enabled"
     }
 
     private lateinit var editName: EditText
     private lateinit var editDosage: EditText
     private lateinit var textTime: TextView
     private lateinit var imgPreview: ImageView
+    private lateinit var photoPlaceholderBox: LinearLayout
     private lateinit var backButton: AppCompatButton
     private lateinit var btnPhoto: AppCompatButton
     private lateinit var btnTime: AppCompatButton
+    private lateinit var pillEveryDay: AppCompatButton
+    private lateinit var pillDailyReminder: AppCompatButton
     private lateinit var btnSaveMedicine: AppCompatButton
+    private lateinit var dosagePills: List<AppCompatButton>
 
-    private var selectedHour = -1
-    private var selectedMinute = -1
+    private var selectedHour = 8
+    private var selectedMinute = 0
+    private var dailyReminderEnabled = true
     private var currentPhotoPath: String? = null
     private var photoUri: Uri? = null
 
@@ -67,6 +74,7 @@ class MedicineAddActivity : AppCompatActivity() {
         ActivityResultContracts.TakePicture()
     ) { success: Boolean ->
         if (success && currentPhotoPath != null) {
+            photoPlaceholderBox.visibility = View.GONE
             Glide.with(this).load(currentPhotoPath).centerCrop().into(imgPreview)
         } else {
             currentPhotoPath?.let { path ->
@@ -76,6 +84,7 @@ class MedicineAddActivity : AppCompatActivity() {
             }
             currentPhotoPath = null
             photoUri = null
+            photoPlaceholderBox.visibility = View.VISIBLE
         }
     }
 
@@ -87,35 +96,58 @@ class MedicineAddActivity : AppCompatActivity() {
         editDosage = findViewById(R.id.editDosage)
         textTime = findViewById(R.id.textSelectedTime)
         imgPreview = findViewById(R.id.imgPreview)
+        photoPlaceholderBox = findViewById(R.id.photoPlaceholderBox)
         backButton = findViewById(R.id.backButton)
         btnPhoto = findViewById(R.id.btnPhoto)
         btnTime = findViewById(R.id.btnTime)
+        pillEveryDay = findViewById(R.id.pillEveryDay)
+        pillDailyReminder = findViewById(R.id.pillDailyReminder)
         btnSaveMedicine = findViewById(R.id.btnSaveMedicine)
+
+        dosagePills = listOf(
+            findViewById(R.id.btnDosage1Comp),
+            findViewById(R.id.btnDosage2Comp),
+            findViewById(R.id.btnDosage5ml),
+            findViewById(R.id.btnDosage10Gotas)
+        )
 
         if (savedInstanceState != null) {
             currentPhotoPath = savedInstanceState.getString(STATE_PHOTO_PATH)
             photoUri = savedInstanceState.getString(STATE_PHOTO_URI)?.let { Uri.parse(it) }
-            selectedHour = savedInstanceState.getInt(STATE_HOUR, -1)
-            selectedMinute = savedInstanceState.getInt(STATE_MINUTE, -1)
-            if (selectedHour != -1 && selectedMinute != -1) {
-                textTime.text = getString(R.string.medicine_time_value, selectedHour, selectedMinute)
-            }
+            selectedHour = savedInstanceState.getInt(STATE_HOUR, 8)
+            selectedMinute = savedInstanceState.getInt(STATE_MINUTE, 0)
+            dailyReminderEnabled = savedInstanceState.getBoolean(STATE_REMINDER_ENABLED, true)
             currentPhotoPath?.let {
+                photoPlaceholderBox.visibility = View.GONE
                 Glide.with(this).load(it).centerCrop().into(imgPreview)
             }
         }
+        updateTimeDisplay()
+        updateReminderToggleUi()
 
         TouchGuard.attachSafeClick(backButton, this, "med_add_back") { finish() }
 
-        TouchGuard.attachSafeClick(btnTime, this, "med_add_time") {
-            val calendar = Calendar.getInstance()
-            val initialHour = if (selectedHour >= 0) selectedHour else calendar.get(Calendar.HOUR_OF_DAY)
-            val initialMinute = if (selectedMinute >= 0) selectedMinute else calendar.get(Calendar.MINUTE)
+        dosagePills.forEachIndexed { idx, pill ->
+            TouchGuard.attachSafeClick(pill, this, "med_dosage_$idx") {
+                val chosen = pill.text.toString()
+                editDosage.setText(chosen)
+                editDosage.setSelection(chosen.length)
+            }
+        }
+
+        val openTimePicker = {
             TimePickerDialog(this, { _, hour, minute ->
                 selectedHour = hour
                 selectedMinute = minute
-                textTime.text = getString(R.string.medicine_time_value, hour, minute)
-            }, initialHour, initialMinute, true).show()
+                updateTimeDisplay()
+            }, selectedHour, selectedMinute, true).show()
+        }
+        TouchGuard.attachSafeClick(btnTime, this, "med_add_time") { openTimePicker() }
+        TouchGuard.attachSafeClick(textTime, this, "med_add_time_box") { openTimePicker() }
+
+        TouchGuard.attachSafeClick(pillDailyReminder, this, "med_toggle_reminder") {
+            dailyReminderEnabled = !dailyReminderEnabled
+            updateReminderToggleUi()
         }
 
         TouchGuard.attachSafeClick(btnPhoto, this, "med_add_photo") { checkCameraPermission() }
@@ -127,20 +159,66 @@ class MedicineAddActivity : AppCompatActivity() {
         applyTheme()
     }
 
+    private fun updateTimeDisplay() {
+        textTime.text = String.format(Locale.getDefault(), "%02d:%02d", selectedHour, selectedMinute)
+    }
+
+    private fun updateReminderToggleUi() {
+        val palette = SeniorPrefs.getPalette(this)
+        pillDailyReminder.text = getString(
+            if (dailyReminderEnabled) R.string.medicine_daily_reminder_on
+            else R.string.medicine_daily_reminder_off
+        )
+        if (dailyReminderEnabled) {
+            SeniorOptionDialog.stylePrimaryButton(pillDailyReminder, palette)
+        } else {
+            SeniorOptionDialog.styleSecondaryButton(pillDailyReminder, palette)
+        }
+    }
+
     private fun applyTheme() {
         val palette = SeniorPrefs.getPalette(this)
         SeniorThemePalette.applySystemBars(this, palette)
         findViewById<View>(R.id.medicineAddRoot).setBackgroundColor(palette.backgroundColor)
         findViewById<TextView>(R.id.medicineAddTitle).setTextColor(palette.primaryTextColor)
+        findViewById<ImageView>(R.id.medicineHeaderIcon).imageTintList = ColorStateList.valueOf(palette.accentButtonBg)
+        findViewById<TextView>(R.id.labelMedicineName).setTextColor(palette.primaryTextColor)
+        findViewById<TextView>(R.id.labelMedicineDosage).setTextColor(palette.primaryTextColor)
+        findViewById<TextView>(R.id.labelMedicinePhoto).setTextColor(palette.primaryTextColor)
+        findViewById<TextView>(R.id.photoCaption).setTextColor(palette.secondaryTextColor)
+        findViewById<TextView>(R.id.photoPlaceholderText).setTextColor(palette.secondaryTextColor)
+        findViewById<ImageView>(R.id.photoPlaceholderIcon).imageTintList = ColorStateList.valueOf(palette.secondaryTextColor)
+        findViewById<TextView>(R.id.scheduleCardTitle).setTextColor(palette.primaryTextColor)
+        findViewById<ImageView>(R.id.scheduleHeaderIcon).imageTintList = ColorStateList.valueOf(palette.accentButtonBg)
+        findViewById<TextView>(R.id.labelTimePrefix).setTextColor(palette.primaryTextColor)
+
+        findViewById<MaterialCardView>(R.id.medicinePhotoCard).apply {
+            setCardBackgroundColor(palette.surfaceColor)
+            strokeColor = palette.borderColor
+        }
+        findViewById<MaterialCardView>(R.id.photoPreviewFrame).apply {
+            setCardBackgroundColor(palette.backgroundColor)
+            strokeColor = palette.borderColor
+        }
+        findViewById<MaterialCardView>(R.id.medicineScheduleCard).apply {
+            setCardBackgroundColor(palette.surfaceColor)
+            strokeColor = palette.borderColor
+        }
+
+        textTime.backgroundTintList = ColorStateList.valueOf(palette.backgroundColor)
         textTime.setTextColor(palette.primaryTextColor)
+
         SeniorOptionDialog.styleEditText(editName, palette)
         SeniorOptionDialog.styleEditText(editDosage, palette)
         SeniorOptionDialog.styleSecondaryButton(backButton, palette)
+        dosagePills.forEach { SeniorOptionDialog.styleSecondaryButton(it, palette) }
         SeniorOptionDialog.stylePrimaryButton(btnPhoto, palette)
         btnPhoto.compoundDrawableTintList = ColorStateList.valueOf(palette.accentButtonText)
         SeniorOptionDialog.styleSecondaryButton(btnTime, palette)
+        SeniorOptionDialog.styleSecondaryButton(pillEveryDay, palette)
+        updateReminderToggleUi()
         SeniorOptionDialog.stylePrimaryButton(btnSaveMedicine, palette)
-        imgPreview.setBackgroundColor(palette.surfaceColor)
+        imgPreview.setBackgroundColor(palette.backgroundColor)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -149,6 +227,7 @@ class MedicineAddActivity : AppCompatActivity() {
         outState.putString(STATE_PHOTO_URI, photoUri?.toString())
         outState.putInt(STATE_HOUR, selectedHour)
         outState.putInt(STATE_MINUTE, selectedMinute)
+        outState.putBoolean(STATE_REMINDER_ENABLED, dailyReminderEnabled)
     }
 
     private fun checkCameraPermission() {
@@ -192,7 +271,7 @@ class MedicineAddActivity : AppCompatActivity() {
         val name = editName.text.toString().trim()
         val dosage = editDosage.text.toString().trim()
 
-        if (name.isEmpty() || dosage.isEmpty() || selectedHour == -1) {
+        if (name.isEmpty() || dosage.isEmpty()) {
             Toast.makeText(this, getString(R.string.medicine_fill_all_fields), Toast.LENGTH_SHORT).show()
             return
         }
@@ -202,13 +281,17 @@ class MedicineAddActivity : AppCompatActivity() {
             dosage = dosage,
             timeHour = selectedHour,
             timeMinute = selectedMinute,
+            enabled = dailyReminderEnabled,
             photoPath = currentPhotoPath
         )
 
         MedicineRepository.saveMedicine(this, medicine)
-        MedicineScheduler.scheduleDaily(this, medicine)
-
-        Toast.makeText(this, getString(R.string.medicine_saved), Toast.LENGTH_SHORT).show()
+        if (dailyReminderEnabled) {
+            MedicineScheduler.scheduleDaily(this, medicine)
+            Toast.makeText(this, getString(R.string.medicine_saved), Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(this, getString(R.string.medicine_saved_no_alarm), Toast.LENGTH_SHORT).show()
+        }
         finish()
     }
 }
