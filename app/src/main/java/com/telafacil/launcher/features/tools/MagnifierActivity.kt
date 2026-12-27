@@ -117,14 +117,60 @@ class MagnifierActivity : AppCompatActivity() {
     }
 
     private fun toggleFlashlight() {
-        val cam = camera ?: return
-        if (cam.cameraInfo.hasFlashUnit()) {
-            isFlashlightOn = !isFlashlightOn
-            cam.cameraControl.enableTorch(isFlashlightOn)
-            updateFlashlightButton()
-        } else {
+        val nextState = !isFlashlightOn
+        val cam = camera
+        if (cam != null && cam.cameraInfo.hasFlashUnit()) {
+            val future = cam.cameraControl.enableTorch(nextState)
+            future.addListener({
+                try {
+                    future.get()
+                    isFlashlightOn = nextState
+                    updateFlashlightButton()
+                } catch (_: Exception) {
+                    if (!tryFallbackTorch(nextState)) {
+                        Toast.makeText(this, getString(R.string.error_flashlight), Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }, ContextCompat.getMainExecutor(this))
+        } else if (!tryFallbackTorch(nextState)) {
             Toast.makeText(this, getString(R.string.error_flashlight), Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun tryFallbackTorch(enable: Boolean): Boolean {
+        return try {
+            val cm = getSystemService(android.content.Context.CAMERA_SERVICE) as android.hardware.camera2.CameraManager
+            val torchCameraId = findFlashCameraId(cm) ?: return false
+            cm.setTorchMode(torchCameraId, enable)
+            isFlashlightOn = enable
+            updateFlashlightButton()
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun findFlashCameraId(cm: android.hardware.camera2.CameraManager): String? {
+        return try {
+            cm.cameraIdList.firstOrNull { id ->
+                val chars = cm.getCameraCharacteristics(id)
+                val hasFlash = chars.get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+                val facing = chars.get(android.hardware.camera2.CameraCharacteristics.LENS_FACING)
+                hasFlash && facing == android.hardware.camera2.CameraCharacteristics.LENS_FACING_BACK
+            } ?: cm.cameraIdList.firstOrNull { id ->
+                cm.getCameraCharacteristics(id)
+                    .get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun hasAnyFlashHardware(): Boolean {
+        if (camera?.cameraInfo?.hasFlashUnit() == true) return true
+        val cm = getSystemService(android.content.Context.CAMERA_SERVICE) as? android.hardware.camera2.CameraManager
+            ?: return false
+        return findFlashCameraId(cm) != null
     }
 
     private fun updateFlashlightButton() {
@@ -159,9 +205,20 @@ class MagnifierActivity : AppCompatActivity() {
                 cameraProvider.unbindAll()
                 camera = cameraProvider.bindToLifecycle(this, selector, preview)
 
-                val hasFlash = camera?.cameraInfo?.hasFlashUnit() == true
+                val hasFlash = hasAnyFlashHardware()
                 flashlightButton.isEnabled = hasFlash
                 flashlightButton.alpha = if (hasFlash) 1.0f else 0.5f
+
+                camera?.cameraInfo?.torchState?.observe(this) { torchState ->
+                    val active = torchState == androidx.camera.core.TorchState.ON
+                    if (isFlashlightOn != active) {
+                        isFlashlightOn = active
+                        updateFlashlightButton()
+                    }
+                }
+                if (isFlashlightOn && camera?.cameraInfo?.hasFlashUnit() == true) {
+                    camera?.cameraControl?.enableTorch(true)
+                }
 
                 setupZoom()
             } catch (_: Exception) {

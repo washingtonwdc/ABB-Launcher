@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 0.04.04 | 42 | 2026-12-27 | Correção da lanterna no modo Lupa (`MagnifierActivity`): observação do `TorchState`, tratamento de falha do `enableTorch` e fallback automático via `CameraManager` |
 | 0.04.03 | 41 | 2026-12-27 | Ajuste automático da fonte nos blocos da grade inicial para que palavras longas como "Configurações" caibam inteiras sem quebra no meio |
 | 0.04.02 | 40 | 2026-12-27 | Correção do bug dos ícones sem nomes quando há notificações na Tela 1 (ajuste proporcional da grade + re-medição ao exibir banner) e sincronização em tempo real do leitor de notificações com remoção automática ao dispensar e expiração de 24h |
 | 0.04.01 | 39 | 2026-12-27 | Botões do ícone do aplicativo com cores Google (Azul, Verde, Amarelo e Vermelho) e correção no seletor de atalho de contato para solicitar permissão de Contatos e exibir toda a agenda antes do modo manual |
