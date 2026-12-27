@@ -1123,17 +1123,23 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             return
         }
 
-        val options = arrayOf(
-            getString(R.string.shortcut_type_contact),
-            getString(R.string.shortcut_type_app)
+        com.telafacil.launcher.utils.SeniorOptionDialog.show(
+            context = this,
+            title = getString(R.string.shortcut_add_title),
+            subtitle = getString(R.string.shortcut_add_subtitle),
+            options = listOf(
+                com.telafacil.launcher.utils.SeniorOptionDialog.Option(
+                    title = getString(R.string.shortcut_type_contact),
+                    subtitle = getString(R.string.shortcut_type_contact_desc),
+                    iconRes = R.drawable.ic_contacts
+                ) { showContactGridSizePicker(free) },
+                com.telafacil.launcher.utils.SeniorOptionDialog.Option(
+                    title = getString(R.string.shortcut_type_app),
+                    subtitle = getString(R.string.shortcut_type_app_desc),
+                    iconRes = R.drawable.ic_apps
+                ) { showAppShortcutPicker() }
+            )
         )
-        AlertDialog.Builder(this)
-            .setTitle(R.string.shortcut_add_title)
-            .setItems(options) { _, which ->
-                if (which == 0) showContactGridSizePicker(free) else showAppShortcutPicker()
-            }
-            .setNegativeButton(R.string.sos_cancel, null)
-            .show()
     }
 
     private fun showContactGridSizePicker(freeSlots: Int) {
@@ -1144,15 +1150,16 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             Triple(2, 3, getString(R.string.shortcut_size_2x3))
         ).filter { (c, r, _) -> c * r <= freeSlots }
 
-        val labels = sizes.map { it.third }.toTypedArray()
-        AlertDialog.Builder(this)
-            .setTitle(getString(R.string.shortcut_size_title, freeSlots))
-            .setItems(labels) { _, idx ->
-                val (colSpan, rowSpan, _) = sizes[idx]
-                showContactForShortcutPicker(colSpan, rowSpan)
+        com.telafacil.launcher.utils.SeniorOptionDialog.show(
+            context = this,
+            title = getString(R.string.shortcut_size_title, freeSlots),
+            options = sizes.map { (colSpan, rowSpan, label) ->
+                com.telafacil.launcher.utils.SeniorOptionDialog.Option(
+                    title = label,
+                    iconRes = R.drawable.ic_apps
+                ) { showContactForShortcutPicker(colSpan, rowSpan) }
             }
-            .setNegativeButton(R.string.sos_cancel, null)
-            .show()
+        )
     }
 
     private fun showContactForShortcutPicker(colSpan: Int, rowSpan: Int) {
@@ -1161,28 +1168,32 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             startActivity(Intent(this, ContactsActivity::class.java))
             return
         }
-        val names = favorites.map { "${it.name} (${it.phone})" }.toTypedArray()
-        AlertDialog.Builder(this)
-            .setTitle(R.string.shortcut_type_contact)
-            .setItems(names) { _, idx ->
-                val fav = favorites[idx]
-                CustomShortcutsRepository.addShortcut(
-                    this,
-                    CustomShortcut(
-                        id = UUID.randomUUID().toString(),
-                        type = CustomShortcutType.CONTACT,
-                        label = fav.name,
-                        phone = fav.phone,
-                        photoUri = fav.photoUri,
-                        colSpan = colSpan,
-                        rowSpan = rowSpan,
-                        backgroundColorHex = "#1565C0"
+        com.telafacil.launcher.utils.SeniorOptionDialog.show(
+            context = this,
+            title = getString(R.string.shortcut_type_contact),
+            subtitle = getString(R.string.shortcut_pick_contact_subtitle),
+            options = favorites.map { fav ->
+                com.telafacil.launcher.utils.SeniorOptionDialog.Option(
+                    title = fav.name,
+                    iconRes = R.drawable.ic_contacts
+                ) {
+                    CustomShortcutsRepository.addShortcut(
+                        this,
+                        CustomShortcut(
+                            id = UUID.randomUUID().toString(),
+                            type = CustomShortcutType.CONTACT,
+                            label = fav.name,
+                            phone = fav.phone,
+                            photoUri = fav.photoUri,
+                            colSpan = colSpan,
+                            rowSpan = rowSpan,
+                            backgroundColorHex = "#1565C0"
+                        )
                     )
-                )
-                renderCurrentPage()
+                    renderCurrentPage()
+                }
             }
-            .setNegativeButton(R.string.sos_cancel, null)
-            .show()
+        )
     }
 
     private fun showAppShortcutPicker() {
@@ -1191,27 +1202,32 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             .filter { it.activityInfo.packageName != packageName }
             .sortedBy { it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()) }
 
-        val labels = apps.map { it.loadLabel(packageManager).toString() }.toTypedArray()
-        AlertDialog.Builder(this)
-            .setTitle(R.string.shortcut_type_app)
-            .setItems(labels) { _, idx ->
-                val app = apps[idx]
-                CustomShortcutsRepository.addShortcut(
-                    this,
-                    CustomShortcut(
-                        id = UUID.randomUUID().toString(),
-                        type = CustomShortcutType.APP,
-                        label = app.loadLabel(packageManager).toString(),
-                        packageName = app.activityInfo.packageName,
-                        colSpan = 1,
-                        rowSpan = 1,
-                        backgroundColorHex = "#1E40AF"
+        com.telafacil.launcher.utils.SeniorOptionDialog.show(
+            context = this,
+            title = getString(R.string.shortcut_type_app),
+            subtitle = getString(R.string.shortcut_pick_app_subtitle),
+            options = apps.map { app ->
+                val appLabel = app.loadLabel(packageManager).toString()
+                com.telafacil.launcher.utils.SeniorOptionDialog.Option(
+                    title = appLabel,
+                    iconRes = R.drawable.ic_apps
+                ) {
+                    CustomShortcutsRepository.addShortcut(
+                        this,
+                        CustomShortcut(
+                            id = UUID.randomUUID().toString(),
+                            type = CustomShortcutType.APP,
+                            label = appLabel,
+                            packageName = app.activityInfo.packageName,
+                            colSpan = 1,
+                            rowSpan = 1,
+                            backgroundColorHex = "#1E40AF"
+                        )
                     )
-                )
-                renderCurrentPage()
+                    renderCurrentPage()
+                }
             }
-            .setNegativeButton(R.string.sos_cancel, null)
-            .show()
+        )
     }
 
     private fun handleItemClick(item: GridItem) {

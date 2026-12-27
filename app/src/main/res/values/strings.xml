@@ -358,8 +358,13 @@
     <string name="shortcut_deleted">Atalho removido.</string>
     <string name="shortcut_page_full">A página 3 está cheia. Apague um atalho para adicionar outro.</string>
     <string name="shortcut_add_title">Novo Atalho (Página 3)</string>
+    <string name="shortcut_add_subtitle">Escolha o tipo de atalho para colocar na tela:</string>
     <string name="shortcut_type_contact">Atalho de Contato</string>
+    <string name="shortcut_type_contact_desc">Ligar rápido com foto e nome</string>
     <string name="shortcut_type_app">Atalho de Aplicativo</string>
+    <string name="shortcut_type_app_desc">Abrir um app instalado com um toque</string>
+    <string name="shortcut_pick_contact_subtitle">Toque no contato desejado:</string>
+    <string name="shortcut_pick_app_subtitle">Toque no aplicativo que deseja adicionar:</string>
     <string name="shortcut_size_title">Tamanho do botão na tela (%1$d espaços livres)</string>
     <string name="shortcut_size_1x1">1x1 Normal</string>
     <string name="shortcut_size_2x1">2x1 Largo</string>

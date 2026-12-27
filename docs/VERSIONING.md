@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 2.7.1 | 16 | 2026-12-27 | Novo popup padronizado `SeniorOptionDialog` (identidade Papel Quente, cards 18dp com ícones e botão Cancelar >= 64dp) nos fluxos de Novo Atalho |
 | 2.7.0 | 15 | 2026-12-27 | Atendimento automático em viva-voz para número familiar confiável configurado nas Configurações (escuta do ambiente / conversa direta via `CallService` + `CallActivity`) |
 | 2.6.0 | 14 | 2026-12-27 | Teste ao vivo da calibração de queda com solavancos do celular (`FallCalibrationTestDialog` com leitura em tempo real do acelerômetro em `g` e confirmação sem disparar SOS) |
 | 2.5.1 | 13 | 2026-12-27 | Correção da tela SOS: pílula de bateria sem corte na borda direita, banner de modo teste arredondado e rótulos sem ALL-CAPS |
