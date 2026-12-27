@@ -138,30 +138,21 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         dialerFavoritesTitle.setTextColor(palette.secondaryTextColor)
         dialerFavoritesContainer.removeAllViews()
 
-        val density = resources.displayMetrics.density
-        val padH = (16 * density).toInt()
-        val marginEnd = (8 * density).toInt()
+        com.telafacil.launcher.utils.PillLayoutHelper.configurePillRow(dialerFavoritesContainer)
 
         favorites.forEachIndexed { idx, contact ->
-            val btn = AppCompatButton(this).apply {
-                text = contact.name
-                isAllCaps = false
-                stateListAnimator = null
-                setBackgroundResource(R.drawable.bg_btn_standard)
-                backgroundTintList = android.content.res.ColorStateList.valueOf(palette.surfaceColor)
-                setTextColor(palette.primaryTextColor)
-                textSize = 17f
-                setTypeface(null, android.graphics.Typeface.BOLD)
-                minHeight = (54 * density).toInt()
-                minWidth = (96 * density).toInt()
-                setPadding(padH, 0, padH, 0)
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply {
-                    this.marginEnd = marginEnd
-                }
-            }
+            val btn = com.telafacil.launcher.utils.PillLayoutHelper.createStandardPillButton(
+                context = this,
+                label = contact.name,
+                backgroundColor = palette.surfaceColor,
+                textColor = palette.primaryTextColor,
+                heightDp = com.telafacil.launcher.utils.PillLayoutHelper.STANDARD_PILL_HEIGHT_DP,
+                textSp = 17f,
+                maxLines = 1,
+                minWidthDp = 96,
+                paddingHorizontalDp = 16,
+                marginEndDp = 8
+            )
             TouchGuard.attachSafeClick(btn, this, "dial_fav_$idx") {
                 if (SeniorPrefs.isConfirmBeforeCall(this) && !PhoneUtils.isEmergencyNumber(contact.phone)) {
                     SeniorOptionDialog.showConfirm(

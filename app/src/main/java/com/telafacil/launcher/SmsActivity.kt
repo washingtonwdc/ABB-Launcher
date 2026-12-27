@@ -289,32 +289,33 @@ class SmsActivity : AppCompatActivity() {
 
         val quickRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            isBaselineAligned = false
-            gravity = android.view.Gravity.CENTER_VERTICAL
+            com.telafacil.launcher.utils.PillLayoutHelper.configurePillRow(this)
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             )
         }
-        val chipHeightPx = (64 * density).toInt()
-        val chipPadH = (6 * density).toInt()
         listOf(
             getString(R.string.sms_quick_ok),
             getString(R.string.sms_quick_call_me),
             getString(R.string.sms_quick_help)
         ).forEachIndexed { idx, quickText ->
-            val chip = AppCompatButton(this).apply {
-                text = quickText
-                isAllCaps = false
-                textSize = 13.5f
-                maxLines = 2
-                ellipsize = android.text.TextUtils.TruncateAt.END
-                gravity = android.view.Gravity.CENTER
-                minHeight = chipHeightPx
-                setPadding(chipPadH, pad, chipPadH, pad)
+            val chip = com.telafacil.launcher.utils.PillLayoutHelper.createStandardPillButton(
+                context = this,
+                label = quickText,
+                backgroundColor = palette.surfaceColor,
+                textColor = palette.primaryTextColor,
+                heightDp = com.telafacil.launcher.utils.PillLayoutHelper.STANDARD_PILL_HEIGHT_DP,
+                textSp = 13.5f,
+                maxLines = 2,
+                paddingHorizontalDp = 6,
+                marginEndDp = 0,
+                weight = 1f
+            ).apply {
                 SeniorOptionDialog.styleSecondaryButton(this, palette)
-                layoutParams = LinearLayout.LayoutParams(0, chipHeightPx, 1f).apply {
-                    if (idx > 0) marginStart = (6 * density).toInt()
+                (layoutParams as? LinearLayout.LayoutParams)?.let { lp ->
+                    if (idx > 0) lp.marginStart = (6 * density).toInt()
+                    layoutParams = lp
                 }
                 setOnClickListener {
                     bodyInput.setText(quickText)

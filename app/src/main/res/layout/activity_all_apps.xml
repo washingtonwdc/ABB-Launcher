@@ -24,6 +24,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
+            android:baselineAligned="false"
             android:gravity="center_vertical"
             android:layout_marginBottom="14dp">
 
@@ -31,8 +32,8 @@
                 android:id="@+id/backButton"
                 style="@style/TelaFacilButton.Back"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minHeight="68dp"
+                android:layout_height="64dp"
+                android:minHeight="64dp"
                 android:paddingHorizontal="20dp"
                 android:text="@string/back_button_with_arrow" />
 
@@ -54,8 +55,8 @@
                 android:id="@+id/btnAllAppsAdd"
                 style="@style/TelaFacilButton.Primary"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minHeight="68dp"
+                android:layout_height="64dp"
+                android:minHeight="64dp"
                 android:paddingHorizontal="16dp"
                 android:text="+ Adicionar"
                 android:textSize="16sp" />

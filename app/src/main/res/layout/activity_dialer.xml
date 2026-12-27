@@ -105,6 +105,8 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
         android:layout_marginBottom="10dp">
 
@@ -115,8 +117,7 @@
             android:id="@+id/plusButton"
             android:layout_width="0dp"
             android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:minHeight="62dp"
+            android:layout_height="64dp"
             android:layout_marginEnd="8dp"
             android:backgroundTint="@color/abb_surface"
             android:text="@string/dialer_add_action"
@@ -133,8 +134,7 @@
             android:id="@+id/backspaceButton"
             android:layout_width="0dp"
             android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:minHeight="62dp"
+            android:layout_height="64dp"
             android:layout_marginEnd="6dp"
             android:backgroundTint="@color/slate_200"
             android:text="@string/dialer_delete_written"
@@ -150,8 +150,7 @@
             android:id="@+id/undoButton"
             android:layout_width="0dp"
             android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:minHeight="62dp"
+            android:layout_height="64dp"
             android:backgroundTint="@color/abb_background"
             android:text="@string/dialer_undo_written"
             android:textColor="@color/black"
@@ -197,6 +196,8 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
         android:layout_marginTop="10dp">
 

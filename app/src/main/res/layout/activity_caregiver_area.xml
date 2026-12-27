@@ -313,6 +313,8 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal">
 
                     <androidx.appcompat.widget.AppCompatButton
@@ -322,8 +324,7 @@
                         android:id="@+id/btnHold2s"
                         android:layout_width="0dp"
                         android:layout_weight="1"
-                        android:layout_height="wrap_content"
-                        android:minHeight="60dp"
+                        android:layout_height="64dp"
                         android:layout_marginEnd="6dp"
                         android:text="2s"
                         android:textSize="19sp"
@@ -336,8 +337,7 @@
                         android:id="@+id/btnHold3s"
                         android:layout_width="0dp"
                         android:layout_weight="1"
-                        android:layout_height="wrap_content"
-                        android:minHeight="60dp"
+                        android:layout_height="64dp"
                         android:layout_marginEnd="6dp"
                         android:text="3s"
                         android:textSize="19sp"
@@ -350,8 +350,7 @@
                         android:id="@+id/btnHold4s"
                         android:layout_width="0dp"
                         android:layout_weight="1"
-                        android:layout_height="wrap_content"
-                        android:minHeight="60dp"
+                        android:layout_height="64dp"
                         android:layout_marginEnd="6dp"
                         android:text="4s"
                         android:textSize="19sp"
@@ -364,8 +363,7 @@
                         android:id="@+id/btnHold5s"
                         android:layout_width="0dp"
                         android:layout_weight="1"
-                        android:layout_height="wrap_content"
-                        android:minHeight="60dp"
+                        android:layout_height="64dp"
                         android:text="5s"
                         android:textSize="19sp"
                         android:textStyle="bold" />
