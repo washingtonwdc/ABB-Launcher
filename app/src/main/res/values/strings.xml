@@ -610,4 +610,11 @@
     <string name="home_drag_edit_banner">Modo edição: segure e arraste</string>
     <string name="home_drag_edit_done">Concluir</string>
     <string name="home_drag_edit_saved">Posição atualizada</string>
+
+    <!-- Maquete do Discador -->
+    <string name="dialer_add_action">+ Adicionar</string>
+    <string name="dialer_add_menu_title">O que deseja fazer?</string>
+    <string name="dialer_add_save_contact">Salvar número nos Contatos</string>
+    <string name="dialer_add_plus_symbol">Inserir símbolo + (internacional)</string>
+    <string name="dialer_pick_favorite_title">Ligar para Favorito</string>
 </resources>

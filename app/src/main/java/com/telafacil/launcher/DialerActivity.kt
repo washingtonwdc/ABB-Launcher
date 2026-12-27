@@ -214,6 +214,13 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 TouchGuard.attachSafeClick(view, this, "dial_key_$tag", isDialpad = true) {
                     appendDigit(tag)
                 }
+                if (tag == "0") {
+                    view.setOnLongClickListener {
+                        TouchGuard.performGentleHaptic(it, SeniorPrefs.isHapticFeedbackEnabled(this))
+                        appendDigit("+")
+                        true
+                    }
+                }
             }
         }
     }
@@ -223,9 +230,30 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             finish()
         }
 
-        // Visible '+' button (no hidden long-press required)
-        TouchGuard.attachSafeClick(findViewById(R.id.plusButton), this, "dial_plus", isDialpad = true) {
-            appendDigit("+")
+        TouchGuard.attachSafeClick(findViewById(R.id.plusButton), this, "dial_plus") {
+            SeniorOptionDialog.show(
+                context = this,
+                title = getString(R.string.dialer_add_menu_title),
+                options = listOf(
+                    SeniorOptionDialog.Option(
+                        title = getString(R.string.dialer_add_save_contact),
+                        iconRes = R.drawable.ic_contacts
+                    ) {
+                        val intent = Intent(this, ContactsActivity::class.java).apply {
+                            if (buffer.text.isNotBlank()) {
+                                putExtra(ContactsActivity.EXTRA_PREFILL_PHONE, buffer.text)
+                            }
+                        }
+                        startActivity(intent)
+                    },
+                    SeniorOptionDialog.Option(
+                        title = getString(R.string.dialer_add_plus_symbol),
+                        iconRes = R.drawable.ic_call
+                    ) {
+                        appendDigit("+")
+                    }
+                )
+            )
         }
 
         val backspaceButton = findViewById<View>(R.id.backspaceButton)
@@ -256,14 +284,44 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             makeCallWithOptionalConfirmation()
         }
 
-        // Save directly into in-app Favorites instead of forcing external Contacts app
+        // Save directly into Favorites when a number is typed, or pick a Favorite to call when empty
         TouchGuard.attachSafeClick(findViewById(R.id.addContactButton), this, "dial_save_favorite") {
-            val intent = Intent(this, ContactsActivity::class.java).apply {
-                if (buffer.text.isNotBlank()) {
+            if (buffer.text.isNotBlank()) {
+                val intent = Intent(this, ContactsActivity::class.java).apply {
                     putExtra(ContactsActivity.EXTRA_PREFILL_PHONE, buffer.text)
                 }
+                startActivity(intent)
+                return@attachSafeClick
             }
-            startActivity(intent)
+            val favorites = com.telafacil.launcher.utils.FavoriteContactsRepository.getFavorites(this)
+            if (favorites.isEmpty()) {
+                startActivity(Intent(this, ContactsActivity::class.java))
+                return@attachSafeClick
+            }
+            SeniorOptionDialog.show(
+                context = this,
+                title = getString(R.string.dialer_pick_favorite_title),
+                options = favorites.map { contact ->
+                    SeniorOptionDialog.Option(
+                        title = contact.name,
+                        subtitle = contact.phone,
+                        iconRes = R.drawable.ic_call
+                    ) {
+                        if (SeniorPrefs.isConfirmBeforeCall(this) && !PhoneUtils.isEmergencyNumber(contact.phone)) {
+                            SeniorOptionDialog.showConfirm(
+                                context = this,
+                                title = getString(R.string.confirm_call_title),
+                                message = getString(R.string.confirm_call_number_message, "${contact.name} (${contact.phone})"),
+                                positiveLabel = getString(R.string.confirm_call_yes),
+                                negativeLabel = getString(R.string.confirm_call_no),
+                                onPositive = { proceedWithCall(contact.phone) }
+                            )
+                        } else {
+                            proceedWithCall(contact.phone)
+                        }
+                    }
+                }
+            )
         }
     }
 

@@ -113,17 +113,18 @@
         android:textAllCaps="false"
         android:stateListAnimator="@null"
             android:id="@+id/plusButton"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="wrap_content"
-            android:minWidth="76dp"
-            android:minHeight="72dp"
-            android:layout_marginEnd="6dp"
-            android:backgroundTint="@color/slate_800"
-            android:text="+"
-            android:textColor="@color/white"
-            android:textSize="32sp"
+            android:minHeight="62dp"
+            android:layout_marginEnd="8dp"
+            android:backgroundTint="@color/abb_surface"
+            android:text="@string/dialer_add_action"
+            android:textColor="@color/abb_text_primary"
+            android:textSize="18sp"
             android:textStyle="bold"
-            android:contentDescription="@string/dialer_plus_desc" />
+            android:maxLines="1"
+            android:contentDescription="@string/dialer_add_action" />
 
         <androidx.appcompat.widget.AppCompatButton
         android:background="@drawable/bg_btn_standard"
@@ -133,13 +134,14 @@
             android:layout_width="0dp"
             android:layout_weight="1"
             android:layout_height="wrap_content"
-            android:minHeight="72dp"
+            android:minHeight="62dp"
             android:layout_marginEnd="6dp"
             android:backgroundTint="@color/slate_200"
             android:text="@string/dialer_delete_written"
             android:textColor="@color/slate_900"
-            android:textSize="19sp"
-            android:textStyle="bold" />
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:maxLines="1" />
 
         <androidx.appcompat.widget.AppCompatButton
         android:background="@drawable/bg_btn_standard"
@@ -149,12 +151,13 @@
             android:layout_width="0dp"
             android:layout_weight="1"
             android:layout_height="wrap_content"
-            android:minHeight="72dp"
+            android:minHeight="62dp"
             android:backgroundTint="@color/abb_background"
             android:text="@string/dialer_undo_written"
             android:textColor="@color/black"
-            android:textSize="19sp"
+            android:textSize="18sp"
             android:textStyle="bold"
+            android:maxLines="1"
             android:visibility="gone" />
     </LinearLayout>
 
@@ -186,7 +189,7 @@
 
         <!-- Row 4 -->
         <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="*" android:tag="*" android:contentDescription="Asterisco"/>
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="0" android:tag="0" android:contentDescription="Zero"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="0\n+" android:textSize="26sp" android:lineSpacingMultiplier="0.85" android:tag="0" android:contentDescription="Zero ou mais"/>
         <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="#" android:tag="#" android:contentDescription="Jogo da velha"/>
     </GridLayout>
 
