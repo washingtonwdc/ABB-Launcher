@@ -55,9 +55,7 @@ class AllAppsActivity : AppCompatActivity() {
         setContentView(R.layout.activity_all_apps)
 
         val config = ConfigLoader.loadConfig(this)
-        val rawScale = config?.visualSettings?.fontScale ?: 1.0f
-        val systemScale = resources.configuration.fontScale.coerceAtLeast(1.0f)
-        effectiveFontScale = (rawScale / systemScale).coerceIn(1.0f, 1.35f)
+        effectiveFontScale = com.telafacil.launcher.utils.FontScaleHelper.relativeScale(this)
 
         initViews()
         applyTheme()

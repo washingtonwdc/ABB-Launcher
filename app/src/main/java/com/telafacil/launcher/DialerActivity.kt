@@ -74,6 +74,7 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         super.onResume()
         applyTheme()
         updateClock()
+        com.telafacil.launcher.utils.FontScaleHelper.applyToActivity(this)
     }
 
     override fun onDestroy() {

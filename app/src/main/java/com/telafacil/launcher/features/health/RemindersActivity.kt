@@ -144,6 +144,7 @@ class RemindersActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         updateGreetingText()
         applyTheme()
         loadReminders()
+        com.telafacil.launcher.utils.FontScaleHelper.applyToActivity(this)
     }
 
     override fun onDestroy() {

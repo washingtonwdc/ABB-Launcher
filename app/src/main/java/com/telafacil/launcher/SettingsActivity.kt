@@ -201,6 +201,7 @@ class SettingsActivity : AppCompatActivity() {
         refreshBrightnessState()
         updateAllLabelsAndChecklist()
         applySettingsTheme()
+        com.telafacil.launcher.utils.FontScaleHelper.applyToActivity(this)
     }
 
     override fun onPause() {
@@ -1304,6 +1305,7 @@ class SettingsActivity : AppCompatActivity() {
                 ) {
                     SeniorPrefs.setFontTier(this, tier)
                     updateAllLabelsAndChecklist()
+                    com.telafacil.launcher.utils.FontScaleHelper.applyToActivity(this)
                     Toast.makeText(this, getString(R.string.settings_font_applied), Toast.LENGTH_SHORT).show()
                 }
             }

@@ -105,6 +105,7 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         applyTheme()
         updateBatteryLevel()
         renderFavorites()
+        com.telafacil.launcher.utils.FontScaleHelper.applyToActivity(this)
     }
 
     override fun onDestroy() {

@@ -157,6 +157,7 @@ class MedicineAddActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         applyTheme()
+        com.telafacil.launcher.utils.FontScaleHelper.applyToActivity(this)
     }
 
     private fun updateTimeDisplay() {

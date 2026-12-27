@@ -93,6 +93,7 @@ class MedicineActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         super.onResume()
         applyTheme()
         loadMedicines()
+        com.telafacil.launcher.utils.FontScaleHelper.applyToActivity(this)
     }
 
     override fun onDestroy() {

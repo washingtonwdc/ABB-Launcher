@@ -95,6 +95,7 @@ class AgendaActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         super.onResume()
         applyTheme()
         updateBatteryLevel()
+        com.telafacil.launcher.utils.FontScaleHelper.applyToActivity(this)
     }
 
     override fun onDestroy() {

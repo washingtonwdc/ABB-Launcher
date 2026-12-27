@@ -162,9 +162,9 @@ class DynamicGridAdapter(
         if (hasContactPhoto) {
             val colSpan = item.colSpan.coerceIn(1, spanCount.coerceAtLeast(1))
             val estTileW = (((context.resources.displayMetrics.widthPixels - (32f * density)) / spanCount.coerceAtLeast(1)) * colSpan - (marginPx * 2f) - (padPx * 2f)).toInt()
-            val labelReservePx = (36 * density).toInt()
-            val photoH = (targetHeightPxInt - (padPx * 2) - labelReservePx).coerceAtLeast((56 * density).toInt())
-            iconLp.width = estTileW.coerceAtLeast((56 * density).toInt())
+            val labelReservePx = (26 * density).toInt()
+            val photoH = (targetHeightPxInt - (padPx * 2) - labelReservePx).coerceAtLeast((60 * density).toInt())
+            iconLp.width = estTileW.coerceAtLeast((60 * density).toInt())
             iconLp.height = photoH
         } else {
             iconLp.width = (iconDp * density).toInt()
@@ -179,8 +179,7 @@ class DynamicGridAdapter(
         }
         holder.label.visibility = View.VISIBLE
 
-        val systemScale = context.resources.configuration.fontScale.coerceAtLeast(1.0f)
-        val effectiveScale = (fontScale / systemScale).coerceIn(1.0f, 1.35f)
+        val effectiveScale = com.telafacil.launcher.utils.FontScaleHelper.relativeScale(context)
         val baseSp = when {
             singleCellMeasuredDp < 102f -> 13f
             singleCellMeasuredDp < 118f -> 14.5f
@@ -191,8 +190,7 @@ class DynamicGridAdapter(
             gridRows <= 2 -> 21f
             else -> 18.5f
         }
-        val maxScaleForCompact = if (singleCellMeasuredDp < 120f) 1.08f else effectiveScale
-        var finalSp = baseSp * maxScaleForCompact
+        var finalSp = baseSp * effectiveScale
         holder.label.setTextSize(TypedValue.COMPLEX_UNIT_SP, finalSp)
         val longestWord = item.label.trim().split(Regex("\\s+")).maxByOrNull { it.length }.orEmpty()
         if (longestWord.isNotEmpty()) {

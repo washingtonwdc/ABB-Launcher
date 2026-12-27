@@ -118,6 +118,7 @@ class SmsActivity : AppCompatActivity() {
         super.onResume()
         applyTheme()
         refreshPermissionAndMessages()
+        com.telafacil.launcher.utils.FontScaleHelper.applyToActivity(this)
     }
 
     private fun hasReadSmsPermission(): Boolean {

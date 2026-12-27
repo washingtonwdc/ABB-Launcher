@@ -1016,9 +1016,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         paginationBar.setBackgroundColor(surfaceColor)
         pageIndicatorText.setTextColor(palette.primaryTextColor)
 
-        val fontScale = SeniorPrefs.getFontTier(this).multiplier
-        val systemScale = resources.configuration.fontScale.coerceAtLeast(1.0f)
-        val effectiveScale = (fontScale / systemScale).coerceIn(1.0f, 1.35f)
+        val effectiveScale = com.telafacil.launcher.utils.FontScaleHelper.relativeScale(this)
         clockText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 52f * effectiveScale)
         dateText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 16f * effectiveScale)
         googleAssistantText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 16f * effectiveScale)
@@ -1079,9 +1077,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private fun updateClock() {
         val now = Date()
         val ptBr = Locale("pt", "BR")
-        val fontScale = SeniorPrefs.getFontTier(this).multiplier
-        val systemScale = resources.configuration.fontScale.coerceAtLeast(1.0f)
-        val effectiveScale = (fontScale / systemScale).coerceIn(1.0f, 1.35f)
+        val effectiveScale = com.telafacil.launcher.utils.FontScaleHelper.relativeScale(this)
 
         if (showingDateInClock && SeniorPrefs.isClockDateLoopEnabled(this)) {
             val shortDateFmt = SimpleDateFormat("EEE, d 'de' MMM", ptBr)
