@@ -90,10 +90,10 @@
 
                 <ImageView
                     android:id="@+id/btnClearSettingsSearch"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:contentDescription="@null"
-                    android:padding="6dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/cancel_button"
+                    android:padding="12dp"
                     android:src="@drawable/ic_close_24"
                     android:visibility="gone"
                     app:tint="@color/abb_text_secondary" />
@@ -143,11 +143,12 @@
                     android:paddingVertical="14dp">
 
                     <ImageView
+                        android:tag="icon_accent"
                         android:layout_width="42dp"
                         android:layout_height="42dp"
                         android:background="@drawable/bg_home_header_pill"
                         android:padding="9dp"
-                        android:src="@drawable/ic_apps"
+                        android:src="@drawable/ic_person"
                         android:contentDescription="@null"
                         app:tint="@color/abb_primary" />
 
@@ -167,6 +168,7 @@
                             android:textStyle="bold" />
 
                         <TextView
+                            android:tag="secondary_text"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
@@ -214,6 +216,7 @@
                         android:paddingVertical="14dp">
 
                         <ImageView
+                            android:tag="icon_accent"
                             android:layout_width="42dp"
                             android:layout_height="42dp"
                             android:background="@drawable/bg_home_header_pill"
@@ -238,6 +241,7 @@
                                 android:textStyle="bold" />
 
                             <TextView
+                                android:tag="secondary_text"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
@@ -255,6 +259,7 @@
                     </LinearLayout>
 
                     <View
+                        android:tag="divider"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginHorizontal="18dp"
@@ -274,6 +279,7 @@
                         android:paddingVertical="14dp">
 
                         <ImageView
+                            android:tag="icon_accent"
                             android:layout_width="42dp"
                             android:layout_height="42dp"
                             android:background="@drawable/bg_home_header_pill"
@@ -298,6 +304,7 @@
                                 android:textStyle="bold" />
 
                             <TextView
+                                android:tag="secondary_text"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
@@ -316,11 +323,11 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Grupo 3: Aparência + Tela/Sistema -->
+            <!-- Grupo 3: Aparência + Tela Inicial -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="20dp"
+                android:layout_marginBottom="14dp"
                 app:cardBackgroundColor="@color/abb_surface"
                 app:cardCornerRadius="22dp"
                 app:cardElevation="2dp"
@@ -346,6 +353,144 @@
                         android:paddingVertical="14dp">
 
                         <ImageView
+                            android:tag="icon_accent"
+                            android:layout_width="42dp"
+                            android:layout_height="42dp"
+                            android:background="@drawable/bg_home_header_pill"
+                            android:padding="9dp"
+                            android:src="@drawable/ic_gallery"
+                            android:contentDescription="@null"
+                            app:tint="@color/abb_primary" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="14dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/settings_section_style"
+                                android:textColor="@color/abb_text_primary"
+                                android:textSize="20sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:tag="secondary_text"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/settings_hub_style_desc"
+                                android:textColor="@color/abb_text_secondary"
+                                android:textSize="14sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:src="@drawable/ic_chevron_right"
+                            android:contentDescription="@null"
+                            app:tint="@color/abb_text_secondary" />
+                    </LinearLayout>
+
+                    <View
+                        android:tag="divider"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="18dp"
+                        android:background="@color/abb_border" />
+
+                    <LinearLayout
+                        android:id="@+id/hubModuleHomeLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:minHeight="84dp"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="18dp"
+                        android:paddingVertical="14dp">
+
+                        <ImageView
+                            android:tag="icon_accent"
+                            android:layout_width="42dp"
+                            android:layout_height="42dp"
+                            android:background="@drawable/bg_home_header_pill"
+                            android:padding="9dp"
+                            android:src="@drawable/ic_apps"
+                            android:contentDescription="@null"
+                            app:tint="@color/abb_primary" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="14dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/settings_section_home_layout"
+                                android:textColor="@color/abb_text_primary"
+                                android:textSize="20sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:tag="secondary_text"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/settings_hub_home_desc"
+                                android:textColor="@color/abb_text_secondary"
+                                android:textSize="14sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:src="@drawable/ic_chevron_right"
+                            android:contentDescription="@null"
+                            app:tint="@color/abb_text_secondary" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Grupo 4: Voz/Acessibilidade + Tela/Sistema -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="20dp"
+                app:cardBackgroundColor="@color/abb_surface"
+                app:cardCornerRadius="22dp"
+                app:cardElevation="2dp"
+                app:strokeColor="@color/abb_border"
+                app:strokeWidth="2dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/hubModuleVoiceA11y"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:minHeight="84dp"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="18dp"
+                        android:paddingVertical="14dp">
+
+                        <ImageView
+                            android:tag="icon_accent"
                             android:layout_width="42dp"
                             android:layout_height="42dp"
                             android:background="@drawable/bg_home_header_pill"
@@ -364,16 +509,17 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="@string/settings_section_accessibility"
+                                android:text="@string/settings_section_voice_a11y"
                                 android:textColor="@color/abb_text_primary"
                                 android:textSize="20sp"
                                 android:textStyle="bold" />
 
                             <TextView
+                                android:tag="secondary_text"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="@string/settings_hub_appearance_desc"
+                                android:text="@string/settings_hub_voice_desc"
                                 android:textColor="@color/abb_text_secondary"
                                 android:textSize="14sp" />
                         </LinearLayout>
@@ -387,6 +533,7 @@
                     </LinearLayout>
 
                     <View
+                        android:tag="divider"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginHorizontal="18dp"
@@ -406,6 +553,7 @@
                         android:paddingVertical="14dp">
 
                         <ImageView
+                            android:tag="icon_accent"
                             android:layout_width="42dp"
                             android:layout_height="42dp"
                             android:background="@drawable/bg_home_header_pill"
@@ -430,6 +578,7 @@
                                 android:textStyle="bold" />
 
                             <TextView
+                                android:tag="secondary_text"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
@@ -1397,7 +1546,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
             android:paddingHorizontal="4dp"
-            android:text="@string/settings_section_accessibility"
+            android:text="@string/settings_section_style"
             android:textColor="@color/abb_primary"
             android:textSize="17sp"
             android:textStyle="bold" />
@@ -1478,47 +1627,6 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:text="@string/font_tier_large"
-                    android:textColor="@color/abb_primary"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Tamanho da Grade de Ícones -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/gridSizeSelectorCard"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:clickable="true"
-            android:focusable="true"
-            app:cardBackgroundColor="@color/abb_surface"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="2dp"
-            app:strokeColor="@color/abb_border"
-            app:strokeWidth="2dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="18dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/settings_grid_size_label"
-                    android:textColor="@color/abb_text_primary"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/gridSizeValueText"
-                    android:tag="value_text"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/grid_preset_2x3"
                     android:textColor="@color/abb_primary"
                     android:textSize="17sp"
                     android:textStyle="bold" />
@@ -1634,6 +1742,66 @@
                     android:layout_marginTop="8dp"
                     android:minHeight="64dp"
                     android:text="@string/settings_android_security" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+
+        <!-- ==================== SEÇÃO 4B: TELA INICIAL E ÍCONES ==================== -->
+        <LinearLayout
+            android:id="@+id/settingsSection4Home"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+        <TextView
+            android:tag="section_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:paddingHorizontal="4dp"
+            android:text="@string/settings_section_home_layout"
+            android:textColor="@color/abb_primary"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <!-- Tamanho da Grade de Ícones -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/gridSizeSelectorCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/abb_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/abb_border"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_grid_size_label"
+                    android:textColor="@color/abb_text_primary"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/gridSizeValueText"
+                    android:tag="value_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/grid_preset_2x3"
+                    android:textColor="@color/abb_primary"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -1854,6 +2022,25 @@
                     android:minHeight="48dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+
+        <!-- ==================== SEÇÃO 4C: VOZ E ACESSIBILIDADE ==================== -->
+        <LinearLayout
+            android:id="@+id/settingsSection4A11y"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+        <TextView
+            android:tag="section_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:paddingHorizontal="4dp"
+            android:text="@string/settings_section_voice_a11y"
+            android:textColor="@color/abb_primary"
+            android:textSize="17sp"
+            android:textStyle="bold" />
 
         <!-- Proteção Anti-Tremor -->
         <com.google.android.material.card.MaterialCardView

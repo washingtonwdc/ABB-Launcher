@@ -171,6 +171,15 @@ class SettingsActivity : AppCompatActivity() {
         initViews()
         setupUnifiedControls()
         setupDeviceControls()
+        val savedSection = savedInstanceState?.getInt("active_section_index", 0) ?: 0
+        if (savedSection != 0) {
+            openSettingsSection(savedSection)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt("active_section_index", activeSectionIndex)
     }
 
     override fun onResume() {
@@ -256,6 +265,8 @@ class SettingsActivity : AppCompatActivity() {
             findViewById(R.id.settingsSection2),
             findViewById(R.id.settingsSection3),
             findViewById(R.id.settingsSection4),
+            findViewById(R.id.settingsSection4Home),
+            findViewById(R.id.settingsSection4A11y),
             findViewById(R.id.settingsSection5)
         )
 
@@ -271,8 +282,14 @@ class SettingsActivity : AppCompatActivity() {
         TouchGuard.attachSafeClick(findViewById(R.id.hubModuleAppearance), this, "hub_appearance") {
             openSettingsSection(4)
         }
-        TouchGuard.attachSafeClick(findViewById(R.id.hubModuleSystem), this, "hub_system") {
+        TouchGuard.attachSafeClick(findViewById(R.id.hubModuleHomeLayout), this, "hub_home_layout") {
             openSettingsSection(5)
+        }
+        TouchGuard.attachSafeClick(findViewById(R.id.hubModuleVoiceA11y), this, "hub_voice_a11y") {
+            openSettingsSection(6)
+        }
+        TouchGuard.attachSafeClick(findViewById(R.id.hubModuleSystem), this, "hub_system") {
+            openSettingsSection(7)
         }
 
         TouchGuard.attachSafeClick(btnClearSettingsSearch, this, "settings_clear_search") {
@@ -683,9 +700,13 @@ class SettingsActivity : AppCompatActivity() {
             view.progressBackgroundTintList = ColorStateList.valueOf(palette.borderColor)
             return
         } else if (view is ImageView) {
-            view.imageTintList = ColorStateList.valueOf(palette.secondaryTextColor)
+            val tintColor = if (tag == "icon_accent") palette.accentButtonBg else palette.secondaryTextColor
+            view.imageTintList = ColorStateList.valueOf(tintColor)
             return
         } else if (view is TextView) {
+            if (view is EditText) {
+                view.setHintTextColor(palette.secondaryTextColor)
+            }
             when {
                 insidePrimaryCta || tag == "cta_text" -> view.setTextColor(palette.accentButtonText)
                 tag == "section_header" || tag == "value_text" -> view.setTextColor(palette.accentButtonBg)
@@ -2078,8 +2099,10 @@ class SettingsActivity : AppCompatActivity() {
             1 -> getString(R.string.settings_section_quick_setup)
             2 -> getString(R.string.settings_section_safety)
             3 -> getString(R.string.settings_section_calls)
-            4 -> getString(R.string.settings_section_accessibility)
-            5 -> getString(R.string.settings_section_device)
+            4 -> getString(R.string.settings_section_style)
+            5 -> getString(R.string.settings_section_home_layout)
+            6 -> getString(R.string.settings_section_voice_a11y)
+            7 -> getString(R.string.settings_section_device)
             else -> getString(R.string.settings_title)
         }
         settingsScrollRoot.post { settingsScrollRoot.scrollTo(0, 0) }
@@ -2142,6 +2165,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun viewContainsSearchText(view: View, normalizedQuery: String): Boolean {
+        if (view.visibility == View.GONE) return false
         if (view is TextView && view !is EditText) {
             val text = normalizeForSearch(view.text?.toString().orEmpty())
             if (text.contains(normalizedQuery)) return true

@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 2.19.0 | 31 | 2026-12-27 | Tela de apresentação inicial (Onboarding) com ilustração Nano Banana explicando permissões de forma leve (adiando PIN e Favoritos para as Configurações), subdivisão de "Aparência, voz e acessibilidade" em 3 módulos claros no Hub de Configurações (Aparência e estilo, Tela inicial e ícones, Voz e acessibilidade) revisada com swarm, e novos papéis de parede Nano Banana para Coisas Fofas e Flores |
 | 2.18.0 | 30 | 2026-12-27 | Configurações reorganizadas em Hub Modular por categorias (Início Rápido, Segurança/SOS, Chamadas, Aparência/Voz e Tela/Sistema) com barra de pesquisa rápida em tempo real e navegação com Voltar para o menu |
 | 2.17.0 | 29 | 2026-12-27 | Layout do Discador atualizado conforme maquete: botões simétricos `+ Adicionar` e `Apagar`, tecla `0 / +` (segurar `0` insere `+`), menu rápido ao tocar em `+ Adicionar` e seletor direto de Favoritos ao tocar em `★ Favorito` com campo vazio |
 | 2.16.0 | 28 | 2026-12-27 | Módulo editor de posições na área de trabalho: opção nas Configurações para habilitar o modo segurar e arrastar (ItemTouchHelper) na Home e na Página 3, com banner "Modo edição" e botão Concluir para salvar e sair |

@@ -44,6 +44,7 @@ object SeniorPrefs {
     private const val KEY_DEFAULT_SPEAKER_ENABLED = "senior_default_speaker_enabled"
     private const val KEY_UNPAGINATED_MODE = "senior_unpaginated_mode"
     private const val KEY_HOME_DRAG_EDIT = "senior_home_drag_edit"
+    private const val KEY_ONBOARDING_COMPLETED = "senior_onboarding_completed"
 
     const val MIN_SOS_HOLD_SECONDS = 2
     const val MAX_SOS_HOLD_SECONDS = 5
@@ -163,6 +164,13 @@ object SeniorPrefs {
 
     fun setHomeDragEditEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_HOME_DRAG_EDIT, enabled).apply()
+    }
+
+    fun isOnboardingCompleted(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_ONBOARDING_COMPLETED, false)
+
+    fun setOnboardingCompleted(context: Context, completed: Boolean) {
+        prefs(context).edit().putBoolean(KEY_ONBOARDING_COMPLETED, completed).apply()
     }
 
     fun getSosHoldSeconds(context: Context): Int =

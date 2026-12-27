@@ -621,9 +621,26 @@
     <!-- Estrutura Modular das Configurações -->
     <string name="settings_search_hint">Pesquisar configuração...</string>
     <string name="settings_search_empty">Nenhuma configuração encontrada para "%1$s"</string>
-    <string name="settings_hub_quick_desc">Launcher padrão, checklist inicial e assistente</string>
+    <string name="settings_hub_quick_desc">Tela inicial padrão, checklist inicial e assistente</string>
     <string name="settings_hub_safety_desc">PIN da família, tempo do SOS, teste e queda</string>
     <string name="settings_hub_calls_desc">Atendimento automático, viva-voz e bloqueio</string>
-    <string name="settings_hub_appearance_desc">Temas, letra, grade, papel de parede, swipe e voz</string>
+    <string name="settings_hub_appearance_desc">Temas, letra, grade, papel de parede, deslizar e voz</string>
     <string name="settings_hub_system_desc">Brilho, volume, Wi-Fi e configurações do Android</string>
+
+    <!-- Tela de Apresentação (Onboarding) -->
+    <string name="onboarding_title">Bem-vindo ao Tela Fácil</string>
+    <string name="onboarding_subtitle">Seu celular mais simples, grande e seguro.</string>
+    <string name="onboarding_perm_calls">Telefone e Contatos — para ligar com 1 toque e mostrar seus favoritos.</string>
+    <string name="onboarding_perm_location">Localização — usada apenas ao acionar o botão SOS de emergência.</string>
+    <string name="onboarding_perm_later">Notificações (lembretes de remédios), PIN da família e favoritos ficam disponíveis nas Configurações.</string>
+    <string name="onboarding_btn_allow">Permitir e Começar</string>
+    <string name="onboarding_btn_later">Configurar depois</string>
+
+    <!-- Subdivisão de Aparência, Tela Inicial e Voz/Acessibilidade -->
+    <string name="settings_section_style">Aparência e estilo</string>
+    <string name="settings_hub_style_desc">Temas de cores, tamanho da letra, papel de parede e tela de bloqueio</string>
+    <string name="settings_section_home_layout">Tela inicial e ícones</string>
+    <string name="settings_hub_home_desc">Grade de ícones, relógio, organizar botões, deslizar e arrastar</string>
+    <string name="settings_section_voice_a11y">Voz e acessibilidade</string>
+    <string name="settings_hub_voice_desc">Anti-tremor, tempo do clique, leitura em voz alta e vibração</string>
 </resources>

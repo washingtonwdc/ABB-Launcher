@@ -204,8 +204,9 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             setupDynamicGrid()
             updateNotificationBanner()
             setupBackPressHandler()
-            checkPermissions()
-            maybePromptInitialFamilyPin()
+            if (!SeniorPrefs.isOnboardingCompleted(this)) {
+                startActivity(Intent(this, OnboardingActivity::class.java))
+            }
             startFallDetectionIfEnabled()
             SeniorLockScreenService.syncState(this)
         } catch (e: Exception) {
