@@ -26,6 +26,7 @@ import com.telafacil.launcher.model.UserProfile
 import com.telafacil.launcher.model.VisualSettings
 import com.telafacil.launcher.utils.ConfigLoader
 import com.telafacil.launcher.utils.FontTier
+import com.telafacil.launcher.utils.HomeGridPreset
 import com.telafacil.launcher.utils.PhoneUtils
 import com.telafacil.launcher.utils.SeniorOptionDialog
 import com.telafacil.launcher.utils.SeniorPrefs
@@ -104,6 +105,10 @@ class SetupWizardActivity : AppCompatActivity() {
             SeniorPrefs.setFontTier(
                 this,
                 if (isLowVision) FontTier.EXTRA_LARGE else FontTier.LARGE
+            )
+            SeniorPrefs.setHomeGridPreset(
+                this,
+                if (isLowVision) HomeGridPreset.GRID_1X3 else HomeGridPreset.GRID_2X3
             )
 
             val config = buildPreservedProfileConfig(isLowVision, hasTremor, existingConfig)

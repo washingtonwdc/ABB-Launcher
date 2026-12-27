@@ -24,16 +24,23 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.card.MaterialCardView
 import com.telafacil.launcher.features.health.FallCalibrationTestDialog
 import com.telafacil.launcher.features.health.FallDetectionService
 import com.telafacil.launcher.features.remote.RemoteCommandParser
+import com.telafacil.launcher.model.GridItem
+import com.telafacil.launcher.model.ItemType
 import com.telafacil.launcher.utils.CaregiverLockDialog
 import com.telafacil.launcher.utils.ConfigLoader
+import com.telafacil.launcher.utils.CustomShortcut
+import com.telafacil.launcher.utils.CustomShortcutType
+import com.telafacil.launcher.utils.CustomShortcutsRepository
 import com.telafacil.launcher.utils.DefaultLauncherHelper
 import com.telafacil.launcher.utils.FallSensitivity
 import com.telafacil.launcher.utils.FavoriteContactsRepository
 import com.telafacil.launcher.utils.FontTier
+import com.telafacil.launcher.utils.HomeGridPreset
 import com.telafacil.launcher.utils.PhoneUtils
 import com.telafacil.launcher.utils.RingtoneChoice
 import com.telafacil.launcher.utils.SeniorOptionDialog
@@ -42,6 +49,9 @@ import com.telafacil.launcher.utils.SeniorRingtoneHelper
 import com.telafacil.launcher.utils.SeniorTheme
 import com.telafacil.launcher.utils.SeniorThemePalette
 import com.telafacil.launcher.utils.TouchGuard
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Tela unificada de Configurações e Área da Família do Tela Fácil.
@@ -77,6 +87,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private lateinit var themeValueText: TextView
     private lateinit var fontTierValueText: TextView
+    private lateinit var gridSizeValueText: TextView
     private lateinit var switchPaginatedHome: SwitchCompat
     private lateinit var switchTremorGuard: SwitchCompat
     private lateinit var tapHoldValueText: TextView
@@ -162,6 +173,7 @@ class SettingsActivity : AppCompatActivity() {
 
         themeValueText = findViewById(R.id.themeValueText)
         fontTierValueText = findViewById(R.id.fontTierValueText)
+        gridSizeValueText = findViewById(R.id.gridSizeValueText)
         switchPaginatedHome = findViewById(R.id.switchPaginatedHome)
         switchTremorGuard = findViewById(R.id.switchTremorGuard)
         tapHoldValueText = findViewById(R.id.tapHoldValueText)
@@ -258,8 +270,11 @@ class SettingsActivity : AppCompatActivity() {
         TouchGuard.attachSafeClick(findViewById(R.id.fontTierSelectorCard), this, "settings_font") {
             showFontTierPickerDialog()
         }
+        TouchGuard.attachSafeClick(findViewById(R.id.gridSizeSelectorCard), this, "settings_grid_size") {
+            showGridSizePickerDialog()
+        }
         TouchGuard.attachSafeClick(findViewById(R.id.customizeHomeCard), this, "settings_customize_home") {
-            showCustomizeHomeShortcutsDialog()
+            showOrganizeIconsMenu()
         }
         TouchGuard.attachSafeClick(findViewById(R.id.tapHoldSelectorCard), this, "settings_tap_hold") {
             showTapHoldPickerDialog()
@@ -434,6 +449,8 @@ class SettingsActivity : AppCompatActivity() {
             FontTier.LARGE -> getString(R.string.font_tier_large)
             FontTier.EXTRA_LARGE -> getString(R.string.font_tier_extra_large)
         }
+
+        gridSizeValueText.text = gridPresetLabel(SeniorPrefs.getHomeGridPreset(this))
 
         tapHoldValueText.text = when (SeniorPrefs.getTapHoldSeconds(this)) {
             1 -> getString(R.string.tap_hold_1s)
@@ -758,14 +775,504 @@ class SettingsActivity : AppCompatActivity() {
         )
     }
 
+    private fun gridPresetLabel(preset: HomeGridPreset): String = getString(
+        when (preset) {
+            HomeGridPreset.GRID_1X3 -> R.string.grid_preset_1x3
+            HomeGridPreset.GRID_2X2 -> R.string.grid_preset_2x2
+            HomeGridPreset.GRID_2X3 -> R.string.grid_preset_2x3
+            HomeGridPreset.GRID_3X3 -> R.string.grid_preset_3x3
+        }
+    )
+
+    private fun showGridSizePickerDialog() {
+        val current = SeniorPrefs.getHomeGridPreset(this)
+        SeniorOptionDialog.show(
+            context = this,
+            title = getString(R.string.settings_grid_size_label),
+            options = HomeGridPreset.values().map { preset ->
+                SeniorOptionDialog.Option(
+                    title = gridPresetLabel(preset),
+                    selected = preset == current
+                ) {
+                    SeniorPrefs.setHomeGridPreset(this, preset)
+                    updateAllLabelsAndChecklist()
+                    Toast.makeText(
+                        this,
+                        getString(R.string.settings_grid_size_applied),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        )
+    }
+
+    private fun showOrganizeIconsMenu() {
+        SeniorOptionDialog.show(
+            context = this,
+            title = getString(R.string.organize_icons_menu_title),
+            options = listOf(
+                SeniorOptionDialog.Option(
+                    title = getString(R.string.organize_icons_home_title),
+                    subtitle = getString(R.string.organize_icons_home_desc)
+                ) {
+                    showOrganizeHomePagesDialog()
+                },
+                SeniorOptionDialog.Option(
+                    title = getString(R.string.organize_icons_page3_title),
+                    subtitle = getString(R.string.organize_icons_page3_desc)
+                ) {
+                    showOrganizePage3Dialog()
+                },
+                SeniorOptionDialog.Option(
+                    title = getString(R.string.organize_icons_visibility_title),
+                    subtitle = getString(R.string.organize_icons_visibility_desc)
+                ) {
+                    showCustomizeHomeShortcutsDialog()
+                }
+            )
+        )
+    }
+
+    private fun isProtectedHomeItem(item: GridItem): Boolean {
+        return item.id in SeniorPrefs.PROTECTED_SHORTCUT_IDS ||
+            item.id == "item_family" ||
+            item.action.equals("SOS", ignoreCase = true)
+    }
+
+    private fun showOrganizeHomePagesDialog() {
+        val config = ConfigLoader.loadConfig(this) ?: return
+        val firstPage = config.gridLayout.pages.firstOrNull() ?: return
+        val pageSize = SeniorPrefs.getHomeGridPreset(this).pageSize.coerceAtLeast(1)
+
+        val options = firstPage.items.mapIndexed { idx, item ->
+            val pageNum = (idx / pageSize) + 1
+            val posInPage = (idx % pageSize) + 1
+            SeniorOptionDialog.Option(
+                title = item.label,
+                subtitle = getString(R.string.organize_item_position, pageNum, posInPage)
+            ) {
+                showHomeItemActionsDialog(idx)
+            }
+        } + listOf(
+            SeniorOptionDialog.Option(
+                title = getString(R.string.organize_restore_defaults)
+            ) {
+                SeniorOptionDialog.showConfirm(
+                    context = this,
+                    title = getString(R.string.organize_restore_defaults),
+                    message = getString(R.string.organize_icons_home_desc),
+                    positiveLabel = getString(R.string.organize_restore_defaults),
+                    negativeLabel = getString(R.string.sos_cancel)
+                ) {
+                    val defaultItems = ConfigLoader.loadDefaultConfig(this)
+                        ?.gridLayout?.pages?.firstOrNull()?.items ?: return@showConfirm
+                    val updatedPages = config.gridLayout.pages.mapIndexed { pIdx, page ->
+                        if (pIdx == 0) page.copy(items = defaultItems) else page
+                    }
+                    ConfigLoader.saveConfig(
+                        this,
+                        config.copy(gridLayout = config.gridLayout.copy(pages = updatedPages))
+                    )
+                    Toast.makeText(this, getString(R.string.organize_updated), Toast.LENGTH_SHORT).show()
+                    showOrganizeHomePagesDialog()
+                }
+            }
+        )
+
+        SeniorOptionDialog.show(
+            context = this,
+            title = getString(R.string.organize_icons_home_title),
+            subtitle = getString(R.string.organize_pick_item_subtitle),
+            options = options
+        )
+    }
+
+    private fun saveReorderedHomeItems(newItems: List<GridItem>) {
+        val config = ConfigLoader.loadConfig(this) ?: return
+        val updatedPages = config.gridLayout.pages.mapIndexed { pIdx, page ->
+            if (pIdx == 0) page.copy(items = newItems) else page
+        }
+        ConfigLoader.saveConfig(
+            this,
+            config.copy(gridLayout = config.gridLayout.copy(pages = updatedPages))
+        )
+        Toast.makeText(this, getString(R.string.organize_updated), Toast.LENGTH_SHORT).show()
+    }
+
+    private fun showHomeItemActionsDialog(index: Int) {
+        val config = ConfigLoader.loadConfig(this) ?: return
+        val items = config.gridLayout.pages.firstOrNull()?.items?.toMutableList() ?: return
+        if (index !in items.indices) return
+        val item = items[index]
+
+        val options = mutableListOf<SeniorOptionDialog.Option>()
+        if (index > 0) {
+            options.add(
+                SeniorOptionDialog.Option(title = getString(R.string.organize_move_up)) {
+                    val moved = items[index]
+                    items[index] = items[index - 1]
+                    items[index - 1] = moved
+                    saveReorderedHomeItems(items)
+                    showOrganizeHomePagesDialog()
+                }
+            )
+        }
+        if (index < items.lastIndex) {
+            options.add(
+                SeniorOptionDialog.Option(title = getString(R.string.organize_move_down)) {
+                    val moved = items[index]
+                    items[index] = items[index + 1]
+                    items[index + 1] = moved
+                    saveReorderedHomeItems(items)
+                    showOrganizeHomePagesDialog()
+                }
+            )
+        }
+        if (index > 0) {
+            options.add(
+                SeniorOptionDialog.Option(title = getString(R.string.organize_move_first)) {
+                    val moved = items.removeAt(index)
+                    items.add(0, moved)
+                    saveReorderedHomeItems(items)
+                    showOrganizeHomePagesDialog()
+                }
+            )
+        }
+        if (items.size > 1) {
+            options.add(
+                SeniorOptionDialog.Option(title = getString(R.string.organize_swap_with)) {
+                    showSwapHomeItemDialog(index)
+                }
+            )
+        }
+        if (!isProtectedHomeItem(item)) {
+            options.add(
+                SeniorOptionDialog.Option(title = getString(R.string.organize_replace_app)) {
+                    showReplaceHomeItemWithAppPicker(index)
+                }
+            )
+        }
+
+        SeniorOptionDialog.show(
+            context = this,
+            title = item.label,
+            options = options
+        )
+    }
+
+    private fun showSwapHomeItemDialog(sourceIndex: Int) {
+        val config = ConfigLoader.loadConfig(this) ?: return
+        val items = config.gridLayout.pages.firstOrNull()?.items?.toMutableList() ?: return
+        if (sourceIndex !in items.indices) return
+        val sourceItem = items[sourceIndex]
+        val pageSize = SeniorPrefs.getHomeGridPreset(this).pageSize.coerceAtLeast(1)
+
+        val options = items.mapIndexedNotNull { idx, candidate ->
+            if (idx == sourceIndex) return@mapIndexedNotNull null
+            val pageNum = (idx / pageSize) + 1
+            val posInPage = (idx % pageSize) + 1
+            SeniorOptionDialog.Option(
+                title = candidate.label,
+                subtitle = getString(R.string.organize_item_position, pageNum, posInPage)
+            ) {
+                items[sourceIndex] = candidate
+                items[idx] = sourceItem
+                saveReorderedHomeItems(items)
+                showOrganizeHomePagesDialog()
+            }
+        }
+
+        SeniorOptionDialog.show(
+            context = this,
+            title = getString(R.string.organize_swap_with),
+            subtitle = getString(R.string.organize_swap_pick_subtitle, sourceItem.label),
+            options = options
+        )
+    }
+
+    private fun showReplaceHomeItemWithAppPicker(targetIndex: Int) {
+        var cancelled = false
+        val loadingDialog = SeniorOptionDialog.showLoading(
+            context = this,
+            title = getString(R.string.organize_replace_app),
+            message = getString(R.string.shortcut_loading_apps)
+        ) {
+            cancelled = true
+        }
+
+        lifecycleScope.launch {
+            val apps = withContext(Dispatchers.IO) {
+                val mainIntent = Intent(Intent.ACTION_MAIN).apply {
+                    addCategory(Intent.CATEGORY_LAUNCHER)
+                }
+                packageManager.queryIntentActivities(mainIntent, 0)
+                    .mapNotNull { resolveInfo ->
+                        val pkg = resolveInfo.activityInfo?.packageName ?: return@mapNotNull null
+                        if (pkg == packageName) return@mapNotNull null
+                        val label = resolveInfo.loadLabel(packageManager)?.toString()?.trim().orEmpty()
+                        if (label.isEmpty()) return@mapNotNull null
+                        val icon = try {
+                            resolveInfo.loadIcon(packageManager)
+                        } catch (_: Exception) {
+                            null
+                        }
+                        Triple(label, pkg, icon)
+                    }
+                    .distinctBy { it.second }
+                    .sortedBy { it.first.lowercase() }
+            }
+
+            if (isFinishing || isDestroyed || cancelled) return@launch
+            if (loadingDialog.isShowing) loadingDialog.dismiss()
+
+            val options = apps.map { (label, pkg, icon) ->
+                SeniorOptionDialog.Option(
+                    title = label,
+                    icon = icon
+                ) {
+                    val config = ConfigLoader.loadConfig(this@SettingsActivity) ?: return@Option
+                    val items = config.gridLayout.pages.firstOrNull()?.items?.toMutableList() ?: return@Option
+                    if (targetIndex !in items.indices) return@Option
+                    val old = items[targetIndex]
+                    items[targetIndex] = old.copy(
+                        type = ItemType.APP,
+                        label = label,
+                        packageName = pkg,
+                        iconName = null,
+                        action = null,
+                        photoUri = null
+                    )
+                    saveReorderedHomeItems(items)
+                    showOrganizeHomePagesDialog()
+                }
+            }
+
+            SeniorOptionDialog.showSearchableOptions(
+                context = this@SettingsActivity,
+                title = getString(R.string.organize_replace_app),
+                subtitle = getString(R.string.shortcut_pick_app_subtitle),
+                searchHint = getString(R.string.shortcut_search_app_hint),
+                options = options
+            )
+        }
+    }
+
+    private fun showOrganizePage3Dialog() {
+        val shortcuts = CustomShortcutsRepository.getShortcuts(this)
+        if (shortcuts.isEmpty()) {
+            Toast.makeText(this, getString(R.string.organize_page3_empty), Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val options = shortcuts.mapIndexed { idx, shortcut ->
+            SeniorOptionDialog.Option(
+                title = shortcut.label,
+                subtitle = getString(R.string.organize_item_position, 3, idx + 1)
+            ) {
+                showPage3ItemActionsDialog(idx)
+            }
+        }
+
+        SeniorOptionDialog.show(
+            context = this,
+            title = getString(R.string.organize_icons_page3_title),
+            subtitle = getString(R.string.organize_pick_item_subtitle),
+            options = options
+        )
+    }
+
+    private fun savePage3Shortcuts(updated: List<CustomShortcut>) {
+        CustomShortcutsRepository.saveShortcuts(this, updated)
+        Toast.makeText(this, getString(R.string.organize_updated), Toast.LENGTH_SHORT).show()
+    }
+
+    private fun showPage3ItemActionsDialog(index: Int) {
+        val shortcuts = CustomShortcutsRepository.getShortcuts(this).toMutableList()
+        if (index !in shortcuts.indices) return
+        val shortcut = shortcuts[index]
+
+        val options = mutableListOf<SeniorOptionDialog.Option>()
+        if (index > 0) {
+            options.add(
+                SeniorOptionDialog.Option(title = getString(R.string.organize_move_up)) {
+                    val moved = shortcuts[index]
+                    shortcuts[index] = shortcuts[index - 1]
+                    shortcuts[index - 1] = moved
+                    savePage3Shortcuts(shortcuts)
+                    showOrganizePage3Dialog()
+                }
+            )
+        }
+        if (index < shortcuts.lastIndex) {
+            options.add(
+                SeniorOptionDialog.Option(title = getString(R.string.organize_move_down)) {
+                    val moved = shortcuts[index]
+                    shortcuts[index] = shortcuts[index + 1]
+                    shortcuts[index + 1] = moved
+                    savePage3Shortcuts(shortcuts)
+                    showOrganizePage3Dialog()
+                }
+            )
+        }
+        if (shortcuts.size > 1) {
+            options.add(
+                SeniorOptionDialog.Option(title = getString(R.string.organize_swap_with)) {
+                    showSwapPage3ItemDialog(index)
+                }
+            )
+        }
+        options.add(
+            SeniorOptionDialog.Option(title = getString(R.string.organize_replace_app)) {
+                showReplacePage3WithAppPicker(index)
+            }
+        )
+        if (FavoriteContactsRepository.getFavorites(this).isNotEmpty()) {
+            options.add(
+                SeniorOptionDialog.Option(title = getString(R.string.organize_replace_contact)) {
+                    showReplacePage3WithContactPicker(index)
+                }
+            )
+        }
+        options.add(
+            SeniorOptionDialog.Option(title = getString(R.string.organize_remove_shortcut)) {
+                shortcuts.removeAt(index)
+                savePage3Shortcuts(shortcuts)
+                if (shortcuts.isNotEmpty()) showOrganizePage3Dialog()
+            }
+        )
+
+        SeniorOptionDialog.show(
+            context = this,
+            title = shortcut.label,
+            options = options
+        )
+    }
+
+    private fun showSwapPage3ItemDialog(sourceIndex: Int) {
+        val shortcuts = CustomShortcutsRepository.getShortcuts(this).toMutableList()
+        if (sourceIndex !in shortcuts.indices) return
+        val source = shortcuts[sourceIndex]
+
+        val options = shortcuts.mapIndexedNotNull { idx, candidate ->
+            if (idx == sourceIndex) return@mapIndexedNotNull null
+            SeniorOptionDialog.Option(
+                title = candidate.label,
+                subtitle = getString(R.string.organize_item_position, 3, idx + 1)
+            ) {
+                shortcuts[sourceIndex] = candidate
+                shortcuts[idx] = source
+                savePage3Shortcuts(shortcuts)
+                showOrganizePage3Dialog()
+            }
+        }
+
+        SeniorOptionDialog.show(
+            context = this,
+            title = getString(R.string.organize_swap_with),
+            subtitle = getString(R.string.organize_swap_pick_subtitle, source.label),
+            options = options
+        )
+    }
+
+    private fun showReplacePage3WithAppPicker(targetIndex: Int) {
+        var cancelled = false
+        val loadingDialog = SeniorOptionDialog.showLoading(
+            context = this,
+            title = getString(R.string.organize_replace_app),
+            message = getString(R.string.shortcut_loading_apps)
+        ) {
+            cancelled = true
+        }
+
+        lifecycleScope.launch {
+            val apps = withContext(Dispatchers.IO) {
+                val mainIntent = Intent(Intent.ACTION_MAIN).apply {
+                    addCategory(Intent.CATEGORY_LAUNCHER)
+                }
+                packageManager.queryIntentActivities(mainIntent, 0)
+                    .mapNotNull { resolveInfo ->
+                        val pkg = resolveInfo.activityInfo?.packageName ?: return@mapNotNull null
+                        if (pkg == packageName) return@mapNotNull null
+                        val label = resolveInfo.loadLabel(packageManager)?.toString()?.trim().orEmpty()
+                        if (label.isEmpty()) return@mapNotNull null
+                        val icon = try {
+                            resolveInfo.loadIcon(packageManager)
+                        } catch (_: Exception) {
+                            null
+                        }
+                        Triple(label, pkg, icon)
+                    }
+                    .distinctBy { it.second }
+                    .sortedBy { it.first.lowercase() }
+            }
+
+            if (isFinishing || isDestroyed || cancelled) return@launch
+            if (loadingDialog.isShowing) loadingDialog.dismiss()
+
+            val options = apps.map { (label, pkg, icon) ->
+                SeniorOptionDialog.Option(
+                    title = label,
+                    icon = icon
+                ) {
+                    val shortcuts = CustomShortcutsRepository.getShortcuts(this@SettingsActivity).toMutableList()
+                    if (targetIndex !in shortcuts.indices) return@Option
+                    val old = shortcuts[targetIndex]
+                    shortcuts[targetIndex] = old.copy(
+                        type = CustomShortcutType.APP,
+                        label = label,
+                        packageName = pkg,
+                        phone = null,
+                        photoUri = null
+                    )
+                    savePage3Shortcuts(shortcuts)
+                    showOrganizePage3Dialog()
+                }
+            }
+
+            SeniorOptionDialog.showSearchableOptions(
+                context = this@SettingsActivity,
+                title = getString(R.string.organize_replace_app),
+                subtitle = getString(R.string.shortcut_pick_app_subtitle),
+                searchHint = getString(R.string.shortcut_search_app_hint),
+                options = options
+            )
+        }
+    }
+
+    private fun showReplacePage3WithContactPicker(targetIndex: Int) {
+        val favorites = FavoriteContactsRepository.getFavorites(this)
+        if (favorites.isEmpty()) return
+
+        SeniorOptionDialog.show(
+            context = this,
+            title = getString(R.string.organize_replace_contact),
+            subtitle = getString(R.string.shortcut_pick_contact_subtitle),
+            options = favorites.map { contact ->
+                SeniorOptionDialog.Option(
+                    title = contact.name,
+                    subtitle = contact.phone
+                ) {
+                    val shortcuts = CustomShortcutsRepository.getShortcuts(this).toMutableList()
+                    if (targetIndex !in shortcuts.indices) return@Option
+                    val old = shortcuts[targetIndex]
+                    shortcuts[targetIndex] = old.copy(
+                        type = CustomShortcutType.CONTACT,
+                        label = contact.name,
+                        phone = contact.phone,
+                        photoUri = contact.photoUri,
+                        packageName = null
+                    )
+                    savePage3Shortcuts(shortcuts)
+                    showOrganizePage3Dialog()
+                }
+            }
+        )
+    }
+
     private fun showCustomizeHomeShortcutsDialog() {
         val config = ConfigLoader.loadConfig(this) ?: return
         val customizableItems = config.gridLayout.pages.firstOrNull()?.items
-            ?.filterNot {
-                it.id in SeniorPrefs.PROTECTED_SHORTCUT_IDS ||
-                    it.id == "item_family" ||
-                    it.action.equals("SOS", ignoreCase = true)
-            }
+            ?.filterNot { isProtectedHomeItem(it) }
             ?: emptyList()
         if (customizableItems.isEmpty()) return
 

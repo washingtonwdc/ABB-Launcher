@@ -37,6 +37,8 @@ class DynamicGridAdapter(
     private val fontScale: Float = 1.0f,
     private val palette: SeniorThemePalette = SeniorThemePalette.forTheme(SeniorTheme.LIGHT_HIGH_CONTRAST),
     private val tremorGuard: Boolean = true,
+    private val spanCount: Int = 2,
+    private val gridRows: Int = 3,
     private val onDeleteShortcut: ((GridItem) -> Unit)? = null,
     private val onDeleteShortHold: (() -> Unit)? = null,
     private val onItemClick: (GridItem) -> Unit
@@ -100,9 +102,14 @@ class DynamicGridAdapter(
         // um atalho menor (1x1) nunca redimensiona os blocos já existentes;
         // um atalho maior ocupa apenas múltiplos inteiros da mesma célula.
         val isLandscape = context.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-        val totalRows = if (isLandscape) 2 else 3
+        val totalRows = if (isLandscape) 2 else gridRows.coerceIn(2, 3)
         val rowSpan = item.rowSpan.coerceIn(1, totalRows)
-        val singleCellDp = if (isLandscape) 132 else 144
+        val singleCellDp = when {
+            isLandscape -> 132
+            spanCount >= 3 -> 112
+            gridRows <= 2 -> 178
+            else -> 144
+        }
         val targetHeightPx = ((singleCellDp * rowSpan) + ((marginDp * 2) * (rowSpan - 1))) * density
         val targetHeightPxInt = targetHeightPx.toInt()
         holder.content.minimumHeight = targetHeightPxInt
@@ -111,10 +118,14 @@ class DynamicGridAdapter(
             contentLp.height = targetHeightPxInt
             holder.content.layoutParams = contentLp
         }
+        val padPx = ((if (spanCount >= 3) 10 else 16) * density).toInt()
+        holder.content.setPadding(padPx, padPx, padPx, padPx)
 
         val iconDp = when {
             rowSpan >= 3 -> 76
             rowSpan == 2 -> 60
+            spanCount >= 3 -> 42
+            gridRows <= 2 -> 62
             else -> 52
         }
         val iconLp = holder.icon.layoutParams
@@ -124,9 +135,11 @@ class DynamicGridAdapter(
 
         val systemScale = context.resources.configuration.fontScale.coerceAtLeast(1.0f)
         val effectiveScale = (fontScale / systemScale).coerceIn(1.0f, 1.35f)
-        val baseSp = when (rowSpan) {
-            3 -> 25f
-            2 -> 22f
+        val baseSp = when {
+            rowSpan >= 3 -> 25f
+            rowSpan == 2 -> 22f
+            spanCount >= 3 -> 15.5f
+            gridRows <= 2 -> 21f
             else -> 18.5f
         }
         holder.label.setTextSize(TypedValue.COMPLEX_UNIT_SP, baseSp * effectiveScale)

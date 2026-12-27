@@ -960,17 +960,9 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 }
 
             val isLandscape = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-            val isLowVision = config.userProfile.visionLevel.equals("low_vision", ignoreCase = true)
-            val rawSpan = config.gridLayout.columns
-            currentSpanCount = when {
-                isLandscape -> 3
-                rawSpan == 1 -> 1
-                isLowVision && rawSpan > 2 -> 2
-                rawSpan > 0 -> rawSpan.coerceAtMost(2)
-                else -> 2
-            }
-
-            pageSize = if (currentSpanCount == 1) 4 else 6
+            val gridPreset = SeniorPrefs.getHomeGridPreset(this)
+            currentSpanCount = if (isLandscape) 3 else gridPreset.columns
+            pageSize = if (isLandscape) 6 else gridPreset.pageSize
             val totalPages = totalPageCount()
             if (currentPageIndex >= totalPages) {
                 currentPageIndex = 0
@@ -1079,12 +1071,17 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val palette = SeniorPrefs.getPalette(this)
         val tremorGuard = SeniorPrefs.isTremorGuardEnabled(this)
 
+        val isLandscape = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        val gridRows = if (isLandscape) 2 else SeniorPrefs.getHomeGridPreset(this).rows
+
         adapter = DynamicGridAdapter(
             context = this,
             items = itemsToDisplay,
             fontScale = fontScale,
             palette = palette,
             tremorGuard = tremorGuard,
+            spanCount = currentSpanCount,
+            gridRows = gridRows,
             onDeleteShortcut = if (isCustomShortcutsPage()) { item ->
                 confirmDeleteCustomShortcut(item)
             } else null,

@@ -34,6 +34,7 @@ object SeniorPrefs {
     private const val KEY_RINGTONE = "senior_ringtone"
     private const val KEY_AUTO_ANSWER_ENABLED = "senior_auto_answer_enabled"
     private const val KEY_AUTO_ANSWER_NUMBER = "senior_auto_answer_number"
+    private const val KEY_HOME_GRID_PRESET = "senior_home_grid_preset"
 
     const val MIN_SOS_HOLD_SECONDS = 2
     const val MAX_SOS_HOLD_SECONDS = 5
@@ -243,6 +244,27 @@ object SeniorPrefs {
         val incoming = incomingNumber?.trim().orEmpty()
         if (!PhoneUtils.isValidPhoneNumber(saved) || incoming.isEmpty()) return false
         return PhoneUtils.numbersMatch(saved, incoming)
+    }
+
+    fun getHomeGridPreset(context: Context): HomeGridPreset =
+        HomeGridPreset.fromId(prefs(context).getString(KEY_HOME_GRID_PRESET, HomeGridPreset.GRID_2X3.id))
+
+    fun setHomeGridPreset(context: Context, preset: HomeGridPreset) {
+        prefs(context).edit().putString(KEY_HOME_GRID_PRESET, preset.id).apply()
+    }
+}
+
+enum class HomeGridPreset(val id: String, val columns: Int, val rows: Int) {
+    GRID_1X3("1x3", columns = 1, rows = 3),
+    GRID_2X2("2x2", columns = 2, rows = 2),
+    GRID_2X3("2x3", columns = 2, rows = 3),
+    GRID_3X3("3x3", columns = 3, rows = 3);
+
+    val pageSize: Int get() = columns * rows
+
+    companion object {
+        fun fromId(id: String?): HomeGridPreset =
+            values().firstOrNull { it.id == id } ?: GRID_2X3
     }
 }
 

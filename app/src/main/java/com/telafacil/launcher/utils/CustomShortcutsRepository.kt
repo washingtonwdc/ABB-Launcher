@@ -64,6 +64,10 @@ object CustomShortcutsRepository {
         return updated
     }
 
+    fun saveShortcuts(context: Context, list: List<CustomShortcut>) {
+        saveAll(context, list)
+    }
+
     private fun saveAll(context: Context, list: List<CustomShortcut>) {
         context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             .edit()
