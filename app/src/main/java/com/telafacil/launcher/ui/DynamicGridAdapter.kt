@@ -155,9 +155,18 @@ class DynamicGridAdapter(
         val isAddTile = item.action == ACTION_ADD_SHORTCUT
         val isShortcut = item.type == ItemType.SHORTCUT
 
+        val hasWallpaper = com.telafacil.launcher.utils.WallpaperHelper.hasActiveWallpaper(context)
+        fun cardBg(color: Int, opaque: Boolean = false): Int {
+            return if (hasWallpaper && !opaque) {
+                androidx.core.graphics.ColorUtils.setAlphaComponent(color, 228)
+            } else {
+                color
+            }
+        }
+
         when {
             isAddTile -> {
-                holder.card.setCardBackgroundColor(palette.surfaceColor)
+                holder.card.setCardBackgroundColor(cardBg(palette.surfaceColor))
                 holder.card.strokeWidth = (3 * density).toInt()
                 holder.card.strokeColor = palette.accentButtonBg
                 holder.label.setTextColor(palette.accentButtonBg)
@@ -171,7 +180,7 @@ class DynamicGridAdapter(
                 holder.icon.imageTintList = ColorStateList.valueOf(Color.WHITE)
             }
             palette.forceHighContrastCards -> {
-                holder.card.setCardBackgroundColor(palette.highContrastCardBg)
+                holder.card.setCardBackgroundColor(cardBg(palette.highContrastCardBg))
                 holder.card.strokeWidth = 6
                 holder.card.strokeColor = palette.highContrastCardStroke
                 holder.label.setTextColor(palette.highContrastCardFg)
@@ -183,14 +192,14 @@ class DynamicGridAdapter(
             }
             isShortcut -> {
                 val foregroundColor = ColorContrastUtils.bestTextColorForBackground(parsedBgColor)
-                holder.card.setCardBackgroundColor(parsedBgColor)
+                holder.card.setCardBackgroundColor(cardBg(parsedBgColor, opaque = isSos))
                 holder.card.strokeWidth = if (palette.theme == SeniorTheme.DARK_OLED) 3 else 0
                 holder.card.strokeColor = palette.borderColor
                 holder.label.setTextColor(foregroundColor)
                 holder.icon.imageTintList = ColorStateList.valueOf(foregroundColor)
             }
             else -> {
-                holder.card.setCardBackgroundColor(palette.surfaceColor)
+                holder.card.setCardBackgroundColor(cardBg(palette.surfaceColor))
                 holder.card.strokeWidth = 4
                 holder.card.strokeColor = palette.borderColor
                 holder.label.setTextColor(palette.primaryTextColor)

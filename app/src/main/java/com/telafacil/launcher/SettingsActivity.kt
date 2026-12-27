@@ -88,7 +88,23 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var themeValueText: TextView
     private lateinit var fontTierValueText: TextView
     private lateinit var gridSizeValueText: TextView
+    private lateinit var wallpaperValueText: TextView
+    private lateinit var switchSeniorLockScreen: SwitchCompat
     private lateinit var switchPaginatedHome: SwitchCompat
+
+    private val wallpaperPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            val ok = com.telafacil.launcher.utils.WallpaperHelper.saveGalleryWallpaper(this, uri)
+            if (ok) {
+                updateAllLabelsAndChecklist()
+                Toast.makeText(this, getString(R.string.wallpaper_applied), Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(this, getString(R.string.wallpaper_error), Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
     private lateinit var switchTremorGuard: SwitchCompat
     private lateinit var tapHoldValueText: TextView
     private lateinit var switchTtsFeedback: SwitchCompat
@@ -174,6 +190,8 @@ class SettingsActivity : AppCompatActivity() {
         themeValueText = findViewById(R.id.themeValueText)
         fontTierValueText = findViewById(R.id.fontTierValueText)
         gridSizeValueText = findViewById(R.id.gridSizeValueText)
+        wallpaperValueText = findViewById(R.id.wallpaperValueText)
+        switchSeniorLockScreen = findViewById(R.id.switchSeniorLockScreen)
         switchPaginatedHome = findViewById(R.id.switchPaginatedHome)
         switchTremorGuard = findViewById(R.id.switchTremorGuard)
         tapHoldValueText = findViewById(R.id.tapHoldValueText)
@@ -272,6 +290,22 @@ class SettingsActivity : AppCompatActivity() {
         }
         TouchGuard.attachSafeClick(findViewById(R.id.gridSizeSelectorCard), this, "settings_grid_size") {
             showGridSizePickerDialog()
+        }
+        TouchGuard.attachSafeClick(findViewById(R.id.wallpaperSelectorCard), this, "settings_wallpaper") {
+            showWallpaperPickerDialog()
+        }
+        switchSeniorLockScreen.setOnCheckedChangeListener { _, isChecked ->
+            SeniorPrefs.setSeniorLockScreenEnabled(this, isChecked)
+        }
+        TouchGuard.attachSafeClick(findViewById(R.id.btnPreviewLockScreen), this, "settings_preview_lock") {
+            startActivity(Intent(this, LockScreenActivity::class.java))
+        }
+        TouchGuard.attachSafeClick(findViewById(R.id.btnAndroidSecurity), this, "settings_android_security") {
+            try {
+                startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
+            } catch (_: Exception) {
+                startActivity(Intent(Settings.ACTION_SETTINGS))
+            }
         }
         TouchGuard.attachSafeClick(findViewById(R.id.customizeHomeCard), this, "settings_customize_home") {
             showOrganizeIconsMenu()
@@ -451,6 +485,8 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         gridSizeValueText.text = gridPresetLabel(SeniorPrefs.getHomeGridPreset(this))
+        wallpaperValueText.text = wallpaperPresetLabel(SeniorPrefs.getWallpaperPreset(this))
+        switchSeniorLockScreen.isChecked = SeniorPrefs.isSeniorLockScreenEnabled(this)
 
         tapHoldValueText.text = when (SeniorPrefs.getTapHoldSeconds(this)) {
             1 -> getString(R.string.tap_hold_1s)
@@ -803,6 +839,55 @@ class SettingsActivity : AppCompatActivity() {
                     ).show()
                 }
             }
+        )
+    }
+
+    private fun wallpaperPresetLabel(preset: com.telafacil.launcher.utils.WallpaperPreset): String = getString(
+        when (preset) {
+            com.telafacil.launcher.utils.WallpaperPreset.NONE -> R.string.wallpaper_none
+            com.telafacil.launcher.utils.WallpaperPreset.GATINHO -> R.string.wallpaper_gatinho
+            com.telafacil.launcher.utils.WallpaperPreset.CACHORRO -> R.string.wallpaper_cachorro
+            com.telafacil.launcher.utils.WallpaperPreset.COISAS_FOFAS -> R.string.wallpaper_coisas_fofas
+            com.telafacil.launcher.utils.WallpaperPreset.UNIVERSO -> R.string.wallpaper_universo
+            com.telafacil.launcher.utils.WallpaperPreset.FLORES -> R.string.wallpaper_flores
+            com.telafacil.launcher.utils.WallpaperPreset.PAISAGEM -> R.string.wallpaper_paisagem
+            com.telafacil.launcher.utils.WallpaperPreset.CUSTOM_PHOTO -> R.string.wallpaper_custom_photo
+        }
+    )
+
+    private fun showWallpaperPickerDialog() {
+        val current = SeniorPrefs.getWallpaperPreset(this)
+        val presets = listOf(
+            com.telafacil.launcher.utils.WallpaperPreset.NONE,
+            com.telafacil.launcher.utils.WallpaperPreset.GATINHO,
+            com.telafacil.launcher.utils.WallpaperPreset.CACHORRO,
+            com.telafacil.launcher.utils.WallpaperPreset.COISAS_FOFAS,
+            com.telafacil.launcher.utils.WallpaperPreset.UNIVERSO,
+            com.telafacil.launcher.utils.WallpaperPreset.FLORES,
+            com.telafacil.launcher.utils.WallpaperPreset.PAISAGEM
+        )
+        val options = presets.map { preset ->
+            SeniorOptionDialog.Option(
+                title = wallpaperPresetLabel(preset),
+                selected = preset == current
+            ) {
+                SeniorPrefs.setWallpaperPreset(this, preset)
+                updateAllLabelsAndChecklist()
+                Toast.makeText(this, getString(R.string.wallpaper_applied), Toast.LENGTH_SHORT).show()
+            }
+        } + listOf(
+            SeniorOptionDialog.Option(
+                title = getString(R.string.wallpaper_pick_gallery),
+                selected = current == com.telafacil.launcher.utils.WallpaperPreset.CUSTOM_PHOTO
+            ) {
+                wallpaperPickerLauncher.launch("image/*")
+            }
+        )
+
+        SeniorOptionDialog.show(
+            context = this,
+            title = getString(R.string.settings_wallpaper_label),
+            options = options
         )
     }
 

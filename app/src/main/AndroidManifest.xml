@@ -210,6 +210,15 @@
             android:screenOrientation="portrait"
             android:parentActivityName=".features.health.MedicineActivity" />
             
+        <!-- LockScreenActivity - Tela de Bloqueio Sênior -->
+        <activity
+            android:name=".LockScreenActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:excludeFromRecents="true"
+            android:showOnLockScreen="true"
+            android:screenOrientation="portrait" />
+
     </application>
 
 </manifest>

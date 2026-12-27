@@ -40,6 +40,22 @@ class FallDetectionService : Service(), SensorEventListener {
     private var accelerometer: Sensor? = null
     private var fallDetector = FallDetector()
     private var isListenerRegistered = false
+    private var isScreenReceiverRegistered = false
+
+    private val screenOnReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != Intent.ACTION_SCREEN_ON) return
+            if (!SeniorPrefs.isSeniorLockScreenEnabled(this@FallDetectionService)) return
+            if (com.telafacil.launcher.LockScreenActivity.isCurrentlyShowing) return
+            val lockIntent = Intent(this@FallDetectionService, com.telafacil.launcher.LockScreenActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            }
+            try {
+                startActivity(lockIntent)
+            } catch (_: Exception) {
+            }
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -47,6 +63,18 @@ class FallDetectionService : Service(), SensorEventListener {
         accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         createNotificationChannels()
         startAsForeground()
+        registerScreenOnReceiver()
+    }
+
+    private fun registerScreenOnReceiver() {
+        if (isScreenReceiverRegistered) return
+        val filter = android.content.IntentFilter(Intent.ACTION_SCREEN_ON)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(screenOnReceiver, filter, RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(screenOnReceiver, filter)
+        }
+        isScreenReceiverRegistered = true
     }
 
     private fun createNotificationChannels() {
@@ -131,6 +159,13 @@ class FallDetectionService : Service(), SensorEventListener {
         if (isListenerRegistered) {
             sensorManager.unregisterListener(this)
             isListenerRegistered = false
+        }
+        if (isScreenReceiverRegistered) {
+            try {
+                unregisterReceiver(screenOnReceiver)
+            } catch (_: Exception) {
+            }
+            isScreenReceiverRegistered = false
         }
     }
 

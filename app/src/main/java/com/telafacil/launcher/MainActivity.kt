@@ -99,6 +99,9 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }.toTypedArray()
     }
 
+    private lateinit var homeWallpaperContainer: android.widget.FrameLayout
+    private lateinit var homeWallpaperImage: android.widget.ImageView
+    private lateinit var homeWallpaperScrim: View
     private lateinit var mainRoot: LinearLayout
     private lateinit var clockHeader: LinearLayout
     private lateinit var homeBatteryPill: LinearLayout
@@ -511,6 +514,9 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun initViews() {
+        homeWallpaperContainer = findViewById(R.id.homeWallpaperContainer)
+        homeWallpaperImage = findViewById(R.id.homeWallpaperImage)
+        homeWallpaperScrim = findViewById(R.id.homeWallpaperScrim)
         mainRoot = findViewById(R.id.mainRoot)
         clockHeader = findViewById(R.id.clockHeader)
         homeBatteryPill = findViewById(R.id.homeBatteryPill)
@@ -705,11 +711,33 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val palette = SeniorPrefs.getPalette(this)
         SeniorThemePalette.applySystemBars(this, palette)
 
-        mainRoot.setBackgroundColor(palette.backgroundColor)
+        com.telafacil.launcher.utils.WallpaperHelper.applyToBackground(
+            context = this,
+            imageView = homeWallpaperImage,
+            scrimView = homeWallpaperScrim,
+            rootView = homeWallpaperContainer,
+            palette = palette
+        )
+        val hasWallpaper = com.telafacil.launcher.utils.WallpaperHelper.hasActiveWallpaper(this)
+        mainRoot.setBackgroundColor(if (hasWallpaper) Color.TRANSPARENT else palette.backgroundColor)
+
         clockText.setTextColor(palette.primaryTextColor)
         dateText.setTextColor(palette.secondaryTextColor)
+        if (hasWallpaper) {
+            val shadowColor = if (palette.isDark) 0xCC000000.toInt() else 0xCCFFF8EC.toInt()
+            clockText.setShadowLayer(8f, 0f, 2f, shadowColor)
+            dateText.setShadowLayer(6f, 0f, 1f, shadowColor)
+        } else {
+            clockText.setShadowLayer(0f, 0f, 0f, 0)
+            dateText.setShadowLayer(0f, 0f, 0f, 0)
+        }
 
-        val pillTint = ColorStateList.valueOf(palette.surfaceColor)
+        val surfaceColor = if (hasWallpaper) {
+            androidx.core.graphics.ColorUtils.setAlphaComponent(palette.surfaceColor, 224)
+        } else {
+            palette.surfaceColor
+        }
+        val pillTint = ColorStateList.valueOf(surfaceColor)
         homeBatteryPill.backgroundTintList = pillTint
         homeBatteryText.setTextColor(palette.primaryTextColor)
         homeBatteryIcon.imageTintList = ColorStateList.valueOf(palette.accentButtonBg)
@@ -717,14 +745,14 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         btnGoogleAssistant.backgroundTintList = pillTint
         googleAssistantText.setTextColor(palette.primaryTextColor)
 
-        nextMedicineCard.setCardBackgroundColor(palette.surfaceColor)
+        nextMedicineCard.setCardBackgroundColor(surfaceColor)
         nextMedicineCard.strokeColor = palette.borderColor
         nextMedicineTitle.setTextColor(palette.secondaryTextColor)
         nextMedicineSubtitle.setTextColor(palette.primaryTextColor)
         btnNextNotification.backgroundTintList = pillTint
         btnNextNotification.setTextColor(palette.primaryTextColor)
 
-        paginationBar.setBackgroundColor(palette.surfaceColor)
+        paginationBar.setBackgroundColor(surfaceColor)
         pageIndicatorText.setTextColor(palette.primaryTextColor)
 
         val fontScale = SeniorPrefs.getFontTier(this).multiplier

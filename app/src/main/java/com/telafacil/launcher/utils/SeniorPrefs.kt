@@ -35,6 +35,9 @@ object SeniorPrefs {
     private const val KEY_AUTO_ANSWER_ENABLED = "senior_auto_answer_enabled"
     private const val KEY_AUTO_ANSWER_NUMBER = "senior_auto_answer_number"
     private const val KEY_HOME_GRID_PRESET = "senior_home_grid_preset"
+    private const val KEY_WALLPAPER_PRESET = "senior_wallpaper_preset"
+    private const val KEY_WALLPAPER_CUSTOM_PATH = "senior_wallpaper_custom_path"
+    private const val KEY_LOCK_SCREEN_ENABLED = "senior_lock_screen_enabled"
 
     const val MIN_SOS_HOLD_SECONDS = 2
     const val MAX_SOS_HOLD_SECONDS = 5
@@ -251,6 +254,43 @@ object SeniorPrefs {
 
     fun setHomeGridPreset(context: Context, preset: HomeGridPreset) {
         prefs(context).edit().putString(KEY_HOME_GRID_PRESET, preset.id).apply()
+    }
+
+    fun getWallpaperPreset(context: Context): WallpaperPreset =
+        WallpaperPreset.fromId(prefs(context).getString(KEY_WALLPAPER_PRESET, WallpaperPreset.NONE.id))
+
+    fun setWallpaperPreset(context: Context, preset: WallpaperPreset) {
+        prefs(context).edit().putString(KEY_WALLPAPER_PRESET, preset.id).apply()
+    }
+
+    fun getCustomWallpaperPath(context: Context): String? =
+        prefs(context).getString(KEY_WALLPAPER_CUSTOM_PATH, null)
+
+    fun setCustomWallpaperPath(context: Context, path: String?) {
+        prefs(context).edit().putString(KEY_WALLPAPER_CUSTOM_PATH, path).apply()
+    }
+
+    fun isSeniorLockScreenEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_LOCK_SCREEN_ENABLED, true)
+
+    fun setSeniorLockScreenEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_LOCK_SCREEN_ENABLED, enabled).apply()
+    }
+}
+
+enum class WallpaperPreset(val id: String) {
+    NONE("none"),
+    GATINHO("gatinho"),
+    CACHORRO("cachorro"),
+    COISAS_FOFAS("coisas_fofas"),
+    UNIVERSO("universo"),
+    FLORES("flores"),
+    PAISAGEM("paisagem"),
+    CUSTOM_PHOTO("custom_photo");
+
+    companion object {
+        fun fromId(id: String?): WallpaperPreset =
+            values().firstOrNull { it.id == id } ?: NONE
     }
 }
 

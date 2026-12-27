@@ -1,11 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
  xmlns:app="http://schemas.android.com/apk/res-auto"
- android:id="@+id/mainRoot"
+ android:id="@+id/homeWallpaperContainer"
  android:layout_width="match_parent"
  android:layout_height="match_parent"
- android:orientation="vertical"
  android:background="@color/slate_100">
+
+ <ImageView
+  android:id="@+id/homeWallpaperImage"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:scaleType="centerCrop"
+  android:visibility="gone"
+  android:contentDescription="@null" />
+
+ <View
+  android:id="@+id/homeWallpaperScrim"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:visibility="gone" />
+
+ <LinearLayout
+  android:id="@+id/mainRoot"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:orientation="vertical"
+  android:background="@android:color/transparent">
 
  <!-- Cabeçalho da Página 1: Bateria + Ouvir hora, Relógio centralizado e Data -->
  <LinearLayout
@@ -378,4 +398,6 @@
  android:ellipsize="end" />
  </LinearLayout>
 
-</LinearLayout>
+ </LinearLayout>
+
+</FrameLayout>

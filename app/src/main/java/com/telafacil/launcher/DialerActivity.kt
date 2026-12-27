@@ -33,6 +33,9 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private lateinit var dialerRoot: LinearLayout
+    private lateinit var dialerFavoritesSection: LinearLayout
+    private lateinit var dialerFavoritesTitle: TextView
+    private lateinit var dialerFavoritesContainer: LinearLayout
     private lateinit var digitsDisplay: TextView
     private lateinit var headerTime: TextView
     private lateinit var undoButton: AppCompatButton
@@ -47,6 +50,9 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         tts = TextToSpeech(this, this)
         dialerRoot = findViewById(R.id.dialerRoot)
+        dialerFavoritesSection = findViewById(R.id.dialerFavoritesSection)
+        dialerFavoritesTitle = findViewById(R.id.dialerFavoritesTitle)
+        dialerFavoritesContainer = findViewById(R.id.dialerFavoritesContainer)
         digitsDisplay = findViewById(R.id.digitsDisplay)
         headerTime = findViewById(R.id.headerTime)
         undoButton = findViewById(R.id.undoButton)
@@ -117,6 +123,60 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             val child = dialpadGrid.getChildAt(i) as? AppCompatButton ?: continue
             child.backgroundTintList = android.content.res.ColorStateList.valueOf(palette.surfaceColor)
             child.setTextColor(palette.primaryTextColor)
+        }
+
+        setupFavoritesBar(palette)
+    }
+
+    private fun setupFavoritesBar(palette: SeniorThemePalette) {
+        val favorites = com.telafacil.launcher.utils.FavoriteContactsRepository.getFavorites(this)
+        if (favorites.isEmpty()) {
+            dialerFavoritesSection.visibility = View.GONE
+            return
+        }
+        dialerFavoritesSection.visibility = View.VISIBLE
+        dialerFavoritesTitle.setTextColor(palette.secondaryTextColor)
+        dialerFavoritesContainer.removeAllViews()
+
+        val density = resources.displayMetrics.density
+        val padH = (16 * density).toInt()
+        val marginEnd = (8 * density).toInt()
+
+        favorites.forEachIndexed { idx, contact ->
+            val btn = AppCompatButton(this).apply {
+                text = contact.name
+                isAllCaps = false
+                stateListAnimator = null
+                setBackgroundResource(R.drawable.bg_btn_standard)
+                backgroundTintList = android.content.res.ColorStateList.valueOf(palette.surfaceColor)
+                setTextColor(palette.primaryTextColor)
+                textSize = 17f
+                setTypeface(null, android.graphics.Typeface.BOLD)
+                minHeight = (54 * density).toInt()
+                minWidth = (96 * density).toInt()
+                setPadding(padH, 0, padH, 0)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    this.marginEnd = marginEnd
+                }
+            }
+            TouchGuard.attachSafeClick(btn, this, "dial_fav_$idx") {
+                if (SeniorPrefs.isConfirmBeforeCall(this) && !PhoneUtils.isEmergencyNumber(contact.phone)) {
+                    SeniorOptionDialog.showConfirm(
+                        context = this,
+                        title = getString(R.string.confirm_call_title),
+                        message = getString(R.string.confirm_call_message, contact.name),
+                        positiveLabel = getString(R.string.confirm_call_yes),
+                        negativeLabel = getString(R.string.confirm_call_no),
+                        onPositive = { proceedWithCall(contact.phone) }
+                    )
+                } else {
+                    proceedWithCall(contact.phone)
+                }
+            }
+            dialerFavoritesContainer.addView(btn)
         }
     }
 

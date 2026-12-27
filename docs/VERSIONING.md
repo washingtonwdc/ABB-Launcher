@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 2.10.0 | 20 | 2026-12-27 | Papéis de parede na Home e Tela de Bloqueio (6 temas padrão + foto da galeria com cartões translúcidos), Tela de Bloqueio Sênior ao ligar a tela com relógio gigante e SOS, e Discador organizado com favoritos em 1 toque no topo |
 | 2.9.0 | 19 | 2026-12-27 | Seletor de tamanho da grade de ícones (`1×3`, `2×2`, `2×3`, `3×3`) nas Configurações e organizador completo para reordenar, trocar de posição ou substituir ícones nas Páginas 1, 2 e 3 |
 | 2.8.1 | 18 | 2026-12-27 | Carregamento assíncrono com indicador visual imediato e lista pesquisável com `RecyclerView` ao adicionar atalho de aplicativo |
 | 2.8.0 | 17 | 2026-12-27 | Unificação das Configurações e Área da Família sem duplicidades, ativação do `NotificationReaderService`, correção do `SetupWizard`/`SmsActivity`/`ContactsActivity`/`CallActivity`, migração de todos os popups para `SeniorOptionDialog` e suporte completo a temas em todas as telas |

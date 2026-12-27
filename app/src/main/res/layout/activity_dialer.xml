@@ -40,11 +40,43 @@
             android:textStyle="bold" />
     </LinearLayout>
 
+    <!-- Favoritos Rápidos (1 toque para ligar) -->
+    <LinearLayout
+        android:id="@+id/dialerFavoritesSection"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginBottom="8dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/dialerFavoritesTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/dialer_favorites_title"
+            android:textColor="@color/abb_text_secondary"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/dialerFavoritesContainer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+    </LinearLayout>
+
     <!-- Visor do Número -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="84dp"
+        android:minHeight="76dp"
         android:background="@drawable/bg_dialer_display"
         android:orientation="horizontal"
         android:gravity="center_vertical"

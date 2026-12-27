@@ -500,4 +500,30 @@
     <string name="auto_answer_saved">Atendimento automático ativado para %1$s!</string>
     <string name="auto_answer_disabled">Atendimento automático desativado.</string>
     <string name="auto_answer_need_dialer_role">Para atender ligações automaticamente, defina o Tela Fácil como aplicativo de Telefone padrão.</string>
+
+    <!-- Papéis de Parede -->
+    <string name="settings_wallpaper_label">Papel de parede</string>
+    <string name="wallpaper_none">Cor padrão do tema (sem foto)</string>
+    <string name="wallpaper_gatinho">Gatinho fofo</string>
+    <string name="wallpaper_cachorro">Cachorrinho</string>
+    <string name="wallpaper_coisas_fofas">Coisas fofas (corações e luzes)</string>
+    <string name="wallpaper_universo">Universo estrelado</string>
+    <string name="wallpaper_flores">Jardim de flores</string>
+    <string name="wallpaper_paisagem">Paisagem tranquila</string>
+    <string name="wallpaper_custom_photo">Foto da galeria</string>
+    <string name="wallpaper_pick_gallery">Escolher uma foto da galeria</string>
+    <string name="wallpaper_applied">Papel de parede atualizado!</string>
+    <string name="wallpaper_error">Não foi possível carregar essa imagem.</string>
+
+    <!-- Tela de Bloqueio Sênior -->
+    <string name="settings_lock_screen_label">Tela de bloqueio sênior</string>
+    <string name="settings_lock_screen_hint">Mostra hora gigante, bateria, SOS e botão grande para desbloquear ao ligar a tela.</string>
+    <string name="settings_lock_screen_preview">Ver tela de bloqueio agora</string>
+    <string name="settings_android_security">Configurar senha/PIN do Android</string>
+    <string name="lock_screen_unlock_button">Desbloquear tela</string>
+    <string name="lock_screen_unlock_hint">Toque no botão acima para entrar</string>
+    <string name="lock_screen_sos_button">Emergência (SOS)</string>
+
+    <!-- Discador Organizado -->
+    <string name="dialer_favorites_title">Ligar rápido (Favoritos)</string>
 </resources>
