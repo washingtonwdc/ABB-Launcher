@@ -1131,7 +1131,11 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             entries.add(BannerEntry.LowBattery(batteryPct))
         }
 
-        val medicines = MedicineRepository.getMedicines(this)
+        val medicines = if ("item_medicine" !in SeniorPrefs.getHiddenShortcuts(this)) {
+            MedicineRepository.getMedicines(this)
+        } else {
+            emptyList()
+        }
         val now = Calendar.getInstance()
         val todayKey = MedicineScheduleHelper.todayKey(now)
         val nextMed = MedicineScheduleHelper.findNextPendingMedicine(

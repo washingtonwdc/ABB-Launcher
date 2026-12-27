@@ -46,6 +46,7 @@ object SeniorPrefs {
     private const val KEY_HOME_DRAG_EDIT = "senior_home_drag_edit"
     private const val KEY_ONBOARDING_COMPLETED = "senior_onboarding_completed"
     private const val KEY_FAVORITES_DISPLAY_MODE = "senior_favorites_display_mode"
+    private const val KEY_HEALTH_MODULES_OPT_IN_MIGRATED = "senior_health_modules_opt_in_v1"
 
     const val MIN_SOS_HOLD_SECONDS = 2
     const val MAX_SOS_HOLD_SECONDS = 5
@@ -60,6 +61,8 @@ object SeniorPrefs {
 
     // Essential shortcuts that cannot be hidden so the senior is never stranded
     val PROTECTED_SHORTCUT_IDS = setOf("item_sos", "item_setup", "sos", "setup")
+    // Módulos desmarcados por padrão até serem ativados nas Configurações
+    val DEFAULT_OPT_IN_HIDDEN_SHORTCUT_IDS = setOf("item_medicine", "item_reminders")
 
     private fun prefs(context: Context): SharedPreferences =
         context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
@@ -200,13 +203,26 @@ object SeniorPrefs {
     }
 
     fun getHiddenShortcuts(context: Context): Set<String> {
-        val stored = prefs(context).getStringSet(KEY_HIDDEN_SHORTCUTS, emptySet()) ?: emptySet()
+        val p = prefs(context)
+        if (!p.getBoolean(KEY_HEALTH_MODULES_OPT_IN_MIGRATED, false)) {
+            val current = ((p.getStringSet(KEY_HIDDEN_SHORTCUTS, emptySet()) ?: emptySet()) +
+                DEFAULT_OPT_IN_HIDDEN_SHORTCUT_IDS) - PROTECTED_SHORTCUT_IDS
+            p.edit()
+                .putStringSet(KEY_HIDDEN_SHORTCUTS, current)
+                .putBoolean(KEY_HEALTH_MODULES_OPT_IN_MIGRATED, true)
+                .apply()
+            return current
+        }
+        val stored = p.getStringSet(KEY_HIDDEN_SHORTCUTS, emptySet()) ?: emptySet()
         return stored - PROTECTED_SHORTCUT_IDS
     }
 
     fun setHiddenShortcuts(context: Context, hiddenIds: Set<String>) {
         val safeHidden = hiddenIds - PROTECTED_SHORTCUT_IDS
-        prefs(context).edit().putStringSet(KEY_HIDDEN_SHORTCUTS, safeHidden).apply()
+        prefs(context).edit()
+            .putStringSet(KEY_HIDDEN_SHORTCUTS, safeHidden)
+            .putBoolean(KEY_HEALTH_MODULES_OPT_IN_MIGRATED, true)
+            .apply()
     }
 
     fun getTapHoldSeconds(context: Context): Int =

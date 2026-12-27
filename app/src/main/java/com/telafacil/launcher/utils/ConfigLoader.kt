@@ -26,7 +26,7 @@ object ConfigLoader {
                 val hasReminders = pages.any { page ->
                     page.items.any { it.id == "item_reminders" || it.action == "REMINDERS" }
                 }
-                if (!hasReminders && "item_reminders" !in SeniorPrefs.getHiddenShortcuts(context)) {
+                if (!hasReminders) {
                     val defaultReminderItem = loadFromAssets(context)
                         ?.gridLayout?.pages?.firstOrNull()?.items
                         ?.firstOrNull { it.id == "item_reminders" }
