@@ -15,32 +15,29 @@ Launcher Android nativo (**Kotlin + Material Design 3 + ViewBinding**) projetado
 - **Substituição em 1 toque (`ROLE_HOME`)**: banner discreto na Página 1 e card em Configurações para definir o ABB Launcher como a Tela Inicial padrão do Android.
 - **Modo Imersivo Inferior (Immersive Sticky)**: oculta a barra inferior de botões do Android (`◀ ● ■`) para que a barra de paginação do aplicativo (`◀ ANTERIOR | 1 / 3 | PRÓXIMO ▶`) ocupe o rodapé com clareza.
 - **Página 1 — Essenciais**:
-  - Cabeçalho limpo com **Relógio** (fala a hora apenas ao segurar ~0,7s, sem avisos visuais sobrepostos) e botão **Assistente do Google**.
-  - **Painel de Notificações Inteligente**: rotaciona automaticamente a cada **20 segundos** entre remédios pendentes e avisos recebidos; **permanece 100% oculto quando não há notificações**.
-  - Grade `2×3` (ou `3×2` em paisagem) com altura dinâmica calculada pela tela real do aparelho.
-  - Barra **SOS** (`segurar 2s–5s`) exclusiva da Página 1, posicionada acima da paginação.
+  - Cabeçalho com **pílula de bateria (`%`)** à esquerda, botão **🔊 Ouvir hora** à direita, **Relógio centralizado** (dígitos tabulares `tnum`, também fala a hora ao segurar ~0,7s) e **Data centralizada**.
+  - **Painel de Notificações Inteligente**: rotaciona automaticamente a cada **20 segundos** entre remédios pendentes/atrasados (com botão **✓ Já tomei** e estado **↶ Desfazer** após confirmar) e avisos recebidos; **permanece oculto quando não há pendências**.
+  - Grade `2×3` (ou `3×2` em paisagem) com altura fixa por célula.
+- **Barra SOS fixa (`segurar 2s–5s`)**: sempre visível em **todas as páginas** da Tela Inicial, posicionada acima da paginação.
 - **Página 2 — Utilitários e Ajustes**: 6 botões uniformes (`SMS`, `Lupa`, `Lanterna`, `Galeria`, `Configurações` e `Família`).
 - **Página 3 — Atalhos Personalizáveis**:
-  - Permite adicionar atalhos de **Contatos** (escolhendo o tamanho na grade: `1×1 Normal`, `2×1 Largo`, `2×2 Grande` ou `2×3 Tela Toda`) e **Aplicativos**.
+  - Permite adicionar atalhos de **Contatos** (com foto e escolha de tamanho na grade: `1×1 Normal`, `2×1 Largo`, `2×2 Grande` ou `2×3 Tela Toda`) e **Aplicativos**.
   - **Exclusão protegida**: para apagar um atalho é necessário segurar o `✕` por **mais de 5 segundos** e confirmar com o **PIN da Família**.
 
 ### Acessibilidade, Voz e Prevenção de Erros
-- **Paleta Única de 4 Funções** (ver [`DESIGN.md`](DESIGN.md)):
-  - Verde (`#15803D`): Comunicação & Saúde (`Telefone`, `Mensagens`, `Remédios`, confirmar ações).
-  - Azul (`#1D4ED8`): Pessoas & Navegação (`Favoritos`, `SMS`, paginação ativa).
-  - Grafite (`#1E293B`): Ferramentas do sistema (`Câmera`, `Aplicativos`, `Lupa`, `Lanterna`, `Galeria`, `Configurações`, `Família`).
-  - Vermelho (`#B91C1C`): Exclusivo para **SOS** e encerrar chamada.
-- **3 Temas de Alto Contraste**: Claro Alto Contraste, Escuro OLED e Amarelo e Preto (Baixa Visão).
+- **Identidade Visual Única — Paleta "Papel Quente" (`abb_*`)** (ver [`DESIGN.md`](DESIGN.md)):
+  - Fundo creme suave (`#FFF8EC`) que reduz o ofuscamento do branco puro, superfície `#FFFFFF`, bordas `#E4D3B8`, ação primária marrom quente (`#7A3E00`), texto `#1A1207` (contraste 17,6:1) e SOS vermelho (`#9E001B`).
+- **3 Temas de Alto Contraste**: Papel Quente (Padrão), Escuro OLED e Amarelo e Preto (Baixa Visão), aplicados em todas as telas.
 - **Tempo do Clique configurável**: `Imediato`, `1 segundo` ou `2 segundos` com barra de progresso e feedback háptico (vibração).
 - **Voz Natural `pt-BR` (`SeniorTtsHelper`)**: seleciona automaticamente a voz neural/natural em português do Brasil instalada no aparelho, com velocidade configurável (`Devagar` ou `Normal`).
-- **Confirmação antes de ligar** e **Desfazer** em remédios e discador.
+- **Confirmação antes de ligar** e **Desfazer** em remédios (Home e tela de Remédios) e no discador.
 
 ### Saúde, Segurança e Ferramentas
 - **SOS Avançado**: envio de SMS com localização GPS + ligação no viva-voz + **Modo de Teste simulado** (na Área da Família, sem ligar de verdade).
 - **Lupa Digital (Câmera Microscópio)**: câmera traseira em tela cheia, zoom com botões `- / +`, congelamento de imagem e lanterna.
-- **Remédios**: cadastro com lembrete diário, marcação de dose tomada e desfazer.
-- **Detecção de Queda**, **Bloqueador de Spam**, **Monitor de Bateria**, **Leitor de Notificações** e **Controle Remoto por SMS**.
-- **Área da Família protegida por PIN**: checklist inicial de configuração, tempo do SOS e gestão de segurança.
+- **Remédios**: cadastro com foto da caixa e lembrete diário, marcação de dose tomada e **↶ Desfazer** mesmo quando todas as doses do dia já foram tomadas.
+- **Agenda Própria**, **Detecção de Queda** (com calibrador), **Toques Próprios Altos**, **Bloqueador de Spam**, **Monitor de Bateria**, **Leitor de Notificações** e **Controle Remoto por SMS**.
+- **Área da Família protegida por PIN**: checklist inicial de configuração, seletor inline de tempo do SOS (`2s | 3s | 4s | 5s`) e gestão de segurança.
 
 ---
 
@@ -48,26 +45,30 @@ Launcher Android nativo (**Kotlin + Material Design 3 + ViewBinding**) projetado
 
 ```text
 ABB-Launcher/
-├── DESIGN.md                              # Sistema de design sênior anti-slop
-├── .agent/skills/anti-slop-design/        # Skill mobile anti-slop instalada
-├── .github/workflows/build.yml            # CI: testes, lint, APK e deploy Appetize.io
+├── DESIGN.md                              # Sistema de design sênior Papel Quente
+├── docs/VERSIONING.md                     # Regras de versionamento SemVer e histórico
+├── releases/ABB-Launcher-v1.2.0.apk       # APK compilado da versão 1.2.0 (versionCode 3)
+├── .github/workflows/build.yml            # CI: testes, lint, APK e release
 ├── app/src/main/
 │   ├── AndroidManifest.xml                # Filtros CATEGORY_HOME / DEFAULT / LAUNCHER
-│   ├── assets/config_default.json         # Grade padrão (paleta única de 4 cores)
+│   ├── assets/config_default.json         # Grade padrão
 │   ├── java/com/abb/launcher/
-│   │   ├── MainActivity.kt                # Home responsiva em 3 páginas + Assistente + SOS
-│   │   ├── SettingsActivity.kt            # Configurações de acessibilidade, clique, voz e launcher padrão
-│   │   ├── ui/DynamicGridAdapter.kt       # Grade responsiva + toque longo + exclusão >5s
+│   │   ├── MainActivity.kt                # Home responsiva em 3 páginas + bateria/hora + SOS fixo
+│   │   ├── ContactsActivity.kt            # Favoritos com foto e confirmação antes de ligar
+│   │   ├── DialerActivity.kt              # Discador com Desfazer e validação de número
+│   │   ├── CaregiverAreaActivity.kt       # Área da Família (PIN, checklist, SOS 2s–5s e teste)
+│   │   ├── SettingsActivity.kt            # Configurações de tema, fonte, clique, voz e launcher
+│   │   ├── ui/DynamicGridAdapter.kt       # Grade fixa + toque longo + exclusão >5s
 │   │   ├── utils/
 │   │   │   ├── DefaultLauncherHelper.kt   # ROLE_HOME / ACTION_HOME_SETTINGS
 │   │   │   ├── CustomShortcutsRepository.kt
 │   │   │   ├── NotificationInboxRepository.kt
 │   │   │   ├── SeniorTtsHelper.kt         # Seleção de voz natural pt-BR
 │   │   │   ├── SeniorPrefs.kt
-│   │   │   ├── SeniorThemePalette.kt      # Temas + Immersive Sticky nav bar
+│   │   │   ├── SeniorThemePalette.kt      # Papel Quente, Escuro OLED, Amarelo e Preto
 │   │   │   └── TouchGuard.kt              # Debounce, clique 0s/1s/2s e vibração
-│   │   └── features/                      # Saúde, Monitor, Remoto SMS, Spam, Lupa e Notificações
-│   └── res/                               # Layouts XML, drawables vetoriais e strings pt-BR
+│   │   └── features/                      # Remédios, Queda, Monitor, Remoto SMS, Spam e Lupa
+│   └── res/                               # Layouts XML, tokens abb_* e strings pt-BR
 └── app/src/test/                          # Testes unitários JUnit
 ```
 
@@ -86,7 +87,7 @@ ABB-Launcher/
 ./gradlew assembleDebug
 ```
 
-O APK gerado fica em `app/build/outputs/apk/debug/app-debug.apk` e também é publicado automaticamente na aba **Actions** e em **[Releases](https://github.com/washingtonwdc/ABB-Launcher/releases/latest)**.
+O APK pronto da versão atual fica em [`releases/ABB-Launcher-v1.2.0.apk`](releases/ABB-Launcher-v1.2.0.apk) (e o build local em `app/build/outputs/apk/debug/app-debug.apk`), além de ser publicado automaticamente na aba **Actions** e em **[Releases](https://github.com/washingtonwdc/ABB-Launcher/releases/latest)**.
 
 ### Gerar APK e AAB de Release Assinado (Google Play / Menos avisos do Play Protect)
 
