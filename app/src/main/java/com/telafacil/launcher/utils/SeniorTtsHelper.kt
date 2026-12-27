@@ -53,7 +53,22 @@ object SeniorTtsHelper {
             "para apagar segure o x por mais de 5 segundos" to R.raw.voice_shortcut_hold_delete,
             "atalho removido" to R.raw.voice_shortcut_deleted,
             "a pagina 3 esta cheia apague um atalho para adicionar outro" to R.raw.voice_shortcut_page_full,
-            "desmarcar medicamento" to R.raw.voice_med_undo
+            "desmarcar medicamento" to R.raw.voice_med_undo,
+            "0" to R.raw.voice_digit_0,
+            "1" to R.raw.voice_digit_1,
+            "2" to R.raw.voice_digit_2,
+            "3" to R.raw.voice_digit_3,
+            "4" to R.raw.voice_digit_4,
+            "5" to R.raw.voice_digit_5,
+            "6" to R.raw.voice_digit_6,
+            "7" to R.raw.voice_digit_7,
+            "8" to R.raw.voice_digit_8,
+            "9" to R.raw.voice_digit_9,
+            "asterisco" to R.raw.voice_digit_star,
+            "jogo da velha" to R.raw.voice_digit_hash,
+            "mais" to R.raw.voice_digit_plus,
+            "pedido de ajuda cancelado" to R.raw.voice_sos_cancelled,
+            "teste de emergencia concluido com sucesso nenhuma ligacao real foi feita" to R.raw.voice_sos_test_done
         )
     }
 
