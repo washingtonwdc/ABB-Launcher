@@ -20,16 +20,17 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
-            android:background="@color/abb_background"
+            android:background="@drawable/bg_btn_standard"
+            android:backgroundTint="@color/abb_background"
             android:gravity="center"
             android:padding="12dp"
             android:text="@string/sos_test_banner"
             android:textColor="@color/abb_text_primary"
-            android:textSize="17sp"
+            android:textSize="16sp"
             android:textStyle="bold"
             android:visibility="gone" />
 
-        <!-- Header com VOLTAR >= 72dp e Bateria -->
+        <!-- Header com VOLTAR >= 68dp e Bateria sem corte na borda -->
         <LinearLayout
             android:id="@+id/headerContainer"
             android:layout_width="match_parent"
@@ -41,10 +42,10 @@
                 android:id="@+id/btnBack"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:minHeight="72dp"
+                android:minHeight="68dp"
                 android:background="@drawable/bg_sos_back_button"
                 android:gravity="center"
-                android:paddingHorizontal="22dp"
+                android:paddingHorizontal="20dp"
                 android:paddingVertical="12dp"
                 android:clickable="true"
                 android:focusable="true"
@@ -55,42 +56,47 @@
                     android:layout_height="wrap_content"
                     android:text="@string/back_button_with_arrow"
                     android:textColor="@color/white"
-                    android:textSize="20sp"
+                    android:textSize="19sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <View
+            <FrameLayout
                 android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
-
-            <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_weight="1"
                 android:layout_height="wrap_content"
-                android:minHeight="56dp"
-                android:background="@drawable/bg_home_header_pill"
-                android:gravity="center"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="8dp"
-                android:contentDescription="@string/accessibility_battery_status">
+                android:layout_marginStart="10dp">
 
-                <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:src="@drawable/ic_battery_full"
-                    android:contentDescription="@null"
-                    app:tint="@color/success_green_dark" />
-
-                <TextView
-                    android:id="@+id/textBatteryLevel"
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:text="Bateria boa"
-                    android:textColor="@color/slate_900"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+                    android:layout_gravity="end|center_vertical"
+                    android:minHeight="52dp"
+                    android:background="@drawable/bg_home_header_pill"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="8dp"
+                    android:contentDescription="@string/accessibility_battery_status">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_battery_full"
+                        android:contentDescription="@null"
+                        app:tint="@color/abb_primary" />
+
+                    <TextView
+                        android:id="@+id/textBatteryLevel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="Bateria boa"
+                        android:textColor="@color/abb_text_primary"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:maxLines="1"
+                        android:ellipsize="end" />
+                </LinearLayout>
+            </FrameLayout>
         </LinearLayout>
 
         <!-- Título -->
@@ -98,35 +104,35 @@
             android:id="@+id/titleEmergency"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="12dp"
             android:gravity="center"
             android:text="@string/emergency"
             android:textColor="@color/white"
-            android:textSize="32sp"
+            android:textSize="30sp"
             android:textStyle="bold" />
 
         <!-- Ações auxiliares acima, deixando o SOS mais baixo na zona do polegar -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="14dp"
             android:orientation="vertical">
 
             <LinearLayout
                 android:id="@+id/btnNotifyFamily"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="72dp"
+                android:minHeight="68dp"
                 android:layout_marginBottom="12dp"
                 android:background="@drawable/bg_sos_secondary_button"
                 android:gravity="center"
-                android:padding="16dp"
+                android:padding="14dp"
                 android:clickable="true"
                 android:focusable="true">
 
                 <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
                     android:src="@drawable/ic_group_24"
                     android:contentDescription="@null"
                     app:tint="@color/white" />
@@ -136,7 +142,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
-                    android:text="AVISAR FAMÍLIA POR SMS"
+                    android:text="Avisar família por SMS"
                     android:textColor="@color/white"
                     android:textSize="19sp"
                     android:textStyle="bold" />
@@ -146,16 +152,16 @@
                 android:id="@+id/btnShareLocation"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="72dp"
+                android:minHeight="68dp"
                 android:background="@drawable/bg_sos_secondary_button"
                 android:gravity="center"
-                android:padding="16dp"
+                android:padding="14dp"
                 android:clickable="true"
                 android:focusable="true">
 
                 <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
                     android:src="@drawable/ic_location_on_24"
                     android:contentDescription="@null"
                     app:tint="@color/white" />
@@ -165,7 +171,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
-                    android:text="VER MINHA LOCALIZAÇÃO"
+                    android:text="Ver minha localização"
                     android:textColor="@color/white"
                     android:textSize="19sp"
                     android:textStyle="bold" />
@@ -272,12 +278,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            android:background="@color/abb_background"
+            android:background="@drawable/bg_btn_standard"
+            android:backgroundTint="@color/abb_background"
             android:gravity="center"
             android:padding="12dp"
             android:text="@string/sos_test_banner"
             android:textColor="@color/abb_text_primary"
-            android:textSize="18sp"
+            android:textSize="17sp"
             android:textStyle="bold"
             android:visibility="gone" />
 

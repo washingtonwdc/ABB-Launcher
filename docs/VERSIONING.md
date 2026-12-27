@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 2.5.1 | 13 | 2026-12-27 | Correção da tela SOS: pílula de bateria sem corte na borda direita, banner de modo teste arredondado e rótulos sem ALL-CAPS |
 | 2.5.0 | 12 | 2026-12-27 | Padronização anti-slop de todos os botões (`bg_btn_standard` 18dp, `minHeight >= 64dp`, botão Voltar nunca vermelho na Lupa) e teclado numérico próprio para PIN (sem abrir o teclado do celular) |
 | 2.4.0 | 11 | 2026-12-27 | Botão do Google Assistente com ícone original no topo da Home e leitura da hora ao clicar diretamente no relógio |
 | 2.3.0 | 10 | 2026-12-27 | Seleção múltipla de favoritos na inicialização, módulo próprio de contatos/favoritos exibindo apenas foto e nome (sem número e sem abrir app nativo) |
