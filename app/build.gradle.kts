@@ -16,8 +16,8 @@ android {
         applicationId = "com.telafacil.launcher"
         minSdk = 24
         targetSdk = 34
-        versionCode = 43
-        versionName = "0.04.05"
+        versionCode = 44
+        versionName = "0.04.06"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

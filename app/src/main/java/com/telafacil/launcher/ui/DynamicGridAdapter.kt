@@ -200,13 +200,8 @@ class DynamicGridAdapter(
         val isAddTile = item.action == ACTION_ADD_SHORTCUT
         val isShortcut = item.type == ItemType.SHORTCUT
 
-        val hasWallpaper = com.telafacil.launcher.utils.WallpaperHelper.hasActiveWallpaper(context)
-        fun cardBg(color: Int, opaque: Boolean = false): Int {
-            return if (hasWallpaper && !opaque) {
-                androidx.core.graphics.ColorUtils.setAlphaComponent(color, 228)
-            } else {
-                color
-            }
+        fun cardBg(color: Int, @Suppress("UNUSED_PARAMETER") opaque: Boolean = false): Int {
+            return color
         }
 
         when {
