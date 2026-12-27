@@ -176,7 +176,18 @@ class DynamicGridAdapter(
             else -> 18.5f
         }
         val maxScaleForCompact = if (singleCellMeasuredDp < 120f) 1.08f else effectiveScale
-        holder.label.setTextSize(TypedValue.COMPLEX_UNIT_SP, baseSp * maxScaleForCompact)
+        var finalSp = baseSp * maxScaleForCompact
+        holder.label.setTextSize(TypedValue.COMPLEX_UNIT_SP, finalSp)
+        val longestWord = item.label.trim().split(Regex("\\s+")).maxByOrNull { it.length }.orEmpty()
+        if (longestWord.isNotEmpty()) {
+            val estTileTextWidthPx = ((context.resources.displayMetrics.widthPixels - (32f * density)) / spanCount.coerceAtLeast(1)) -
+                (marginPx * 2f) - (padPx * 2f) - (4f * density)
+            val wordWidthPx = holder.label.paint.measureText(longestWord)
+            if (estTileTextWidthPx > 0f && wordWidthPx > estTileTextWidthPx) {
+                finalSp = (finalSp * (estTileTextWidthPx / wordWidthPx) * 0.96f).coerceAtLeast(12f)
+                holder.label.setTextSize(TypedValue.COMPLEX_UNIT_SP, finalSp)
+            }
+        }
 
         val colorHex = item.backgroundColor ?: "#1E293B"
         val parsedBgColor = try {
