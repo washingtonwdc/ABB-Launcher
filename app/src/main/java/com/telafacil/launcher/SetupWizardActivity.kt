@@ -58,6 +58,19 @@ class SetupWizardActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_setup_wizard)
 
+        if (com.telafacil.launcher.utils.CaregiverLockDialog.hasConfiguredPin(this) &&
+            !com.telafacil.launcher.utils.CaregiverLockDialog.isWithinGracePeriod()
+        ) {
+            val root = findViewById<android.view.View>(android.R.id.content)
+            root.visibility = android.view.View.INVISIBLE
+            com.telafacil.launcher.utils.CaregiverLockDialog.runAlwaysGuarded(
+                context = this,
+                onDenied = { finish() }
+            ) {
+                root.visibility = android.view.View.VISIBLE
+            }
+        }
+
         btnBack = findViewById(R.id.btnBackWizard)
         btnSave = findViewById(R.id.btnSaveProfile)
         btnSelectContact = findViewById(R.id.btnSelectContact)
