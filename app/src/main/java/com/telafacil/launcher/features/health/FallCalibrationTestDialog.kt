@@ -28,7 +28,11 @@ object FallCalibrationTestDialog {
 
     private const val GRAVITY = 9.81
 
-    fun show(context: Context, sensitivity: FallSensitivity = SeniorPrefs.getFallSensitivity(context)) {
+    fun show(
+        context: Context,
+        initialSensitivity: FallSensitivity = SeniorPrefs.getFallSensitivity(context),
+        onSaved: ((FallSensitivity) -> Unit)? = null
+    ) {
         val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
         val accelerometer = sensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         if (sensorManager == null || accelerometer == null) {
@@ -39,22 +43,40 @@ object FallCalibrationTestDialog {
         val palette = SeniorPrefs.getPalette(context)
         val density = context.resources.displayMetrics.density
 
+        var selectedSensitivity = initialSensitivity
+
+        fun sensitivityLabel(s: FallSensitivity): String = when (s) {
+            FallSensitivity.LOW -> "Baixa"
+            FallSensitivity.MEDIUM -> "Média"
+            FallSensitivity.HIGH -> "Alta"
+        }
+
         val container = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
         }
 
-        val sensitivityName = when (sensitivity) {
-            FallSensitivity.HIGH -> context.getString(R.string.fall_sensitivity_high)
-            FallSensitivity.MEDIUM -> context.getString(R.string.fall_sensitivity_medium)
-            FallSensitivity.LOW -> context.getString(R.string.fall_sensitivity_low)
+        // Seletor de calibração ao vivo (Baixa / Média / Alta)
+        val selectorRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, 0, 0, (12 * density).toInt())
         }
+
+        val detector = FallDetector(
+            freeFallThreshold = selectedSensitivity.freeFallThreshold,
+            impactThreshold = selectedSensitivity.impactThreshold,
+            cooldownMs = 2_000L
+        )
+        var activeDetector = detector
+        var peakMagnitude = GRAVITY
+        var confirmedCount = 0
+        var lastJoltUiMs = 0L
 
         val statusText = TextView(context).apply {
             text = context.getString(R.string.fall_test_waiting)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f)
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(palette.primaryTextColor)
-            setPadding(0, 0, 0, (12 * density).toInt())
+            setPadding(0, 0, 0, (10 * density).toInt())
         }
 
         val progressBar = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
@@ -65,24 +87,74 @@ object FallCalibrationTestDialog {
         }
 
         val metricsText = TextView(context).apply {
-            text = context.getString(R.string.fall_test_metrics, 1.0, 1.0, sensitivity.impactThreshold / GRAVITY)
+            text = context.getString(
+                R.string.fall_test_metrics_fmt,
+                1.0,
+                1.0,
+                selectedSensitivity.impactThreshold / GRAVITY
+            )
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             setTextColor(palette.secondaryTextColor)
-            setPadding(0, (12 * density).toInt(), 0, 0)
+            setPadding(0, (10 * density).toInt(), 0, 0)
         }
 
+        val presetButtons = mutableMapOf<FallSensitivity, androidx.appcompat.widget.AppCompatButton>()
+        fun refreshPresetButtons() {
+            presetButtons.forEach { (preset, btn) ->
+                if (preset == selectedSensitivity) {
+                    SeniorOptionDialog.stylePrimaryButton(btn, palette)
+                } else {
+                    SeniorOptionDialog.styleSecondaryButton(btn, palette)
+                }
+            }
+        }
+
+        listOf(FallSensitivity.LOW, FallSensitivity.MEDIUM, FallSensitivity.HIGH).forEachIndexed { idx, preset ->
+            val btn = androidx.appcompat.widget.AppCompatButton(context).apply {
+                text = sensitivityLabel(preset)
+                isAllCaps = false
+                stateListAnimator = null
+                textSize = 16f
+                setTypeface(null, Typeface.BOLD)
+                minHeight = (54 * density).toInt()
+                layoutParams = LinearLayout.LayoutParams(
+                    0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    1f
+                ).apply {
+                    if (idx < 2) marginEnd = (6 * density).toInt()
+                }
+                setOnClickListener {
+                    selectedSensitivity = preset
+                    activeDetector = FallDetector(
+                        freeFallThreshold = preset.freeFallThreshold,
+                        impactThreshold = preset.impactThreshold,
+                        cooldownMs = 2_000L
+                    )
+                    peakMagnitude = GRAVITY
+                    confirmedCount = 0
+                    progressBar.progress = 0
+                    statusText.text = context.getString(R.string.fall_test_waiting)
+                    statusText.setTextColor(palette.primaryTextColor)
+                    metricsText.text = String.format(
+                        Locale.getDefault(),
+                        context.getString(R.string.fall_test_metrics_fmt),
+                        1.0,
+                        1.0,
+                        preset.impactThreshold / GRAVITY
+                    )
+                    refreshPresetButtons()
+                }
+            }
+            presetButtons[preset] = btn
+            selectorRow.addView(btn)
+        }
+        refreshPresetButtons()
+
+        container.addView(selectorRow)
         container.addView(statusText)
         container.addView(progressBar)
         container.addView(metricsText)
-
-        val detector = FallDetector(
-            freeFallThreshold = sensitivity.freeFallThreshold,
-            impactThreshold = sensitivity.impactThreshold,
-            cooldownMs = 2_000L
-        )
-        var peakMagnitude = GRAVITY
-        var confirmedCount = 0
-        var lastJoltUiMs = 0L
 
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent?) {
@@ -99,8 +171,8 @@ object FallCalibrationTestDialog {
 
                 val currentG = magnitude / GRAVITY
                 val peakG = peakMagnitude / GRAVITY
-                val thresholdG = sensitivity.impactThreshold / GRAVITY
-                val pct = ((magnitude / sensitivity.impactThreshold) * 100.0).toInt().coerceIn(0, 100)
+                val thresholdG = selectedSensitivity.impactThreshold / GRAVITY
+                val pct = ((magnitude / selectedSensitivity.impactThreshold) * 100.0).toInt().coerceIn(0, 100)
                 progressBar.progress = pct
                 metricsText.text = String.format(
                     Locale.getDefault(),
@@ -110,13 +182,13 @@ object FallCalibrationTestDialog {
                     thresholdG
                 )
 
-                val fallConfirmed = detector.onAccelerometerSample(x, y, z, now)
+                val fallConfirmed = activeDetector.onAccelerometerSample(x, y, z, now)
                 if (fallConfirmed) {
                     confirmedCount++
                     TouchGuard.performGentleHaptic(container, SeniorPrefs.isHapticFeedbackEnabled(context))
                     statusText.text = context.getString(R.string.fall_test_fall_confirmed, confirmedCount)
                     statusText.setTextColor(palette.accentButtonBg)
-                } else if (magnitude > sensitivity.impactThreshold && now - lastJoltUiMs > 400L) {
+                } else if (magnitude > selectedSensitivity.impactThreshold && now - lastJoltUiMs > 400L) {
                     lastJoltUiMs = now
                     TouchGuard.performGentleHaptic(container, SeniorPrefs.isHapticFeedbackEnabled(context))
                     statusText.text = context.getString(R.string.fall_test_jolt_detected, peakG)
@@ -130,14 +202,14 @@ object FallCalibrationTestDialog {
         SeniorOptionDialog.showCustom(
             context = context,
             title = context.getString(R.string.fall_test_dialog_title),
-            subtitle = context.getString(R.string.fall_test_instruction, sensitivityName),
+            subtitle = context.getString(R.string.fall_test_instruction, sensitivityLabel(selectedSensitivity)),
             contentView = container,
             actions = listOf(
                 SeniorOptionDialog.ActionButton(
                     label = context.getString(R.string.fall_test_reset),
                     dismissOnClick = false
                 ) {
-                    detector.reset()
+                    activeDetector.reset()
                     peakMagnitude = GRAVITY
                     confirmedCount = 0
                     progressBar.progress = 0
@@ -148,12 +220,23 @@ object FallCalibrationTestDialog {
                         context.getString(R.string.fall_test_metrics_fmt),
                         1.0,
                         1.0,
-                        sensitivity.impactThreshold / GRAVITY
+                        selectedSensitivity.impactThreshold / GRAVITY
                     )
                 },
                 SeniorOptionDialog.ActionButton(
-                    label = context.getString(R.string.close_button),
+                    label = context.getString(R.string.save_button),
                     isPrimary = true
+                ) {
+                    SeniorPrefs.setFallSensitivity(context, selectedSensitivity)
+                    onSaved?.invoke(selectedSensitivity)
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.fall_sensitivity_saved, sensitivityLabel(selectedSensitivity)),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                },
+                SeniorOptionDialog.ActionButton(
+                    label = context.getString(R.string.close_button)
                 )
             ),
             onShow = {

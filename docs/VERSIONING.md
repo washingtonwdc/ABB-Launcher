@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 2.10.2 | 22 | 2026-12-27 | Convite de cadastro do contato SOS movido para o próprio botão SOS inferior (com opção de desativar nas Configurações), tolerância de 1 minuto sem pedir senha ao sair das Configurações, detecção de queda desativada por padrão e bem menos sensível (padrão Baixa) com seletor e botão Salvar direto na calibração |
 | 2.10.1 | 21 | 2026-12-27 | Cabeçalho da Home mais compacto sem pílula de bateria: hora ao lado do Google Assistente, leitura da hora ao segurar por 1 segundo e opção nas Configurações (desativada por padrão) para alternar a data por 1s a cada 5s no lugar da hora |
 | 2.10.0 | 20 | 2026-12-27 | Papéis de parede na Home e Tela de Bloqueio (6 temas padrão + foto da galeria com cartões translúcidos), Tela de Bloqueio Sênior ao ligar a tela com relógio gigante e SOS, e Discador organizado com favoritos em 1 toque no topo |
 | 2.9.0 | 19 | 2026-12-27 | Seletor de tamanho da grade de ícones (`1×3`, `2×2`, `2×3`, `3×3`) nas Configurações e organizador completo para reordenar, trocar de posição ou substituir ícones nas Páginas 1, 2 e 3 |

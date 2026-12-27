@@ -39,6 +39,7 @@ object SeniorPrefs {
     private const val KEY_WALLPAPER_CUSTOM_PATH = "senior_wallpaper_custom_path"
     private const val KEY_LOCK_SCREEN_ENABLED = "senior_lock_screen_enabled"
     private const val KEY_CLOCK_DATE_LOOP_ENABLED = "senior_clock_date_loop_enabled"
+    private const val KEY_SHOW_SOS_SETUP_PROMPT = "senior_show_sos_setup_prompt"
 
     const val MIN_SOS_HOLD_SECONDS = 2
     const val MAX_SOS_HOLD_SECONDS = 5
@@ -206,7 +207,7 @@ object SeniorPrefs {
 
     /** Sensibilidade calibrada da detecção de queda (padrão = limiares históricos). */
     fun getFallSensitivity(context: Context): FallSensitivity =
-        FallSensitivity.fromId(prefs(context).getString(KEY_FALL_SENSITIVITY, FallSensitivity.MEDIUM.id))
+        FallSensitivity.fromId(prefs(context).getString(KEY_FALL_SENSITIVITY, FallSensitivity.LOW.id))
 
     fun setFallSensitivity(context: Context, sensitivity: FallSensitivity) {
         prefs(context).edit().putString(KEY_FALL_SENSITIVITY, sensitivity.id).apply()
@@ -284,6 +285,13 @@ object SeniorPrefs {
     fun setClockDateLoopEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_CLOCK_DATE_LOOP_ENABLED, enabled).apply()
     }
+
+    fun shouldShowSosSetupPrompt(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_SHOW_SOS_SETUP_PROMPT, true)
+
+    fun setShowSosSetupPrompt(context: Context, show: Boolean) {
+        prefs(context).edit().putBoolean(KEY_SHOW_SOS_SETUP_PROMPT, show).apply()
+    }
 }
 
 enum class WallpaperPreset(val id: String) {
@@ -325,13 +333,13 @@ enum class FallSensitivity(
     val freeFallThreshold: Double,
     val impactThreshold: Double
 ) {
-    HIGH("high", 4.5, 20.0),    // mais sensível: detecta quedas mais leves
-    MEDIUM("medium", 3.5, 27.0), // padrão histórico
-    LOW("low", 2.5, 35.0);       // menos sensível: menos alarmes falsos
+    HIGH("high", 3.2, 28.0),    // mais sensível que média/baixa, mas evita falsos alarmes leves
+    MEDIUM("medium", 2.5, 36.0), // intermediária
+    LOW("low", 2.0, 44.0);       // padrão recomendado: bem menos sensível (~4.5g)
 
     companion object {
         fun fromId(id: String?): FallSensitivity =
-            values().firstOrNull { it.id == id } ?: MEDIUM
+            values().firstOrNull { it.id == id } ?: LOW
     }
 }
 

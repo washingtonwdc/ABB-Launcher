@@ -468,7 +468,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun startFallDetectionIfEnabled() {
         val prefs = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-        if (!prefs.getBoolean(FallDetectionService.PREF_FALL_DETECTION_ENABLED, true)) return
+        if (!prefs.getBoolean(FallDetectionService.PREF_FALL_DETECTION_ENABLED, false)) return
 
         try {
             val serviceIntent = Intent(this, FallDetectionService::class.java)
@@ -658,10 +658,24 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
     }
 
+    private var sosBarNeedsSetup = false
+
     @SuppressLint("ClickableViewAccessibility")
     private fun setupHomeThumbSosHold() {
         updateHomeSosIdleLabel()
         homeSosHoldCard.setOnTouchListener { view, event ->
+            if (sosBarNeedsSetup) {
+                return@setOnTouchListener when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> true
+                    MotionEvent.ACTION_UP -> {
+                        TouchGuard.performGentleHaptic(view, SeniorPrefs.isHapticFeedbackEnabled(this))
+                        view.performClick()
+                        startActivity(Intent(this, SetupWizardActivity::class.java))
+                        true
+                    }
+                    else -> false
+                }
+            }
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     sosHoldActive = true
@@ -712,10 +726,15 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun updateHomeSosIdleLabel() {
-        val holdSeconds = SeniorPrefs.getSosHoldSeconds(this)
-        homeSosHoldLabel.text = getString(R.string.sos_home_bar_label, holdSeconds)
-        homeSosHoldCard.contentDescription =
-            "${getString(R.string.sos_hold_instruction)}. ${getString(R.string.sos_hold_hint_seconds, holdSeconds)}"
+        if (sosBarNeedsSetup) {
+            homeSosHoldLabel.text = getString(R.string.home_sos_setup_hint)
+            homeSosHoldCard.contentDescription = getString(R.string.home_sos_setup_hint)
+        } else {
+            val holdSeconds = SeniorPrefs.getSosHoldSeconds(this)
+            homeSosHoldLabel.text = getString(R.string.sos_home_bar_label, holdSeconds)
+            homeSosHoldCard.contentDescription =
+                "${getString(R.string.sos_hold_instruction)}. ${getString(R.string.sos_hold_hint_seconds, holdSeconds)}"
+        }
     }
 
     private fun openSosAfterHoldConfirmed() {
@@ -1027,7 +1046,9 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             val config = ConfigLoader.loadConfig(this) ?: return
 
             val hasValidSos = config.sosConfiguration.contacts.any { PhoneUtils.isValidPhoneNumber(it) }
-            sosSetupHint.visibility = if (hasValidSos || currentPageIndex != 0) View.GONE else View.VISIBLE
+            sosSetupHint.visibility = View.GONE
+            sosBarNeedsSetup = !hasValidSos && SeniorPrefs.shouldShowSosSetupPrompt(this)
+            updateHomeSosIdleLabel()
 
             val rawItems = config.gridLayout.pages.firstOrNull()?.items ?: emptyList()
             val hiddenIds = SeniorPrefs.getHiddenShortcuts(this)

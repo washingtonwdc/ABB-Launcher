@@ -77,6 +77,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var switchCaregiverLock: SwitchCompat
     private lateinit var sosHoldDurationValue: TextView
     private lateinit var switchSosLocationSms: SwitchCompat
+    private lateinit var switchSosSetupPrompt: SwitchCompat
     private lateinit var switchFallDetection: SwitchCompat
     private lateinit var btnFallSensitivity: AppCompatButton
 
@@ -162,6 +163,11 @@ class SettingsActivity : AppCompatActivity() {
         applySettingsTheme()
     }
 
+    override fun onPause() {
+        super.onPause()
+        CaregiverLockDialog.markUnlockedForGracePeriod()
+    }
+
     private fun initViews() {
         contentContainer = findViewById(R.id.settingsContentContainer)
         backButton = findViewById(R.id.backButton)
@@ -180,6 +186,7 @@ class SettingsActivity : AppCompatActivity() {
         switchCaregiverLock = findViewById(R.id.switchCaregiverLock)
         sosHoldDurationValue = findViewById(R.id.sosHoldDurationValue)
         switchSosLocationSms = findViewById(R.id.switchSosLocationSms)
+        switchSosSetupPrompt = findViewById(R.id.switchSosSetupPrompt)
         switchFallDetection = findViewById(R.id.switchFallDetection)
         btnFallSensitivity = findViewById(R.id.btnFallSensitivity)
 
@@ -273,7 +280,9 @@ class SettingsActivity : AppCompatActivity() {
             showFallSensitivityDialog()
         }
         TouchGuard.attachSafeClick(findViewById(R.id.btnTestFallCalibration), this, "settings_fall_test") {
-            FallCalibrationTestDialog.show(this)
+            FallCalibrationTestDialog.show(this) {
+                updateAllLabelsAndChecklist()
+            }
         }
 
         TouchGuard.attachSafeClick(findViewById(R.id.autoAnswerCard), this, "settings_auto_answer") {
@@ -369,7 +378,12 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
-        switchFallDetection.isChecked = prefs.getBoolean(FallDetectionService.PREF_FALL_DETECTION_ENABLED, true)
+        switchSosSetupPrompt.isChecked = SeniorPrefs.shouldShowSosSetupPrompt(this)
+        switchSosSetupPrompt.setOnCheckedChangeListener { _, isChecked ->
+            SeniorPrefs.setShowSosSetupPrompt(this, isChecked)
+        }
+
+        switchFallDetection.isChecked = prefs.getBoolean(FallDetectionService.PREF_FALL_DETECTION_ENABLED, false)
         switchFallDetection.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit().putBoolean(FallDetectionService.PREF_FALL_DETECTION_ENABLED, isChecked).apply()
             val serviceIntent = Intent(this, FallDetectionService::class.java)
@@ -1406,7 +1420,7 @@ class SettingsActivity : AppCompatActivity() {
                     SeniorPrefs.setFallSensitivity(this, option)
                     updateAllLabelsAndChecklist()
                     val prefs = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-                    if (prefs.getBoolean(FallDetectionService.PREF_FALL_DETECTION_ENABLED, true)) {
+                    if (prefs.getBoolean(FallDetectionService.PREF_FALL_DETECTION_ENABLED, false)) {
                         val serviceIntent = Intent(this, FallDetectionService::class.java)
                         try {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -1427,7 +1441,9 @@ class SettingsActivity : AppCompatActivity() {
             extraButton = SeniorOptionDialog.ActionButton(
                 label = getString(R.string.fall_test_cta)
             ) {
-                FallCalibrationTestDialog.show(this)
+                FallCalibrationTestDialog.show(this) {
+                updateAllLabelsAndChecklist()
+            }
             }
         )
     }

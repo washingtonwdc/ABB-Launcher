@@ -127,7 +127,7 @@ class FallDetectionService : Service(), SensorEventListener {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val prefs = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-        if (!prefs.getBoolean(PREF_FALL_DETECTION_ENABLED, true)) {
+        if (!prefs.getBoolean(PREF_FALL_DETECTION_ENABLED, false)) {
             stopSelf()
             return START_NOT_STICKY
         }

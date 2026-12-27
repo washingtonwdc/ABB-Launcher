@@ -24,6 +24,16 @@ object CaregiverLockDialog {
 
     private const val HOLD_UNLOCK_MS = 3_000L
     private const val MAX_PIN_LENGTH = 8
+    private const val UNLOCK_GRACE_PERIOD_MS = 60_000L
+
+    @Volatile
+    private var unlockedUntilMs: Long = 0L
+
+    fun markUnlockedForGracePeriod() {
+        unlockedUntilMs = System.currentTimeMillis() + UNLOCK_GRACE_PERIOD_MS
+    }
+
+    fun isWithinGracePeriod(): Boolean = System.currentTimeMillis() < unlockedUntilMs
 
     fun runWithCaregiverGuard(context: Context, onAllowed: () -> Unit) {
         if (!SeniorPrefs.isCaregiverLockEnabled(context)) {
@@ -34,6 +44,11 @@ object CaregiverLockDialog {
     }
 
     fun runAlwaysGuarded(context: Context, onAllowed: () -> Unit) {
+        if (isWithinGracePeriod()) {
+            markUnlockedForGracePeriod()
+            onAllowed()
+            return
+        }
         val savedPin = SeniorPrefs.getCaregiverPin(context)
         if (RemoteCommandParser.isValidPin(savedPin)) {
             showPinUnlockDialog(context, savedPin!!, onAllowed)
@@ -59,6 +74,7 @@ object CaregiverLockDialog {
                     dismissOnClick = false
                 ) {
                     if (pinBuffer.toString() == expectedPin) {
+                        markUnlockedForGracePeriod()
                         dialog.dismiss()
                         onAllowed()
                     } else {
@@ -269,6 +285,7 @@ object CaregiverLockDialog {
 
                         override fun onFinish() {
                             TouchGuard.performGentleHaptic(view, SeniorPrefs.isHapticFeedbackEnabled(context))
+                            markUnlockedForGracePeriod()
                             dialog.dismiss()
                             onAllowed()
                         }
