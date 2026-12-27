@@ -285,7 +285,7 @@ class AllAppsActivity : AppCompatActivity() {
                             getString(R.string.organize_updated),
                             android.widget.Toast.LENGTH_SHORT
                         ).show()
-                        loadAppsAndFavorites()
+                        loadApps()
                     }
                 }
             )

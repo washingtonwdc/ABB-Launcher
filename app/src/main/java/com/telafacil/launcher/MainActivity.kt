@@ -1791,7 +1791,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         container.addView(nameInput)
         container.addView(phoneInput)
 
-        com.telafacil.launcher.utils.SeniorOptionDialog.showCustom(
+        var dialogRef: androidx.appcompat.app.AlertDialog? = null
+        dialogRef = com.telafacil.launcher.utils.SeniorOptionDialog.showCustom(
             context = this,
             title = getString(R.string.shortcut_type_whatsapp),
             contentView = container,
@@ -1820,6 +1821,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                         )
                     )
                     renderCurrentPage()
+                    dialogRef?.dismiss()
                 },
                 com.telafacil.launcher.utils.SeniorOptionDialog.ActionButton(label = getString(R.string.sos_cancel))
             )
@@ -1924,7 +1926,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         container.addView(nameInput)
         container.addView(phoneInput)
 
-        SeniorOptionDialog.showCustom(
+        var dialogRef: androidx.appcompat.app.AlertDialog? = null
+        dialogRef = SeniorOptionDialog.showCustom(
             context = this,
             title = getString(R.string.shortcut_type_contact),
             contentView = container,
@@ -1953,7 +1956,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                         )
                     )
                     renderCurrentPage()
-                    SeniorOptionDialog.dismissCurrent()
+                    dialogRef?.dismiss()
                 },
                 SeniorOptionDialog.ActionButton(label = getString(R.string.sos_cancel))
             )
@@ -2032,7 +2035,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             Toast.makeText(this, getString(R.string.shortcut_whatsapp_not_found), Toast.LENGTH_SHORT).show()
             return
         }
-        val normalized = if (digits.length in 10..11) "55$digits" else digits
+        val cleaned = if (digits.startsWith("0") && digits.length in 11..12) digits.drop(1) else digits
+        val normalized = if (cleaned.length in 10..11) "55$cleaned" else cleaned
         val waUri = android.net.Uri.parse("https://api.whatsapp.com/send?phone=$normalized")
         val waPkg = findInstalledWhatsAppPackage()
         try {
