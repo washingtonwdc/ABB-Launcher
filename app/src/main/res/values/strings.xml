@@ -597,4 +597,10 @@
     <string name="home_mode_infinite">Rolagem contínua (lista única)</string>
     <string name="home_mode_infinite_desc">Role para cima e para baixo vendo tudo em uma tela</string>
     <string name="home_swipe_page_hint">◀  %1$d / %2$d  ▶  (Deslize)</string>
+    <string name="home_pinch_pages_title">Escolher página</string>
+    <string name="home_pinch_pages_subtitle">Toque na página para ir direto até ela</string>
+    <string name="home_pinch_page_item">Página %1$d</string>
+    <string name="home_pinch_shortcuts_page">Página %1$d (Meus Atalhos)</string>
+    <string name="home_pinch_infinite_top">Início (topo da lista)</string>
+    <string name="home_pinch_infinite_shortcuts">Meus Atalhos (final da lista)</string>
 </resources>

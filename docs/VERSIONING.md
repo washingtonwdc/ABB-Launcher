@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 2.15.0 | 27 | 2026-12-27 | Gesto de pinça na tela inicial (fechar os dedos abre o seletor rápido de páginas com resumo; abrir os dedos volta à Página 1/topo) e toque no indicador de página para escolher qualquer tela direto |
 | 2.14.0 | 26 | 2026-12-27 | Tela de Bloqueio Sênior independente da detecção de queda e sem interromper chamadas/SOS, proteção de números SOS e atendimento automático no filtro de chamadas, capacidade da Página 3 adaptada à grade selecionada, botão "Bloquear PIN agora" nas Configurações, seletor de Agenda completa no atalho do WhatsApp, aviso discreto de bateria abaixo de 15% na Home, e navegação por Swipe circular ou Rolagem contínua ao desmarcar paginação por botões |
 | 2.13.0 | 25 | 2026-12-27 | Atalho direto de conversa do WhatsApp na Página 3 (selecionando dos Favoritos ou digitando o número) |
 | 2.12.0 | 24 | 2026-12-27 | Viva-voz ativado por padrão ao atender ou fazer chamadas (desabilitável nas Configurações) e botão `+ Adicionar` no Modo Lista com suporte a adicionar Contato, Aplicativo ou Configurações e remover/ocultar ícones |

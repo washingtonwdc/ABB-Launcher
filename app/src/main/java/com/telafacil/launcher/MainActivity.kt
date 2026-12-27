@@ -615,14 +615,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
 
         TouchGuard.attachSafeClick(pageIndicatorText, this, "home_page_indicator_tap") {
-            if (SeniorPrefs.getEffectiveHomeMode(this) == com.telafacil.launcher.utils.HomeScrollMode.SWIPE) {
-                val totalPages = totalPageCount()
-                if (totalPages > 1) {
-                    currentPageIndex = (currentPageIndex + 1) % totalPages
-                    renderCurrentPage()
-                    speakIfEnabled(getString(R.string.home_page_announced, currentPageIndex + 1))
-                }
-            }
+            showPageSwitcherDialog()
         }
 
         val swipeDetector = android.view.GestureDetector(
@@ -661,13 +654,112 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 }
             }
         )
+        var lastPinchTriggeredMs = 0L
+        val pinchDetector = android.view.ScaleGestureDetector(
+            this,
+            object : android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
+                override fun onScale(detector: android.view.ScaleGestureDetector): Boolean {
+                    val now = System.currentTimeMillis()
+                    if (now - lastPinchTriggeredMs < 900L) return false
+                    val factor = detector.scaleFactor
+                    if (factor < 0.86f) {
+                        lastPinchTriggeredMs = now
+                        showPageSwitcherDialog()
+                        return true
+                    } else if (factor > 1.16f) {
+                        lastPinchTriggeredMs = now
+                        val mode = SeniorPrefs.getEffectiveHomeMode(this@MainActivity)
+                        if (mode == com.telafacil.launcher.utils.HomeScrollMode.INFINITE) {
+                            recyclerView.smoothScrollToPosition(0)
+                        } else if (currentPageIndex != 0) {
+                            currentPageIndex = 0
+                            renderCurrentPage()
+                            speakIfEnabled(getString(R.string.home_page_announced, 1))
+                        } else {
+                            showPageSwitcherDialog()
+                        }
+                        return true
+                    }
+                    return false
+                }
+            }
+        )
         recyclerView.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
             override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
+                pinchDetector.onTouchEvent(e)
+                if (e.pointerCount >= 2 || pinchDetector.isInProgress) {
+                    return true
+                }
                 return swipeDetector.onTouchEvent(e)
+            }
+
+            override fun onTouchEvent(rv: RecyclerView, e: MotionEvent) {
+                pinchDetector.onTouchEvent(e)
             }
         })
 
         setupHomeThumbSosHold()
+    }
+
+    private fun showPageSwitcherDialog() {
+        val homeMode = SeniorPrefs.getEffectiveHomeMode(this)
+        if (homeMode == com.telafacil.launcher.utils.HomeScrollMode.INFINITE) {
+            val totalCount = adapter?.itemCount ?: 0
+            SeniorOptionDialog.show(
+                context = this,
+                title = getString(R.string.home_pinch_pages_title),
+                subtitle = getString(R.string.home_pinch_pages_subtitle),
+                options = listOf(
+                    SeniorOptionDialog.Option(
+                        title = getString(R.string.home_pinch_infinite_top),
+                        iconRes = R.drawable.ic_apps
+                    ) {
+                        if (totalCount > 0) recyclerView.smoothScrollToPosition(0)
+                    },
+                    SeniorOptionDialog.Option(
+                        title = getString(R.string.home_pinch_infinite_shortcuts),
+                        iconRes = R.drawable.ic_contacts
+                    ) {
+                        if (totalCount > 0) recyclerView.smoothScrollToPosition(totalCount - 1)
+                    }
+                )
+            )
+            return
+        }
+
+        val totalPages = totalPageCount()
+        val options = (0 until totalPages).map { idx ->
+            val isCustom = idx == totalPages - 1
+            val title = if (isCustom) {
+                getString(R.string.home_pinch_shortcuts_page, idx + 1)
+            } else {
+                getString(R.string.home_pinch_page_item, idx + 1)
+            }
+            val previewItems = if (isCustom) {
+                buildCustomPageItems()
+            } else {
+                val start = idx * pageSize
+                val end = minOf(start + pageSize, allVisibleItems.size)
+                if (start < allVisibleItems.size) allVisibleItems.subList(start, end) else emptyList()
+            }
+            val subtitle = previewItems.take(3).joinToString(" • ") { it.label }
+                .ifBlank { getString(R.string.shortcut_add_label) }
+            SeniorOptionDialog.Option(
+                title = title,
+                subtitle = subtitle,
+                selected = idx == currentPageIndex
+            ) {
+                currentPageIndex = idx
+                renderCurrentPage()
+                speakIfEnabled(getString(R.string.home_page_announced, idx + 1))
+            }
+        }
+        SeniorOptionDialog.show(
+            context = this,
+            title = getString(R.string.home_pinch_pages_title),
+            subtitle = getString(R.string.home_pinch_pages_subtitle),
+            options = options
+        )
     }
 
     private fun launchGoogleAssistant() {
