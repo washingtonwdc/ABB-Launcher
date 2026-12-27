@@ -28,8 +28,12 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.telafacil.launcher.features.health.FallDetectionService
 import com.telafacil.launcher.features.health.Medicine
 import com.telafacil.launcher.features.health.MedicineActivity
@@ -1209,37 +1213,67 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun showAppShortcutPicker() {
-        val mainIntent = Intent(Intent.ACTION_MAIN, null).addCategory(Intent.CATEGORY_LAUNCHER)
-        val apps = packageManager.queryIntentActivities(mainIntent, 0)
-            .filter { it.activityInfo.packageName != packageName }
-            .sortedBy { it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()) }
-
-        com.telafacil.launcher.utils.SeniorOptionDialog.show(
+        var cancelled = false
+        val loadingDialog = SeniorOptionDialog.showLoading(
             context = this,
             title = getString(R.string.shortcut_type_app),
-            subtitle = getString(R.string.shortcut_pick_app_subtitle),
-            options = apps.map { app ->
-                val appLabel = app.loadLabel(packageManager).toString()
-                com.telafacil.launcher.utils.SeniorOptionDialog.Option(
-                    title = appLabel,
-                    iconRes = R.drawable.ic_apps
-                ) {
-                    CustomShortcutsRepository.addShortcut(
-                        this,
-                        CustomShortcut(
-                            id = UUID.randomUUID().toString(),
-                            type = CustomShortcutType.APP,
-                            label = appLabel,
-                            packageName = app.activityInfo.packageName,
-                            colSpan = 1,
-                            rowSpan = 1,
-                            backgroundColorHex = "#7A3E00"
-                        )
-                    )
-                    renderCurrentPage()
-                }
-            }
+            message = getString(R.string.shortcut_loading_apps),
+            onCancel = { cancelled = true }
         )
+
+        lifecycleScope.launch(Dispatchers.IO) {
+            val mainIntent = Intent(Intent.ACTION_MAIN, null).addCategory(Intent.CATEGORY_LAUNCHER)
+            val appItems = try {
+                packageManager.queryIntentActivities(mainIntent, 0)
+                    .asSequence()
+                    .filter { it.activityInfo.packageName != packageName }
+                    .mapNotNull { info ->
+                        runCatching {
+                            val label = info.loadLabel(packageManager).toString()
+                            label to info.activityInfo.packageName
+                        }.getOrNull()
+                    }
+                    .distinctBy { it.second }
+                    .sortedBy { it.first.lowercase(Locale.getDefault()) }
+                    .toList()
+            } catch (_: Exception) {
+                emptyList()
+            }
+
+            withContext(Dispatchers.Main) {
+                if (loadingDialog.isShowing) {
+                    loadingDialog.dismiss()
+                }
+                if (cancelled || isFinishing || isDestroyed) return@withContext
+
+                SeniorOptionDialog.showSearchableOptions(
+                    context = this@MainActivity,
+                    title = getString(R.string.shortcut_type_app),
+                    subtitle = getString(R.string.shortcut_pick_app_subtitle),
+                    searchHint = getString(R.string.shortcut_search_app_hint),
+                    options = appItems.map { (appLabel, pkgName) ->
+                        SeniorOptionDialog.Option(
+                            title = appLabel,
+                            iconRes = R.drawable.ic_apps
+                        ) {
+                            CustomShortcutsRepository.addShortcut(
+                                this@MainActivity,
+                                CustomShortcut(
+                                    id = UUID.randomUUID().toString(),
+                                    type = CustomShortcutType.APP,
+                                    label = appLabel,
+                                    packageName = pkgName,
+                                    colSpan = 1,
+                                    rowSpan = 1,
+                                    backgroundColorHex = "#7A3E00"
+                                )
+                            )
+                            renderCurrentPage()
+                        }
+                    }
+                )
+            }
+        }
     }
 
     private fun handleItemClick(item: GridItem) {

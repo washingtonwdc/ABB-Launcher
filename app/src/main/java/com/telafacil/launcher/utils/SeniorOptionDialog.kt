@@ -5,6 +5,8 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.text.Editable
+import android.text.TextWatcher
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
@@ -13,13 +15,18 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.AppCompatButton
 import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.telafacil.launcher.R
+import java.text.Normalizer
+import java.util.Locale
 
 /**
  * Sistema único de popups padronizados do Tela Fácil (identidade Papel Quente +
@@ -654,6 +661,219 @@ object SeniorOptionDialog {
             onDismiss = onDismiss,
             onCancel = onCancel
         )
+        return dialog
+    }
+
+    /**
+     * Exibe um popup de carregamento imediato enquanto listas pesadas são montadas em segundo plano.
+     */
+    fun showLoading(
+        context: Context,
+        title: String,
+        message: String,
+        onCancel: (() -> Unit)? = null
+    ): AlertDialog {
+        val palette = SeniorPrefs.getPalette(context)
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(context, 4), dp(context, 8), dp(context, 4), dp(context, 8))
+        }
+        val spinner = ProgressBar(context).apply {
+            isIndeterminate = true
+            indeterminateTintList = ColorStateList.valueOf(palette.accentButtonBg)
+            layoutParams = LinearLayout.LayoutParams(dp(context, 44), dp(context, 44)).apply {
+                marginEnd = dp(context, 16)
+            }
+        }
+        val msgView = TextView(context).apply {
+            text = message
+            setTextColor(palette.secondaryTextColor)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        row.addView(spinner)
+        row.addView(msgView)
+
+        return showCustom(
+            context = context,
+            title = title,
+            contentView = row,
+            actions = listOf(
+                ActionButton(
+                    label = context.getString(R.string.sos_cancel),
+                    onClick = { onCancel?.invoke() }
+                )
+            ),
+            cancelable = true,
+            onCancel = onCancel
+        )
+    }
+
+    /**
+     * Exibe uma lista grande com busca instantânea usando RecyclerView (sem travar a UI
+     * mesmo com centenas de aplicativos instalados).
+     */
+    fun showSearchableOptions(
+        context: Context,
+        title: String,
+        subtitle: String? = null,
+        searchHint: String,
+        options: List<Option>,
+        cancelText: String = context.getString(R.string.sos_cancel)
+    ): AlertDialog {
+        val palette = SeniorPrefs.getPalette(context)
+        val root = createShell(context, palette, title, subtitle)
+
+        val searchInput = EditText(context).apply {
+            hint = searchHint
+            inputType = android.text.InputType.TYPE_CLASS_TEXT
+            styleEditText(this, palette)
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                bottomMargin = dp(context, 12)
+            }
+        }
+        root.addView(searchInput)
+
+        val maxListHeight = (context.resources.displayMetrics.heightPixels * 0.45f).toInt()
+        val recyclerView = RecyclerView(context).apply {
+            layoutManager = LinearLayoutManager(context)
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                maxListHeight
+            )
+        }
+        root.addView(recyclerView)
+
+        lateinit var dialog: AlertDialog
+
+        var filtered: List<Option> = options
+        val adapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+            override fun getItemCount(): Int = filtered.size
+
+            override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+                val card = LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    minimumHeight = dp(context, 64)
+                    setPadding(dp(context, 16), dp(context, 12), dp(context, 16), dp(context, 12))
+                    isClickable = true
+                    isFocusable = true
+                    background = roundedBoxDrawable(
+                        context = context,
+                        fillColor = palette.backgroundColor,
+                        strokeColor = palette.borderColor,
+                        cornerDp = 18,
+                        strokeDp = 2
+                    )
+                    layoutParams = RecyclerView.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                    ).apply {
+                        bottomMargin = dp(context, 10)
+                    }
+                }
+
+                val iconBox = LinearLayout(context).apply {
+                    tag = "icon_box"
+                    gravity = Gravity.CENTER
+                    background = roundedBoxDrawable(
+                        context = context,
+                        fillColor = palette.surfaceColor,
+                        strokeColor = palette.borderColor,
+                        cornerDp = 14,
+                        strokeDp = 1
+                    )
+                    layoutParams = LinearLayout.LayoutParams(dp(context, 44), dp(context, 44)).apply {
+                        marginEnd = dp(context, 14)
+                    }
+                }
+                val iconView = ImageView(context).apply {
+                    tag = "icon_view"
+                    imageTintList = ColorStateList.valueOf(palette.accentButtonBg)
+                    contentDescription = null
+                    layoutParams = LinearLayout.LayoutParams(dp(context, 24), dp(context, 24))
+                }
+                iconBox.addView(iconView)
+                card.addView(iconBox)
+
+                val titleView = TextView(context).apply {
+                    tag = "title_view"
+                    setTextColor(palette.primaryTextColor)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f)
+                    setTypeface(typeface, Typeface.BOLD)
+                    layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                }
+                card.addView(titleView)
+
+                val chevron = TextView(context).apply {
+                    text = "›"
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
+                    setTypeface(typeface, Typeface.BOLD)
+                    setTextColor(palette.secondaryTextColor)
+                    setPadding(dp(context, 10), 0, 0, 0)
+                }
+                card.addView(chevron)
+
+                return object : RecyclerView.ViewHolder(card) {}
+            }
+
+            override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+                val opt = filtered[position]
+                val card = holder.itemView as LinearLayout
+                val iconBox = card.findViewWithTag<LinearLayout>("icon_box")
+                val iconView = card.findViewWithTag<ImageView>("icon_view")
+                val titleView = card.findViewWithTag<TextView>("title_view")
+
+                titleView.text = opt.title
+                if (opt.iconRes != null) {
+                    iconBox.visibility = View.VISIBLE
+                    iconView.setImageDrawable(ContextCompat.getDrawable(context, opt.iconRes))
+                } else {
+                    iconBox.visibility = View.GONE
+                }
+                card.setOnClickListener { view ->
+                    if (SeniorPrefs.isHapticFeedbackEnabled(context)) {
+                        view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                    }
+                    dialog.dismiss()
+                    opt.onClick()
+                }
+            }
+        }
+        recyclerView.adapter = adapter
+
+        fun normalize(text: String): String =
+            Normalizer.normalize(text.lowercase(Locale.getDefault()), Normalizer.Form.NFD)
+                .replace(Regex("\\p{Mn}+"), "")
+
+        searchInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                val q = normalize(s?.toString()?.trim().orEmpty())
+                filtered = if (q.isEmpty()) {
+                    options
+                } else {
+                    options.filter { normalize(it.title).contains(q) }
+                }
+                adapter.notifyDataSetChanged()
+            }
+        })
+
+        root.addView(
+            createActionButton(
+                context = context,
+                palette = palette,
+                action = ActionButton(label = cancelText),
+                topMarginDp = 14
+            ) { dialog }
+        )
+
+        dialog = showRoundedDialog(context, root, cancelable = true)
         return dialog
     }
 }
