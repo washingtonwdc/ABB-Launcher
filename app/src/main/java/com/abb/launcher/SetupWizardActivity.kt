@@ -167,8 +167,6 @@ class SetupWizardActivity : AppCompatActivity() {
         tremor: Boolean,
         existingConfig: LauncherConfig?
     ): LauncherConfig {
-        val columns = if (lowVision) 1 else 2
-        val sosSpan = if (columns == 1) 1 else 2
         val items = mutableListOf<GridItem>()
 
         // Preserve valid existing secondary SOS contacts when updating the primary contact
@@ -183,18 +181,21 @@ class SetupWizardActivity : AppCompatActivity() {
             existingValidContacts
         }
 
-        // Both profiles retain all essential shortcuts including SETUP, SMS, MEDICINE, and MAGNIFIER
-        items.add(GridItem("item_phone", ItemType.SHORTCUT, getString(R.string.phone), "ic_phone", null, "DIALER", 1, 1, "#166534"))
-        items.add(GridItem("item_whatsapp", ItemType.APP, getString(R.string.whatsapp), null, "com.whatsapp", null, 1, 1, "#15803D"))
-        items.add(GridItem("item_sms", ItemType.SHORTCUT, getString(R.string.messages), "ic_message", null, "SMS", 1, 1, "#B45309"))
-        items.add(GridItem("item_all_apps", ItemType.SHORTCUT, getString(R.string.apps_label), "ic_apps", null, "ALL_APPS", 1, 1, "#334155"))
-        items.add(GridItem("item_sos", ItemType.SHORTCUT, getString(R.string.sos_label), "ic_sos", null, "SOS", 1, sosSpan, "#B91C1C"))
-        items.add(GridItem("item_medicine", ItemType.SHORTCUT, getString(R.string.medicine_label), "ic_pill", null, "MEDICINE", 1, 1, "#0E7490"))
-        items.add(GridItem("item_flashlight", ItemType.SHORTCUT, getString(R.string.flashlight), "ic_flashlight", null, "FLASHLIGHT", 1, 1, "#CA8A04"))
-        items.add(GridItem("item_magnifier", ItemType.SHORTCUT, getString(R.string.magnifier_label), "ic_search", null, "MAGNIFIER", 1, 1, "#6D28D9"))
-        items.add(GridItem("item_camera", ItemType.SHORTCUT, getString(R.string.camera), "ic_camera", null, "CAMERA", 1, 1, "#334155"))
-        items.add(GridItem("item_gallery", ItemType.SHORTCUT, getString(R.string.gallery), "ic_gallery", null, "GALLERY", 1, 1, "#C2410C"))
-        items.add(GridItem("item_setup", ItemType.SHORTCUT, getString(R.string.setup_label), "ic_settings", null, "SETUP", 1, 1, "#475569"))
+        // Preserve modern 2-page (12-item) senior grid + Anti-Slop high-contrast palette
+        // Page 1: Core daily actions
+        items.add(GridItem("item_phone", ItemType.SHORTCUT, getString(R.string.phone), "ic_phone", null, "DIALER", 1, 1, "#15803D"))
+        items.add(GridItem("item_favorites", ItemType.SHORTCUT, getString(R.string.favorites_title), "ic_contacts", null, "CONTACTS", 1, 1, "#1D4ED8"))
+        items.add(GridItem("item_messages", ItemType.SHORTCUT, getString(R.string.messages_label), "ic_chat", null, "MESSAGES_SMART", 1, 1, "#15803D"))
+        items.add(GridItem("item_camera", ItemType.SHORTCUT, getString(R.string.camera), "ic_camera", null, "CAMERA", 1, 1, "#1E293B"))
+        items.add(GridItem("item_medicine", ItemType.SHORTCUT, getString(R.string.medicine_label), "ic_pill", null, "MEDICINE", 1, 1, "#15803D"))
+        items.add(GridItem("item_all_apps", ItemType.SHORTCUT, getString(R.string.apps_label), "ic_apps", null, "ALL_APPS", 1, 1, "#1E293B"))
+        // Page 2: Tools, Settings, and Family Area
+        items.add(GridItem("item_sms", ItemType.SHORTCUT, "SMS", "ic_message", null, "SMS", 1, 1, "#1D4ED8"))
+        items.add(GridItem("item_magnifier", ItemType.SHORTCUT, getString(R.string.magnifier_label), "ic_search", null, "MAGNIFIER", 1, 1, "#1E293B"))
+        items.add(GridItem("item_flashlight", ItemType.SHORTCUT, getString(R.string.flashlight), "ic_flashlight", null, "FLASHLIGHT", 1, 1, "#1E293B"))
+        items.add(GridItem("item_gallery", ItemType.SHORTCUT, getString(R.string.gallery), "ic_gallery", null, "GALLERY", 1, 1, "#1E293B"))
+        items.add(GridItem("item_setup", ItemType.SHORTCUT, getString(R.string.settings_title), "ic_settings", null, "SETUP", 1, 1, "#1E293B"))
+        items.add(GridItem("item_family", ItemType.SHORTCUT, getString(R.string.family_area_title), "ic_contacts", null, "FAMILY_AREA", 1, 1, "#1E293B"))
 
         return LauncherConfig(
             userProfile = UserProfile(
@@ -203,13 +204,13 @@ class SetupWizardActivity : AppCompatActivity() {
                 cognitiveLoad = "low"
             ),
             visualSettings = VisualSettings(
-                themeId = "high_contrast",
-                fontScale = if (lowVision) 1.5f else 1.15f,
+                themeId = existingConfig?.visualSettings?.themeId ?: "light_high_contrast",
+                fontScale = if (lowVision) 1.40f else 1.22f,
                 animationScale = if (tremor) 0.5f else 1.0f,
                 iconRenderMode = "normal",
                 highContrastColors = true
             ),
-            gridLayout = GridLayout(rows = 6, columns = columns, pages = listOf(Page(items))),
+            gridLayout = GridLayout(rows = 3, columns = 2, pages = listOf(Page(items))),
             sosConfiguration = SosConfiguration(
                 active = true,
                 triggerDelay = existingConfig?.sosConfiguration?.triggerDelay ?: 5,

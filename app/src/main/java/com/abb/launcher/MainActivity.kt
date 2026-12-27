@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.hardware.camera2.CameraManager
@@ -29,6 +30,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.abb.launcher.features.health.FallDetectionService
@@ -41,13 +43,13 @@ import com.abb.launcher.features.tools.MagnifierActivity
 import com.abb.launcher.model.GridItem
 import com.abb.launcher.model.ItemType
 import com.abb.launcher.ui.DynamicGridAdapter
-import com.abb.launcher.utils.BatteryStatusHelper
 import com.abb.launcher.utils.CaregiverLockDialog
 import com.abb.launcher.utils.ConfigLoader
 import com.abb.launcher.utils.CrashReporter
 import com.abb.launcher.utils.CustomShortcut
 import com.abb.launcher.utils.CustomShortcutType
 import com.abb.launcher.utils.CustomShortcutsRepository
+import com.abb.launcher.utils.DefaultLauncherHelper
 import com.abb.launcher.utils.FavoriteContactsRepository
 import com.abb.launcher.utils.HardwareUtils
 import com.abb.launcher.utils.HomeNotificationItem
@@ -60,6 +62,9 @@ import com.abb.launcher.utils.SeniorTtsHelper
 import com.abb.launcher.utils.SosHoldHelper
 import com.abb.launcher.utils.TouchGuard
 import com.google.android.material.card.MaterialCardView
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -132,6 +137,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private var currentPageIndex: Int = 0
     private var pageSize: Int = 6
     private var currentSpanCount: Int = 2
+    private var hasValidSosContact: Boolean = false
 
     private val holdHandler = Handler(Looper.getMainLooper())
     private var sosHoldActive = false
@@ -147,6 +153,14 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 renderBannerEntry()
             }
             holdHandler.postDelayed(this, NOTIF_ROTATE_MS)
+        }
+    }
+
+    private val notifPrefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        holdHandler.post {
+            if (!isFinishing && !isDestroyed) {
+                updateNotificationBanner()
+            }
         }
     }
 
@@ -201,6 +215,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             IntentFilter(Intent.ACTION_TIME_TICK),
             ContextCompat.RECEIVER_NOT_EXPORTED
         )
+        NotificationInboxRepository.preferences(this)
+            .registerOnSharedPreferenceChangeListener(notifPrefsListener)
         if (isTtsReady) {
             SeniorTtsHelper.configureBestPortugueseVoice(this, tts)
         }
@@ -224,6 +240,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         super.onPause()
         cancelHomeSosHold(announceCancel = false)
         holdHandler.removeCallbacks(notifRotateRunnable)
+        NotificationInboxRepository.preferences(this)
+            .unregisterOnSharedPreferenceChangeListener(notifPrefsListener)
         try {
             unregisterReceiver(timeReceiver)
         } catch (_: IllegalArgumentException) {
@@ -390,13 +408,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
 
         TouchGuard.attachSafeClick(defaultLauncherHint, this, "home_set_default_launcher") {
-            try {
-                requestDefaultHomeLauncher.launch(
-                    com.abb.launcher.utils.DefaultLauncherHelper.createSetDefaultHomeIntent(this)
-                )
-            } catch (_: Exception) {
-                startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
-            }
+            DefaultLauncherHelper.launchSetDefaultHome(this, requestDefaultHomeLauncher)
         }
 
         TouchGuard.attachSafeClick(sosSetupHint, this, "home_sos_hint") {
@@ -706,8 +718,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         try {
             val config = ConfigLoader.loadConfig(this) ?: return
 
-            val hasValidSos = config.sosConfiguration.contacts.any { PhoneUtils.isValidPhoneNumber(it) }
-            sosSetupHint.visibility = if (hasValidSos || currentPageIndex != 0) View.GONE else View.VISIBLE
+            hasValidSosContact = config.sosConfiguration.contacts.any { PhoneUtils.isValidPhoneNumber(it) }
 
             val rawItems = config.gridLayout.pages.firstOrNull()?.items ?: emptyList()
             val hiddenIds = SeniorPrefs.getHiddenShortcuts(this)
@@ -800,24 +811,30 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun updateDefaultLauncherBanner() {
-        val show = currentPageIndex == 0 && !com.abb.launcher.utils.DefaultLauncherHelper.isDefaultHomeLauncher(this)
+        val show = currentPageIndex == 0 && !DefaultLauncherHelper.isDefaultHomeLauncher(this)
         defaultLauncherHint.visibility = if (show) View.VISIBLE else View.GONE
     }
 
     private fun renderCurrentPage() {
         val paginated = SeniorPrefs.isPaginatedHomeEnabled(this)
         val totalPages = totalPageCount()
+        if (!paginated) {
+            currentPageIndex = 0
+        }
         val isPage1 = currentPageIndex == 0
 
-        // Relógio, data, notificações e SOS aparecem APENAS na Página 1
+        // Relógio, data, notificações e SOS aparecem APENAS na Página 1 (ou sempre no modo sem paginação)
         clockHeader.visibility = if (isPage1) View.VISIBLE else View.GONE
         homeSosHoldCard.visibility = if (isPage1) View.VISIBLE else View.GONE
+        sosSetupHint.visibility = if (isPage1 && !hasValidSosContact) View.VISIBLE else View.GONE
         updateDefaultLauncherBanner()
         renderBannerEntry()
 
+        val showingCustomControls = (paginated && isCustomShortcutsPage()) || !paginated
         val itemsToDisplay = when {
+            !paginated -> allVisibleItems + buildCustomPageItems()
             isCustomShortcutsPage() -> buildCustomPageItems()
-            paginated && totalPages > 1 -> {
+            totalPages > 1 -> {
                 val start = currentPageIndex * pageSize
                 val end = minOf(start + pageSize, allVisibleItems.size)
                 if (start < allVisibleItems.size) allVisibleItems.subList(start, end) else emptyList()
@@ -844,7 +861,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             fontScale = fontScale,
             palette = palette,
             tremorGuard = tremorGuard,
-            onDeleteShortcut = if (isCustomShortcutsPage()) { item ->
+            onDeleteShortcut = if (showingCustomControls) { item ->
                 confirmDeleteCustomShortcut(item)
             } else null,
             onDeleteShortHold = {
@@ -959,32 +976,52 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun showAppShortcutPicker() {
-        val mainIntent = Intent(Intent.ACTION_MAIN, null).addCategory(Intent.CATEGORY_LAUNCHER)
-        val apps = packageManager.queryIntentActivities(mainIntent, 0)
-            .filter { it.activityInfo.packageName != packageName }
-            .sortedBy { it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()) }
-
-        val labels = apps.map { it.loadLabel(packageManager).toString() }.toTypedArray()
-        AlertDialog.Builder(this)
-            .setTitle(R.string.shortcut_type_app)
-            .setItems(labels) { _, idx ->
-                val app = apps[idx]
-                CustomShortcutsRepository.addShortcut(
-                    this,
-                    CustomShortcut(
-                        id = UUID.randomUUID().toString(),
-                        type = CustomShortcutType.APP,
-                        label = app.loadLabel(packageManager).toString(),
-                        packageName = app.activityInfo.packageName,
-                        colSpan = 1,
-                        rowSpan = 1,
-                        backgroundColorHex = "#1E40AF"
-                    )
-                )
-                renderCurrentPage()
+        lifecycleScope.launch(Dispatchers.IO) {
+            val mainIntent = Intent(Intent.ACTION_MAIN, null).addCategory(Intent.CATEGORY_LAUNCHER)
+            val appEntries = try {
+                packageManager.queryIntentActivities(mainIntent, 0)
+                    .mapNotNull { info ->
+                        val pkg = info.activityInfo?.packageName ?: return@mapNotNull null
+                        if (pkg == packageName) return@mapNotNull null
+                        val label = info.loadLabel(packageManager)?.toString()?.trim().orEmpty()
+                        if (label.isEmpty()) return@mapNotNull null
+                        label to pkg
+                    }
+                    .distinctBy { it.second }
+                    .sortedBy { it.first.lowercase(Locale.getDefault()) }
+            } catch (_: Exception) {
+                emptyList()
             }
-            .setNegativeButton(R.string.sos_cancel, null)
-            .show()
+
+            withContext(Dispatchers.Main) {
+                if (isFinishing || isDestroyed) return@withContext
+                if (appEntries.isEmpty()) {
+                    Toast.makeText(this@MainActivity, getString(R.string.error_open_app), Toast.LENGTH_SHORT).show()
+                    return@withContext
+                }
+                val labels = appEntries.map { it.first }.toTypedArray()
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle(R.string.shortcut_type_app)
+                    .setItems(labels) { _, idx ->
+                        val (label, pkg) = appEntries[idx]
+                        CustomShortcutsRepository.addShortcut(
+                            this@MainActivity,
+                            CustomShortcut(
+                                id = UUID.randomUUID().toString(),
+                                type = CustomShortcutType.APP,
+                                label = label,
+                                packageName = pkg,
+                                colSpan = 1,
+                                rowSpan = 1,
+                                backgroundColorHex = "#1E40AF"
+                            )
+                        )
+                        renderCurrentPage()
+                    }
+                    .setNegativeButton(R.string.sos_cancel, null)
+                    .show()
+            }
+        }
     }
 
     private fun handleItemClick(item: GridItem) {
@@ -1044,11 +1081,18 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun confirmAndCall(name: String, phone: String) {
         val performCall = {
-            val intent = Intent(Intent.ACTION_CALL, Uri.parse("tel:$phone"))
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
-                startActivity(intent)
-            } else {
-                startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone")))
+            try {
+                val telUri = PhoneUtils.buildTelUri(phone)
+                val action = if (ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE)
+                    == PackageManager.PERMISSION_GRANTED
+                ) {
+                    Intent.ACTION_CALL
+                } else {
+                    Intent.ACTION_DIAL
+                }
+                startActivity(Intent(action, telUri))
+            } catch (_: Exception) {
+                Toast.makeText(this, getString(R.string.error_call_failed), Toast.LENGTH_SHORT).show()
             }
         }
         if (SeniorPrefs.isConfirmBeforeCall(this)) {

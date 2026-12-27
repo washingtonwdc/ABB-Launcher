@@ -64,7 +64,13 @@ class DynamicGridAdapter(
     override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
         super.onAttachedToRecyclerView(recyclerView)
         parentRecyclerView = recyclerView
-        recyclerView.post { notifyDataSetChanged() }
+        if (recyclerView.height == 0) {
+            recyclerView.post {
+                if (parentRecyclerView != null && recyclerView.height > 0) {
+                    notifyItemRangeChanged(0, items.size)
+                }
+            }
+        }
     }
 
     override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
@@ -241,6 +247,7 @@ class DynamicGridAdapter(
             )
         } else {
             holder.deleteBtn.visibility = View.GONE
+            TouchGuard.clearHoldState(holder.deleteBtn)
             holder.deleteBtn.setOnTouchListener(null)
         }
     }

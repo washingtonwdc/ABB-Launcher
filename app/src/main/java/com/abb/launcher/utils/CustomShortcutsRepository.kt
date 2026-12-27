@@ -74,7 +74,10 @@ object CustomShortcutsRepository {
         if (json.isNullOrBlank()) return emptyList()
         return try {
             val parsed: List<CustomShortcut>? = gson.fromJson(json, listType)
-            parsed?.filter { it.label.isNotBlank() } ?: emptyList()
+            parsed?.filter { item ->
+                val requiredFields: List<Any?> = listOf(item.id, item.type, item.label, item.backgroundColorHex)
+                requiredFields.all { it != null } && item.label.isNotBlank()
+            } ?: emptyList()
         } catch (_: Exception) {
             emptyList()
         }

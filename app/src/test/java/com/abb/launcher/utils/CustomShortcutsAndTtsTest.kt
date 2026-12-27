@@ -20,6 +20,35 @@ class CustomShortcutsAndTtsTest {
     }
 
     @Test
+    fun `custom shortcuts deserialize ignores malformed entries with null reflection fields`() {
+        val malformedJson = """
+            [
+              {"id":"ok","type":"APP","label":"WhatsApp","packageName":"com.whatsapp","backgroundColorHex":"#15803D"},
+              {"id":null,"type":null,"label":null},
+              {"id":"blank","type":"CONTACT","label":"   ","backgroundColorHex":"#1565C0"}
+            ]
+        """.trimIndent()
+        val parsed = CustomShortcutsRepository.deserialize(malformedJson)
+        assertEquals(1, parsed.size)
+        assertEquals("WhatsApp", parsed.first().label)
+    }
+
+    @Test
+    fun `notification inbox deserialize ignores malformed or empty entries safely`() {
+        val malformedJson = """
+            [
+              {"id":"n1","title":"WhatsApp • Maria","message":"Oi mãe","packageName":"com.whatsapp"},
+              {"id":null,"title":null,"message":null},
+              {"id":"n2","title":"SMS","message":"   "}
+            ]
+        """.trimIndent()
+        val parsed = NotificationInboxRepository.deserialize(malformedJson)
+        assertEquals(1, parsed.size)
+        assertEquals("n1", parsed.first().id)
+        assertTrue(NotificationInboxRepository.deserialize("{bad").isEmpty())
+    }
+
+    @Test
     fun `tts voice scoring prioritizes natural pt-BR voices over compact or non-Portuguese`() {
         val naturalBr = SeniorTtsHelper.scoreVoiceName("pt-br-x-ptd-network-natural", "pt-BR", isNetwork = true, quality = 400)
         val compactBr = SeniorTtsHelper.scoreVoiceName("espeak-compact", "pt-BR", isNetwork = false, quality = 200)

@@ -1,5 +1,6 @@
 package com.abb.launcher.utils
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.os.CountDownTimer
 import android.text.InputFilter
@@ -68,6 +69,7 @@ object CaregiverLockDialog {
             .show()
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     private fun showHoldToUnlockDialog(context: Context, onAllowed: () -> Unit) {
         val container = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL

@@ -1,6 +1,7 @@
 package com.abb.launcher.utils
 
 import android.content.Context
+import android.content.SharedPreferences
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 
@@ -18,19 +19,29 @@ data class HomeNotificationItem(
  */
 object NotificationInboxRepository {
 
-    private const val PREF_NAME = "abb_notif_inbox_prefs"
+    const val PREF_NAME = "abb_notif_inbox_prefs"
     private const val KEY_ITEMS_JSON = "inbox_items_json"
     private const val MAX_ITEMS = 8
 
     private val gson = Gson()
     private val listType = object : TypeToken<List<HomeNotificationItem>>() {}.type
 
+    fun preferences(context: Context): SharedPreferences =
+        context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+
     fun getItems(context: Context): List<HomeNotificationItem> {
-        val raw = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_ITEMS_JSON, null)
+        val raw = preferences(context).getString(KEY_ITEMS_JSON, null)
+        return deserialize(raw)
+    }
+
+    internal fun deserialize(raw: String?): List<HomeNotificationItem> {
         if (raw.isNullOrBlank()) return emptyList()
         return try {
-            gson.fromJson<List<HomeNotificationItem>>(raw, listType) ?: emptyList()
+            val parsed: List<HomeNotificationItem>? = gson.fromJson(raw, listType)
+            parsed?.filter { item ->
+                val required: List<Any?> = listOf(item.id, item.title, item.message)
+                required.all { it != null } && item.title.isNotBlank() && item.message.isNotBlank()
+            } ?: emptyList()
         } catch (_: Exception) {
             emptyList()
         }
@@ -47,7 +58,7 @@ object NotificationInboxRepository {
     }
 
     private fun saveAll(context: Context, list: List<HomeNotificationItem>) {
-        context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        preferences(context)
             .edit()
             .putString(KEY_ITEMS_JSON, gson.toJson(list))
             .apply()
