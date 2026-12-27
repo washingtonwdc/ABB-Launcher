@@ -2,7 +2,7 @@
 <resources>
 
     <!-- Tema Principal Claro e Alto Contraste do Tela Fácil -->
-    <style name="Theme.ABBLauncher" parent="Theme.Material3.Light.NoActionBar">
+    <style name="Theme.TelaFacil" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/primary_blue_dark</item>
         <item name="colorPrimaryVariant">@color/primary_blue</item>
         <item name="colorOnPrimary">@color/white</item>

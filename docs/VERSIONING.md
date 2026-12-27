@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 2.0.1 | 7 | 2026-12-27 | Auditoria final: renomeação de `Theme.ABBLauncher` para `Theme.TelaFacil` e atualização do APK oficial `Tela-Facil-v2.0.1.apk` |
 | 2.0.0 | 6 | 2026-12-27 | Migração completa de identidade: repositório `Tela-Facil`, `applicationId` e pacotes Kotlin `com.telafacil.launcher` |
 | 1.2.2 | 5 | 2026-12-27 | Novo ícone adaptativo **Tela Fácil** (casa com 4 blocos grandes na paleta Papel Quente `#7A3E00` / `#FFF8EC`) |
 | 1.2.1 | 4 | 2026-12-27 | Novo nome oficial exibido no aplicativo e documentação: **Tela Fácil** (mantendo `applicationId` `com.telafacil.launcher`) |
