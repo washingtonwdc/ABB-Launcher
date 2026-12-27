@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ABB Launcher</string>
+    <string name="app_name">Tela Fácil</string>
 
     <!-- Tela Principal -->
     <string name="home_title">Início</string>
@@ -60,9 +60,9 @@
     <string name="setup_wizard_button">Perfil Visual e Contato SOS</string>
     <string name="spam_shield_label">Bloquear Spam</string>
     <string name="spam_shield_activated">Bloqueador de spam ativado.</string>
-    <string name="spam_shield_role_denied">Defina o ABB Launcher como identificador de chamadas para bloquear spam.</string>
+    <string name="spam_shield_role_denied">Defina o Tela Fácil como identificador de chamadas para bloquear spam.</string>
     <string name="notification_reader_label">Ler Notificações</string>
-    <string name="notification_listener_hint">Ative o ABB Launcher nas configurações de notificações</string>
+    <string name="notification_listener_hint">Ative o Tela Fácil nas configurações de notificações</string>
     <string name="fall_detection_label">Detecção de Queda</string>
     <string name="remote_config_label">Controle Remoto SMS</string>
     <string name="remote_pin_dialog_title">PIN do Cuidador (SMS)</string>
@@ -102,10 +102,10 @@
     <string name="fall_channel_monitor_name">Detecção de Queda</string>
     <string name="fall_channel_alert_name">Alerta de Queda (Emergência)</string>
     <string name="fall_monitoring_title">Monitoramento de Queda Ativo</string>
-    <string name="fall_monitoring_text">O ABB Launcher está protegendo você.</string>
+    <string name="fall_monitoring_text">O Tela Fácil está protegendo você.</string>
     <string name="fall_detected_title">QUEDA DETECTADA!</string>
     <string name="fall_detected_notification_text">Toque para abrir ou cancelar o SOS automático.</string>
-    <string name="battery_low_sms_message">ABB Launcher Alerta: A bateria do usuário está abaixo de 15%. Por favor, verifique.</string>
+    <string name="battery_low_sms_message">Tela Fácil Alerta: A bateria do usuário está abaixo de 15%. Por favor, verifique.</string>
     <string name="battery_low_notified">Bateria fraca. Cuidador notificado via SMS.</string>
 
     <!-- Medicamentos -->
@@ -145,7 +145,7 @@
     <string name="permissions_dialog_title">Permissões importantes</string>
     <string name="permissions_dialog_message">Para funcionar bem para você, este launcher precisa de:\n\n• Telefone e Contatos: para fazer ligações e mostrar seus contatos.\n• SMS e Localização: para enviar avisos de SOS com sua localização.\n• Notificações (opcional): para alertas de remédios e leitura em voz alta.\n\nToque em "Entendi" para continuar. Você pode mudar isso depois em Ajustes > Apps.</string>
     <string name="permissions_blocked_title">Permissões bloqueadas</string>
-    <string name="permissions_blocked_message">Algumas permissões foram bloqueadas. Sem elas, recursos como ligações rápidas e SOS podem não funcionar.\n\nVocê pode ativar depois em Ajustes do sistema > Apps > ABB Launcher > Permissões.</string>
+    <string name="permissions_blocked_message">Algumas permissões foram bloqueadas. Sem elas, recursos como ligações rápidas e SOS podem não funcionar.\n\nVocê pode ativar depois em Ajustes do sistema > Apps > Tela Fácil > Permissões.</string>
     <string name="permissions_configured">Permissões configuradas.</string>
     <string name="permission_required">Permissão necessária</string>
     <string name="permission_contacts">Permissão necessária para ver contatos</string>
@@ -372,7 +372,7 @@
     <string name="settings_voice_rate_label">Velocidade da Voz</string>
     <string name="voice_rate_slow">Devagar (Recomendado)</string>
     <string name="voice_rate_normal">Normal</string>
-    <string name="default_launcher_banner">Definir ABB Launcher como Tela Inicial padrão</string>
+    <string name="default_launcher_banner">Definir Tela Fácil como Tela Inicial padrão</string>
     <string name="default_launcher_card_title">Tela Inicial Padrão do Celular</string>
     <string name="default_launcher_active">Ativo como launcher padrão</string>
     <string name="default_launcher_inactive">Toque para substituir o launcher do Android</string>

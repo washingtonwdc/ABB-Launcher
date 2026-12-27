@@ -1,9 +1,9 @@
-# ABB Launcher
+# Tela Fácil (ABB Launcher)
 
 Launcher Android nativo (**Kotlin + Material Design 3 + ViewBinding**) projetado para **idosos e pessoas com baixa visão ou pouca familiaridade digital**, focado em clareza visual, prevenção de erros e autonomia segura.
 
 - **Baixar APK pronto para instalar:** [Última Release (GitHub Releases)](https://github.com/washingtonwdc/ABB-Launcher/releases/latest)
-- **Testar no navegador (Emulador Android):** [ABB Launcher no Appetize.io](https://appetize.io/app/zcyewzgnsmhynm2g3pnqflkrj4)
+- **Testar no navegador (Emulador Android):** [Tela Fácil no Appetize.io](https://appetize.io/app/zcyewzgnsmhynm2g3pnqflkrj4)
 - **Sistema de Design e Diretrizes UI/UX:** [`DESIGN.md`](DESIGN.md)
 - **Versionamento:** [`docs/VERSIONING.md`](docs/VERSIONING.md) — SemVer, `versionCode` e tags de release/teste
 
@@ -12,7 +12,7 @@ Launcher Android nativo (**Kotlin + Material Design 3 + ViewBinding**) projetado
 ## Principais Funcionalidades
 
 ### Tela Inicial Responsiva em 3 Páginas (Substitui o Launcher Padrão)
-- **Substituição em 1 toque (`ROLE_HOME`)**: banner discreto na Página 1 e card em Configurações para definir o ABB Launcher como a Tela Inicial padrão do Android.
+- **Substituição em 1 toque (`ROLE_HOME`)**: banner discreto na Página 1 e card em Configurações para definir o Tela Fácil como a Tela Inicial padrão do Android.
 - **Modo Imersivo Inferior (Immersive Sticky)**: oculta a barra inferior de botões do Android (`◀ ● ■`) para que a barra de paginação do aplicativo (`◀ ANTERIOR | 1 / 3 | PRÓXIMO ▶`) ocupe o rodapé com clareza.
 - **Página 1 — Essenciais**:
   - Cabeçalho com **pílula de bateria (`%`)** à esquerda, botão **🔊 Ouvir hora** à direita, **Relógio centralizado** (dígitos tabulares `tnum`, também fala a hora ao segurar ~0,7s) e **Data centralizada**.
