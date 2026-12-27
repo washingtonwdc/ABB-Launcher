@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 2.11.0 | 23 | 2026-12-27 | Filtro avançado de chamadas nas Configurações (modos Lista Negra, bloquear não salvos, apenas Favoritos/Lista Permitida ou somente Lista Permitida), novo modelo de cores extensível **Verde Sálvia** aplicado em todos os módulos, ícones reais nos seletores e Modo Lista aprimorado com Favoritos e `+ Adicionar`, além de alinhamento uniforme de botões em Lupa/Câmera, Lista e Discador |
 | 2.10.2 | 22 | 2026-12-27 | Convite de cadastro do contato SOS movido para o próprio botão SOS inferior (com opção de desativar nas Configurações), tolerância de 1 minuto sem pedir senha ao sair das Configurações, detecção de queda desativada por padrão e bem menos sensível (padrão Baixa) com seletor e botão Salvar direto na calibração |
 | 2.10.1 | 21 | 2026-12-27 | Cabeçalho da Home mais compacto sem pílula de bateria: hora ao lado do Google Assistente, leitura da hora ao segurar por 1 segundo e opção nas Configurações (desativada por padrão) para alternar a data por 1s a cada 5s no lugar da hora |
 | 2.10.0 | 20 | 2026-12-27 | Papéis de parede na Home e Tela de Bloqueio (6 temas padrão + foto da galeria com cartões translúcidos), Tela de Bloqueio Sênior ao ligar a tela com relógio gigante e SOS, e Discador organizado com favoritos em 1 toque no topo |

@@ -40,6 +40,7 @@ class AllAppsActivity : AppCompatActivity() {
     private lateinit var allAppsHeader: LinearLayout
     private lateinit var allAppsTitle: TextView
     private lateinit var backButton: AppCompatButton
+    private lateinit var btnAllAppsAdd: AppCompatButton
     private lateinit var recyclerView: RecyclerView
     private lateinit var searchBox: EditText
     private lateinit var searchIcon: ImageView
@@ -67,6 +68,7 @@ class AllAppsActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         applyTheme()
+        loadApps()
     }
 
     private fun initViews() {
@@ -74,16 +76,23 @@ class AllAppsActivity : AppCompatActivity() {
         allAppsHeader = findViewById(R.id.allAppsHeader)
         allAppsTitle = findViewById(R.id.allAppsTitle)
         backButton = findViewById(R.id.backButton)
+        btnAllAppsAdd = findViewById(R.id.btnAllAppsAdd)
         recyclerView = findViewById(R.id.recyclerView)
         searchBox = findViewById(R.id.searchBox)
         searchIcon = findViewById(R.id.searchIcon)
         loadingIndicator = findViewById(R.id.loadingIndicator)
 
         TouchGuard.attachSafeClick(backButton, this, "apps_back") { finish() }
+        TouchGuard.attachSafeClick(btnAllAppsAdd, this, "apps_add") {
+            showListModeAddMenu()
+        }
 
         recyclerView.layoutManager = LinearLayoutManager(this)
         adapter = AppsAdapter { appInfo ->
-            launchApp(appInfo.packageName)
+            when {
+                appInfo.favoritePhone != null -> dialFavorite(appInfo.name, appInfo.favoritePhone)
+                appInfo.packageName.isNotEmpty() -> launchApp(appInfo.packageName)
+            }
         }
         recyclerView.adapter = adapter
 
@@ -98,6 +107,7 @@ class AllAppsActivity : AppCompatActivity() {
         allAppsHeader.setBackgroundColor(palette.surfaceColor)
         allAppsTitle.setTextColor(palette.primaryTextColor)
         SeniorOptionDialog.styleSecondaryButton(backButton, palette)
+        SeniorOptionDialog.stylePrimaryButton(btnAllAppsAdd, palette)
 
         searchBox.background = SeniorOptionDialog.roundedBoxDrawable(
             context = this,
@@ -118,12 +128,41 @@ class AllAppsActivity : AppCompatActivity() {
 
         lifecycleScope.launch(Dispatchers.IO) {
             val pm = packageManager
+            val combined = mutableListOf<AppInfo>()
+
+            // 1. Contatos Favoritos no topo da lista (com foto ou ícone de contato)
+            val fallbackContactIcon = androidx.core.content.ContextCompat.getDrawable(
+                this@AllAppsActivity,
+                R.drawable.ic_contacts_round
+            )
+            com.telafacil.launcher.utils.FavoriteContactsRepository.getFavorites(this@AllAppsActivity)
+                .forEach { fav ->
+                    val photoDrawable = fav.photoUri?.let { uriStr ->
+                        runCatching {
+                            contentResolver.openInputStream(android.net.Uri.parse(uriStr))?.use { stream ->
+                                Drawable.createFromStream(stream, uriStr)
+                            }
+                        }.getOrNull()
+                    }
+                    val icon = photoDrawable ?: fallbackContactIcon
+                    if (icon != null) {
+                        combined.add(
+                            AppInfo(
+                                name = "★ ${fav.name}",
+                                packageName = "",
+                                activityName = "fav_${fav.phone}",
+                                icon = icon,
+                                favoritePhone = fav.phone
+                            )
+                        )
+                    }
+                }
+
+            // 2. Aplicativos instalados
             val intent = Intent(Intent.ACTION_MAIN, null).apply {
                 addCategory(Intent.CATEGORY_LAUNCHER)
             }
-
             val resolveInfoList: List<ResolveInfo> = pm.queryIntentActivities(intent, 0)
-
             val appsList = resolveInfoList.mapNotNull { resolveInfo ->
                 try {
                     val pkg = resolveInfo.activityInfo.packageName
@@ -140,12 +179,86 @@ class AllAppsActivity : AppCompatActivity() {
                 }
             }.sortedBy { it.name.lowercase(Locale.getDefault()) }
 
+            combined.addAll(appsList)
+
             withContext(Dispatchers.Main) {
-                allApps = appsList
-                adapter.submitList(allApps)
+                allApps = combined
+                filterApps(searchBox.text?.toString().orEmpty())
                 loadingIndicator.visibility = View.GONE
                 recyclerView.visibility = View.VISIBLE
             }
+        }
+    }
+
+    private fun showListModeAddMenu() {
+        SeniorOptionDialog.show(
+            context = this,
+            title = "+ Adicionar",
+            options = listOf(
+                SeniorOptionDialog.Option(
+                    title = getString(R.string.shortcut_type_contact),
+                    subtitle = getString(R.string.shortcut_type_contact_desc),
+                    iconRes = R.drawable.ic_contacts_round
+                ) {
+                    startActivity(Intent(this, ContactsActivity::class.java))
+                },
+                SeniorOptionDialog.Option(
+                    title = getString(R.string.shortcut_type_app),
+                    subtitle = getString(R.string.shortcut_type_app_desc),
+                    iconRes = R.drawable.ic_apps
+                ) {
+                    showAddAppToHomePicker()
+                }
+            )
+        )
+    }
+
+    private fun showAddAppToHomePicker() {
+        val installed = allApps.filter { it.packageName.isNotEmpty() }
+        SeniorOptionDialog.showSearchableOptions(
+            context = this,
+            title = getString(R.string.shortcut_type_app),
+            subtitle = getString(R.string.shortcut_pick_app_subtitle),
+            searchHint = getString(R.string.shortcut_search_app_hint),
+            options = installed.map { app ->
+                SeniorOptionDialog.Option(
+                    title = app.name,
+                    subtitle = app.packageName,
+                    iconDrawable = app.icon
+                ) {
+                    com.telafacil.launcher.utils.CustomShortcutsRepository.addShortcut(
+                        this,
+                        com.telafacil.launcher.utils.CustomShortcut(
+                            id = java.util.UUID.randomUUID().toString(),
+                            type = com.telafacil.launcher.utils.CustomShortcutType.APP,
+                            label = app.name,
+                            packageName = app.packageName
+                        )
+                    )
+                    android.widget.Toast.makeText(
+                        this,
+                        getString(R.string.shortcut_added, app.name),
+                        android.widget.Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        )
+    }
+
+    private fun dialFavorite(name: String, phone: String) {
+        val cleanName = name.removePrefix("★ ")
+        val dialIntent = Intent(Intent.ACTION_DIAL, com.telafacil.launcher.utils.PhoneUtils.buildTelUri(phone))
+        if (SeniorPrefs.isConfirmBeforeCall(this)) {
+            SeniorOptionDialog.showConfirm(
+                context = this,
+                title = getString(R.string.confirm_call_title),
+                message = getString(R.string.confirm_call_number_message, "$cleanName ($phone)"),
+                positiveLabel = getString(R.string.confirm_call_yes),
+                negativeLabel = getString(R.string.confirm_call_no),
+                onPositive = { startActivity(dialIntent) }
+            )
+        } else {
+            startActivity(dialIntent)
         }
     }
 
@@ -185,7 +298,8 @@ class AllAppsActivity : AppCompatActivity() {
         val name: String,
         val packageName: String,
         val activityName: String,
-        val icon: Drawable
+        val icon: Drawable,
+        val favoritePhone: String? = null
     )
 
     inner class AppsAdapter(

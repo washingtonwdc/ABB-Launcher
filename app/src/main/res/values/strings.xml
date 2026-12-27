@@ -534,4 +534,38 @@
     <!-- Aviso de Contato SOS na Barra Inferior -->
     <string name="settings_sos_setup_prompt_label">Aviso para cadastrar contato SOS</string>
     <string name="settings_sos_setup_prompt_hint">Mostra o convite para cadastrar contato de emergência no espaço do botão SOS quando ainda não houver nenhum.</string>
+
+    <!-- Filtro de Ligações, Lista Negra e Lista Permitida -->
+    <string name="call_filter_mode_button">Modo de bloqueio: %1$s</string>
+    <string name="call_filter_mode_title">Como filtrar ligações recebidas</string>
+    <string name="call_filter_mode_blacklist_only">Só bloquear Lista Negra</string>
+    <string name="call_filter_mode_blacklist_only_desc">Recebe todas as chamadas, bloqueando apenas os números da Lista Negra.</string>
+    <string name="call_filter_mode_contacts_only">Bloquear quem não está na agenda</string>
+    <string name="call_filter_mode_contacts_only_desc">Bloqueia desconhecidos e Lista Negra; permite contatos salvos, favoritos e Lista Permitida.</string>
+    <string name="call_filter_mode_favorites_allowlist">Apenas Favoritos e Lista Permitida</string>
+    <string name="call_filter_mode_favorites_allowlist_desc">Recebe somente ligações dos Favoritos, da Lista Permitida e emergência.</string>
+    <string name="call_filter_mode_allowlist_only">Somente Lista Permitida (restrito)</string>
+    <string name="call_filter_mode_allowlist_only_desc">Recebe apenas dos números escolhidos na Lista Permitida e emergência.</string>
+    <string name="call_blacklist_button">Lista Negra (%1$d bloqueados)</string>
+    <string name="call_blacklist_title">Lista Negra (números bloqueados)</string>
+    <string name="call_blacklist_subtitle">Toque em um número para remover ou adicione um novo abaixo:</string>
+    <string name="call_blacklist_add">Adicionar número à Lista Negra</string>
+    <string name="call_blacklist_added">Número bloqueado na Lista Negra!</string>
+    <string name="call_blacklist_removed">Número removido da Lista Negra.</string>
+    <string name="call_allowlist_button">Receber apenas de alguns (%1$d)</string>
+    <string name="call_allowlist_title">Lista Permitida (só receber destes)</string>
+    <string name="call_allowlist_subtitle">Toque em um número para remover ou adicione quem pode ligar:</string>
+    <string name="call_allowlist_add">Adicionar número permitido</string>
+    <string name="call_allowlist_added">Número adicionado à Lista Permitida!</string>
+    <string name="call_allowlist_removed">Número removido da Lista Permitida.</string>
+    <string name="call_filter_add_manual">Digitar número manualmente</string>
+    <string name="call_filter_add_from_contacts">Escolher dos Contatos</string>
+    <string name="call_filter_add_from_favorites">Escolher dos Favoritos</string>
+    <string name="call_filter_number_hint">Digite o telefone (ex: 11 99999-8888)</string>
+    <string name="call_filter_label_hint">Nome ou identificação (opcional)</string>
+    <string name="call_filter_no_contacts">Nenhum contato encontrado ou permissão de contatos não concedida.</string>
+    <string name="call_filter_search_contact_hint">Pesquisar contato…</string>
+
+    <!-- Novo Modelo de Cores -->
+    <string name="theme_sage_serene_name">Verde Sálvia (Calmo e Legível)</string>
 </resources>

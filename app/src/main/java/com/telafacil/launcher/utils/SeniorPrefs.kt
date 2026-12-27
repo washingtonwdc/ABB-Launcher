@@ -40,6 +40,7 @@ object SeniorPrefs {
     private const val KEY_LOCK_SCREEN_ENABLED = "senior_lock_screen_enabled"
     private const val KEY_CLOCK_DATE_LOOP_ENABLED = "senior_clock_date_loop_enabled"
     private const val KEY_SHOW_SOS_SETUP_PROMPT = "senior_show_sos_setup_prompt"
+    private const val KEY_CALL_FILTER_MODE = "senior_call_filter_mode"
 
     const val MIN_SOS_HOLD_SECONDS = 2
     const val MAX_SOS_HOLD_SECONDS = 5
@@ -291,6 +292,25 @@ object SeniorPrefs {
 
     fun setShowSosSetupPrompt(context: Context, show: Boolean) {
         prefs(context).edit().putBoolean(KEY_SHOW_SOS_SETUP_PROMPT, show).apply()
+    }
+
+    fun getCallFilterMode(context: Context): CallFilterMode =
+        CallFilterMode.fromId(prefs(context).getString(KEY_CALL_FILTER_MODE, CallFilterMode.CONTACTS_ONLY.id))
+
+    fun setCallFilterMode(context: Context, mode: CallFilterMode) {
+        prefs(context).edit().putString(KEY_CALL_FILTER_MODE, mode.id).apply()
+    }
+}
+
+enum class CallFilterMode(val id: String) {
+    ALLOW_ALL_EXCEPT_BLACKLIST("blacklist_only"),
+    CONTACTS_ONLY("contacts_only"),
+    FAVORITES_AND_ALLOWLIST("favorites_and_allowlist"),
+    ALLOWLIST_ONLY("allowlist_only");
+
+    companion object {
+        fun fromId(id: String?): CallFilterMode =
+            values().firstOrNull { it.id == id } ?: CONTACTS_ONLY
     }
 }
 

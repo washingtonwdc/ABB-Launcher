@@ -9,10 +9,11 @@ import androidx.core.view.WindowInsetsControllerCompat
  * acessibilidade escolhidas explicitamente pelo usuário/cuidador nas
  * Configurações (baixa visão noturna), não identidade padrão.
  */
-enum class SeniorTheme(val id: String) {
-    LIGHT_HIGH_CONTRAST("light_high_contrast"),
-    DARK_OLED("dark_oled"),
-    YELLOW_ON_BLACK("yellow_on_black");
+enum class SeniorTheme(val id: String, @androidx.annotation.StringRes val labelRes: Int) {
+    LIGHT_HIGH_CONTRAST("light_high_contrast", com.telafacil.launcher.R.string.theme_light_name),
+    DARK_OLED("dark_oled", com.telafacil.launcher.R.string.theme_dark_name),
+    YELLOW_ON_BLACK("yellow_on_black", com.telafacil.launcher.R.string.theme_yellow_black_name),
+    SAGE_SERENE("sage_serene", com.telafacil.launcher.R.string.theme_sage_serene_name);
 
     companion object {
         fun fromId(id: String?): SeniorTheme {
@@ -100,6 +101,24 @@ data class SeniorThemePalette(
                     highContrastCardBg = 0xFF000000.toInt(),
                     highContrastCardFg = 0xFFFFE600.toInt(),
                     highContrastCardStroke = 0xFFFFE600.toInt()
+                )
+
+                // Para criar novos padrões de cores no futuro, basta adicionar um
+                // valor em SeniorTheme e retornar seu SeniorThemePalette aqui.
+                SeniorTheme.SAGE_SERENE -> SeniorThemePalette(
+                    theme = theme,
+                    backgroundColor = 0xFFF1F7F2.toInt(),
+                    surfaceColor = 0xFFFFFFFF.toInt(),
+                    primaryTextColor = 0xFF0F291E.toInt(),
+                    secondaryTextColor = 0xFF355445.toInt(),
+                    borderColor = 0xFFC4DEC9.toInt(),
+                    accentButtonBg = 0xFF146B3A.toInt(),
+                    accentButtonText = 0xFFFFFFFF.toInt(),
+                    isLightStatusBar = true,
+                    forceHighContrastCards = false,
+                    highContrastCardBg = 0xFFFFFFFF.toInt(),
+                    highContrastCardFg = 0xFF0F291E.toInt(),
+                    highContrastCardStroke = 0xFFC4DEC9.toInt()
                 )
             }
         }

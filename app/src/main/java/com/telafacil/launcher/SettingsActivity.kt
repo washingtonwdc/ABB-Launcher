@@ -84,6 +84,9 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var autoAnswerStatusText: TextView
     private lateinit var switchConfirmCall: SwitchCompat
     private lateinit var switchSpam: SwitchCompat
+    private lateinit var btnCallFilterMode: AppCompatButton
+    private lateinit var btnCallBlacklist: AppCompatButton
+    private lateinit var btnCallAllowlist: AppCompatButton
     private lateinit var ringtoneValueText: TextView
 
     private lateinit var themeValueText: TextView
@@ -193,6 +196,9 @@ class SettingsActivity : AppCompatActivity() {
         autoAnswerStatusText = findViewById(R.id.autoAnswerStatusText)
         switchConfirmCall = findViewById(R.id.switchConfirmCall)
         switchSpam = findViewById(R.id.switchSpam)
+        btnCallFilterMode = findViewById(R.id.btnCallFilterMode)
+        btnCallBlacklist = findViewById(R.id.btnCallBlacklist)
+        btnCallAllowlist = findViewById(R.id.btnCallAllowlist)
         ringtoneValueText = findViewById(R.id.ringtoneValueText)
 
         themeValueText = findViewById(R.id.themeValueText)
@@ -415,6 +421,15 @@ class SettingsActivity : AppCompatActivity() {
                 prefs.edit().putBoolean("shield_enabled", false).apply()
             }
         }
+        TouchGuard.attachSafeClick(btnCallFilterMode, this, "settings_call_filter_mode") {
+            showCallFilterModeDialog()
+        }
+        TouchGuard.attachSafeClick(btnCallBlacklist, this, "settings_call_blacklist") {
+            showCallFilterListDialog(isBlacklist = true)
+        }
+        TouchGuard.attachSafeClick(btnCallAllowlist, this, "settings_call_allowlist") {
+            showCallFilterListDialog(isBlacklist = false)
+        }
 
         switchPaginatedHome.isChecked = SeniorPrefs.isPaginatedHomeEnabled(this)
         switchPaginatedHome.setOnCheckedChangeListener { _, isChecked ->
@@ -491,11 +506,20 @@ class SettingsActivity : AppCompatActivity() {
 
         ringtoneValueText.text = ringtoneLabel(SeniorPrefs.getRingtoneChoice(this))
 
-        themeValueText.text = when (SeniorPrefs.getTheme(this)) {
-            SeniorTheme.LIGHT_HIGH_CONTRAST -> getString(R.string.theme_light_name)
-            SeniorTheme.DARK_OLED -> getString(R.string.theme_dark_name)
-            SeniorTheme.YELLOW_ON_BLACK -> getString(R.string.theme_yellow_black_name)
-        }
+        themeValueText.text = getString(SeniorPrefs.getTheme(this).labelRes)
+
+        btnCallFilterMode.text = getString(
+            R.string.call_filter_mode_button,
+            callFilterModeLabel(SeniorPrefs.getCallFilterMode(this))
+        )
+        btnCallBlacklist.text = getString(
+            R.string.call_blacklist_button,
+            com.telafacil.launcher.utils.CallFilterRepository.getBlacklist(this).size
+        )
+        btnCallAllowlist.text = getString(
+            R.string.call_allowlist_button,
+            com.telafacil.launcher.utils.CallFilterRepository.getAllowlist(this).size
+        )
 
         fontTierValueText.text = when (SeniorPrefs.getFontTier(this)) {
             FontTier.NORMAL -> getString(R.string.font_tier_normal)
@@ -787,25 +811,278 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun showThemePickerDialog() {
         val current = SeniorPrefs.getTheme(this)
-        val entries = listOf(
-            SeniorTheme.LIGHT_HIGH_CONTRAST to getString(R.string.theme_light_name),
-            SeniorTheme.DARK_OLED to getString(R.string.theme_dark_name),
-            SeniorTheme.YELLOW_ON_BLACK to getString(R.string.theme_yellow_black_name)
-        )
         SeniorOptionDialog.show(
             context = this,
             title = getString(R.string.settings_theme_label),
-            options = entries.map { (theme, label) ->
+            options = SeniorTheme.values().map { theme ->
                 SeniorOptionDialog.Option(
-                    title = label,
+                    title = getString(theme.labelRes),
                     selected = theme == current
                 ) {
                     SeniorPrefs.setTheme(this, theme)
                     applySettingsTheme()
+                    updateAllLabelsAndChecklist()
                     Toast.makeText(this, getString(R.string.settings_theme_applied), Toast.LENGTH_SHORT).show()
                 }
             }
         )
+    }
+
+    private fun callFilterModeLabel(mode: com.telafacil.launcher.utils.CallFilterMode): String = getString(
+        when (mode) {
+            com.telafacil.launcher.utils.CallFilterMode.ALLOW_ALL_EXCEPT_BLACKLIST -> R.string.call_filter_mode_blacklist_only
+            com.telafacil.launcher.utils.CallFilterMode.CONTACTS_ONLY -> R.string.call_filter_mode_contacts_only
+            com.telafacil.launcher.utils.CallFilterMode.FAVORITES_AND_ALLOWLIST -> R.string.call_filter_mode_favorites_allowlist
+            com.telafacil.launcher.utils.CallFilterMode.ALLOWLIST_ONLY -> R.string.call_filter_mode_allowlist_only
+        }
+    )
+
+    private fun callFilterModeDesc(mode: com.telafacil.launcher.utils.CallFilterMode): String = getString(
+        when (mode) {
+            com.telafacil.launcher.utils.CallFilterMode.ALLOW_ALL_EXCEPT_BLACKLIST -> R.string.call_filter_mode_blacklist_only_desc
+            com.telafacil.launcher.utils.CallFilterMode.CONTACTS_ONLY -> R.string.call_filter_mode_contacts_only_desc
+            com.telafacil.launcher.utils.CallFilterMode.FAVORITES_AND_ALLOWLIST -> R.string.call_filter_mode_favorites_allowlist_desc
+            com.telafacil.launcher.utils.CallFilterMode.ALLOWLIST_ONLY -> R.string.call_filter_mode_allowlist_only_desc
+        }
+    )
+
+    private fun ensureCallShieldEnabled() {
+        val prefs = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+        if (!prefs.getBoolean("shield_enabled", false)) {
+            switchSpam.isChecked = true
+        }
+    }
+
+    private fun showCallFilterModeDialog() {
+        val current = SeniorPrefs.getCallFilterMode(this)
+        SeniorOptionDialog.show(
+            context = this,
+            title = getString(R.string.call_filter_mode_title),
+            options = com.telafacil.launcher.utils.CallFilterMode.values().map { mode ->
+                SeniorOptionDialog.Option(
+                    title = callFilterModeLabel(mode),
+                    subtitle = callFilterModeDesc(mode),
+                    selected = mode == current
+                ) {
+                    SeniorPrefs.setCallFilterMode(this, mode)
+                    ensureCallShieldEnabled()
+                    updateAllLabelsAndChecklist()
+                }
+            }
+        )
+    }
+
+    private fun showCallFilterListDialog(isBlacklist: Boolean) {
+        val entries = if (isBlacklist) {
+            com.telafacil.launcher.utils.CallFilterRepository.getBlacklist(this)
+        } else {
+            com.telafacil.launcher.utils.CallFilterRepository.getAllowlist(this)
+        }
+        val title = getString(if (isBlacklist) R.string.call_blacklist_title else R.string.call_allowlist_title)
+        val subtitle = getString(if (isBlacklist) R.string.call_blacklist_subtitle else R.string.call_allowlist_subtitle)
+        val addLabel = getString(if (isBlacklist) R.string.call_blacklist_add else R.string.call_allowlist_add)
+
+        val options = listOf(
+            SeniorOptionDialog.Option(
+                title = addLabel,
+                iconRes = android.R.drawable.ic_input_add
+            ) {
+                showAddCallFilterEntryDialog(isBlacklist)
+            }
+        ) + entries.map { entry ->
+            val display = if (entry.label.isNotBlank()) entry.label else entry.number
+            val sub = if (entry.label.isNotBlank()) entry.number else null
+            SeniorOptionDialog.Option(
+                title = display,
+                subtitle = sub,
+                iconRes = if (isBlacklist) android.R.drawable.ic_delete else android.R.drawable.ic_menu_call
+            ) {
+                if (isBlacklist) {
+                    com.telafacil.launcher.utils.CallFilterRepository.removeFromBlacklist(this, entry.number)
+                    Toast.makeText(this, getString(R.string.call_blacklist_removed), Toast.LENGTH_SHORT).show()
+                } else {
+                    com.telafacil.launcher.utils.CallFilterRepository.removeFromAllowlist(this, entry.number)
+                    Toast.makeText(this, getString(R.string.call_allowlist_removed), Toast.LENGTH_SHORT).show()
+                }
+                updateAllLabelsAndChecklist()
+                showCallFilterListDialog(isBlacklist)
+            }
+        }
+
+        SeniorOptionDialog.show(
+            context = this,
+            title = title,
+            subtitle = subtitle,
+            options = options
+        )
+    }
+
+    private fun showAddCallFilterEntryDialog(isBlacklist: Boolean) {
+        val title = getString(if (isBlacklist) R.string.call_blacklist_add else R.string.call_allowlist_add)
+        val options = mutableListOf(
+            SeniorOptionDialog.Option(
+                title = getString(R.string.call_filter_add_manual),
+                iconRes = android.R.drawable.ic_menu_edit
+            ) {
+                showManualAddCallFilterDialog(isBlacklist)
+            },
+            SeniorOptionDialog.Option(
+                title = getString(R.string.call_filter_add_from_contacts),
+                iconRes = android.R.drawable.ic_menu_myplaces
+            ) {
+                showPickContactForCallFilter(isBlacklist)
+            }
+        )
+        if (FavoriteContactsRepository.getFavorites(this).isNotEmpty()) {
+            options.add(
+                SeniorOptionDialog.Option(
+                    title = getString(R.string.call_filter_add_from_favorites),
+                    iconRes = android.R.drawable.btn_star_big_on
+                ) {
+                    showPickFavoriteForCallFilter(isBlacklist)
+                }
+            )
+        }
+        SeniorOptionDialog.show(
+            context = this,
+            title = title,
+            options = options
+        )
+    }
+
+    private fun saveCallFilterEntry(isBlacklist: Boolean, number: String, label: String) {
+        if (isBlacklist) {
+            com.telafacil.launcher.utils.CallFilterRepository.addToBlacklist(this, number, label)
+            Toast.makeText(this, getString(R.string.call_blacklist_added), Toast.LENGTH_SHORT).show()
+        } else {
+            com.telafacil.launcher.utils.CallFilterRepository.addToAllowlist(this, number, label)
+            Toast.makeText(this, getString(R.string.call_allowlist_added), Toast.LENGTH_SHORT).show()
+        }
+        ensureCallShieldEnabled()
+        updateAllLabelsAndChecklist()
+    }
+
+    private fun showManualAddCallFilterDialog(isBlacklist: Boolean) {
+        val palette = SeniorPrefs.getPalette(this)
+        val container = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+        }
+        val numberInput = EditText(this).apply {
+            hint = getString(R.string.call_filter_number_hint)
+            inputType = InputType.TYPE_CLASS_PHONE
+            textSize = 20f
+            setTextColor(palette.primaryTextColor)
+            setHintTextColor(palette.secondaryTextColor)
+            setPadding(24, 20, 24, 20)
+        }
+        val labelInput = EditText(this).apply {
+            hint = getString(R.string.call_filter_label_hint)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
+            textSize = 18f
+            setTextColor(palette.primaryTextColor)
+            setHintTextColor(palette.secondaryTextColor)
+            setPadding(24, 20, 24, 20)
+        }
+        container.addView(numberInput)
+        container.addView(labelInput)
+
+        SeniorOptionDialog.showCustom(
+            context = this,
+            title = getString(if (isBlacklist) R.string.call_blacklist_add else R.string.call_allowlist_add),
+            contentView = container,
+            actions = listOf(
+                SeniorOptionDialog.ActionButton(
+                    label = getString(R.string.save_button),
+                    isPrimary = true,
+                    dismissOnClick = false
+                ) {
+                    val number = numberInput.text?.toString()?.trim().orEmpty()
+                    if (!PhoneUtils.isValidPhoneNumber(number)) {
+                        Toast.makeText(this, getString(R.string.dialer_invalid_number), Toast.LENGTH_SHORT).show()
+                        return@ActionButton
+                    }
+                    saveCallFilterEntry(isBlacklist, number, labelInput.text?.toString()?.trim().orEmpty())
+                    showCallFilterListDialog(isBlacklist)
+                },
+                SeniorOptionDialog.ActionButton(label = getString(R.string.sos_cancel))
+            )
+        )
+    }
+
+    private fun showPickFavoriteForCallFilter(isBlacklist: Boolean) {
+        val favorites = FavoriteContactsRepository.getFavorites(this)
+        if (favorites.isEmpty()) return
+        SeniorOptionDialog.show(
+            context = this,
+            title = getString(R.string.call_filter_add_from_favorites),
+            options = favorites.map { contact ->
+                SeniorOptionDialog.Option(
+                    title = contact.name,
+                    subtitle = contact.phone
+                ) {
+                    saveCallFilterEntry(isBlacklist, contact.phone, contact.name)
+                    showCallFilterListDialog(isBlacklist)
+                }
+            }
+        )
+    }
+
+    private fun showPickContactForCallFilter(isBlacklist: Boolean) {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            Toast.makeText(this, getString(R.string.call_filter_no_contacts), Toast.LENGTH_LONG).show()
+            return
+        }
+        val loading = SeniorOptionDialog.showLoading(
+            context = this,
+            title = getString(R.string.call_filter_add_from_contacts),
+            message = getString(R.string.shortcut_loading_apps)
+        )
+        lifecycleScope.launch {
+            val contacts = withContext(Dispatchers.IO) {
+                val list = mutableListOf<Pair<String, String>>()
+                val seen = HashSet<String>()
+                contentResolver.query(
+                    android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                    arrayOf(
+                        android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                        android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER
+                    ),
+                    null,
+                    null,
+                    "${android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} ASC"
+                )?.use { c ->
+                    val nameIdx = c.getColumnIndex(android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
+                    val numIdx = c.getColumnIndex(android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER)
+                    while (c.moveToNext()) {
+                        val name = if (nameIdx >= 0) c.getString(nameIdx)?.trim().orEmpty() else ""
+                        val num = if (numIdx >= 0) c.getString(numIdx)?.trim().orEmpty() else ""
+                        if (num.isNotEmpty() && seen.add(num)) {
+                            list.add((if (name.isNotEmpty()) name else num) to num)
+                        }
+                    }
+                }
+                list
+            }
+            if (isFinishing || isDestroyed) return@launch
+            if (loading.isShowing) loading.dismiss()
+            if (contacts.isEmpty()) {
+                Toast.makeText(this@SettingsActivity, getString(R.string.call_filter_no_contacts), Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            SeniorOptionDialog.showSearchableOptions(
+                context = this@SettingsActivity,
+                title = getString(R.string.call_filter_add_from_contacts),
+                searchHint = getString(R.string.call_filter_search_contact_hint),
+                options = contacts.map { (name, num) ->
+                    SeniorOptionDialog.Option(title = name, subtitle = num) {
+                        saveCallFilterEntry(isBlacklist, num, name)
+                        showCallFilterListDialog(isBlacklist)
+                    }
+                }
+            )
+        }
     }
 
     private fun showFontTierPickerDialog() {
@@ -1131,10 +1408,11 @@ class SettingsActivity : AppCompatActivity() {
             if (isFinishing || isDestroyed || cancelled) return@launch
             if (loadingDialog.isShowing) loadingDialog.dismiss()
 
-            val options = apps.map { (label, pkg, _) ->
+            val options = apps.map { (label, pkg, icon) ->
                 SeniorOptionDialog.Option(
                     title = label,
-                    subtitle = pkg
+                    subtitle = pkg,
+                    iconDrawable = icon
                 ) {
                     val config = ConfigLoader.loadConfig(this@SettingsActivity) ?: return@Option
                     val items = config.gridLayout.pages.firstOrNull()?.items?.toMutableList() ?: return@Option
@@ -1315,10 +1593,11 @@ class SettingsActivity : AppCompatActivity() {
             if (isFinishing || isDestroyed || cancelled) return@launch
             if (loadingDialog.isShowing) loadingDialog.dismiss()
 
-            val options = apps.map { (label, pkg, _) ->
+            val options = apps.map { (label, pkg, icon) ->
                 SeniorOptionDialog.Option(
                     title = label,
-                    subtitle = pkg
+                    subtitle = pkg,
+                    iconDrawable = icon
                 ) {
                     val shortcuts = CustomShortcutsRepository.getShortcuts(this@SettingsActivity).toMutableList()
                     if (targetIndex !in shortcuts.indices) return@Option

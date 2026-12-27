@@ -47,7 +47,7 @@ Launcher Android nativo (**Kotlin + Material Design 3 + ViewBinding**) projetado
 Tela Fácil/
 ├── DESIGN.md                              # Sistema de design sênior Papel Quente
 ├── docs/VERSIONING.md                     # Regras de versionamento SemVer e histórico
-├── releases/Tela-Facil-v2.10.2.apk       # APK compilado da versão 2.10.2 (versionCode 22)
+├── releases/Tela-Facil-v2.11.0.apk       # APK compilado da versão 2.11.0 (versionCode 23)
 ├── .github/workflows/build.yml            # CI: testes, lint, APK e release
 ├── app/src/main/
 │   ├── AndroidManifest.xml                # Filtros CATEGORY_HOME / DEFAULT / LAUNCHER
@@ -87,7 +87,7 @@ Tela Fácil/
 ./gradlew assembleDebug
 ```
 
-O APK pronto da versão atual fica em [`releases/Tela-Facil-v2.10.2.apk`](releases/Tela-Facil-v2.10.2.apk) (e o build local em `app/build/outputs/apk/debug/app-debug.apk`), além de ser publicado automaticamente na aba **Actions** e em **[Releases](https://github.com/washingtonwdc/Tela-Facil/releases/latest)**.
+O APK pronto da versão atual fica em [`releases/Tela-Facil-v2.11.0.apk`](releases/Tela-Facil-v2.11.0.apk) (e o build local em `app/build/outputs/apk/debug/app-debug.apk`), além de ser publicado automaticamente na aba **Actions** e em **[Releases](https://github.com/washingtonwdc/Tela-Facil/releases/latest)**.
 
 ### Gerar APK e AAB de Release Assinado (Google Play / Menos avisos do Play Protect)
 

@@ -41,11 +41,24 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="8dp"
                 android:text="@string/apps_label"
-                android:textSize="28sp"
+                android:textSize="26sp"
                 android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end"
                 android:textColor="@color/abb_text_primary" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnAllAppsAdd"
+                style="@style/TelaFacilButton.Primary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="68dp"
+                android:paddingHorizontal="16dp"
+                android:text="+ Adicionar"
+                android:textSize="16sp" />
         </LinearLayout>
 
         <!-- Search Bar -->

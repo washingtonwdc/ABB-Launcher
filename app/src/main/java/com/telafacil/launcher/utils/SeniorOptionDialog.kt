@@ -41,6 +41,7 @@ object SeniorOptionDialog {
         val title: String,
         val subtitle: String? = null,
         @DrawableRes val iconRes: Int? = null,
+        val iconDrawable: android.graphics.drawable.Drawable? = null,
         val selected: Boolean = false,
         val onClick: () -> Unit
     )
@@ -333,14 +334,14 @@ object SeniorOptionDialog {
                 }
             }
 
-            if (option.iconRes != null) {
+            if (option.iconDrawable != null || option.iconRes != null) {
                 val iconBox = LinearLayout(context).apply {
                     gravity = Gravity.CENTER
                     background = roundedBoxDrawable(
                         context = context,
                         fillColor = palette.surfaceColor,
                         strokeColor = palette.borderColor,
-                        cornerDp = 14,
+                        cornerDp = 12,
                         strokeDp = 1
                     )
                     layoutParams = LinearLayout.LayoutParams(dp(context, 48), dp(context, 48)).apply {
@@ -348,10 +349,15 @@ object SeniorOptionDialog {
                     }
                 }
                 val iconView = ImageView(context).apply {
-                    setImageDrawable(ContextCompat.getDrawable(context, option.iconRes))
-                    imageTintList = ColorStateList.valueOf(palette.accentButtonBg)
+                    if (option.iconDrawable != null) {
+                        setImageDrawable(option.iconDrawable)
+                        imageTintList = null
+                    } else if (option.iconRes != null) {
+                        setImageDrawable(ContextCompat.getDrawable(context, option.iconRes))
+                        imageTintList = ColorStateList.valueOf(palette.accentButtonBg)
+                    }
                     contentDescription = null
-                    layoutParams = LinearLayout.LayoutParams(dp(context, 26), dp(context, 26))
+                    layoutParams = LinearLayout.LayoutParams(dp(context, 28), dp(context, 28))
                 }
                 iconBox.addView(iconView)
                 card.addView(iconBox)
@@ -829,8 +835,13 @@ object SeniorOptionDialog {
                 val titleView = card.findViewWithTag<TextView>("title_view")
 
                 titleView.text = opt.title
-                if (opt.iconRes != null) {
+                if (opt.iconDrawable != null) {
                     iconBox.visibility = View.VISIBLE
+                    iconView.imageTintList = null
+                    iconView.setImageDrawable(opt.iconDrawable)
+                } else if (opt.iconRes != null) {
+                    iconBox.visibility = View.VISIBLE
+                    iconView.imageTintList = ColorStateList.valueOf(palette.accentButtonBg)
                     iconView.setImageDrawable(ContextCompat.getDrawable(context, opt.iconRes))
                 } else {
                     iconBox.visibility = View.GONE

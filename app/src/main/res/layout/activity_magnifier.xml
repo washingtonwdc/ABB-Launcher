@@ -119,9 +119,12 @@
                     style="@style/TelaFacilButton.Primary"
                     android:layout_width="0dp"
                     android:layout_weight="1"
-                    android:layout_height="wrap_content"
-                    android:minHeight="72dp"
+                    android:layout_height="72dp"
                     android:layout_marginEnd="8dp"
+                    android:maxLines="1"
+                    app:autoSizeTextType="uniform"
+                    app:autoSizeMinTextSize="14sp"
+                    app:autoSizeMaxTextSize="20sp"
                     android:text="@string/magnifier_freeze" />
 
                 <androidx.appcompat.widget.AppCompatButton
@@ -129,9 +132,12 @@
                     style="@style/TelaFacilButton.Secondary"
                     android:layout_width="0dp"
                     android:layout_weight="1"
-                    android:layout_height="wrap_content"
-                    android:minHeight="72dp"
+                    android:layout_height="72dp"
                     android:layout_marginStart="8dp"
+                    android:maxLines="1"
+                    app:autoSizeTextType="uniform"
+                    app:autoSizeMinTextSize="14sp"
+                    app:autoSizeMaxTextSize="20sp"
                     android:text="@string/magnifier_torch_off" />
             </LinearLayout>
 

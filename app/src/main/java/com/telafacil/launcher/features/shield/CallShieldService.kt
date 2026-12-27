@@ -54,22 +54,64 @@ class CallShieldService : CallScreeningService() {
             return
         }
 
-        // Fail-open if READ_CONTACTS permission is missing so family calls are never blocked
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS)
-            != PackageManager.PERMISSION_GRANTED
-        ) {
-            Log.w(TAG, "READ_CONTACTS não concedida; permitindo chamada (fail-open).")
-            respondToCall(callDetails, allowResponse)
+        // 1. Explicit Blacklist always blocks (except emergency/SOS above)
+        if (com.telafacil.launcher.utils.CallFilterRepository.isBlacklisted(this, phoneNumber)) {
+            Log.d(TAG, "Bloqueando chamada da Lista Negra.")
+            respondBlocked(callDetails)
             return
         }
 
-        val contactCheck = isSavedContact(phoneNumber)
-        if (contactCheck == null || contactCheck) {
-            respondToCall(callDetails, allowResponse)
-            return
-        }
+        val allowlisted = com.telafacil.launcher.utils.CallFilterRepository.isAllowlisted(this, phoneNumber)
+        val isFavorite = com.telafacil.launcher.utils.CallFilterRepository.isFavorite(this, phoneNumber)
 
-        Log.d(TAG, "Bloqueando chamada de número desconhecido.")
+        when (com.telafacil.launcher.utils.SeniorPrefs.getCallFilterMode(this)) {
+            com.telafacil.launcher.utils.CallFilterMode.ALLOW_ALL_EXCEPT_BLACKLIST -> {
+                respondToCall(callDetails, allowResponse)
+                return
+            }
+            com.telafacil.launcher.utils.CallFilterMode.ALLOWLIST_ONLY -> {
+                if (allowlisted) {
+                    respondToCall(callDetails, allowResponse)
+                } else {
+                    Log.d(TAG, "Bloqueando chamada fora da Lista Permitida.")
+                    respondBlocked(callDetails)
+                }
+                return
+            }
+            com.telafacil.launcher.utils.CallFilterMode.FAVORITES_AND_ALLOWLIST -> {
+                if (allowlisted || isFavorite) {
+                    respondToCall(callDetails, allowResponse)
+                } else {
+                    Log.d(TAG, "Bloqueando chamada fora de Favoritos e Lista Permitida.")
+                    respondBlocked(callDetails)
+                }
+                return
+            }
+            com.telafacil.launcher.utils.CallFilterMode.CONTACTS_ONLY -> {
+                if (allowlisted || isFavorite) {
+                    respondToCall(callDetails, allowResponse)
+                    return
+                }
+                // Fail-open if READ_CONTACTS permission is missing so family calls are never blocked
+                if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS)
+                    != PackageManager.PERMISSION_GRANTED
+                ) {
+                    Log.w(TAG, "READ_CONTACTS não concedida; permitindo chamada (fail-open).")
+                    respondToCall(callDetails, allowResponse)
+                    return
+                }
+                val contactCheck = isSavedContact(phoneNumber)
+                if (contactCheck == null || contactCheck) {
+                    respondToCall(callDetails, allowResponse)
+                    return
+                }
+                Log.d(TAG, "Bloqueando chamada de número desconhecido.")
+                respondBlocked(callDetails)
+            }
+        }
+    }
+
+    private fun respondBlocked(callDetails: Call.Details) {
         val blockResponse = CallResponse.Builder()
             .setDisallowCall(true)
             .setRejectCall(true)

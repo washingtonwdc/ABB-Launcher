@@ -1334,7 +1334,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     .mapNotNull { info ->
                         runCatching {
                             val label = info.loadLabel(packageManager).toString()
-                            label to info.activityInfo.packageName
+                            val icon = runCatching { info.loadIcon(packageManager) }.getOrNull()
+                            Triple(label, info.activityInfo.packageName, icon)
                         }.getOrNull()
                     }
                     .distinctBy { it.second }
@@ -1355,10 +1356,11 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     title = getString(R.string.shortcut_type_app),
                     subtitle = getString(R.string.shortcut_pick_app_subtitle),
                     searchHint = getString(R.string.shortcut_search_app_hint),
-                    options = appItems.map { (appLabel, pkgName) ->
+                    options = appItems.map { (appLabel, pkgName, appIcon) ->
                         SeniorOptionDialog.Option(
                             title = appLabel,
-                            iconRes = R.drawable.ic_apps
+                            iconRes = R.drawable.ic_apps,
+                            iconDrawable = appIcon
                         ) {
                             CustomShortcutsRepository.addShortcut(
                                 this@MainActivity,
