@@ -2,17 +2,17 @@ package com.abb.launcher.utils
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.os.Handler
-import android.os.Looper
 import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.widget.ProgressBar
+import com.abb.launcher.R
 
 /**
  * Protects seniors with hand tremors or low motor precision against accidental double-taps,
  * supports configurable tap-hold durations (0s, 1s, 2s), and provides gentle haptic confirmation.
+ * Automatically cancels pending hold timers when views are rebound or detached from the window.
  */
 object TouchGuard {
 
@@ -22,7 +22,6 @@ object TouchGuard {
     private const val HOLD_TICK_MS = 35L
 
     private val lastClickByKey = mutableMapOf<String, Long>()
-    private val mainHandler = Handler(Looper.getMainLooper())
 
     fun intervalFor(tremorGuardEnabled: Boolean, isDialpad: Boolean = false): Long {
         return when {
@@ -58,6 +57,20 @@ object TouchGuard {
         } catch (_: Exception) {}
     }
 
+    /**
+     * Cancels any active hold gesture and removes any stale detach/touch listeners on [view].
+     * Critical for recycled RecyclerView ViewHolders switching between hold and click modes.
+     */
+    fun clearHoldState(view: View) {
+        (view.getTag(R.id.tag_touch_guard_cancel) as? Runnable)?.run()
+        view.setTag(R.id.tag_touch_guard_cancel, null)
+        (view.getTag(R.id.tag_touch_guard_detach) as? View.OnAttachStateChangeListener)?.let {
+            view.removeOnAttachStateChangeListener(it)
+        }
+        view.setTag(R.id.tag_touch_guard_detach, null)
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
     fun attachSafeClick(
         view: View,
         context: Context,
@@ -65,6 +78,8 @@ object TouchGuard {
         isDialpad: Boolean = false,
         onClick: (View) -> Unit
     ) {
+        clearHoldState(view)
+        view.setOnTouchListener(null)
         view.setOnClickListener { clicked ->
             val tremorOn = SeniorPrefs.isTremorGuardEnabled(context)
             val interval = intervalFor(tremorOn, isDialpad)
@@ -91,7 +106,6 @@ object TouchGuard {
         if (holdSeconds <= 0) {
             progressBar?.progress = 0
             progressBar?.visibility = View.INVISIBLE
-            view.setOnTouchListener(null)
             attachSafeClick(view, context, key, onClick = onConfirmed)
             return
         }
@@ -107,7 +121,8 @@ object TouchGuard {
     }
 
     /**
-     * Generic press-and-hold helper with optional progress bar and haptic feedback.
+     * Generic press-and-hold helper with optional progress bar, haptic feedback,
+     * and automatic cleanup on detach or rebind to prevent stale callbacks.
      */
     @SuppressLint("ClickableViewAccessibility")
     fun attachHoldAction(
@@ -119,12 +134,19 @@ object TouchGuard {
         onCancel: (() -> Unit)? = null,
         onConfirmed: (View) -> Unit
     ) {
+        clearHoldState(view)
+
         var active = false
         var startMs = 0L
 
         val tick = object : Runnable {
             override fun run() {
-                if (!active) return
+                if (!active || !view.isAttachedToWindow) {
+                    active = false
+                    progressBar?.progress = 0
+                    progressBar?.visibility = View.INVISIBLE
+                    return
+                }
                 val elapsed = SystemClock.elapsedRealtime() - startMs
                 val pct = ((elapsed * 100L) / durationMs.coerceAtLeast(1L)).toInt().coerceIn(0, 100)
                 progressBar?.progress = pct
@@ -135,10 +157,30 @@ object TouchGuard {
                     performGentleHaptic(view, SeniorPrefs.isHapticFeedbackEnabled(context))
                     onConfirmed(view)
                 } else {
-                    mainHandler.postDelayed(this, HOLD_TICK_MS)
+                    view.postDelayed(this, HOLD_TICK_MS)
                 }
             }
         }
+
+        val cancelSilently = Runnable {
+            if (active) {
+                active = false
+                view.removeCallbacks(tick)
+                progressBar?.progress = 0
+                progressBar?.visibility = View.INVISIBLE
+            }
+        }
+
+        val detachListener = object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) = Unit
+            override fun onViewDetachedFromWindow(v: View) {
+                cancelSilently.run()
+            }
+        }
+
+        view.setTag(R.id.tag_touch_guard_cancel, cancelSilently)
+        view.setTag(R.id.tag_touch_guard_detach, detachListener)
+        view.addOnAttachStateChangeListener(detachListener)
 
         view.setOnTouchListener { v, event ->
             when (event.actionMasked) {
@@ -149,15 +191,15 @@ object TouchGuard {
                     progressBar?.progress = 0
                     performGentleHaptic(v, SeniorPrefs.isHapticFeedbackEnabled(context))
                     onStart?.invoke()
-                    mainHandler.removeCallbacks(tick)
-                    mainHandler.post(tick)
+                    v.removeCallbacks(tick)
+                    v.post(tick)
                     true
                 }
                 MotionEvent.ACTION_UP -> {
                     v.performClick()
                     if (active) {
                         active = false
-                        mainHandler.removeCallbacks(tick)
+                        v.removeCallbacks(tick)
                         progressBar?.progress = 0
                         progressBar?.visibility = View.INVISIBLE
                         onCancel?.invoke()
@@ -167,7 +209,7 @@ object TouchGuard {
                 MotionEvent.ACTION_CANCEL -> {
                     if (active) {
                         active = false
-                        mainHandler.removeCallbacks(tick)
+                        v.removeCallbacks(tick)
                         progressBar?.progress = 0
                         progressBar?.visibility = View.INVISIBLE
                         onCancel?.invoke()

@@ -114,6 +114,13 @@ class SettingsActivity : AppCompatActivity() {
         updateRemotePinSummary()
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            SeniorThemePalette.applySystemBars(this, SeniorPrefs.getPalette(this))
+        }
+    }
+
     private fun initViews() {
         backButton = findViewById(R.id.backButton)
         brightnessSeekBar = findViewById(R.id.brightnessSeekBar)
@@ -154,13 +161,7 @@ class SettingsActivity : AppCompatActivity() {
         defaultLauncherCard = findViewById(R.id.defaultLauncherCard)
         defaultLauncherStatusText = findViewById(R.id.defaultLauncherStatusText)
         TouchGuard.attachSafeClick(defaultLauncherCard, this, "settings_default_launcher") {
-            try {
-                defaultHomeRoleLauncher.launch(
-                    com.abb.launcher.utils.DefaultLauncherHelper.createSetDefaultHomeIntent(this)
-                )
-            } catch (_: Exception) {
-                startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
-            }
+            com.abb.launcher.utils.DefaultLauncherHelper.launchSetDefaultHome(this, defaultHomeRoleLauncher)
         }
 
         TouchGuard.attachSafeClick(findViewById(R.id.familyAreaCard), this, "settings_family_area") {
