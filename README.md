@@ -1,8 +1,8 @@
-# Tela Fácil — Versão 0.03.00
+# Tela Fácil — Versão 0.03.01
 
 Launcher Android nativo (**Kotlin + Material Design 3**) projetado para **idosos e pessoas com baixa visão ou pouca familiaridade digital**, focado em clareza visual, prevenção de erros e autonomia segura.
 
-- **Baixar APK pronto para instalar:** [`releases/Tela-Facil-v0.03.00.apk`](releases/Tela-Facil-v0.03.00.apk) (`versionCode 35`)
+- **Baixar APK pronto para instalar:** [`releases/Tela-Facil-v0.03.01.apk`](releases/Tela-Facil-v0.03.01.apk) (`versionCode 36`)
 - **Testar no navegador (Emulador Android):** [Tela Fácil no Appetize.io](https://appetize.io/app/zcyewzgnsmhynm2g3pnqflkrj4)
 - **Sistema de Design e Diretrizes UI/UX:** [`DESIGN.md`](DESIGN.md)
 - **Versionamento:** [`docs/VERSIONING.md`](docs/VERSIONING.md) — SemVer, `versionCode` e tags de release/teste
