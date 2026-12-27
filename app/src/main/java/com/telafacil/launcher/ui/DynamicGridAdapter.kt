@@ -199,10 +199,16 @@ class DynamicGridAdapter(
                 (marginPx * 2f) - (padPx * 2f) - (4f * density)
             val wordWidthPx = holder.label.paint.measureText(longestWord)
             if (estTileTextWidthPx > 0f && wordWidthPx > estTileTextWidthPx) {
-                finalSp = (finalSp * (estTileTextWidthPx / wordWidthPx) * 0.96f).coerceAtLeast(12f)
-                holder.label.setTextSize(TypedValue.COMPLEX_UNIT_SP, finalSp)
+                finalSp = (finalSp * (estTileTextWidthPx / wordWidthPx) * 0.96f).coerceAtLeast(11.5f)
             }
         }
+        val availableLabelHeightPx = (targetHeightPxInt - (padPx * 2) - iconLp.height - (labelLp?.topMargin ?: 0))
+            .coerceAtLeast((24 * density).toInt())
+        val maxTwoLineSp = (availableLabelHeightPx / (density * 2.55f)).coerceAtLeast(11.5f)
+        if (finalSp > maxTwoLineSp) {
+            finalSp = maxTwoLineSp
+        }
+        holder.label.setTextSize(TypedValue.COMPLEX_UNIT_SP, finalSp)
 
         val colorHex = item.backgroundColor ?: "#1E293B"
         val parsedBgColor = try {
@@ -303,7 +309,8 @@ class DynamicGridAdapter(
         } else if (isCustomShortcut) {
             holder.deleteBtn.visibility = View.VISIBLE
             holder.deleteBtn.text = "✕"
-            holder.deleteBtn.backgroundTintList = null
+            holder.deleteBtn.backgroundTintList = ColorStateList.valueOf(palette.borderColor)
+            holder.deleteBtn.setTextColor(palette.primaryTextColor)
             TouchGuard.attachHoldAction(
                 view = holder.deleteBtn,
                 progressBar = holder.holdProgress,

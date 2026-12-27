@@ -1755,6 +1755,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 ) { showAppShortcutPicker() }
             )
         )
+        }
     }
 
     private fun showWhatsAppChatShortcutPicker() {
