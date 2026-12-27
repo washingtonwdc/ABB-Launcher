@@ -862,20 +862,21 @@ class SettingsActivity : AppCompatActivity() {
                     title = getString(R.string.organize_restore_defaults),
                     message = getString(R.string.organize_icons_home_desc),
                     positiveLabel = getString(R.string.organize_restore_defaults),
-                    negativeLabel = getString(R.string.sos_cancel)
-                ) {
-                    val defaultItems = ConfigLoader.loadDefaultConfig(this)
-                        ?.gridLayout?.pages?.firstOrNull()?.items ?: return@showConfirm
-                    val updatedPages = config.gridLayout.pages.mapIndexed { pIdx, page ->
-                        if (pIdx == 0) page.copy(items = defaultItems) else page
+                    negativeLabel = getString(R.string.sos_cancel),
+                    onPositive = {
+                        val defaultItems = ConfigLoader.loadDefaultConfig(this)
+                            ?.gridLayout?.pages?.firstOrNull()?.items ?: return@showConfirm
+                        val updatedPages = config.gridLayout.pages.mapIndexed { pIdx, page ->
+                            if (pIdx == 0) page.copy(items = defaultItems) else page
+                        }
+                        ConfigLoader.saveConfig(
+                            this,
+                            config.copy(gridLayout = config.gridLayout.copy(pages = updatedPages))
+                        )
+                        Toast.makeText(this, getString(R.string.organize_updated), Toast.LENGTH_SHORT).show()
+                        showOrganizeHomePagesDialog()
                     }
-                    ConfigLoader.saveConfig(
-                        this,
-                        config.copy(gridLayout = config.gridLayout.copy(pages = updatedPages))
-                    )
-                    Toast.makeText(this, getString(R.string.organize_updated), Toast.LENGTH_SHORT).show()
-                    showOrganizeHomePagesDialog()
-                }
+                )
             }
         )
 
@@ -1025,10 +1026,10 @@ class SettingsActivity : AppCompatActivity() {
             if (isFinishing || isDestroyed || cancelled) return@launch
             if (loadingDialog.isShowing) loadingDialog.dismiss()
 
-            val options = apps.map { (label, pkg, icon) ->
+            val options = apps.map { (label, pkg, _) ->
                 SeniorOptionDialog.Option(
                     title = label,
-                    icon = icon
+                    subtitle = pkg
                 ) {
                     val config = ConfigLoader.loadConfig(this@SettingsActivity) ?: return@Option
                     val items = config.gridLayout.pages.firstOrNull()?.items?.toMutableList() ?: return@Option
@@ -1209,10 +1210,10 @@ class SettingsActivity : AppCompatActivity() {
             if (isFinishing || isDestroyed || cancelled) return@launch
             if (loadingDialog.isShowing) loadingDialog.dismiss()
 
-            val options = apps.map { (label, pkg, icon) ->
+            val options = apps.map { (label, pkg, _) ->
                 SeniorOptionDialog.Option(
                     title = label,
-                    icon = icon
+                    subtitle = pkg
                 ) {
                     val shortcuts = CustomShortcutsRepository.getShortcuts(this@SettingsActivity).toMutableList()
                     if (targetIndex !in shortcuts.indices) return@Option

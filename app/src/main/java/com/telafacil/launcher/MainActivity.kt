@@ -968,6 +968,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 currentPageIndex = 0
             }
 
+            val isLowVision = config.userProfile.visionLevel.equals("low_vision", ignoreCase = true)
             val padding = if (isLowVision || SeniorPrefs.isTremorGuardEnabled(this)) {
                 resources.getDimensionPixelSize(R.dimen.grid_padding_low_vision)
             } else {
