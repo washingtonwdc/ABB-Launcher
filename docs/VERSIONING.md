@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 2.13.0 | 25 | 2026-12-27 | Atalho direto de conversa do WhatsApp na Página 3 (selecionando dos Favoritos ou digitando o número) |
 | 2.12.0 | 24 | 2026-12-27 | Viva-voz ativado por padrão ao atender ou fazer chamadas (desabilitável nas Configurações) e botão `+ Adicionar` no Modo Lista com suporte a adicionar Contato, Aplicativo ou Configurações e remover/ocultar ícones |
 | 2.11.0 | 23 | 2026-12-27 | Filtro avançado de chamadas nas Configurações (modos Lista Negra, bloquear não salvos, apenas Favoritos/Lista Permitida ou somente Lista Permitida), novo modelo de cores extensível **Verde Sálvia** aplicado em todos os módulos, ícones reais nos seletores e Modo Lista aprimorado com Favoritos e `+ Adicionar`, além de alinhamento uniforme de botões em Lupa/Câmera, Lista e Discador |
 | 2.10.2 | 22 | 2026-12-27 | Convite de cadastro do contato SOS movido para o próprio botão SOS inferior (com opção de desativar nas Configurações), tolerância de 1 minuto sem pedir senha ao sair das Configurações, detecção de queda desativada por padrão e bem menos sensível (padrão Baixa) com seletor e botão Salvar direto na calibração |

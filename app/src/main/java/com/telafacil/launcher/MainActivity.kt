@@ -1108,25 +1108,28 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             .associate { PhoneUtils.normalizeForComparison(it.phone) to it.photoUri }
         val result = shortcuts.map { sc ->
             val isSettingsShortcut = sc.packageName == "$packageName/.SettingsActivity"
+            val isWhatsApp = sc.type == CustomShortcutType.WHATSAPP_CHAT
             GridItem(
                 id = "${DynamicGridAdapter.CUSTOM_ID_PREFIX}${sc.id}",
                 type = when {
-                    isSettingsShortcut -> ItemType.SHORTCUT
+                    isSettingsShortcut || isWhatsApp -> ItemType.SHORTCUT
                     sc.type == CustomShortcutType.APP -> ItemType.APP
                     else -> ItemType.SHORTCUT
                 },
                 label = sc.label,
                 iconName = when {
                     isSettingsShortcut -> "ic_settings"
+                    isWhatsApp -> "ic_chat"
                     sc.type == CustomShortcutType.CONTACT -> "ic_person"
                     else -> null
                 },
-                photoUri = if (sc.type == CustomShortcutType.CONTACT) {
+                photoUri = if (sc.type == CustomShortcutType.CONTACT || isWhatsApp) {
                     sc.photoUri ?: sc.phone?.let { favoritePhotos[PhoneUtils.normalizeForComparison(it)] }
                 } else null,
-                packageName = if (isSettingsShortcut) null else sc.packageName,
+                packageName = if (isSettingsShortcut || isWhatsApp) null else sc.packageName,
                 action = when {
                     isSettingsShortcut -> "SETTINGS"
+                    isWhatsApp -> "WHATSAPP_CHAT:${sc.phone}"
                     sc.type == CustomShortcutType.CONTACT -> "CALL_CONTACT:${sc.phone}"
                     else -> null
                 },
@@ -1267,10 +1270,114 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     iconRes = R.drawable.ic_contacts
                 ) { showContactGridSizePicker(free) },
                 com.telafacil.launcher.utils.SeniorOptionDialog.Option(
+                    title = getString(R.string.shortcut_type_whatsapp),
+                    subtitle = getString(R.string.shortcut_type_whatsapp_desc),
+                    iconRes = R.drawable.ic_chat
+                ) { showWhatsAppChatShortcutPicker() },
+                com.telafacil.launcher.utils.SeniorOptionDialog.Option(
                     title = getString(R.string.shortcut_type_app),
                     subtitle = getString(R.string.shortcut_type_app_desc),
                     iconRes = R.drawable.ic_apps
                 ) { showAppShortcutPicker() }
+            )
+        )
+    }
+
+    private fun showWhatsAppChatShortcutPicker() {
+        val favorites = FavoriteContactsRepository.getFavorites(this)
+        val options = favorites.map { contact ->
+            com.telafacil.launcher.utils.SeniorOptionDialog.Option(
+                title = contact.name,
+                subtitle = contact.phone,
+                iconRes = R.drawable.ic_chat
+            ) {
+                CustomShortcutsRepository.addShortcut(
+                    this,
+                    CustomShortcut(
+                        id = UUID.randomUUID().toString(),
+                        type = CustomShortcutType.WHATSAPP_CHAT,
+                        label = "WhatsApp: ${contact.name}",
+                        phone = contact.phone,
+                        photoUri = contact.photoUri,
+                        colSpan = 1,
+                        rowSpan = 1,
+                        backgroundColorHex = "#166534"
+                    )
+                )
+                renderCurrentPage()
+            }
+        } + listOf(
+            com.telafacil.launcher.utils.SeniorOptionDialog.Option(
+                title = getString(R.string.call_filter_add_manual),
+                iconRes = android.R.drawable.ic_menu_edit
+            ) {
+                showManualWhatsAppChatDialog()
+            }
+        )
+
+        com.telafacil.launcher.utils.SeniorOptionDialog.show(
+            context = this,
+            title = getString(R.string.shortcut_type_whatsapp),
+            subtitle = getString(R.string.shortcut_pick_contact_subtitle),
+            options = options
+        )
+    }
+
+    private fun showManualWhatsAppChatDialog() {
+        val palette = SeniorPrefs.getPalette(this)
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        val nameInput = android.widget.EditText(this).apply {
+            hint = getString(R.string.call_filter_label_hint)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS
+            textSize = 18f
+            setTextColor(palette.primaryTextColor)
+            setHintTextColor(palette.secondaryTextColor)
+            setPadding(24, 20, 24, 20)
+        }
+        val phoneInput = android.widget.EditText(this).apply {
+            hint = getString(R.string.call_filter_number_hint)
+            inputType = android.text.InputType.TYPE_CLASS_PHONE
+            textSize = 20f
+            setTextColor(palette.primaryTextColor)
+            setHintTextColor(palette.secondaryTextColor)
+            setPadding(24, 20, 24, 20)
+        }
+        container.addView(nameInput)
+        container.addView(phoneInput)
+
+        com.telafacil.launcher.utils.SeniorOptionDialog.showCustom(
+            context = this,
+            title = getString(R.string.shortcut_type_whatsapp),
+            contentView = container,
+            actions = listOf(
+                com.telafacil.launcher.utils.SeniorOptionDialog.ActionButton(
+                    label = getString(R.string.save_button),
+                    isPrimary = true,
+                    dismissOnClick = false
+                ) {
+                    val number = phoneInput.text?.toString()?.trim().orEmpty()
+                    if (!PhoneUtils.isValidPhoneNumber(number)) {
+                        Toast.makeText(this, getString(R.string.dialer_invalid_number), Toast.LENGTH_SHORT).show()
+                        return@ActionButton
+                    }
+                    val labelName = nameInput.text?.toString()?.trim().orEmpty().ifEmpty { number }
+                    CustomShortcutsRepository.addShortcut(
+                        this,
+                        CustomShortcut(
+                            id = UUID.randomUUID().toString(),
+                            type = CustomShortcutType.WHATSAPP_CHAT,
+                            label = "WhatsApp: $labelName",
+                            phone = number,
+                            colSpan = 1,
+                            rowSpan = 1,
+                            backgroundColorHex = "#166534"
+                        )
+                    )
+                    renderCurrentPage()
+                },
+                com.telafacil.launcher.utils.SeniorOptionDialog.ActionButton(label = getString(R.string.sos_cancel))
             )
         )
     }
@@ -1395,6 +1502,30 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
     }
 
+    private fun openWhatsAppChat(rawPhone: String) {
+        val digits = rawPhone.filter { it.isDigit() }
+        if (digits.isEmpty()) {
+            Toast.makeText(this, getString(R.string.shortcut_whatsapp_not_found), Toast.LENGTH_SHORT).show()
+            return
+        }
+        val normalized = if (digits.length in 10..11) "55$digits" else digits
+        val waUri = android.net.Uri.parse("https://api.whatsapp.com/send?phone=$normalized")
+        val waPkg = findInstalledWhatsAppPackage()
+        try {
+            val intent = Intent(Intent.ACTION_VIEW, waUri).apply {
+                if (waPkg != null) setPackage(waPkg)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(intent)
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, waUri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (_: Exception) {
+                Toast.makeText(this, getString(R.string.shortcut_whatsapp_not_found), Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
     private fun handleItemClick(item: GridItem) {
         if (item.action == DynamicGridAdapter.ACTION_ADD_SHORTCUT) {
             openAddCustomShortcutDialog()
@@ -1406,6 +1537,12 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         if (item.action?.startsWith("CALL_CONTACT:") == true) {
             val phone = item.action.removePrefix("CALL_CONTACT:")
             confirmAndCall(item.label, phone)
+            return
+        }
+
+        if (item.action?.startsWith("WHATSAPP_CHAT:") == true) {
+            val phone = item.action.removePrefix("WHATSAPP_CHAT:")
+            openWhatsAppChat(phone)
             return
         }
 
@@ -1426,7 +1563,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                         else startActivity(Intent(this, SmsActivity::class.java))
                     }
                     "SMS" -> startActivity(Intent(this, SmsActivity::class.java))
-                    "SETUP", "FAMILY_AREA" -> {
+                    "SETTINGS", "SETUP", "FAMILY_AREA" -> {
                         val hasPin = com.telafacil.launcher.features.remote.RemoteCommandParser.isValidPin(
                             SeniorPrefs.getCaregiverPin(this)
                         )

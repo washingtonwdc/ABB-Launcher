@@ -6,7 +6,8 @@ import com.google.gson.reflect.TypeToken
 
 enum class CustomShortcutType {
     CONTACT,
-    APP
+    APP,
+    WHATSAPP_CHAT
 }
 
 data class CustomShortcut(
