@@ -85,6 +85,9 @@ class SetupWizardActivity : AppCompatActivity() {
             }
         }
 
+        val initialVisionId = visionGroup.checkedRadioButtonId
+        val initialMotorId = motorGroup.checkedRadioButtonId
+
         TouchGuard.attachSafeClick(btnBack, this, "wizard_back") { finish() }
 
         TouchGuard.attachSafeClick(btnSelectContact, this, "wizard_select_contact") {
@@ -101,24 +104,25 @@ class SetupWizardActivity : AppCompatActivity() {
             val isLowVision = visionGroup.checkedRadioButtonId == R.id.visionBaixa
             val hasTremor = motorGroup.checkedRadioButtonId == R.id.motorTremor
 
-            SeniorPrefs.setTremorGuardEnabled(this, hasTremor)
-            SeniorPrefs.setFontTier(
-                this,
-                if (isLowVision) FontTier.EXTRA_LARGE else FontTier.LARGE
-            )
-            SeniorPrefs.setHomeGridPreset(
-                this,
-                if (isLowVision) HomeGridPreset.GRID_1X3 else HomeGridPreset.GRID_2X3
-            )
+            if (motorGroup.checkedRadioButtonId != initialMotorId) {
+                SeniorPrefs.setTremorGuardEnabled(this, hasTremor)
+            }
+            if (visionGroup.checkedRadioButtonId != initialVisionId) {
+                SeniorPrefs.setFontTier(
+                    this,
+                    if (isLowVision) FontTier.EXTRA_LARGE else FontTier.LARGE
+                )
+                SeniorPrefs.setHomeGridPreset(
+                    this,
+                    if (isLowVision) HomeGridPreset.GRID_1X3 else HomeGridPreset.GRID_2X3
+                )
+            }
 
             val config = buildPreservedProfileConfig(isLowVision, hasTremor, existingConfig)
 
             if (ConfigLoader.saveConfig(this, config)) {
                 Toast.makeText(this, getString(R.string.profile_applied), Toast.LENGTH_SHORT).show()
-                val intent = Intent(this, MainActivity::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                }
-                startActivity(intent)
+                finish()
             } else {
                 Toast.makeText(this, getString(R.string.error_saving), Toast.LENGTH_SHORT).show()
             }
@@ -259,7 +263,8 @@ class SetupWizardActivity : AppCompatActivity() {
         tremor: Boolean,
         existingConfig: LauncherConfig?
     ): LauncherConfig {
-        val columns = if (lowVision) 1 else 2
+        val gridPreset = SeniorPrefs.getHomeGridPreset(this)
+        val columns = gridPreset.columns
         val basePages = (existingConfig?.gridLayout?.pages
             ?.takeIf { it.isNotEmpty() }
             ?: ConfigLoader.loadDefaultConfig(this)?.gridLayout?.pages
@@ -285,7 +290,7 @@ class SetupWizardActivity : AppCompatActivity() {
             existingValidContacts
         }
 
-        val rows = existingConfig?.gridLayout?.rows ?: 3
+        val rows = gridPreset.rows
         return LauncherConfig(
             userProfile = UserProfile(
                 visionLevel = if (lowVision) "low_vision" else "normal",
@@ -294,7 +299,7 @@ class SetupWizardActivity : AppCompatActivity() {
             ),
             visualSettings = VisualSettings(
                 themeId = SeniorPrefs.getTheme(this).id,
-                fontScale = if (lowVision) 1.5f else 1.15f,
+                fontScale = SeniorPrefs.getFontTier(this).multiplier,
                 animationScale = if (tremor) 0.5f else 1.0f,
                 iconRenderMode = "normal",
                 highContrastColors = true
