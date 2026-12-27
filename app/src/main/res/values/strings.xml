@@ -656,4 +656,21 @@
     <string name="shortcut_contacts_grant_permission">Permitir acesso aos Contatos</string>
     <string name="shortcut_contacts_grant_permission_desc">Liberar sua agenda do celular para escolher um contato</string>
     <string name="volume_dnd_blocked">Modo Não Perturbe ativo: desative o Não Perturbe ou libere a permissão para aumentar o toque.</string>
+    <string name="sms_new_button">+ Nova</string>
+    <string name="sms_grant_permission">Permitir mensagens SMS</string>
+    <string name="sms_permission_hint">Toque abaixo para ler suas mensagens e enviar SMS de ajuda automaticamente.</string>
+    <string name="sms_empty_inbox">Nenhuma mensagem SMS encontrada.</string>
+    <string name="sms_received_badge">Recebida</string>
+    <string name="sms_sent_badge">Enviada</string>
+    <string name="sms_compose_title">Nova mensagem SMS</string>
+    <string name="sms_reply_title">Responder para %1$s</string>
+    <string name="sms_pick_contact_btn">Escolher contato da agenda</string>
+    <string name="sms_message_hint">Digite sua mensagem…</string>
+    <string name="sms_send_button">Enviar SMS</string>
+    <string name="sms_quick_ok">Estou bem.</string>
+    <string name="sms_quick_call_me">Me ligue quando puder.</string>
+    <string name="sms_quick_help">Preciso de ajuda.</string>
+    <string name="sms_empty_body_error">Digite uma mensagem antes de enviar.</string>
+    <string name="sms_sent_success">Mensagem SMS enviada!</string>
+    <string name="sms_sent_failed">Não foi possível enviar o SMS.</string>
 </resources>

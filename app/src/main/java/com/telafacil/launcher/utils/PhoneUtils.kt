@@ -65,16 +65,48 @@ object PhoneUtils {
         return Uri.parse("tel:${Uri.encode(number.trim())}")
     }
 
+    fun hasSendSmsPermission(context: Context): Boolean {
+        return androidx.core.content.ContextCompat.checkSelfPermission(
+            context,
+            android.Manifest.permission.SEND_SMS
+        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    }
+
     fun sendSms(context: Context, number: String, message: String): Boolean {
         if (!isValidPhoneNumber(number)) {
             Log.w(TAG, "Número inválido para envio de SMS.")
             return false
         }
+        val cleanNumber = number.trim()
+
+        if (hasSendSmsPermission(context)) {
+            return try {
+                val smsManager = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                    context.getSystemService(android.telephony.SmsManager::class.java)
+                } else {
+                    @Suppress("DEPRECATION")
+                    android.telephony.SmsManager.getDefault()
+                }
+                if (smsManager != null) {
+                    val parts = smsManager.divideMessage(message)
+                    if (parts.size > 1) {
+                        smsManager.sendMultipartTextMessage(cleanNumber, null, parts, null, null)
+                    } else {
+                        smsManager.sendTextMessage(cleanNumber, null, message, null, null)
+                    }
+                    return true
+                }
+                false
+            } catch (e: Exception) {
+                Log.e(TAG, "Erro ao enviar SMS automático: ${e.message}")
+                false
+            }
+        }
 
         return try {
             val smsIntent = android.content.Intent(
                 android.content.Intent.ACTION_SENDTO,
-                Uri.parse("smsto:${Uri.encode(number.trim())}")
+                Uri.parse("smsto:${Uri.encode(cleanNumber)}")
             ).apply {
                 putExtra("sms_body", message)
                 if (context !is android.app.Activity) {

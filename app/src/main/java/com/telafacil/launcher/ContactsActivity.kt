@@ -492,18 +492,22 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
         val digitsOnly = contact.phone.filter { it.isDigit() }
         if (whatsAppPkg != null && digitsOnly.length >= 8) {
+            val waDigits = if (digitsOnly.length in 10..11) "55$digitsOnly" else digitsOnly
             try {
-                val waIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$digitsOnly")).apply {
+                val waIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$waDigits")).apply {
                     setPackage(whatsAppPkg)
                 }
                 startActivity(waIntent)
                 return
             } catch (_: Exception) {
-                // Fall back to SMS
+                // Fall back to built-in SMS module
             }
         }
         try {
-            val smsIntent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:${Uri.encode(contact.phone)}"))
+            val smsIntent = Intent(this, SmsActivity::class.java).apply {
+                putExtra(SmsActivity.EXTRA_PHONE, contact.phone)
+                putExtra(SmsActivity.EXTRA_NAME, contact.name)
+            }
             startActivity(smsIntent)
         } catch (_: Exception) {
             Toast.makeText(this, getString(R.string.favorites_open_message_error), Toast.LENGTH_LONG).show()

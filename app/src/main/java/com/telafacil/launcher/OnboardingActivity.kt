@@ -57,6 +57,8 @@ class OnboardingActivity : AppCompatActivity() {
             val needed = mutableListOf(
                 Manifest.permission.CALL_PHONE,
                 Manifest.permission.READ_CONTACTS,
+                Manifest.permission.SEND_SMS,
+                Manifest.permission.READ_SMS,
                 Manifest.permission.ACCESS_FINE_LOCATION
             ).apply {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

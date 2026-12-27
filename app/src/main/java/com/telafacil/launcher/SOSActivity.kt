@@ -672,9 +672,24 @@ class SOSActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun sendSmsToAll(targetContacts: List<String>, message: String) {
         if (isTestMode || !isEmergencyTriggered) return
-        val primary = targetContacts.firstOrNull { PhoneUtils.isValidPhoneNumber(it) } ?: return
-        if (PhoneUtils.sendSms(this, primary, message)) {
-            Toast.makeText(this, getString(R.string.msg_sms_sent), Toast.LENGTH_LONG).show()
+        val validContacts = targetContacts.filter { PhoneUtils.isValidPhoneNumber(it) }
+        if (validContacts.isEmpty()) return
+
+        if (PhoneUtils.hasSendSmsPermission(this)) {
+            var anySent = false
+            validContacts.forEach { contact ->
+                if (PhoneUtils.sendSms(this, contact, message)) {
+                    anySent = true
+                }
+            }
+            if (anySent) {
+                Toast.makeText(this, getString(R.string.msg_sms_sent), Toast.LENGTH_LONG).show()
+            }
+        } else {
+            val primary = validContacts.first()
+            if (PhoneUtils.sendSms(this, primary, message)) {
+                Toast.makeText(this, getString(R.string.msg_sms_sent), Toast.LENGTH_LONG).show()
+            }
         }
     }
 
