@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 0.06.04 | 53 | 2026-12-27 | Exige o PIN da família sempre que estiver configurado para entrar em Configurações ou executar qualquer procedimento de configuração fora do uso do idoso (Contatos, Remédios, Todos os Apps, Discador e Área do Cuidador), bloqueando imediatamente ao sair das Configurações |
 | 0.06.03 | 52 | 2026-12-27 | Modulariza a padronização de pílulas com `PillLayoutHelper` e `TelaFacilButton.Pill`, alinhando todas as linhas de botões horizontais (`baselineAligned="false"` e altura uniforme) em SMS, Discador, Área do Cuidador, Todos os Apps, Lupa, Configurações e Paginação |
 | 0.06.02 | 51 | 2026-12-27 | Padroniza altura fixa e alinhamento horizontal (`baselineAligned="false"`) das pílulas de resposta rápida no SMS, pílulas de favoritos e botões em linha em Configurações e Contatos, além de garantir que os botões da página 2, página 3 e seguintes mantenham o mesmo tamanho padrão dos botões da página 1 |
 | 0.06.01 | 50 | 2026-12-27 | Oculta o card de solicitação de permissão no módulo SMS após a permissão `READ_SMS` ser concedida e ajusta o cabeçalho para exibir "Mensagens" por completo |

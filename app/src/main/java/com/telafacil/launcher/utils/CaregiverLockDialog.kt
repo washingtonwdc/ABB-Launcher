@@ -39,15 +39,26 @@ object CaregiverLockDialog {
 
     fun isWithinGracePeriod(): Boolean = System.currentTimeMillis() < unlockedUntilMs
 
-    fun runWithCaregiverGuard(context: Context, onAllowed: () -> Unit) {
-        if (!SeniorPrefs.isCaregiverLockEnabled(context)) {
+    fun hasConfiguredPin(context: Context): Boolean =
+        RemoteCommandParser.isValidPin(SeniorPrefs.getCaregiverPin(context))
+
+    fun runWithCaregiverGuard(
+        context: Context,
+        onDenied: (() -> Unit)? = null,
+        onAllowed: () -> Unit
+    ) {
+        if (!hasConfiguredPin(context) && !SeniorPrefs.isCaregiverLockEnabled(context)) {
             onAllowed()
             return
         }
-        runAlwaysGuarded(context, onAllowed)
+        runAlwaysGuarded(context, onDenied = onDenied, onAllowed = onAllowed)
     }
 
-    fun runAlwaysGuarded(context: Context, onAllowed: () -> Unit) {
+    fun runAlwaysGuarded(
+        context: Context,
+        onDenied: (() -> Unit)? = null,
+        onAllowed: () -> Unit
+    ) {
         if (isWithinGracePeriod()) {
             markUnlockedForGracePeriod()
             onAllowed()
@@ -55,15 +66,21 @@ object CaregiverLockDialog {
         }
         val savedPin = SeniorPrefs.getCaregiverPin(context)
         if (RemoteCommandParser.isValidPin(savedPin)) {
-            showPinUnlockDialog(context, savedPin!!, onAllowed)
+            showPinUnlockDialog(context, savedPin!!, onDenied, onAllowed)
         } else {
             showHoldToUnlockDialog(context, onAllowed)
         }
     }
 
-    private fun showPinUnlockDialog(context: Context, expectedPin: String, onAllowed: () -> Unit) {
+    private fun showPinUnlockDialog(
+        context: Context,
+        expectedPin: String,
+        onDenied: (() -> Unit)?,
+        onAllowed: () -> Unit
+    ) {
         val palette = SeniorPrefs.getPalette(context)
         val (container, pinBuffer) = buildPinPadView(context, palette)
+        var unlocked = false
         lateinit var dialog: AlertDialog
 
         dialog = SeniorOptionDialog.showCustom(
@@ -78,6 +95,7 @@ object CaregiverLockDialog {
                     dismissOnClick = false
                 ) {
                     if (pinBuffer.toString() == expectedPin) {
+                        unlocked = true
                         markUnlockedForGracePeriod()
                         dialog.dismiss()
                         onAllowed()
@@ -89,8 +107,14 @@ object CaregiverLockDialog {
                 },
                 SeniorOptionDialog.ActionButton(
                     label = context.getString(R.string.sos_cancel)
-                )
-            )
+                ) {
+                    onDenied?.invoke()
+                }
+            ),
+            cancelable = true,
+            onCancel = {
+                if (!unlocked) onDenied?.invoke()
+            }
         )
     }
 

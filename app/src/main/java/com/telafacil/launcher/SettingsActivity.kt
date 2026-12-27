@@ -177,6 +177,18 @@ class SettingsActivity : AppCompatActivity() {
         if (savedSection != 0) {
             openSettingsSection(savedSection)
         }
+        if (CaregiverLockDialog.hasConfiguredPin(this) && !CaregiverLockDialog.isWithinGracePeriod()) {
+            contentContainer.visibility = View.INVISIBLE
+            CaregiverLockDialog.runAlwaysGuarded(
+                context = this,
+                onDenied = {
+                    skipGracePeriodOnPause = true
+                    super.finish()
+                }
+            ) {
+                contentContainer.visibility = View.VISIBLE
+            }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -193,9 +205,17 @@ class SettingsActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
-        if (!skipGracePeriodOnPause) {
+        if (!isFinishing && !skipGracePeriodOnPause) {
             CaregiverLockDialog.markUnlockedForGracePeriod()
         }
+    }
+
+    override fun finish() {
+        if (CaregiverLockDialog.hasConfiguredPin(this)) {
+            skipGracePeriodOnPause = true
+            CaregiverLockDialog.lockNow()
+        }
+        super.finish()
     }
 
     private fun initViews() {

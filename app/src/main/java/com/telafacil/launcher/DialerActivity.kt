@@ -284,15 +284,19 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         // Save directly into Favorites when a number is typed, or pick a Favorite to call when empty
         TouchGuard.attachSafeClick(findViewById(R.id.addContactButton), this, "dial_save_favorite") {
             if (buffer.text.isNotBlank()) {
-                val intent = Intent(this, ContactsActivity::class.java).apply {
-                    putExtra(ContactsActivity.EXTRA_PREFILL_PHONE, buffer.text)
+                com.telafacil.launcher.utils.CaregiverLockDialog.runWithCaregiverGuard(this) {
+                    val intent = Intent(this, ContactsActivity::class.java).apply {
+                        putExtra(ContactsActivity.EXTRA_PREFILL_PHONE, buffer.text)
+                    }
+                    startActivity(intent)
                 }
-                startActivity(intent)
                 return@attachSafeClick
             }
             val favorites = com.telafacil.launcher.utils.FavoriteContactsRepository.getFavorites(this)
             if (favorites.isEmpty()) {
-                startActivity(Intent(this, ContactsActivity::class.java))
+                com.telafacil.launcher.utils.CaregiverLockDialog.runWithCaregiverGuard(this) {
+                    startActivity(Intent(this, ContactsActivity::class.java))
+                }
                 return@attachSafeClick
             }
             SeniorOptionDialog.show(

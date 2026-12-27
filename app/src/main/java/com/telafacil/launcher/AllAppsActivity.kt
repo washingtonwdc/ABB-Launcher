@@ -84,7 +84,9 @@ class AllAppsActivity : AppCompatActivity() {
 
         TouchGuard.attachSafeClick(backButton, this, "apps_back") { finish() }
         TouchGuard.attachSafeClick(btnAllAppsAdd, this, "apps_add") {
-            showListModeAddMenu()
+            com.telafacil.launcher.utils.CaregiverLockDialog.runWithCaregiverGuard(this) {
+                showListModeAddMenu()
+            }
         }
 
         recyclerView.layoutManager = LinearLayoutManager(this)
