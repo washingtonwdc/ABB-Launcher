@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 0.03.02 | 37 | 2026-12-27 | Ícone do aplicativo atualizado com botões de Ligação, WhatsApp, Mensagens e SOS dentro da tela do celular |
 | 0.03.01 | 36 | 2026-12-27 | Novo ícone do aplicativo representando uma tela de celular com botões grandes em alto contraste na paleta Papel Quente |
 | 0.03.00 | 35 | 2026-12-27 | Alertas de bateria baixa restritos exclusivamente à área de trabalho (Tela 1), opção nas Configurações para exibir Favoritos como pílulas de foto e nome ou cartão completo, e grade/layout responsivos adaptados dinamicamente ao tamanho de qualquer tela |
 | 0.02.00 | 34 | 2026-12-27 | Atalhos de contato na Página 3, Modo Lista e Organizador agora permitem escolher qualquer contato da agenda completa (favorito ou não), com busca rápida e entrada manual |

@@ -20,26 +20,77 @@
         android:fillColor="@color/abb_primary"
         android:pathData="M41,30 L67,30 A3,3 0 0,1 70,33 L70,74 A3,3 0 0,1 67,77 L41,77 A3,3 0 0,1 38,74 L38,33 A3,3 0 0,1 41,30 Z" />
 
-    <!-- 4 botões grandes na tela (grade 2x2 de alto contraste) -->
-    <!-- Superior esquerdo -->
+    <!-- 4 botões grandes na tela (Ligação, WhatsApp, Mensagens, SOS) -->
+    <!-- Superior esquerdo: Ligação -->
     <path
         android:fillColor="@color/abb_surface"
         android:pathData="M43,33 L50,33 A2.5,2.5 0 0,1 52.5,35.5 L52.5,49.5 A2.5,2.5 0 0,1 50,52 L43,52 A2.5,2.5 0 0,1 40.5,49.5 L40.5,35.5 A2.5,2.5 0 0,1 43,33 Z" />
+    <group
+        android:translateX="41.9"
+        android:translateY="37.9"
+        android:scaleX="0.38"
+        android:scaleY="0.38">
+        <path
+            android:fillColor="@color/abb_primary"
+            android:pathData="M6.62,10.79c1.44,2.83 3.76,5.14 6.59,6.59l2.2,-2.2c0.27,-0.27 0.67,-0.36 1.02,-0.24 1.12,0.37 2.33,0.57 3.57,0.57 0.55,0 1,0.45 1,1V20c0,0.55 -0.45,1 -1,1 -9.39,0 -17,-7.61 -17,-17 0,-0.55 0.45,-1 1,-1h3.5c0.55,0 1,0.45 1,1 0,1.25 0.2,2.45 0.57,3.57 0.11,0.35 0.03,0.74 -0.25,1.02l-2.2,2.2z" />
+    </group>
 
-    <!-- Superior direito -->
+    <!-- Superior direito: WhatsApp -->
     <path
         android:fillColor="@color/abb_surface"
         android:pathData="M58,33 L65,33 A2.5,2.5 0 0,1 67.5,35.5 L67.5,49.5 A2.5,2.5 0 0,1 65,52 L58,52 A2.5,2.5 0 0,1 55.5,49.5 L55.5,35.5 A2.5,2.5 0 0,1 58,33 Z" />
+    <group
+        android:translateX="56.7"
+        android:translateY="37.7"
+        android:scaleX="0.4"
+        android:scaleY="0.4">
+        <path
+            android:fillColor="@color/abb_primary"
+            android:pathData="M12,2C6.48,2 2,6.48 2,12c0,1.77 0.46,3.43 1.27,4.88L2,22l5.26,-1.38C8.69,21.5 10.3,22 12,22c5.52,0 10,-4.48 10,-10S17.52,2 12,2z" />
+        <group
+            android:translateX="5.4"
+            android:translateY="5.4"
+            android:scaleX="0.55"
+            android:scaleY="0.55">
+            <path
+                android:fillColor="@color/abb_surface"
+                android:pathData="M6.62,10.79c1.44,2.83 3.76,5.14 6.59,6.59l2.2,-2.2c0.27,-0.27 0.67,-0.36 1.02,-0.24 1.12,0.37 2.33,0.57 3.57,0.57 0.55,0 1,0.45 1,1V20c0,0.55 -0.45,1 -1,1 -9.39,0 -17,-7.61 -17,-17 0,-0.55 0.45,-1 1,-1h3.5c0.55,0 1,0.45 1,1 0,1.25 0.2,2.45 0.57,3.57 0.11,0.35 0.03,0.74 -0.25,1.02l-2.2,2.2z" />
+        </group>
+    </group>
 
-    <!-- Inferior esquerdo -->
+    <!-- Inferior esquerdo: Mensagens -->
     <path
         android:fillColor="@color/abb_surface"
         android:pathData="M43,55 L50,55 A2.5,2.5 0 0,1 52.5,57.5 L52.5,71.5 A2.5,2.5 0 0,1 50,74 L43,74 A2.5,2.5 0 0,1 40.5,71.5 L40.5,57.5 A2.5,2.5 0 0,1 43,55 Z" />
+    <group
+        android:translateX="41.7"
+        android:translateY="59.7"
+        android:scaleX="0.4"
+        android:scaleY="0.4">
+        <path
+            android:fillColor="@color/abb_primary"
+            android:pathData="M20,2H4C2.9,2 2,2.9 2,4v18l4,-4h14c1.1,0 2,-0.9 2,-2V4C22,2.9 21.1,2 20,2z" />
+        <path
+            android:fillColor="@color/abb_surface"
+            android:pathData="M6,7.5h12v2.2H6zM6,11.5h8.5v2.2H6z" />
+    </group>
 
-    <!-- Inferior direito -->
+    <!-- Inferior direito: SOS -->
     <path
         android:fillColor="@color/abb_surface"
         android:pathData="M58,55 L65,55 A2.5,2.5 0 0,1 67.5,57.5 L67.5,71.5 A2.5,2.5 0 0,1 65,74 L58,74 A2.5,2.5 0 0,1 55.5,71.5 L55.5,57.5 A2.5,2.5 0 0,1 58,55 Z" />
+    <group
+        android:translateX="56.7"
+        android:translateY="59.7"
+        android:scaleX="0.4"
+        android:scaleY="0.4">
+        <path
+            android:fillColor="@color/abb_sos"
+            android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2z" />
+        <path
+            android:fillColor="@color/abb_surface"
+            android:pathData="M10.8,6h2.4v7.5h-2.4zM10.8,15.3h2.4v2.7h-2.4z" />
+    </group>
 
     <!-- Barra inferior do celular -->
     <path
