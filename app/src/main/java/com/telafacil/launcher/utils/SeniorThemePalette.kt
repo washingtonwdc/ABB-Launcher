@@ -13,7 +13,8 @@ enum class SeniorTheme(val id: String, @androidx.annotation.StringRes val labelR
     LIGHT_HIGH_CONTRAST("light_high_contrast", com.telafacil.launcher.R.string.theme_light_name),
     DARK_OLED("dark_oled", com.telafacil.launcher.R.string.theme_dark_name),
     YELLOW_ON_BLACK("yellow_on_black", com.telafacil.launcher.R.string.theme_yellow_black_name),
-    SAGE_SERENE("sage_serene", com.telafacil.launcher.R.string.theme_sage_serene_name);
+    SAGE_SERENE("sage_serene", com.telafacil.launcher.R.string.theme_sage_serene_name),
+    NAVY_CLASSIC("navy_classic", com.telafacil.launcher.R.string.theme_navy_classic_name);
 
     companion object {
         fun fromId(id: String?): SeniorTheme {
@@ -61,36 +62,36 @@ data class SeniorThemePalette(
                     surfaceColor = 0xFFFFFFFF.toInt(), // abb_surface
                     primaryTextColor = 0xFF1A1207.toInt(), // abb_text_primary
                     secondaryTextColor = 0xFF4A3826.toInt(), // abb_text_secondary
-                    borderColor = 0xFFE4D3B8.toInt(), // abb_border
+                    borderColor = 0xFFD9C29C.toInt(), // abb_border
                     accentButtonBg = 0xFF7A3E00.toInt(), // abb_primary
                     accentButtonText = 0xFFFFFFFF.toInt(), // abb_on_primary
                     isLightStatusBar = true,
                     forceHighContrastCards = false,
                     highContrastCardBg = 0xFFFFFFFF.toInt(), // abb_surface
                     highContrastCardFg = 0xFF1A1207.toInt(), // abb_text_primary
-                    highContrastCardStroke = 0xFFE4D3B8.toInt() // abb_border
+                    highContrastCardStroke = 0xFFD9C29C.toInt() // abb_border
                 )
 
                 SeniorTheme.DARK_OLED -> SeniorThemePalette(
                     theme = theme,
                     backgroundColor = 0xFF000000.toInt(),
-                    surfaceColor = 0xFF111827.toInt(),
+                    surfaceColor = 0xFF14171F.toInt(),
                     primaryTextColor = 0xFFFFFFFF.toInt(),
-                    secondaryTextColor = 0xFF93C5FD.toInt(),
-                    borderColor = 0xFF374151.toInt(),
-                    accentButtonBg = 0xFF2563EB.toInt(),
-                    accentButtonText = 0xFFFFFFFF.toInt(),
+                    secondaryTextColor = 0xFFCBD5E1.toInt(),
+                    borderColor = 0xFF475569.toInt(),
+                    accentButtonBg = 0xFFF59E0B.toInt(),
+                    accentButtonText = 0xFF111827.toInt(),
                     isLightStatusBar = false,
                     forceHighContrastCards = false,
-                    highContrastCardBg = 0xFF111827.toInt(),
+                    highContrastCardBg = 0xFF14171F.toInt(),
                     highContrastCardFg = 0xFFFFFFFF.toInt(),
-                    highContrastCardStroke = 0xFF4B5563.toInt()
+                    highContrastCardStroke = 0xFF475569.toInt()
                 )
 
                 SeniorTheme.YELLOW_ON_BLACK -> SeniorThemePalette(
                     theme = theme,
                     backgroundColor = 0xFF000000.toInt(),
-                    surfaceColor = 0xFF000000.toInt(),
+                    surfaceColor = 0xFF121200.toInt(),
                     primaryTextColor = 0xFFFFE600.toInt(),
                     secondaryTextColor = 0xFFFFFFFF.toInt(),
                     borderColor = 0xFFFFE600.toInt(),
@@ -98,27 +99,41 @@ data class SeniorThemePalette(
                     accentButtonText = 0xFF000000.toInt(),
                     isLightStatusBar = false,
                     forceHighContrastCards = true,
-                    highContrastCardBg = 0xFF000000.toInt(),
+                    highContrastCardBg = 0xFF121200.toInt(),
                     highContrastCardFg = 0xFFFFE600.toInt(),
                     highContrastCardStroke = 0xFFFFE600.toInt()
                 )
 
-                // Para criar novos padrões de cores no futuro, basta adicionar um
-                // valor em SeniorTheme e retornar seu SeniorThemePalette aqui.
                 SeniorTheme.SAGE_SERENE -> SeniorThemePalette(
                     theme = theme,
                     backgroundColor = 0xFFF1F7F2.toInt(),
                     surfaceColor = 0xFFFFFFFF.toInt(),
                     primaryTextColor = 0xFF0F291E.toInt(),
                     secondaryTextColor = 0xFF355445.toInt(),
-                    borderColor = 0xFFC4DEC9.toInt(),
+                    borderColor = 0xFF9CC2A4.toInt(),
                     accentButtonBg = 0xFF146B3A.toInt(),
                     accentButtonText = 0xFFFFFFFF.toInt(),
                     isLightStatusBar = true,
                     forceHighContrastCards = false,
                     highContrastCardBg = 0xFFFFFFFF.toInt(),
                     highContrastCardFg = 0xFF0F291E.toInt(),
-                    highContrastCardStroke = 0xFFC4DEC9.toInt()
+                    highContrastCardStroke = 0xFF9CC2A4.toInt()
+                )
+
+                SeniorTheme.NAVY_CLASSIC -> SeniorThemePalette(
+                    theme = theme,
+                    backgroundColor = 0xFFF4F7FB.toInt(),
+                    surfaceColor = 0xFFFFFFFF.toInt(),
+                    primaryTextColor = 0xFF0B1B33.toInt(),
+                    secondaryTextColor = 0xFF334155.toInt(),
+                    borderColor = 0xFFCBD5E1.toInt(),
+                    accentButtonBg = 0xFF0F3D75.toInt(),
+                    accentButtonText = 0xFFFFFFFF.toInt(),
+                    isLightStatusBar = true,
+                    forceHighContrastCards = false,
+                    highContrastCardBg = 0xFFFFFFFF.toInt(),
+                    highContrastCardFg = 0xFF0B1B33.toInt(),
+                    highContrastCardStroke = 0xFFCBD5E1.toInt()
                 )
             }
         }

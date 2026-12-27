@@ -14,7 +14,7 @@
     <color name="abb_text_primary">#1A1207</color>
     <color name="abb_text_secondary">#4A3826</color>
     <!-- Tons derivados da paleta (bordas/divisores sobre o fundo creme) -->
-    <color name="abb_border">#E4D3B8</color>
+    <color name="abb_border">#D9C29C</color>
     <color name="abb_surface_variant">#F7ECD7</color>
     <color name="abb_overlay_dark">#E61A1207</color>
     <color name="abb_overlay_pill">#CC1A1207</color>

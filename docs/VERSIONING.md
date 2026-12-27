@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 0.04.00 | 38 | 2026-12-27 | Correções na lógica das Configurações (trava de callbacks, PIN ao ativar proteção, busca/scroll e listeners de brilho), paletas de cores com contraste WCAG AAA + novo tema Azul Marinho Clássico e padronização das imagens para Full HD 1080×1920 |
 | 0.03.02 | 37 | 2026-12-27 | Ícone do aplicativo atualizado com botões de Ligação, WhatsApp, Mensagens e SOS dentro da tela do celular |
 | 0.03.01 | 36 | 2026-12-27 | Novo ícone do aplicativo representando uma tela de celular com botões grandes em alto contraste na paleta Papel Quente |
 | 0.03.00 | 35 | 2026-12-27 | Alertas de bateria baixa restritos exclusivamente à área de trabalho (Tela 1), opção nas Configurações para exibir Favoritos como pílulas de foto e nome ou cartão completo, e grade/layout responsivos adaptados dinamicamente ao tamanho de qualquer tela |

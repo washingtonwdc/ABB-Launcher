@@ -144,6 +144,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private var suppressCaregiverSwitchCallback = false
     private var suppressSosSwitchCallback = false
+    private var suppressSyncCallbacks = false
 
     private val defaultHomeRoleLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -185,7 +186,7 @@ class SettingsActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        setupBrightness()
+        refreshBrightnessState()
         updateAllLabelsAndChecklist()
         applySettingsTheme()
     }
@@ -407,10 +408,12 @@ class SettingsActivity : AppCompatActivity() {
             finish()
         }
         switchSeniorLockScreen.setOnCheckedChangeListener { _, isChecked ->
+            if (suppressSyncCallbacks) return@setOnCheckedChangeListener
             SeniorPrefs.setSeniorLockScreenEnabled(this, isChecked)
             SeniorLockScreenService.syncState(this)
         }
         switchClockDateLoop.setOnCheckedChangeListener { _, isChecked ->
+            if (suppressSyncCallbacks) return@setOnCheckedChangeListener
             SeniorPrefs.setClockDateLoopEnabled(this, isChecked)
         }
         TouchGuard.attachSafeClick(findViewById(R.id.btnPreviewLockScreen), this, "settings_preview_lock") {
@@ -450,8 +453,15 @@ class SettingsActivity : AppCompatActivity() {
         switchCaregiverLock.setOnCheckedChangeListener { _, isChecked ->
             if (suppressCaregiverSwitchCallback) return@setOnCheckedChangeListener
             if (isChecked) {
-                SeniorPrefs.setCaregiverLockEnabled(this, true)
-                Toast.makeText(this, getString(R.string.caregiver_lock_enabled_msg), Toast.LENGTH_LONG).show()
+                if (!RemoteCommandParser.isValidPin(SeniorPrefs.getCaregiverPin(this))) {
+                    suppressCaregiverSwitchCallback = true
+                    switchCaregiverLock.isChecked = false
+                    suppressCaregiverSwitchCallback = false
+                    showSettingsFamilyPinDialog()
+                } else {
+                    SeniorPrefs.setCaregiverLockEnabled(this, true)
+                    Toast.makeText(this, getString(R.string.caregiver_lock_enabled_msg), Toast.LENGTH_LONG).show()
+                }
             } else {
                 suppressCaregiverSwitchCallback = true
                 switchCaregiverLock.isChecked = true
@@ -648,8 +658,13 @@ class SettingsActivity : AppCompatActivity() {
 
         gridSizeValueText.text = gridPresetLabel(SeniorPrefs.getHomeGridPreset(this))
         wallpaperValueText.text = wallpaperPresetLabel(SeniorPrefs.getWallpaperPreset(this))
+        suppressCaregiverSwitchCallback = true
+        switchCaregiverLock.isChecked = SeniorPrefs.isCaregiverLockEnabled(this)
+        suppressCaregiverSwitchCallback = false
+        suppressSyncCallbacks = true
         switchSeniorLockScreen.isChecked = SeniorPrefs.isSeniorLockScreenEnabled(this)
         switchClockDateLoop.isChecked = SeniorPrefs.isClockDateLoopEnabled(this)
+        suppressSyncCallbacks = false
 
         tapHoldValueText.text = when (SeniorPrefs.getTapHoldSeconds(this)) {
             1 -> getString(R.string.tap_hold_1s)
@@ -1986,11 +2001,38 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun setupDeviceControls() {
-        setupBrightness()
+        registerBrightnessListeners()
+        refreshBrightnessState()
         setupVolume()
     }
 
-    private fun setupBrightness() {
+    private fun registerBrightnessListeners() {
+        val applyBrightness: (Int) -> Unit = { target ->
+            if (Settings.System.canWrite(this)) {
+                val adjusted = target.coerceIn(15, 255)
+                Settings.System.putInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS, adjusted)
+                brightnessSeekBar.progress = adjusted
+                brightnessValue.text = "${(adjusted * 100 / 255)}%"
+            }
+        }
+
+        TouchGuard.attachSafeClick(btnBrightnessDown, this, "bright_down", isDialpad = true) {
+            applyBrightness(brightnessSeekBar.progress - 30)
+        }
+        TouchGuard.attachSafeClick(btnBrightnessUp, this, "bright_up", isDialpad = true) {
+            applyBrightness(brightnessSeekBar.progress + 30)
+        }
+
+        brightnessSeekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                if (fromUser) applyBrightness(progress)
+            }
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+        })
+    }
+
+    private fun refreshBrightnessState() {
         try {
             if (!Settings.System.canWrite(this)) {
                 brightnessSeekBar.isEnabled = false
@@ -2024,28 +2066,6 @@ class SettingsActivity : AppCompatActivity() {
             brightnessSeekBar.max = 255
             brightnessSeekBar.progress = currentBrightness
             brightnessValue.text = "${(currentBrightness * 100 / 255)}%"
-
-            val applyBrightness: (Int) -> Unit = { target ->
-                val adjusted = target.coerceIn(15, 255)
-                Settings.System.putInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS, adjusted)
-                brightnessSeekBar.progress = adjusted
-                brightnessValue.text = "${(adjusted * 100 / 255)}%"
-            }
-
-            TouchGuard.attachSafeClick(btnBrightnessDown, this, "bright_down", isDialpad = true) {
-                applyBrightness(brightnessSeekBar.progress - 30)
-            }
-            TouchGuard.attachSafeClick(btnBrightnessUp, this, "bright_up", isDialpad = true) {
-                applyBrightness(brightnessSeekBar.progress + 30)
-            }
-
-            brightnessSeekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                    if (fromUser) applyBrightness(progress)
-                }
-                override fun onStartTrackingTouch(seekBar: SeekBar?) {}
-                override fun onStopTrackingTouch(seekBar: SeekBar?) {}
-            })
         } catch (_: Exception) {
             brightnessSeekBar.isEnabled = false
             btnBrightnessDown.isEnabled = false
@@ -2141,7 +2161,7 @@ class SettingsActivity : AppCompatActivity() {
         )
     }
 
-    private fun openSettingsSection(index: Int) {
+    private fun openSettingsSection(index: Int, resetScroll: Boolean = true) {
         activeSectionIndex = index
         settingsCategoryHub.visibility = if (index == 0) View.VISIBLE else View.GONE
         settingsSearchEmptyText.visibility = View.GONE
@@ -2149,6 +2169,7 @@ class SettingsActivity : AppCompatActivity() {
             restoreAllChildrenVisibility(container)
             container.visibility = if (index == i + 1) View.VISIBLE else View.GONE
         }
+        updateUnpaginatedModeRow()
         settingsHeaderTitle.text = when (index) {
             1 -> getString(R.string.settings_section_quick_setup)
             2 -> getString(R.string.settings_section_safety)
@@ -2159,7 +2180,9 @@ class SettingsActivity : AppCompatActivity() {
             7 -> getString(R.string.settings_section_device)
             else -> getString(R.string.settings_title)
         }
-        settingsScrollRoot.post { settingsScrollRoot.scrollTo(0, 0) }
+        if (resetScroll) {
+            settingsScrollRoot.post { settingsScrollRoot.scrollTo(0, 0) }
+        }
     }
 
     private fun handleSettingsBack() {
@@ -2178,7 +2201,7 @@ class SettingsActivity : AppCompatActivity() {
         val query = normalizeForSearch(rawQuery)
         btnClearSettingsSearch.visibility = if (query.isEmpty()) View.GONE else View.VISIBLE
         if (query.isEmpty()) {
-            openSettingsSection(activeSectionIndex)
+            openSettingsSection(activeSectionIndex, resetScroll = false)
             return
         }
 

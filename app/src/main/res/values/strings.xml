@@ -568,6 +568,7 @@
 
     <!-- Novo Modelo de Cores -->
     <string name="theme_sage_serene_name">Verde Sálvia (Calmo e Legível)</string>
+    <string name="theme_navy_classic_name">Azul Marinho (Clássico e Nítido)</string>
 
     <!-- Viva-voz padrão nas ligações -->
     <string name="settings_default_speaker_label">Atender no viva-voz por padrão</string>
