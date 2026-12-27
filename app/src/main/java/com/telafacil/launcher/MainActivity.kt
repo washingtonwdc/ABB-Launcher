@@ -598,16 +598,29 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         homeSosHoldLabel = findViewById(R.id.homeSosHoldLabel)
         homeSosHoldProgress = findViewById(R.id.homeSosHoldProgress)
 
-        // Ao segurar o dedo no relógio por 1 segundo, o celular fala a hora
+        // Ao segurar o dedo no relógio por 1 segundo, o celular fala a hora; toque curto também fala
+        var clockHoldTriggered = false
         clockText.setOnTouchListener { v, event ->
             when (event.actionMasked) {
                 android.view.MotionEvent.ACTION_DOWN -> {
+                    clockHoldTriggered = false
                     v.alpha = 0.72f
                     holdHandler.removeCallbacks(clockSpeakHoldRunnable)
-                    holdHandler.postDelayed(clockSpeakHoldRunnable, 1000L)
+                    holdHandler.postDelayed({
+                        clockHoldTriggered = true
+                        clockSpeakHoldRunnable.run()
+                    }, 1000L)
                     true
                 }
-                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                android.view.MotionEvent.ACTION_UP -> {
+                    holdHandler.removeCallbacks(clockSpeakHoldRunnable)
+                    v.alpha = 1.0f
+                    if (!clockHoldTriggered) {
+                        v.performClick()
+                    }
+                    true
+                }
+                android.view.MotionEvent.ACTION_CANCEL -> {
                     holdHandler.removeCallbacks(clockSpeakHoldRunnable)
                     v.alpha = 1.0f
                     true
@@ -1538,6 +1551,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 return super.getMovementFlags(rv, viewHolder)
             }
 
+            private var wasMoved = false
+
             override fun onMove(
                 rv: RecyclerView,
                 viewHolder: RecyclerView.ViewHolder,
@@ -1555,7 +1570,9 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 val toIsCustom = current.getOrNull(toPos)?.id?.startsWith(DynamicGridAdapter.CUSTOM_ID_PREFIX) == true
                 if (fromIsCustom != toIsCustom) return false
 
-                return gridAdapter.moveItem(fromPos, toPos)
+                val moved = gridAdapter.moveItem(fromPos, toPos)
+                if (moved) wasMoved = true
+                return moved
             }
 
             override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {}
@@ -1563,6 +1580,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             override fun onSelectedChanged(viewHolder: RecyclerView.ViewHolder?, actionState: Int) {
                 super.onSelectedChanged(viewHolder, actionState)
                 if (actionState == androidx.recyclerview.widget.ItemTouchHelper.ACTION_STATE_DRAG && viewHolder != null) {
+                    wasMoved = false
                     viewHolder.itemView.animate().scaleX(1.06f).scaleY(1.06f).alpha(0.92f).setDuration(120).start()
                     TouchGuard.performGentleHaptic(viewHolder.itemView, SeniorPrefs.isHapticFeedbackEnabled(this@MainActivity))
                 }
@@ -1571,7 +1589,10 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             override fun clearView(rv: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
                 super.clearView(rv, viewHolder)
                 viewHolder.itemView.animate().scaleX(1.0f).scaleY(1.0f).alpha(1.0f).setDuration(120).start()
-                persistHomeDragOrder()
+                if (wasMoved) {
+                    wasMoved = false
+                    persistHomeDragOrder()
+                }
             }
         }
         val helper = androidx.recyclerview.widget.ItemTouchHelper(callback)

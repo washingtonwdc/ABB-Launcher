@@ -185,6 +185,9 @@ class SOSActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 audioManager.clearCommunicationDevice()
             } catch (_: Exception) {}
         }
+        try {
+            audioManager.mode = AudioManager.MODE_NORMAL
+        } catch (_: Exception) {}
     }
 
     private fun speakPrompt(text: String) {
@@ -668,11 +671,7 @@ class SOSActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun sendSmsToAll(targetContacts: List<String>, message: String) {
-        if (isTestMode) return
-        if (sosMenuContainer.visibility != View.VISIBLE) {
-            // Durante a chamada de emergência ativa, não abre o app de SMS por cima da ligação
-            return
-        }
+        if (isTestMode || !isEmergencyTriggered) return
         val primary = targetContacts.firstOrNull { PhoneUtils.isValidPhoneNumber(it) } ?: return
         if (PhoneUtils.sendSms(this, primary, message)) {
             Toast.makeText(this, getString(R.string.msg_sms_sent), Toast.LENGTH_LONG).show()

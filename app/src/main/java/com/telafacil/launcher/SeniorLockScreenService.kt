@@ -60,6 +60,24 @@ class SeniorLockScreenService : Service() {
             try {
                 startActivity(lockIntent)
             } catch (_: Exception) {
+                try {
+                    val pi = android.app.PendingIntent.getActivity(
+                        this@SeniorLockScreenService,
+                        101,
+                        lockIntent,
+                        android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+                    )
+                    val fullScreenNotif = NotificationCompat.Builder(this@SeniorLockScreenService, CHANNEL_ID)
+                        .setSmallIcon(R.drawable.ic_launcher_foreground)
+                        .setContentTitle(getString(R.string.app_name))
+                        .setContentText(getString(R.string.lock_screen_service_active))
+                        .setPriority(NotificationCompat.PRIORITY_HIGH)
+                        .setFullScreenIntent(pi, true)
+                        .setAutoCancel(true)
+                        .build()
+                    val nm = getSystemService(NotificationManager::class.java)
+                    nm?.notify(NOTIFICATION_ID + 1, fullScreenNotif)
+                } catch (_: Exception) {}
             }
         }
     }
@@ -126,6 +144,19 @@ class SeniorLockScreenService : Service() {
             .setPriority(NotificationCompat.PRIORITY_MIN)
             .setOngoing(true)
             .build()
-        startForeground(NOTIFICATION_ID, notification)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                androidx.core.app.ServiceCompat.startForeground(
+                    this,
+                    NOTIFICATION_ID,
+                    notification,
+                    android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+                )
+            } else {
+                startForeground(NOTIFICATION_ID, notification)
+            }
+        } catch (_: Exception) {
+            stopSelf()
+        }
     }
 }

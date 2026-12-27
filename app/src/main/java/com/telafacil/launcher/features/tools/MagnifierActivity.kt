@@ -122,12 +122,13 @@ class MagnifierActivity : AppCompatActivity() {
         if (cam != null && cam.cameraInfo.hasFlashUnit()) {
             val future = cam.cameraControl.enableTorch(nextState)
             future.addListener({
+                if (isFinishing || isDestroyed) return@addListener
                 try {
                     future.get()
                     isFlashlightOn = nextState
                     updateFlashlightButton()
                 } catch (_: Exception) {
-                    if (!tryFallbackTorch(nextState)) {
+                    if (!isFinishing && !isDestroyed && !tryFallbackTorch(nextState)) {
                         Toast.makeText(this, getString(R.string.error_flashlight), Toast.LENGTH_SHORT).show()
                     }
                 }
@@ -135,6 +136,16 @@ class MagnifierActivity : AppCompatActivity() {
         } else if (!tryFallbackTorch(nextState)) {
             Toast.makeText(this, getString(R.string.error_flashlight), Toast.LENGTH_SHORT).show()
         }
+    }
+
+    override fun onDestroy() {
+        if (isFlashlightOn) {
+            try {
+                camera?.cameraControl?.enableTorch(false)
+            } catch (_: Exception) {}
+            tryFallbackTorch(false)
+        }
+        super.onDestroy()
     }
 
     private fun tryFallbackTorch(enable: Boolean): Boolean {
@@ -190,6 +201,7 @@ class MagnifierActivity : AppCompatActivity() {
         val cameraProviderFuture = ProcessCameraProvider.getInstance(this)
 
         cameraProviderFuture.addListener({
+            if (isFinishing || isDestroyed) return@addListener
             try {
                 val cameraProvider: ProcessCameraProvider = cameraProviderFuture.get()
                 val preview = Preview.Builder().build().also {

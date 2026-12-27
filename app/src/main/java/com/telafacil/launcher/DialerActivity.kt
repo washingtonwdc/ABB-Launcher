@@ -366,12 +366,15 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
     }
 
+    private var pendingCallNumber: String? = null
+
     private fun proceedWithCall(number: String) {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE)
             == PackageManager.PERMISSION_GRANTED
         ) {
             startCallIntent(number)
         } else {
+            pendingCallNumber = number
             ActivityCompat.requestPermissions(
                 this,
                 arrayOf(Manifest.permission.CALL_PHONE),
@@ -406,7 +409,8 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQUEST_CALL_PHONE) {
-            val number = buffer.text.trim()
+            val number = pendingCallNumber ?: buffer.text.trim()
+            pendingCallNumber = null
             if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 if (number.isNotEmpty()) startCallIntent(number)
             } else {

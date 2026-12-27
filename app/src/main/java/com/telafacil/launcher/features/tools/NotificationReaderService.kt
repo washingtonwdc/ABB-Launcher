@@ -26,6 +26,7 @@ class NotificationReaderService : NotificationListenerService(), TextToSpeech.On
     }
 
     private var tts: TextToSpeech? = null
+    @Volatile
     private var isTtsReady = false
 
     override fun onCreate() {
@@ -61,9 +62,14 @@ class NotificationReaderService : NotificationListenerService(), TextToSpeech.On
             return
         }
 
-        val extras = sbn.notification.extras ?: return
-        val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
-        val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim().orEmpty()
+        val (title, text) = try {
+            val extras = sbn.notification.extras ?: return
+            val t = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
+            val body = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim().orEmpty()
+            t to body
+        } catch (_: Exception) {
+            return
+        }
 
         if (text.isNotEmpty()) {
             val appName = getAppName(packageName)

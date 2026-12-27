@@ -497,7 +497,7 @@ class SettingsActivity : AppCompatActivity() {
 
         switchFallDetection.isChecked = prefs.getBoolean(FallDetectionService.PREF_FALL_DETECTION_ENABLED, false)
         switchFallDetection.setOnCheckedChangeListener { _, isChecked ->
-            prefs.edit().putBoolean(FallDetectionService.PREF_FALL_DETECTION_ENABLED, isChecked).apply()
+            if (suppressSyncCallbacks) return@setOnCheckedChangeListener
             val serviceIntent = Intent(this, FallDetectionService::class.java)
             if (isChecked) {
                 try {
@@ -506,10 +506,16 @@ class SettingsActivity : AppCompatActivity() {
                     } else {
                         startService(serviceIntent)
                     }
+                    prefs.edit().putBoolean(FallDetectionService.PREF_FALL_DETECTION_ENABLED, true).apply()
                 } catch (_: Exception) {
+                    prefs.edit().putBoolean(FallDetectionService.PREF_FALL_DETECTION_ENABLED, false).apply()
+                    suppressSyncCallbacks = true
+                    switchFallDetection.isChecked = false
+                    suppressSyncCallbacks = false
                     Toast.makeText(this, getString(R.string.unavailable), Toast.LENGTH_SHORT).show()
                 }
             } else {
+                prefs.edit().putBoolean(FallDetectionService.PREF_FALL_DETECTION_ENABLED, false).apply()
                 stopService(serviceIntent)
             }
         }
@@ -1160,7 +1166,8 @@ class SettingsActivity : AppCompatActivity() {
         container.addView(numberInput)
         container.addView(labelInput)
 
-        SeniorOptionDialog.showCustom(
+        var dialogRef: androidx.appcompat.app.AlertDialog? = null
+        dialogRef = SeniorOptionDialog.showCustom(
             context = this,
             title = getString(if (isBlacklist) R.string.call_blacklist_add else R.string.call_allowlist_add),
             contentView = container,
@@ -1176,6 +1183,7 @@ class SettingsActivity : AppCompatActivity() {
                         return@ActionButton
                     }
                     saveCallFilterEntry(isBlacklist, number, labelInput.text?.toString()?.trim().orEmpty())
+                    dialogRef?.dismiss()
                     showCallFilterListDialog(isBlacklist)
                 },
                 SeniorOptionDialog.ActionButton(label = getString(R.string.sos_cancel))

@@ -56,7 +56,22 @@ class CallActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         SeniorRingtoneHelper.stop()
+        restoreAudioMode()
         super.onDestroy()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun restoreAudioMode() {
+        runCatching {
+            val audioManager = getSystemService(android.content.Context.AUDIO_SERVICE)
+                as? android.media.AudioManager ?: return
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                audioManager.clearCommunicationDevice()
+            } else {
+                audioManager.isSpeakerphoneOn = false
+            }
+            audioManager.mode = android.media.AudioManager.MODE_NORMAL
+        }
     }
 
     private fun enableLockScreenDisplay() {
@@ -87,7 +102,6 @@ class CallActivity : AppCompatActivity() {
                 SeniorRingtoneHelper.startRinging(this)
             } else {
                 SeniorRingtoneHelper.stop()
-                enableSpeakerphoneFallback()
             }
             statusText.text = getString(R.string.call_incoming)
             btnAnswer.visibility = View.VISIBLE

@@ -43,8 +43,14 @@ class CallShieldService : CallScreeningService() {
         }
 
         val phoneNumber = callDetails.handle?.schemeSpecificPart
+        val filterMode = com.telafacil.launcher.utils.SeniorPrefs.getCallFilterMode(this)
         if (phoneNumber.isNullOrBlank()) {
-            respondToCall(callDetails, allowResponse)
+            if (filterMode != com.telafacil.launcher.utils.CallFilterMode.ALLOW_ALL_EXCEPT_BLACKLIST) {
+                Log.d(TAG, "Bloqueando chamada com número oculto/restrito (modo $filterMode).")
+                respondBlocked(callDetails)
+            } else {
+                respondToCall(callDetails, allowResponse)
+            }
             return
         }
 

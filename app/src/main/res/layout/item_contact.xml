@@ -75,7 +75,7 @@
                     android:textColor="@color/slate_600"
                     android:textSize="19sp"
                     android:textStyle="bold"
-                    android:visibility="gone" />
+                    android:visibility="visible" />
 
                 <TextView
                     android:id="@+id/btnRemoveFavorite"

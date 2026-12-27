@@ -40,15 +40,16 @@ object PhoneUtils {
         if (normA.isEmpty() || normB.isEmpty()) return false
         if (normA == normB) return true
 
-        // Match when one omits DDD (8-9 digits) and the other includes DDD (10-11 digits)
+        // Only match by suffix when one omits DDD (8-9 digits) and the other includes DDD (10+ digits)
         val shorter = if (normA.length <= normB.length) normA else normB
         val longer = if (normA.length <= normB.length) normB else normA
-        return shorter.length >= 8 && longer.endsWith(shorter)
+        return shorter.length in 8..9 && longer.length >= 10 && longer.endsWith(shorter)
     }
 
     fun isValidPhoneNumber(number: String): Boolean {
         val trimmed = number.trim()
         if (trimmed.isEmpty()) return false
+        if (trimmed.drop(1).contains('+')) return false
         if (!trimmed.all { it.isDigit() || it in "+-() *" || it == '#' }) return false
         val digits = digitsOnly(trimmed)
         if (digits in PLACEHOLDER_NUMBERS) return false

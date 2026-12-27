@@ -214,7 +214,7 @@ class AllAppsActivity : AppCompatActivity() {
                     subtitle = "Adicionar atalho para Configurações na Tela Inicial",
                     iconRes = R.drawable.ic_settings
                 ) {
-                    com.telafacil.launcher.utils.CustomShortcutsRepository.addShortcut(
+                    val added = com.telafacil.launcher.utils.CustomShortcutsRepository.addShortcut(
                         this,
                         com.telafacil.launcher.utils.CustomShortcut(
                             id = java.util.UUID.randomUUID().toString(),
@@ -225,7 +225,7 @@ class AllAppsActivity : AppCompatActivity() {
                     )
                     android.widget.Toast.makeText(
                         this,
-                        getString(R.string.organize_updated),
+                        getString(if (added) R.string.organize_updated else R.string.shortcut_page_full),
                         android.widget.Toast.LENGTH_SHORT
                     ).show()
                 },
@@ -267,7 +267,7 @@ class AllAppsActivity : AppCompatActivity() {
                         subtitle = contact.phone,
                         iconRes = R.drawable.ic_contacts
                     ) {
-                        com.telafacil.launcher.utils.CustomShortcutsRepository.addShortcut(
+                        val added = com.telafacil.launcher.utils.CustomShortcutsRepository.addShortcut(
                             this@AllAppsActivity,
                             com.telafacil.launcher.utils.CustomShortcut(
                                 id = java.util.UUID.randomUUID().toString(),
@@ -282,10 +282,10 @@ class AllAppsActivity : AppCompatActivity() {
                         )
                         android.widget.Toast.makeText(
                             this@AllAppsActivity,
-                            getString(R.string.organize_updated),
+                            getString(if (added) R.string.organize_updated else R.string.shortcut_page_full),
                             android.widget.Toast.LENGTH_SHORT
                         ).show()
-                        loadApps()
+                        if (added) loadApps()
                     }
                 }
             )
@@ -310,9 +310,11 @@ class AllAppsActivity : AppCompatActivity() {
                 subtitle = "Atalho da Página 3 — tocar para remover",
                 iconRes = android.R.drawable.ic_delete
             ) {
-                com.telafacil.launcher.utils.CustomShortcutsRepository.removeById(this, shortcut.id)
-                android.widget.Toast.makeText(this, getString(R.string.shortcut_deleted), android.widget.Toast.LENGTH_SHORT).show()
-                loadApps()
+                CaregiverLockDialog.runAlwaysGuarded(this) {
+                    com.telafacil.launcher.utils.CustomShortcutsRepository.removeById(this, shortcut.id)
+                    android.widget.Toast.makeText(this, getString(R.string.shortcut_deleted), android.widget.Toast.LENGTH_SHORT).show()
+                    loadApps()
+                }
             }
         } + homeItems.filter { it.id !in hidden }.map { item ->
             SeniorOptionDialog.Option(
@@ -320,9 +322,11 @@ class AllAppsActivity : AppCompatActivity() {
                 subtitle = "Botão da Tela Inicial — tocar para ocultar",
                 iconRes = android.R.drawable.ic_delete
             ) {
-                hidden.add(item.id)
-                SeniorPrefs.setHiddenShortcuts(this, hidden)
-                android.widget.Toast.makeText(this, getString(R.string.organize_updated), android.widget.Toast.LENGTH_SHORT).show()
+                CaregiverLockDialog.runAlwaysGuarded(this) {
+                    hidden.add(item.id)
+                    SeniorPrefs.setHiddenShortcuts(this, hidden)
+                    android.widget.Toast.makeText(this, getString(R.string.organize_updated), android.widget.Toast.LENGTH_SHORT).show()
+                }
             }
         }
 
@@ -352,7 +356,7 @@ class AllAppsActivity : AppCompatActivity() {
                     subtitle = app.packageName,
                     iconDrawable = app.icon
                 ) {
-                    com.telafacil.launcher.utils.CustomShortcutsRepository.addShortcut(
+                    val added = com.telafacil.launcher.utils.CustomShortcutsRepository.addShortcut(
                         this,
                         com.telafacil.launcher.utils.CustomShortcut(
                             id = java.util.UUID.randomUUID().toString(),
@@ -363,7 +367,7 @@ class AllAppsActivity : AppCompatActivity() {
                     )
                     android.widget.Toast.makeText(
                         this,
-                        getString(R.string.organize_updated),
+                        getString(if (added) R.string.organize_updated else R.string.shortcut_page_full),
                         android.widget.Toast.LENGTH_SHORT
                     ).show()
                 }

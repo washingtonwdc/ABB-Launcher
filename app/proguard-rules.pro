@@ -9,6 +9,10 @@
 # Keep serialized data models for Gson
 -keep class com.telafacil.launcher.model.** { *; }
 -keep class com.telafacil.launcher.features.health.Medicine { *; }
+-keep class com.telafacil.launcher.utils.CustomShortcut { *; }
+-keep class com.telafacil.launcher.utils.CustomShortcutType { *; }
+-keep class com.telafacil.launcher.utils.CallFilterEntry { *; }
+-keep class com.telafacil.launcher.utils.HomeNotificationItem { *; }
 
 # Keep WorkManager Workers instantiated via reflection
 -keep class * extends androidx.work.ListenableWorker {

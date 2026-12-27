@@ -245,6 +245,10 @@ object SeniorOptionDialog {
         }
 
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        val activity = context as? android.app.Activity
+        if (activity != null && (activity.isFinishing || activity.isDestroyed)) {
+            return dialog
+        }
         dialog.show()
 
         dialog.window?.let { window ->
@@ -806,14 +810,25 @@ object SeniorOptionDialog {
                 iconBox.addView(iconView)
                 card.addView(iconBox)
 
+                val textCol = LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                }
                 val titleView = TextView(context).apply {
                     tag = "title_view"
                     setTextColor(palette.primaryTextColor)
                     setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f)
                     setTypeface(typeface, Typeface.BOLD)
-                    layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                 }
-                card.addView(titleView)
+                val subtitleView = TextView(context).apply {
+                    tag = "subtitle_view"
+                    setTextColor(palette.secondaryTextColor)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                    visibility = View.GONE
+                }
+                textCol.addView(titleView)
+                textCol.addView(subtitleView)
+                card.addView(textCol)
 
                 val chevron = TextView(context).apply {
                     text = "›"
@@ -833,8 +848,15 @@ object SeniorOptionDialog {
                 val iconBox = card.findViewWithTag<LinearLayout>("icon_box")
                 val iconView = card.findViewWithTag<ImageView>("icon_view")
                 val titleView = card.findViewWithTag<TextView>("title_view")
+                val subtitleView = card.findViewWithTag<TextView>("subtitle_view")
 
                 titleView.text = opt.title
+                if (!opt.subtitle.isNullOrBlank()) {
+                    subtitleView.text = opt.subtitle
+                    subtitleView.visibility = View.VISIBLE
+                } else {
+                    subtitleView.visibility = View.GONE
+                }
                 if (opt.iconDrawable != null) {
                     iconBox.visibility = View.VISIBLE
                     iconView.imageTintList = null
@@ -869,7 +891,10 @@ object SeniorOptionDialog {
                 filtered = if (q.isEmpty()) {
                     options
                 } else {
-                    options.filter { normalize(it.title).contains(q) }
+                    options.filter {
+                        normalize(it.title).contains(q) ||
+                            normalize(it.subtitle.orEmpty()).contains(q)
+                    }
                 }
                 adapter.notifyDataSetChanged()
             }

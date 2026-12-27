@@ -320,7 +320,7 @@ class DynamicGridAdapter(
         if (!item.photoUri.isNullOrBlank()) {
             holder.icon.imageTintList = null
             holder.icon.scaleType = ImageView.ScaleType.CENTER_CROP
-            Glide.with(context)
+            Glide.with(holder.itemView)
                 .load(item.photoUri)
                 .circleCrop()
                 .placeholder(R.drawable.ic_person)
@@ -328,7 +328,7 @@ class DynamicGridAdapter(
                 .into(holder.icon)
             return
         }
-        Glide.with(context).clear(holder.icon)
+        Glide.with(holder.itemView).clear(holder.icon)
         holder.icon.scaleType = ImageView.ScaleType.FIT_CENTER
 
         if (item.iconName != null) {

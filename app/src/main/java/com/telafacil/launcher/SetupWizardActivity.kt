@@ -224,7 +224,8 @@ class SetupWizardActivity : AppCompatActivity() {
             setText(selectedSosNumber.orEmpty())
             SeniorOptionDialog.styleEditText(this, palette)
         }
-        SeniorOptionDialog.showCustom(
+        var dialogRef: androidx.appcompat.app.AlertDialog? = null
+        dialogRef = SeniorOptionDialog.showCustom(
             context = this,
             title = getString(R.string.wizard_sos_question),
             subtitle = getString(R.string.configure_emergency_contact),
@@ -232,11 +233,13 @@ class SetupWizardActivity : AppCompatActivity() {
             actions = listOf(
                 SeniorOptionDialog.ActionButton(
                     label = getString(R.string.save_button),
-                    isPrimary = true
+                    isPrimary = true,
+                    dismissOnClick = false
                 ) {
                     val number = input.text.toString().trim()
                     if (PhoneUtils.isValidPhoneNumber(number)) {
                         applySelectedSosNumber(number)
+                        dialogRef?.dismiss()
                     } else {
                         Toast.makeText(this, getString(R.string.dialer_invalid_number), Toast.LENGTH_LONG).show()
                     }

@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 0.05.03 | 48 | 2026-12-27 | Correções da auditoria Swarm: envio de SMS no SOS ativo, ForegroundService Android 14 + FullScreenIntent na Tela de Bloqueio, regras ProGuard para modelos Gson, restauração de AudioManager em CallActivity/SOSActivity, permissão pendente no Discador, bloqueio de número oculto no filtro, PIN ao remover atalhos na Lista, telefone visível nos Favoritos, toque no relógio para falar hora e proteção de diálogos/TouchGuard/MediaPlayer |
 | 0.05.02 | 47 | 2026-12-27 | Correção de crash ao aumentar/diminuir volume com modo Não Perturbe ativo (`SecurityException` ao alterar `STREAM_RING`) em `SettingsActivity` |
 | 0.05.01 | 46 | 2026-12-27 | Adiciona 15 áudios neurais extras para os dígitos do Discador (`0–9`, `*`, `#`, `+`) e avisos fixos da tela SOS (total de 48 clipes em `res/raw/`) |
 | 0.05.00 | 45 | 2026-12-27 | Voz neural amigável pré-gerada (`pt-BR-FranciscaNeural`) em `res/raw/` para todos os menus, páginas e avisos fixos conhecidos, com fallback automático para `TextToSpeech` em textos dinâmicos |

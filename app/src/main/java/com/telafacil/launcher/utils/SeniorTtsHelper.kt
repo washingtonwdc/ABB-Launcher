@@ -16,6 +16,7 @@ import java.util.Locale
  */
 object SeniorTtsHelper {
 
+    @Volatile
     private var activePlayer: MediaPlayer? = null
 
     private val PHRASE_RAW_MAP: Map<String, Int> by lazy {
@@ -125,6 +126,7 @@ object SeniorTtsHelper {
             player.start()
             true
         } catch (_: Exception) {
+            stopRawClip()
             false
         }
     }

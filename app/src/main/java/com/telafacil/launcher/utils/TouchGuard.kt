@@ -124,7 +124,10 @@ object TouchGuard {
 
         val tick = object : Runnable {
             override fun run() {
-                if (!active) return
+                if (!active || !view.isAttachedToWindow) {
+                    active = false
+                    return
+                }
                 val elapsed = SystemClock.elapsedRealtime() - startMs
                 val pct = ((elapsed * 100L) / durationMs.coerceAtLeast(1L)).toInt().coerceIn(0, 100)
                 progressBar?.progress = pct
@@ -140,6 +143,16 @@ object TouchGuard {
             }
         }
 
+        view.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) {}
+            override fun onViewDetachedFromWindow(v: View) {
+                active = false
+                mainHandler.removeCallbacks(tick)
+                progressBar?.progress = 0
+                progressBar?.visibility = View.INVISIBLE
+            }
+        })
+
         view.setOnTouchListener { v, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
@@ -154,12 +167,12 @@ object TouchGuard {
                     true
                 }
                 MotionEvent.ACTION_UP -> {
-                    v.performClick()
                     if (active) {
                         active = false
                         mainHandler.removeCallbacks(tick)
                         progressBar?.progress = 0
                         progressBar?.visibility = View.INVISIBLE
+                        v.performClick()
                         onCancel?.invoke()
                     }
                     true
