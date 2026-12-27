@@ -1002,8 +1002,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun speakIfEnabled(text: String) {
-        if (isTtsReady && SeniorPrefs.isTtsFeedbackEnabled(this)) {
-            tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "abb_${System.currentTimeMillis()}")
+        if (SeniorPrefs.isTtsFeedbackEnabled(this)) {
+            SeniorTtsHelper.speak(this, tts, isTtsReady, text, "abb_${System.currentTimeMillis()}")
         }
     }
 

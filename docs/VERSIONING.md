@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 0.05.00 | 45 | 2026-12-27 | Voz neural amigável pré-gerada (`pt-BR-FranciscaNeural`) em `res/raw/` para todos os menus, páginas e avisos fixos conhecidos, com fallback automático para `TextToSpeech` em textos dinâmicos |
 | 0.04.06 | 44 | 2026-12-27 | Remove transparência (`alpha 228`) dos blocos da grade inicial quando há papel de parede, eliminando os quadrados translúcidos dentro dos ícones |
 | 0.04.05 | 43 | 2026-12-27 | Corrige alinhamento vertical e truncamento de texto dos botões Congelar e Lanterna no modo Lupa (`baselineAligned="false"` + 2 linhas) |
 | 0.04.04 | 42 | 2026-12-27 | Correção da lanterna no modo Lupa (`MagnifierActivity`): observação do `TorchState`, tratamento de falha do `enableTorch` e fallback automático via `CameraManager` |

@@ -188,8 +188,14 @@ class SOSActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun speakPrompt(text: String) {
-        if (isTtsReady && SeniorPrefs.isTtsFeedbackEnabled(this)) {
-            tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "sos_${System.currentTimeMillis()}")
+        if (SeniorPrefs.isTtsFeedbackEnabled(this)) {
+            com.telafacil.launcher.utils.SeniorTtsHelper.speak(
+                this,
+                tts,
+                isTtsReady,
+                text,
+                "sos_${System.currentTimeMillis()}"
+            )
         }
     }
 

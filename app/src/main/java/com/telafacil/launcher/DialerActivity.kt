@@ -181,8 +181,14 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun speakIfEnabled(text: String) {
-        if (!isTtsReady || !SeniorPrefs.isTtsFeedbackEnabled(this)) return
-        tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "dial_${System.currentTimeMillis()}")
+        if (!SeniorPrefs.isTtsFeedbackEnabled(this)) return
+        com.telafacil.launcher.utils.SeniorTtsHelper.speak(
+            this,
+            tts,
+            isTtsReady,
+            text,
+            "dial_${System.currentTimeMillis()}"
+        )
     }
 
     private fun speakDigit(digit: String) {

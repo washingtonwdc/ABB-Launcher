@@ -103,8 +103,14 @@ class MedicineActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun speakIfEnabled(text: String) {
-        if (isTtsReady && SeniorPrefs.isTtsFeedbackEnabled(this)) {
-            tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "med_${System.currentTimeMillis()}")
+        if (SeniorPrefs.isTtsFeedbackEnabled(this)) {
+            com.telafacil.launcher.utils.SeniorTtsHelper.speak(
+                this,
+                tts,
+                isTtsReady,
+                text,
+                "med_${System.currentTimeMillis()}"
+            )
         }
     }
 
