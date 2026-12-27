@@ -529,7 +529,7 @@
 
     <!-- Relógio / Data em Loop -->
     <string name="settings_clock_date_loop_label">Alternar hora e data no relógio</string>
-    <string name="settings_clock_date_loop_hint">Exibe a data por 1 segundo no lugar da hora a cada 5 segundos (padrão: desativado).</string>
+    <string name="settings_clock_date_loop_hint">Alterna entre a hora (5 segundos) e a data (5 segundos) no relógio (padrão: desativado).</string>
 
     <!-- Aviso de Contato SOS na Barra Inferior -->
     <string name="settings_sos_setup_prompt_label">Aviso para cadastrar contato SOS</string>

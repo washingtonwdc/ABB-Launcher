@@ -1060,8 +1060,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             }
             showingDateInClock = !showingDateInClock
             updateClock()
-            val nextDelay = if (showingDateInClock) 1000L else 5000L
-            holdHandler.postDelayed(this, nextDelay)
+            holdHandler.postDelayed(this, 5000L)
         }
     }
 
