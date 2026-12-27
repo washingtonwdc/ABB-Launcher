@@ -218,7 +218,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             SeniorTtsHelper.configureBestPortugueseVoice(this, tts)
         }
         applySeniorTheme()
-        updateClock()
+        startClockDateLoop()
         updateHomeSosIdleLabel()
         setupDynamicGrid()
         updateNotificationBanner()
@@ -237,6 +237,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         super.onPause()
         cancelHomeSosHold(announceCancel = false)
         holdHandler.removeCallbacks(notifRotateRunnable)
+        holdHandler.removeCallbacks(clockDateLoopRunnable)
+        holdHandler.removeCallbacks(clockSpeakHoldRunnable)
         try {
             unregisterReceiver(timeReceiver)
         } catch (_: IllegalArgumentException) {
@@ -542,8 +544,24 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         homeSosHoldLabel = findViewById(R.id.homeSosHoldLabel)
         homeSosHoldProgress = findViewById(R.id.homeSosHoldProgress)
 
-        // Ao clicar na hora, o celular fala a hora
-        TouchGuard.attachSafeClick(clockText, this, "home_clock_speak") {
+        // Ao segurar o dedo no relógio por 1 segundo, o celular fala a hora
+        clockText.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    v.alpha = 0.72f
+                    holdHandler.removeCallbacks(clockSpeakHoldRunnable)
+                    holdHandler.postDelayed(clockSpeakHoldRunnable, 1000L)
+                    true
+                }
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                    holdHandler.removeCallbacks(clockSpeakHoldRunnable)
+                    v.alpha = 1.0f
+                    true
+                }
+                else -> false
+            }
+        }
+        clockText.setOnClickListener {
             speakCurrentTimeOnly()
         }
 
@@ -785,18 +803,56 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
     }
 
+    private var showingDateInClock = false
+
+    private val clockSpeakHoldRunnable = Runnable {
+        clockText.alpha = 1.0f
+        TouchGuard.performGentleHaptic(clockText, SeniorPrefs.isHapticFeedbackEnabled(this))
+        speakCurrentTimeOnly()
+    }
+
+    private val clockDateLoopRunnable = object : Runnable {
+        override fun run() {
+            if (!SeniorPrefs.isClockDateLoopEnabled(this@MainActivity)) {
+                showingDateInClock = false
+                updateClock()
+                return
+            }
+            showingDateInClock = !showingDateInClock
+            updateClock()
+            val nextDelay = if (showingDateInClock) 1000L else 5000L
+            holdHandler.postDelayed(this, nextDelay)
+        }
+    }
+
+    private fun startClockDateLoop() {
+        holdHandler.removeCallbacks(clockDateLoopRunnable)
+        showingDateInClock = false
+        updateClock()
+        if (SeniorPrefs.isClockDateLoopEnabled(this)) {
+            holdHandler.postDelayed(clockDateLoopRunnable, 5000L)
+        }
+    }
+
     private fun updateClock() {
         val now = Date()
         val ptBr = Locale("pt", "BR")
-        val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
-        val dateFormat = SimpleDateFormat("EEEE, d 'de' MMMM 'de' yyyy", ptBr)
+        val fontScale = SeniorPrefs.getFontTier(this).multiplier
+        val systemScale = resources.configuration.fontScale.coerceAtLeast(1.0f)
+        val effectiveScale = (fontScale / systemScale).coerceIn(1.0f, 1.35f)
 
-        clockText.text = timeFormat.format(now)
-        val formattedDate = dateFormat.format(now)
-        dateText.text = formattedDate.replaceFirstChar {
-            if (it.isLowerCase()) it.titlecase(ptBr) else it.toString()
+        if (showingDateInClock && SeniorPrefs.isClockDateLoopEnabled(this)) {
+            val shortDateFmt = SimpleDateFormat("EEE, d 'de' MMM", ptBr)
+            val formattedShort = shortDateFmt.format(now).replaceFirstChar {
+                if (it.isLowerCase()) it.titlecase(ptBr) else it.toString()
+            }
+            clockText.text = formattedShort
+            clockText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 22f * effectiveScale)
+        } else {
+            val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+            clockText.text = timeFormat.format(now)
+            clockText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 48f * effectiveScale)
         }
-        updateHomeBattery()
     }
 
     private fun updateHomeBattery() {

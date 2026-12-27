@@ -90,6 +90,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var gridSizeValueText: TextView
     private lateinit var wallpaperValueText: TextView
     private lateinit var switchSeniorLockScreen: SwitchCompat
+    private lateinit var switchClockDateLoop: SwitchCompat
     private lateinit var switchPaginatedHome: SwitchCompat
 
     private val wallpaperPickerLauncher = registerForActivityResult(
@@ -192,6 +193,7 @@ class SettingsActivity : AppCompatActivity() {
         gridSizeValueText = findViewById(R.id.gridSizeValueText)
         wallpaperValueText = findViewById(R.id.wallpaperValueText)
         switchSeniorLockScreen = findViewById(R.id.switchSeniorLockScreen)
+        switchClockDateLoop = findViewById(R.id.switchClockDateLoop)
         switchPaginatedHome = findViewById(R.id.switchPaginatedHome)
         switchTremorGuard = findViewById(R.id.switchTremorGuard)
         tapHoldValueText = findViewById(R.id.tapHoldValueText)
@@ -296,6 +298,9 @@ class SettingsActivity : AppCompatActivity() {
         }
         switchSeniorLockScreen.setOnCheckedChangeListener { _, isChecked ->
             SeniorPrefs.setSeniorLockScreenEnabled(this, isChecked)
+        }
+        switchClockDateLoop.setOnCheckedChangeListener { _, isChecked ->
+            SeniorPrefs.setClockDateLoopEnabled(this, isChecked)
         }
         TouchGuard.attachSafeClick(findViewById(R.id.btnPreviewLockScreen), this, "settings_preview_lock") {
             startActivity(Intent(this, LockScreenActivity::class.java))
@@ -487,6 +492,7 @@ class SettingsActivity : AppCompatActivity() {
         gridSizeValueText.text = gridPresetLabel(SeniorPrefs.getHomeGridPreset(this))
         wallpaperValueText.text = wallpaperPresetLabel(SeniorPrefs.getWallpaperPreset(this))
         switchSeniorLockScreen.isChecked = SeniorPrefs.isSeniorLockScreenEnabled(this)
+        switchClockDateLoop.isChecked = SeniorPrefs.isClockDateLoopEnabled(this)
 
         tapHoldValueText.text = when (SeniorPrefs.getTapHoldSeconds(this)) {
             1 -> getString(R.string.tap_hold_1s)

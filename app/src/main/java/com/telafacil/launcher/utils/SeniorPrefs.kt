@@ -38,6 +38,7 @@ object SeniorPrefs {
     private const val KEY_WALLPAPER_PRESET = "senior_wallpaper_preset"
     private const val KEY_WALLPAPER_CUSTOM_PATH = "senior_wallpaper_custom_path"
     private const val KEY_LOCK_SCREEN_ENABLED = "senior_lock_screen_enabled"
+    private const val KEY_CLOCK_DATE_LOOP_ENABLED = "senior_clock_date_loop_enabled"
 
     const val MIN_SOS_HOLD_SECONDS = 2
     const val MAX_SOS_HOLD_SECONDS = 5
@@ -275,6 +276,13 @@ object SeniorPrefs {
 
     fun setSeniorLockScreenEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_LOCK_SCREEN_ENABLED, enabled).apply()
+    }
+
+    fun isClockDateLoopEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_CLOCK_DATE_LOOP_ENABLED, false)
+
+    fun setClockDateLoopEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_CLOCK_DATE_LOOP_ENABLED, enabled).apply()
     }
 }
 
