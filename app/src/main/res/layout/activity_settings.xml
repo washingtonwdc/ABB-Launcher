@@ -92,7 +92,7 @@
                     android:id="@+id/btnClearSettingsSearch"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
-                    android:contentDescription="@string/cancel_button"
+                    android:contentDescription="@android:string/cancel"
                     android:padding="12dp"
                     android:src="@drawable/ic_close_24"
                     android:visibility="gone"
