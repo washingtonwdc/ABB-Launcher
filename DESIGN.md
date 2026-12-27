@@ -70,7 +70,7 @@
 
 ### Tela Inicial (3 Páginas, Grade `2×3` Uniforme + Barra SOS Fixa)
 - **Página 1 (`1 / 3`)**:
-  - Cabeçalho: pílula de **Bateria (`%`)** à esquerda + botão **🔊 Ouvir hora** à direita; **Relógio centralizado** (`tnum`) e **Data centralizada** logo abaixo.
+  - Cabeçalho: pílula de **Bateria (`%`)** à esquerda + botão **Assistente do Google** (ícone original) à direita; **Relógio centralizado** (`tnum`, fala a hora ao clicar) e **Data centralizada** logo abaixo.
   - **Área de Notificações Inteligente**: exibe remédios pendentes/atrasados (borda `abb_sos`, botão `✓ Já tomei` e estado pós-confirmação com `↶ Desfazer`) e avisos recebidos com rotação automática a cada **20 segundos**. **Fica oculta quando não há pendências.**
   - Grade `2×3`: Telefone, Favoritos, WhatsApp/Mensagens, Câmera, Remédios, Aplicativos.
 - **Barra SOS fixa (`segurar 2s–5s`)**: permanece visível em **todas as páginas** da Tela Inicial, posicionada acima da paginação (`◀ ANTERIOR | 1 / 3 | PRÓXIMO ▶`).

@@ -100,9 +100,9 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private lateinit var homeBatteryPill: LinearLayout
     private lateinit var homeBatteryIcon: android.widget.ImageView
     private lateinit var homeBatteryText: TextView
-    private lateinit var btnSpeakTime: TextView
     private lateinit var clockText: TextView
-    private lateinit var btnGoogleAssistant: TextView
+    private lateinit var btnGoogleAssistant: LinearLayout
+    private lateinit var googleAssistantText: TextView
     private lateinit var dateText: TextView
     private lateinit var defaultLauncherHint: TextView
     private lateinit var sosSetupHint: TextView
@@ -518,9 +518,9 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         homeBatteryPill = findViewById(R.id.homeBatteryPill)
         homeBatteryIcon = findViewById(R.id.homeBatteryIcon)
         homeBatteryText = findViewById(R.id.homeBatteryText)
-        btnSpeakTime = findViewById(R.id.btnSpeakTime)
         clockText = findViewById(R.id.clockText)
         btnGoogleAssistant = findViewById(R.id.btnGoogleAssistant)
+        googleAssistantText = findViewById(R.id.googleAssistantText)
         dateText = findViewById(R.id.dateText)
         defaultLauncherHint = findViewById(R.id.defaultLauncherHint)
         sosSetupHint = findViewById(R.id.sosSetupHint)
@@ -538,17 +538,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         homeSosHoldLabel = findViewById(R.id.homeSosHoldLabel)
         homeSosHoldProgress = findViewById(R.id.homeSosHoldProgress)
 
-        TouchGuard.attachSafeClick(btnSpeakTime, this, "home_speak_time") {
-            speakCurrentTimeOnly()
-        }
-
-        // Relógio fala a hora também ao segurar (~0.7s)
-        TouchGuard.attachHoldAction(
-            view = clockText,
-            progressBar = null,
-            context = this,
-            durationMs = CLOCK_HOLD_MS
-        ) {
+        // Ao clicar na hora, o celular fala a hora
+        TouchGuard.attachSafeClick(clockText, this, "home_clock_speak") {
             speakCurrentTimeOnly()
         }
 
@@ -725,11 +716,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         homeBatteryText.setTextColor(palette.primaryTextColor)
         homeBatteryIcon.imageTintList = ColorStateList.valueOf(palette.accentButtonBg)
 
-        btnSpeakTime.backgroundTintList = pillTint
-        btnSpeakTime.setTextColor(palette.primaryTextColor)
-
         btnGoogleAssistant.backgroundTintList = pillTint
-        btnGoogleAssistant.setTextColor(palette.primaryTextColor)
+        googleAssistantText.setTextColor(palette.primaryTextColor)
 
         nextMedicineCard.setCardBackgroundColor(palette.surfaceColor)
         nextMedicineCard.strokeColor = palette.borderColor
@@ -746,7 +734,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val effectiveScale = (fontScale / systemScale).coerceIn(1.0f, 1.35f)
         clockText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 52f * effectiveScale)
         dateText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 16f * effectiveScale)
-        btnSpeakTime.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 16f * effectiveScale)
+        googleAssistantText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 16f * effectiveScale)
         homeBatteryText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 16f * effectiveScale)
     }
 

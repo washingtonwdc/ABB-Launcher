@@ -64,31 +64,40 @@
  android:layout_height="1dp"
  android:layout_weight="1" />
 
- <TextView
+ <LinearLayout
  android:id="@+id/btnGoogleAssistant"
  android:layout_width="wrap_content"
  android:layout_height="wrap_content"
- android:visibility="gone"
- android:text="@string/home_google_assistant" />
-
- <TextView
- android:id="@+id/btnSpeakTime"
- android:layout_width="wrap_content"
- android:layout_height="wrap_content"
  android:minHeight="52dp"
- android:gravity="center"
+ android:orientation="horizontal"
+ android:gravity="center_vertical"
  android:background="@drawable/bg_home_header_pill"
- android:paddingStart="16dp"
+ android:paddingStart="14dp"
  android:paddingEnd="16dp"
  android:paddingTop="8dp"
  android:paddingBottom="8dp"
- android:text="@string/home_speak_time_cta"
+ android:clickable="true"
+ android:focusable="true"
+ android:contentDescription="@string/home_google_assistant">
+
+ <ImageView
+ android:id="@+id/googleAssistantIcon"
+ android:layout_width="24dp"
+ android:layout_height="24dp"
+ android:src="@drawable/ic_google_assistant"
+ android:contentDescription="@null" />
+
+ <TextView
+ android:id="@+id/googleAssistantText"
+ android:layout_width="wrap_content"
+ android:layout_height="wrap_content"
+ android:layout_marginStart="8dp"
+ android:text="@string/home_google_assistant"
  android:textColor="@color/abb_text_primary"
  android:textStyle="bold"
  android:textSize="17sp"
- android:singleLine="true"
- android:clickable="true"
- android:focusable="true" />
+ android:singleLine="true" />
+ </LinearLayout>
  </LinearLayout>
 
  <TextView
@@ -104,7 +113,7 @@
  android:letterSpacing="-0.02"
  android:clickable="true"
  android:focusable="true"
- android:contentDescription="@string/home_hold_clock_to_hear" />
+ android:contentDescription="@string/home_tap_clock_to_hear" />
 
  <TextView
  android:id="@+id/dateText"

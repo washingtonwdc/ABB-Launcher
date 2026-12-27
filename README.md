@@ -15,7 +15,7 @@ Launcher Android nativo (**Kotlin + Material Design 3 + ViewBinding**) projetado
 - **Substituição em 1 toque (`ROLE_HOME`)**: banner discreto na Página 1 e card em Configurações para definir o Tela Fácil como a Tela Inicial padrão do Android.
 - **Modo Imersivo Inferior (Immersive Sticky)**: oculta a barra inferior de botões do Android (`◀ ● ■`) para que a barra de paginação do aplicativo (`◀ ANTERIOR | 1 / 3 | PRÓXIMO ▶`) ocupe o rodapé com clareza.
 - **Página 1 — Essenciais**:
-  - Cabeçalho com **pílula de bateria (`%`)** à esquerda, botão **🔊 Ouvir hora** à direita, **Relógio centralizado** (dígitos tabulares `tnum`, também fala a hora ao segurar ~0,7s) e **Data centralizada**.
+  - Cabeçalho com **pílula de bateria (`%`)** à esquerda, botão **Assistente do Google** (com ícone original) à direita, **Relógio centralizado** (dígitos tabulares `tnum`, fala a hora ao clicar) e **Data centralizada**.
   - **Painel de Notificações Inteligente**: rotaciona automaticamente a cada **20 segundos** entre remédios pendentes/atrasados (com botão **✓ Já tomei** e estado **↶ Desfazer** após confirmar) e avisos recebidos; **permanece oculto quando não há pendências**.
   - Grade `2×3` (ou `3×2` em paisagem) com altura fixa por célula.
 - **Barra SOS fixa (`segurar 2s–5s`)**: sempre visível em **todas as páginas** da Tela Inicial, posicionada acima da paginação.
@@ -47,7 +47,7 @@ Launcher Android nativo (**Kotlin + Material Design 3 + ViewBinding**) projetado
 Tela Fácil/
 ├── DESIGN.md                              # Sistema de design sênior Papel Quente
 ├── docs/VERSIONING.md                     # Regras de versionamento SemVer e histórico
-├── releases/Tela-Facil-v2.3.0.apk       # APK compilado da versão 2.3.0 (versionCode 10)
+├── releases/Tela-Facil-v2.4.0.apk       # APK compilado da versão 2.4.0 (versionCode 11)
 ├── .github/workflows/build.yml            # CI: testes, lint, APK e release
 ├── app/src/main/
 │   ├── AndroidManifest.xml                # Filtros CATEGORY_HOME / DEFAULT / LAUNCHER
@@ -87,7 +87,7 @@ Tela Fácil/
 ./gradlew assembleDebug
 ```
 
-O APK pronto da versão atual fica em [`releases/Tela-Facil-v2.3.0.apk`](releases/Tela-Facil-v2.3.0.apk) (e o build local em `app/build/outputs/apk/debug/app-debug.apk`), além de ser publicado automaticamente na aba **Actions** e em **[Releases](https://github.com/washingtonwdc/Tela-Facil/releases/latest)**.
+O APK pronto da versão atual fica em [`releases/Tela-Facil-v2.4.0.apk`](releases/Tela-Facil-v2.4.0.apk) (e o build local em `app/build/outputs/apk/debug/app-debug.apk`), além de ser publicado automaticamente na aba **Actions** e em **[Releases](https://github.com/washingtonwdc/Tela-Facil/releases/latest)**.
 
 ### Gerar APK e AAB de Release Assinado (Google Play / Menos avisos do Play Protect)
 
