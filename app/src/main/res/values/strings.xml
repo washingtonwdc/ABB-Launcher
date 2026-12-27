@@ -401,5 +401,13 @@
     <string name="home_medicine_undo">↶ Desfazer</string>
     <string name="sos_done_close">Fechar</string>
     <string name="sos_hold_seconds_short">%1$ds</string>
+
+    <!-- Senha (PIN) da Família na Inicialização -->
+    <string name="startup_pin_title">Senha da Família (Opcional)</string>
+    <string name="startup_pin_message">Crie uma senha de 4 a 8 números para proteger as Configurações contra alterações acidentais.\n\nVocê pode deixar para depois se preferir.</string>
+    <string name="startup_pin_save">Salvar Senha</string>
+    <string name="startup_pin_later">Deixar para depois</string>
+    <string name="startup_pin_saved">Senha da família salva! As Configurações agora estão protegidas.</string>
+    <string name="settings_family_pin_title">Senha (PIN) das Configurações</string>
 </resources>
 

@@ -183,21 +183,19 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         TouchGuard.attachSafeClick(findViewById(R.id.familyAreaCard), this, "settings_family_area") {
-            CaregiverLockDialog.runAlwaysGuarded(this) {
-                startActivity(Intent(this, CaregiverAreaActivity::class.java))
-            }
+            startActivity(Intent(this, CaregiverAreaActivity::class.java))
+        }
+
+        TouchGuard.attachSafeClick(findViewById(R.id.settingsFamilyPinCard), this, "settings_family_pin") {
+            showSettingsFamilyPinDialog()
         }
 
         TouchGuard.attachSafeClick(setupWizardButton, this, "settings_wizard") {
-            CaregiverLockDialog.runWithCaregiverGuard(this) {
-                startActivity(Intent(this, SetupWizardActivity::class.java))
-            }
+            startActivity(Intent(this, SetupWizardActivity::class.java))
         }
 
         TouchGuard.attachSafeClick(systemSettingsButton, this, "settings_system") {
-            CaregiverLockDialog.runWithCaregiverGuard(this) {
-                startActivity(Intent(Settings.ACTION_SETTINGS))
-            }
+            startActivity(Intent(Settings.ACTION_SETTINGS))
         }
     }
 
@@ -221,9 +219,7 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         TouchGuard.attachSafeClick(customizeHomeCard, this, "settings_customize_home") {
-            CaregiverLockDialog.runWithCaregiverGuard(this) {
-                showCustomizeHomeShortcutsDialog()
-            }
+            showCustomizeHomeShortcutsDialog()
         }
 
         switchPaginatedHome.isChecked = SeniorPrefs.isPaginatedHomeEnabled(this)
@@ -304,6 +300,40 @@ class SettingsActivity : AppCompatActivity() {
         defaultLauncherStatusText.text = getString(
             if (isDefaultHome) R.string.default_launcher_active else R.string.default_launcher_inactive
         )
+
+        val hasPin = RemoteCommandParser.isValidPin(SeniorPrefs.getCaregiverPin(this))
+        findViewById<TextView>(R.id.settingsFamilyPinValue).text = getString(
+            if (hasPin) R.string.family_pin_set_status else R.string.family_pin_not_set_status
+        )
+    }
+
+    private fun showSettingsFamilyPinDialog() {
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            hint = getString(R.string.remote_pin_hint)
+            filters = arrayOf(InputFilter.LengthFilter(8))
+            setPadding(48, 32, 48, 32)
+            textSize = 22f
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.settings_family_pin_title)
+            .setMessage(R.string.remote_pin_dialog_message)
+            .setView(input)
+            .setPositiveButton(R.string.save_button) { _, _ ->
+                val pin = input.text.toString().trim()
+                if (RemoteCommandParser.isValidPin(pin)) {
+                    SeniorPrefs.setCaregiverPin(this, pin)
+                    SeniorPrefs.setCaregiverLockEnabled(this, true)
+                    SeniorPrefs.setPinPromptDismissed(this, true)
+                    updateSeniorControlLabels()
+                    Toast.makeText(this, getString(R.string.startup_pin_saved), Toast.LENGTH_LONG).show()
+                } else {
+                    Toast.makeText(this, getString(R.string.remote_pin_invalid), Toast.LENGTH_LONG).show()
+                }
+            }
+            .setNegativeButton(R.string.sos_cancel, null)
+            .show()
     }
 
     private fun showTapHoldPickerDialog() {

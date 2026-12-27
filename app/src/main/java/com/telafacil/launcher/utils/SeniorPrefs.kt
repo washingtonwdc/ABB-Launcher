@@ -19,6 +19,7 @@ object SeniorPrefs {
     private const val KEY_HAPTIC_FEEDBACK = "senior_haptic_feedback"
     private const val KEY_CAREGIVER_LOCK = "senior_caregiver_lock"
     private const val KEY_CAREGIVER_PIN = "senior_caregiver_pin"
+    private const val KEY_PIN_PROMPT_DISMISSED = "senior_pin_prompt_dismissed"
     private const val KEY_HIDDEN_SHORTCUTS = "senior_hidden_shortcuts"
     private const val KEY_PAGINATED_HOME = "senior_paginated_home"
     private const val KEY_SOS_HOLD_SECONDS = "senior_sos_hold_seconds"
@@ -105,6 +106,13 @@ object SeniorPrefs {
 
     fun setCaregiverPin(context: Context, pin: String?) {
         prefs(context).edit().putString(KEY_CAREGIVER_PIN, pin).apply()
+    }
+
+    fun isPinPromptDismissed(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_PIN_PROMPT_DISMISSED, false)
+
+    fun setPinPromptDismissed(context: Context, dismissed: Boolean) {
+        prefs(context).edit().putBoolean(KEY_PIN_PROMPT_DISMISSED, dismissed).apply()
     }
 
     fun isPaginatedHomeEnabled(context: Context): Boolean =

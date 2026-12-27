@@ -191,6 +191,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             updateNotificationBanner()
             setupBackPressHandler()
             checkPermissions()
+            maybePromptInitialFamilyPin()
             startFallDetectionIfEnabled()
         } catch (e: Exception) {
             CrashReporter.recordException("MainActivity.onCreate", e)
@@ -263,6 +264,47 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     .apply()
             }
             .show()
+    }
+
+    private fun maybePromptInitialFamilyPin() {
+        val currentPin = SeniorPrefs.getCaregiverPin(this)
+        if (com.telafacil.launcher.features.remote.RemoteCommandParser.isValidPin(currentPin)) return
+        if (SeniorPrefs.isPinPromptDismissed(this)) return
+
+        val input = android.widget.EditText(this).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            hint = getString(R.string.remote_pin_hint)
+            filters = arrayOf(android.text.InputFilter.LengthFilter(8))
+            setPadding(48, 32, 48, 32)
+            textSize = 22f
+        }
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.startup_pin_title)
+            .setMessage(R.string.startup_pin_message)
+            .setView(input)
+            .setPositiveButton(R.string.startup_pin_save, null)
+            .setNegativeButton(R.string.startup_pin_later) { _, _ ->
+                SeniorPrefs.setPinPromptDismissed(this, true)
+            }
+            .setCancelable(false)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val pin = input.text.toString().trim()
+                if (com.telafacil.launcher.features.remote.RemoteCommandParser.isValidPin(pin)) {
+                    SeniorPrefs.setCaregiverPin(this, pin)
+                    SeniorPrefs.setCaregiverLockEnabled(this, true)
+                    SeniorPrefs.setPinPromptDismissed(this, true)
+                    Toast.makeText(this, getString(R.string.startup_pin_saved), Toast.LENGTH_LONG).show()
+                    dialog.dismiss()
+                } else {
+                    Toast.makeText(this, getString(R.string.remote_pin_invalid), Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+        dialog.show()
     }
 
     override fun onRequestPermissionsResult(
@@ -1111,7 +1153,18 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                         else startActivity(Intent(this, SmsActivity::class.java))
                     }
                     "SMS" -> startActivity(Intent(this, SmsActivity::class.java))
-                    "SETUP" -> startActivity(Intent(this, SettingsActivity::class.java))
+                    "SETUP" -> {
+                        val hasPin = com.telafacil.launcher.features.remote.RemoteCommandParser.isValidPin(
+                            SeniorPrefs.getCaregiverPin(this)
+                        )
+                        if (hasPin) {
+                            CaregiverLockDialog.runAlwaysGuarded(this) {
+                                startActivity(Intent(this, SettingsActivity::class.java))
+                            }
+                        } else {
+                            startActivity(Intent(this, SettingsActivity::class.java))
+                        }
+                    }
                     "FAMILY_AREA" -> {
                         CaregiverLockDialog.runAlwaysGuarded(this) {
                             startActivity(Intent(this, CaregiverAreaActivity::class.java))
