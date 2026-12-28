@@ -85,6 +85,7 @@ object TouchGuard {
         progressBar: ProgressBar?,
         context: Context,
         key: String,
+        onLongEditHold: (() -> Unit)? = null,
         onConfirmed: (View) -> Unit
     ) {
         val holdSeconds = SeniorPrefs.getTapHoldSeconds(context)
@@ -93,6 +94,57 @@ object TouchGuard {
             progressBar?.visibility = View.INVISIBLE
             view.setOnTouchListener(null)
             attachSafeClick(view, context, key, onClick = onConfirmed)
+            if (onLongEditHold != null) {
+                var active = false
+                var longTriggered = false
+                var startMs = 0L
+                val longHoldDurationMs = 10_000L
+                val tick = object : Runnable {
+                    override fun run() {
+                        if (!active || !view.isAttachedToWindow) {
+                            active = false
+                            return
+                        }
+                        val elapsed = SystemClock.elapsedRealtime() - startMs
+                        if (elapsed >= 1_500L) {
+                            progressBar?.visibility = View.VISIBLE
+                            val pct = (((elapsed - 1_500L) * 100L) / (longHoldDurationMs - 1_500L))
+                                .toInt().coerceIn(0, 100)
+                            progressBar?.progress = pct
+                        }
+                        if (elapsed >= longHoldDurationMs) {
+                            active = false
+                            longTriggered = true
+                            progressBar?.progress = 0
+                            progressBar?.visibility = View.INVISIBLE
+                            performGentleHaptic(view, SeniorPrefs.isHapticFeedbackEnabled(context))
+                            onLongEditHold()
+                        } else {
+                            mainHandler.postDelayed(this, HOLD_TICK_MS)
+                        }
+                    }
+                }
+                view.setOnTouchListener { _, event ->
+                    when (event.actionMasked) {
+                        MotionEvent.ACTION_DOWN -> {
+                            active = true
+                            longTriggered = false
+                            startMs = SystemClock.elapsedRealtime()
+                            mainHandler.removeCallbacks(tick)
+                            mainHandler.postDelayed(tick, 1_500L)
+                            false
+                        }
+                        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                            active = false
+                            mainHandler.removeCallbacks(tick)
+                            progressBar?.progress = 0
+                            progressBar?.visibility = View.INVISIBLE
+                            longTriggered
+                        }
+                        else -> false
+                    }
+                }
+            }
             return
         }
 

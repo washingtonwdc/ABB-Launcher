@@ -725,4 +725,8 @@
     <string name="favorites_size_medium_desc">Bom equilíbrio entre legibilidade e espaço na tela</string>
     <string name="favorites_size_large">Grande (bem amplo)</string>
     <string name="favorites_size_large_desc">Fotos e botões grandes para toque mais fácil</string>
+    <string name="home_edit_mode_entered">Modo de organização ativado! Arraste ou toque em um botão para mover de página.</string>
+    <string name="home_move_to_page_title">Mover "%1$s"</string>
+    <string name="home_move_to_page_subtitle">Escolha para qual página deseja mover este item:</string>
+    <string name="home_move_to_page_option">Página %1$d</string>
 </resources>

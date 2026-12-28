@@ -44,6 +44,8 @@ class DynamicGridAdapter(
     private val referenceAvailableHeightPx: Int = 0,
     private val onDeleteShortcut: ((GridItem) -> Unit)? = null,
     private val onDeleteShortHold: (() -> Unit)? = null,
+    private val onTenSecondEditHold: (() -> Unit)? = null,
+    private val onEditTileTap: ((GridItem) -> Unit)? = null,
     private val onItemClick: (GridItem) -> Unit
 ) : RecyclerView.Adapter<DynamicGridAdapter.ViewHolder>() {
 
@@ -275,10 +277,10 @@ class DynamicGridAdapter(
         holder.holdProgress.progressTintList = ColorStateList.valueOf(Color.parseColor("#FDE047"))
         if (dragEditMode && !isAddTile) {
             holder.holdProgress.visibility = View.INVISIBLE
-            holder.card.setOnTouchListener(null)
-            holder.card.setOnClickListener(null)
-            holder.card.isClickable = false
             holder.card.isLongClickable = true
+            TouchGuard.attachSafeClick(holder.card, context, "edit_tap_${item.id}") {
+                onEditTileTap?.invoke(item)
+            }
             holder.card.strokeWidth = (3 * density).toInt()
             holder.card.strokeColor = palette.accentButtonBg
         } else if (isAddTile) {
@@ -292,7 +294,8 @@ class DynamicGridAdapter(
                 view = holder.card,
                 progressBar = holder.holdProgress,
                 context = context,
-                key = "grid_${item.id}"
+                key = "grid_${item.id}",
+                onLongEditHold = onTenSecondEditHold
             ) {
                 onItemClick(item)
             }

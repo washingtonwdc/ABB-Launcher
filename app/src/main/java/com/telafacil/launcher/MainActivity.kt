@@ -589,6 +589,9 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         btnFinishHomeEdit = findViewById(R.id.btnFinishHomeEdit)
         TouchGuard.attachSafeClick(btnFinishHomeEdit, this, "home_finish_drag_edit") {
             SeniorPrefs.setHomeDragEditEnabled(this, false)
+            if (CaregiverLockDialog.hasConfiguredPin(this)) {
+                CaregiverLockDialog.lockNow()
+            }
             renderCurrentPage()
         }
         recyclerView = findViewById(R.id.appsRecyclerView)
@@ -1526,6 +1529,12 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             } else null,
             onDeleteShortHold = {
                 speakIfEnabled(getString(R.string.shortcut_delete_hold_hint))
+            },
+            onTenSecondEditHold = {
+                requestEnterHomeEditMode()
+            },
+            onEditTileTap = { item ->
+                showMoveItemToPageDialog(item)
             }
         ) { item ->
             handleItemClick(item)
@@ -1644,6 +1653,69 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val helper = androidx.recyclerview.widget.ItemTouchHelper(callback)
         helper.attachToRecyclerView(recyclerView)
         homeDragTouchHelper = helper
+    }
+
+    private fun requestEnterHomeEditMode() {
+        CaregiverLockDialog.runAlwaysGuarded(this) {
+            SeniorPrefs.setHomeDragEditEnabled(this, true)
+            renderCurrentPage()
+            Toast.makeText(this, getString(R.string.home_edit_mode_entered), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun showMoveItemToPageDialog(item: GridItem) {
+        val total = totalPageCount().coerceAtLeast(1)
+        val options = (0 until total).map { pageIdx ->
+            SeniorOptionDialog.Option(
+                title = getString(R.string.home_move_to_page_option, pageIdx + 1),
+                selected = pageIdx == currentPageIndex
+            ) {
+                moveItemToPage(item, pageIdx)
+            }
+        }
+        SeniorOptionDialog.show(
+            context = this,
+            title = getString(R.string.home_move_to_page_title, item.label),
+            subtitle = getString(R.string.home_move_to_page_subtitle),
+            options = options
+        )
+    }
+
+    private fun moveItemToPage(item: GridItem, targetPageIndex: Int) {
+        if (targetPageIndex == currentPageIndex) return
+        val isCustom = item.id.startsWith(DynamicGridAdapter.CUSTOM_ID_PREFIX)
+        val mainPages = ((allVisibleItems.size + pageSize - 1) / pageSize).coerceAtLeast(1)
+
+        if (!isCustom) {
+            val currentList = allVisibleItems.toMutableList()
+            val fromIdx = currentList.indexOfFirst { it.id == item.id }
+            if (fromIdx == -1) return
+            val moved = currentList.removeAt(fromIdx)
+            val targetIdx = (targetPageIndex.coerceAtMost(mainPages - 1) * pageSize)
+                .coerceIn(0, currentList.size)
+            currentList.add(targetIdx, moved)
+            saveVisibleOrderToConfig(currentList)
+            currentPageIndex = targetPageIndex.coerceAtMost(totalPageCount() - 1)
+            renderCurrentPage()
+        } else if (targetPageIndex < mainPages) {
+            val rawId = item.id.removePrefix(DynamicGridAdapter.CUSTOM_ID_PREFIX)
+            val config = ConfigLoader.loadConfig(this) ?: return
+            val firstPage = config.gridLayout.pages.firstOrNull() ?: return
+            val promotedItem = item.copy(id = "promoted_$rawId")
+            val updatedVisible = allVisibleItems.toMutableList()
+            val targetIdx = (targetPageIndex * pageSize).coerceIn(0, updatedVisible.size)
+            updatedVisible.add(targetIdx, promotedItem)
+
+            val newPages = config.gridLayout.pages.mapIndexed { idx, page ->
+                if (idx == 0) page.copy(items = page.items + promotedItem) else page
+            }
+            ConfigLoader.saveConfig(this, config.copy(gridLayout = config.gridLayout.copy(pages = newPages)))
+            CustomShortcutsRepository.removeById(this, rawId)
+            allVisibleItems = updatedVisible
+            saveVisibleOrderToConfig(updatedVisible)
+            currentPageIndex = targetPageIndex
+            renderCurrentPage()
+        }
     }
 
     private fun persistHomeDragOrder() {
