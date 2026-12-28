@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Paleta unica do ABB Launcher: "Papel Quente" (escolha de Washington, 23/12/2026).
+    <!-- Paleta unica do Tela Fácil: "Papel Quente" (escolha de Washington, 23/12/2026).
          Claro quente de alto contraste: creme que reduz o ofuscamento do branco puro,
          marrom escuro e tons quentes preferidos por idosos. Contraste texto/fundo
          17,6:1 (WCAG AAA pede 7:1). TODA tela usa estes tokens; nao adicionar cor
@@ -14,8 +14,10 @@
     <color name="abb_text_primary">#1A1207</color>
     <color name="abb_text_secondary">#4A3826</color>
     <!-- Tons derivados da paleta (bordas/divisores sobre o fundo creme) -->
-    <color name="abb_border">#E4D3B8</color>
+    <color name="abb_border">#D9C29C</color>
     <color name="abb_surface_variant">#F7ECD7</color>
+    <color name="abb_overlay_dark">#E61A1207</color>
+    <color name="abb_overlay_pill">#CC1A1207</color>
 
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>

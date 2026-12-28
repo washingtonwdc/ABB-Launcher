@@ -1,13 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
  xmlns:app="http://schemas.android.com/apk/res-auto"
- android:id="@+id/mainRoot"
+ android:id="@+id/homeWallpaperContainer"
  android:layout_width="match_parent"
  android:layout_height="match_parent"
- android:orientation="vertical"
  android:background="@color/slate_100">
 
- <!-- Cabeçalho da Página 1: Relógio (segurar para ouvir) + Assistente do Google + Data -->
+ <ImageView
+  android:id="@+id/homeWallpaperImage"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:scaleType="centerCrop"
+  android:visibility="gone"
+  android:contentDescription="@null" />
+
+ <View
+  android:id="@+id/homeWallpaperScrim"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:visibility="gone" />
+
+ <LinearLayout
+  android:id="@+id/mainRoot"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:orientation="vertical"
+  android:background="@android:color/transparent">
+
+ <!-- Cabeçalho da Página 1: Hora + Google Assistente lado a lado no topo -->
  <LinearLayout
  android:id="@+id/clockHeader"
  android:layout_width="match_parent"
@@ -15,8 +35,8 @@
  android:orientation="vertical"
  android:paddingStart="16dp"
  android:paddingEnd="16dp"
- android:paddingTop="14dp"
- android:paddingBottom="6dp">
+ android:paddingTop="8dp"
+ android:paddingBottom="4dp">
 
  <LinearLayout
  android:id="@+id/homeClockRow"
@@ -25,50 +45,91 @@
  android:orientation="horizontal"
  android:gravity="center_vertical">
 
+ <LinearLayout
+ android:id="@+id/homeBatteryPill"
+ android:layout_width="wrap_content"
+ android:layout_height="wrap_content"
+ android:visibility="gone"
+ android:orientation="horizontal"
+ android:gravity="center_vertical">
+
+ <ImageView
+ android:id="@+id/homeBatteryIcon"
+ android:layout_width="22dp"
+ android:layout_height="22dp"
+ android:src="@drawable/ic_battery_full"
+ android:contentDescription="@null"
+ app:tint="@color/abb_primary" />
+
+ <TextView
+ android:id="@+id/homeBatteryText"
+ android:layout_width="wrap_content"
+ android:layout_height="wrap_content"
+ android:text="100%" />
+ </LinearLayout>
+
  <TextView
  android:id="@+id/clockText"
  android:layout_width="0dp"
  android:layout_weight="1"
  android:layout_height="wrap_content"
- android:gravity="start"
+ android:minHeight="64dp"
+ android:gravity="start|center_vertical"
  android:text="12:00"
- android:textColor="@color/slate_900"
- android:textSize="54sp"
+ android:textColor="@color/abb_text_primary"
+ android:textSize="48sp"
  android:textStyle="bold"
- android:letterSpacing="-0.03"
+ android:fontFeatureSettings="tnum"
+ android:letterSpacing="-0.02"
+ android:maxLines="1"
+ android:ellipsize="end"
  android:clickable="true"
  android:focusable="true"
- android:contentDescription="@string/home_hold_clock_to_hear" />
+ android:contentDescription="@string/home_tap_clock_to_hear" />
 
- <TextView
+ <LinearLayout
  android:id="@+id/btnGoogleAssistant"
  android:layout_width="wrap_content"
  android:layout_height="wrap_content"
  android:minHeight="52dp"
- android:gravity="center"
+ android:layout_marginStart="10dp"
+ android:orientation="horizontal"
+ android:gravity="center_vertical"
  android:background="@drawable/bg_home_header_pill"
  android:paddingStart="14dp"
- android:paddingEnd="14dp"
+ android:paddingEnd="16dp"
  android:paddingTop="8dp"
  android:paddingBottom="8dp"
- android:text="@string/home_google_assistant"
- android:textColor="@color/slate_900"
- android:textStyle="bold"
- android:textSize="16sp"
- android:singleLine="true"
  android:clickable="true"
- android:focusable="true" />
+ android:focusable="true"
+ android:contentDescription="@string/home_google_assistant">
+
+ <ImageView
+ android:id="@+id/googleAssistantIcon"
+ android:layout_width="24dp"
+ android:layout_height="24dp"
+ android:src="@drawable/ic_google_assistant"
+ android:contentDescription="@null" />
+
+ <TextView
+ android:id="@+id/googleAssistantText"
+ android:layout_width="wrap_content"
+ android:layout_height="wrap_content"
+ android:layout_marginStart="8dp"
+ android:text="@string/home_google_assistant"
+ android:textColor="@color/abb_text_primary"
+ android:textStyle="bold"
+ android:textSize="17sp"
+ android:singleLine="true" />
+ </LinearLayout>
  </LinearLayout>
 
  <TextView
  android:id="@+id/dateText"
  android:layout_width="match_parent"
  android:layout_height="wrap_content"
- android:gravity="start"
- android:text="Quarta-feira, 23 de dezembro de 2026"
- android:textColor="@color/primary_blue_dark"
- android:textSize="17sp"
- android:textStyle="bold" />
+ android:visibility="gone"
+ android:text="Quarta-feira, 23 de dezembro de 2026" />
 
  <!-- Aviso para definir como Launcher Padrão do Android (some automaticamente quando ativo) -->
  <TextView
@@ -183,6 +244,9 @@
  android:ellipsize="end" />
 
  <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
  android:id="@+id/btnMarkMedicineTaken"
  android:layout_width="wrap_content"
  android:layout_height="wrap_content"
@@ -197,6 +261,46 @@
  </LinearLayout>
  </LinearLayout>
  </com.google.android.material.card.MaterialCardView>
+
+ <!-- Banner do Modo Edição (Segurar e Arrastar Atalhos) -->
+ <LinearLayout
+ android:id="@+id/homeEditModeBanner"
+ android:layout_width="match_parent"
+ android:layout_height="wrap_content"
+ android:layout_marginHorizontal="16dp"
+ android:layout_marginBottom="6dp"
+ android:background="@drawable/bg_home_header_pill"
+ android:gravity="center_vertical"
+ android:orientation="horizontal"
+ android:paddingHorizontal="14dp"
+ android:paddingVertical="8dp"
+ android:visibility="gone">
+
+ <TextView
+ android:id="@+id/homeEditModeText"
+ android:layout_width="0dp"
+ android:layout_height="wrap_content"
+ android:layout_weight="1"
+ android:text="@string/home_drag_edit_banner"
+ android:textColor="@color/abb_text_primary"
+ android:textSize="16sp"
+ android:textStyle="bold" />
+
+ <androidx.appcompat.widget.AppCompatButton
+ android:id="@+id/btnFinishHomeEdit"
+ android:layout_width="wrap_content"
+ android:layout_height="wrap_content"
+ android:minHeight="48dp"
+ android:background="@drawable/bg_btn_standard"
+ android:backgroundTint="@color/abb_primary"
+ android:paddingHorizontal="16dp"
+ android:stateListAnimator="@null"
+ android:text="@string/home_drag_edit_done"
+ android:textAllCaps="false"
+ android:textColor="@color/abb_on_primary"
+ android:textSize="16sp"
+ android:textStyle="bold" />
+ </LinearLayout>
 
  <!-- Grade Dinâmica de Atalhos (3 páginas: 6 botões uniformes por página) -->
  <androidx.recyclerview.widget.RecyclerView
@@ -263,6 +367,7 @@
  android:layout_width="match_parent"
  android:layout_height="wrap_content"
  android:orientation="horizontal"
+ android:baselineAligned="false"
  android:gravity="center_vertical"
  android:paddingHorizontal="14dp"
  android:paddingTop="6dp"
@@ -271,6 +376,9 @@
  android:elevation="6dp">
 
  <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
  android:id="@+id/btnPrevPage"
  android:layout_width="0dp"
  android:layout_weight="1"
@@ -298,6 +406,9 @@
  android:singleLine="true" />
 
  <androidx.appcompat.widget.AppCompatButton
+        android:background="@drawable/bg_btn_standard"
+        android:textAllCaps="false"
+        android:stateListAnimator="@null"
  android:id="@+id/btnNextPage"
  android:layout_width="0dp"
  android:layout_weight="1"
@@ -314,4 +425,6 @@
  android:ellipsize="end" />
  </LinearLayout>
 
-</LinearLayout>
+ </LinearLayout>
+
+</FrameLayout>

@@ -2,15 +2,18 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Permissões necessárias -->
+    <!-- Remove AD_ID e Privacy Sandbox AdServices injetados transitivamente (app sem anúncios) -->
+    <uses-permission
+        android:name="com.google.android.gms.permission.AD_ID"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.ACCESS_ADSERVICES_AD_ID"
+        tools:node="remove" />
+
+    <!-- Permissões necessárias para chamadas, contatos, localização SOS e envio de SMS de emergência -->
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
-    <!-- SMS: SEND_SMS envia o SOS com GPS (PhoneUtils/SOSActivity); READ_SMS alimenta
-         a caixa de entrada acessível (SmsActivity); RECEIVE_SMS recebe comandos de
-         configuração do cuidador (RemoteConfigReceiver). Ver declaração no Play Console. -->
     <uses-permission android:name="android.permission.SEND_SMS" />
-    <uses-permission android:name="android.permission.RECEIVE_SMS" />
-    <uses-permission android:name="android.permission.READ_SMS" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -44,8 +47,12 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.ABBLauncher"
-        tools:targetApi="34">
+        android:theme="@style/Theme.TelaFacil"
+        tools:targetApi="36">
+
+        <meta-data
+            android:name="google_analytics_adid_collection_enabled"
+            android:value="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -67,6 +74,16 @@
                 android:value="fall_detection_monitoring" />
         </service>
 
+        <!-- SeniorLockScreenService - Tela de Bloqueio Sênior Independente -->
+        <service
+            android:name=".SeniorLockScreenService"
+            android:foregroundServiceType="specialUse"
+            android:exported="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="senior_lock_screen" />
+        </service>
+
         <!-- CallShieldService - Bloqueador de Spam -->
         <service android:name=".features.shield.CallShieldService"
             android:permission="android.permission.BIND_SCREENING_SERVICE"
@@ -76,8 +93,10 @@
             </intent-filter>
         </service>
 
-        <!-- NotificationReaderService - Leitor de Notificações -->
-        <service android:name=".features.tools.NotificationReaderService"
+        <!-- NotificationReaderService - Leitor de Notificações e Painel na Home -->
+        <service
+            android:name=".features.tools.NotificationReaderService"
+            android:label="@string/app_name"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
             android:exported="true">
             <intent-filter>
@@ -101,6 +120,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- OnboardingActivity - Tela de Apresentação Inicial -->
+        <activity
+            android:name=".OnboardingActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
 
         <!-- AllAppsActivity - Lista de todos os apps -->
         <activity
@@ -191,15 +216,6 @@
             android:screenOrientation="portrait"
             android:parentActivityName=".MainActivity" />
 
-        <!-- RemoteConfigReceiver - Configuração via SMS -->
-        <receiver android:name=".features.remote.RemoteConfigReceiver"
-            android:exported="true"
-            android:permission="android.permission.BROADCAST_SMS">
-            <intent-filter>
-                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
-            </intent-filter>
-        </receiver>
-
         <!-- Reagenda lembretes de medicamentos após reinício -->
         <receiver android:name=".features.health.MedicineBootReceiver"
             android:exported="false">
@@ -222,7 +238,23 @@
             android:exported="false"
             android:screenOrientation="portrait"
             android:parentActivityName=".features.health.MedicineActivity" />
+
+        <!-- RemindersActivity - Módulo Lembretes -->
+        <activity
+            android:name=".features.health.RemindersActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:parentActivityName=".MainActivity" />
             
+        <!-- LockScreenActivity - Tela de Bloqueio Sênior -->
+        <activity
+            android:name=".LockScreenActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:excludeFromRecents="true"
+            android:showOnLockScreen="true"
+            android:screenOrientation="portrait" />
+
     </application>
 
 </manifest>

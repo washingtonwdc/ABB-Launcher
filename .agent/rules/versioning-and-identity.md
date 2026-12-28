@@ -1,9 +1,9 @@
 ---
 trigger: always_on
-description: Regra obrigatória de versionamento SemVer (docs/VERSIONING.md) e identidade visual Papel Quente (abb_*) do ABB Launcher.
+description: Regra obrigatória de versionamento SemVer (docs/VERSIONING.md) e identidade visual Papel Quente (abb_*) do Tela Fácil.
 ---
 
-# Versionamento e Identidade Visual — ABB Launcher
+# Versionamento e Identidade Visual — Tela Fácil
 
 ## 1. Versionamento Obrigatório (Sem Exceção)
 Siga estritamente `docs/VERSIONING.md` em todo PR, correção ou funcionalidade:

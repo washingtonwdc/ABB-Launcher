@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wizardRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background_primary"
+    android:background="@color/abb_background"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="20dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -20,151 +21,141 @@
 
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnBackWizard"
+                style="@style/TelaFacilButton.Back"
                 android:layout_width="wrap_content"
-                android:layout_height="56dp"
-                android:minWidth="88dp"
-                android:text="@string/back_button"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:textColor="@color/text_primary"
-                android:backgroundTint="@color/slate_200"
-                android:paddingHorizontal="16dp" />
+                android:layout_height="wrap_content"
+                android:minHeight="68dp"
+                android:paddingHorizontal="20dp"
+                android:text="@string/back_button_with_arrow" />
 
             <TextView
+                android:id="@+id/wizardTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="16dp"
+                android:layout_marginStart="14dp"
                 android:text="@string/wizard_title"
-                android:textSize="28sp"
+                android:textSize="26sp"
                 android:textStyle="bold"
-                android:textColor="@color/text_primary" />
+                android:textColor="@color/abb_text_primary" />
         </LinearLayout>
 
         <TextView
+            android:id="@+id/wizardVisionQuestion"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/wizard_vision_question"
-            android:textSize="24sp"
-            android:textColor="@color/text_primary"
+            android:textSize="22sp"
+            android:textColor="@color/abb_text_primary"
             android:textStyle="bold"
-            android:layout_marginBottom="12dp"/>
+            android:layout_marginBottom="10dp" />
 
         <RadioGroup
             android:id="@+id/radioGroupVision"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginBottom="24dp">
+            android:layout_marginBottom="22dp">
 
             <RadioButton
                 android:id="@+id/visionNormal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="56dp"
+                android:minHeight="60dp"
                 android:text="@string/wizard_vision_normal"
                 android:textSize="20sp"
-                android:textColor="@color/text_primary"
-                android:padding="16dp"
-                android:checked="true"/>
+                android:textColor="@color/abb_text_primary"
+                android:padding="14dp"
+                android:checked="true" />
 
             <RadioButton
                 android:id="@+id/visionBaixa"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="56dp"
+                android:minHeight="60dp"
                 android:text="@string/wizard_vision_low"
                 android:textSize="20sp"
-                android:textColor="@color/text_primary"
-                android:padding="16dp"/>
+                android:textColor="@color/abb_text_primary"
+                android:padding="14dp" />
         </RadioGroup>
 
         <TextView
+            android:id="@+id/wizardMotorQuestion"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/wizard_motor_question"
-            android:textSize="24sp"
-            android:textColor="@color/text_primary"
+            android:textSize="22sp"
+            android:textColor="@color/abb_text_primary"
             android:textStyle="bold"
-            android:layout_marginBottom="12dp"/>
+            android:layout_marginBottom="10dp" />
 
         <RadioGroup
             android:id="@+id/radioGroupMotor"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginBottom="24dp">
+            android:layout_marginBottom="22dp">
 
             <RadioButton
                 android:id="@+id/motorNormal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="56dp"
+                android:minHeight="60dp"
                 android:text="@string/wizard_motor_normal"
                 android:textSize="20sp"
-                android:textColor="@color/text_primary"
-                android:padding="16dp"
-                android:checked="true"/>
+                android:textColor="@color/abb_text_primary"
+                android:padding="14dp"
+                android:checked="true" />
 
             <RadioButton
                 android:id="@+id/motorTremor"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="56dp"
+                android:minHeight="60dp"
                 android:text="@string/wizard_motor_tremor"
                 android:textSize="20sp"
-                android:textColor="@color/text_primary"
-                android:padding="16dp"/>
+                android:textColor="@color/abb_text_primary"
+                android:padding="14dp" />
         </RadioGroup>
 
         <TextView
+            android:id="@+id/wizardSosQuestion"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/wizard_sos_question"
-            android:textSize="24sp"
-            android:textColor="@color/text_primary"
+            android:textSize="22sp"
+            android:textColor="@color/abb_text_primary"
             android:textStyle="bold"
-            android:layout_marginBottom="12dp"/>
+            android:layout_marginBottom="10dp" />
 
-        <LinearLayout
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnSelectContact"
+            style="@style/TelaFacilButton.Primary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginBottom="8dp">
-
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnSelectContact"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="64dp"
-                android:text="@string/wizard_select_contact"
-                android:textSize="20sp"
-                android:backgroundTint="@color/sos_red"
-                android:textColor="@color/white"
-                android:textStyle="bold"/>
-
-        </LinearLayout>
+            android:minHeight="68dp"
+            android:layout_marginBottom="10dp"
+            android:text="@string/wizard_select_contact"
+            android:textSize="20sp" />
 
         <TextView
             android:id="@+id/selectedContactText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/wizard_no_contact"
-            android:textColor="@color/text_primary"
-            android:textSize="20sp"
-            android:layout_marginBottom="32dp"/>
+            android:textColor="@color/abb_text_secondary"
+            android:textSize="19sp"
+            android:layout_marginBottom="28dp" />
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnSaveProfile"
+            style="@style/TelaFacilButton.Primary"
             android:layout_width="match_parent"
-            android:layout_height="80dp"
+            android:layout_height="wrap_content"
+            android:minHeight="76dp"
             android:text="@string/wizard_save_all"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:textColor="@color/white"
-            android:backgroundTint="@color/primary_blue_dark"
-            android:layout_marginTop="16dp"/>
+            android:textSize="22sp"
+            android:layout_marginTop="8dp" />
 
     </LinearLayout>
 </ScrollView>

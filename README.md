@@ -1,9 +1,9 @@
-# ABB Launcher
+# Tela Fácil — Versão 0.06.18
 
-Launcher Android nativo (**Kotlin + Material Design 3 + ViewBinding**) projetado para **idosos e pessoas com baixa visão ou pouca familiaridade digital**, focado em clareza visual, prevenção de erros e autonomia segura.
+Launcher Android nativo (**Kotlin + Material Design 3**) projetado para **idosos e pessoas com baixa visão ou pouca familiaridade digital**, focado em clareza visual, prevenção de erros e autonomia segura.
 
-- **Baixar APK pronto para instalar:** [Última Release (GitHub Releases)](https://github.com/washingtonwdc/ABB-Launcher/releases/latest)
-- **Testar no navegador (Emulador Android):** [ABB Launcher no Appetize.io](https://appetize.io/app/zcyewzgnsmhynm2g3pnqflkrj4)
+- **Baixar APK pronto para instalar:** [`releases/Tela-Facil-v0.06.18.apk`](releases/Tela-Facil-v0.06.18.apk) (`versionCode 67`)
+- **Testar no navegador (Emulador Android):** [Tela Fácil no Appetize.io](https://appetize.io/app/zcyewzgnsmhynm2g3pnqflkrj4)
 - **Sistema de Design e Diretrizes UI/UX:** [`DESIGN.md`](DESIGN.md)
 - **Versionamento:** [`docs/VERSIONING.md`](docs/VERSIONING.md) — SemVer, `versionCode` e tags de release/teste
 
@@ -11,63 +11,51 @@ Launcher Android nativo (**Kotlin + Material Design 3 + ViewBinding**) projetado
 
 ## Principais Funcionalidades
 
-### Tela Inicial Responsiva em 3 Páginas (Substitui o Launcher Padrão)
-- **Substituição em 1 toque (`ROLE_HOME`)**: banner discreto na Página 1 e card em Configurações para definir o ABB Launcher como a Tela Inicial padrão do Android.
-- **Modo Imersivo Inferior (Immersive Sticky)**: oculta a barra inferior de botões do Android (`◀ ● ■`) para que a barra de paginação do aplicativo (`◀ ANTERIOR | 1 / 3 | PRÓXIMO ▶`) ocupe o rodapé com clareza.
-- **Página 1 — Essenciais**:
-  - Cabeçalho limpo com **Relógio** (fala a hora apenas ao segurar ~0,7s, sem avisos visuais sobrepostos) e botão **Assistente do Google**.
-  - **Painel de Notificações Inteligente**: rotaciona automaticamente a cada **20 segundos** entre remédios pendentes e avisos recebidos; **permanece 100% oculto quando não há notificações**.
-  - Grade `2×3` (ou `3×2` em paisagem) com altura dinâmica calculada pela tela real do aparelho.
-  - Barra **SOS** (`segurar 2s–5s`) exclusiva da Página 1, posicionada acima da paginação.
-- **Página 2 — Utilitários e Ajustes**: 6 botões uniformes (`SMS`, `Lupa`, `Lanterna`, `Galeria`, `Configurações` e `Família`).
-- **Página 3 — Atalhos Personalizáveis**:
-  - Permite adicionar atalhos de **Contatos** (escolhendo o tamanho na grade: `1×1 Normal`, `2×1 Largo`, `2×2 Grande` ou `2×3 Tela Toda`) e **Aplicativos**.
-  - **Exclusão protegida**: para apagar um atalho é necessário segurar o `✕` por **mais de 5 segundos** e confirmar com o **PIN da Família**.
+### Tela Inicial Flexível e Onboarding Leve
+- **Apresentação Inicial (Onboarding)**: explica brevemente as permissões essenciais com opção de configurar PIN da família e favoritos depois nas Configurações.
+- **Substituição em 1 toque (`ROLE_HOME`)**: banner discreto na Página 1 e card em Configurações para definir o Tela Fácil como a Tela Inicial padrão do Android.
+- **Navegação adaptável**: escolha entre **botões grandes (`Anterior | 1 / 3 | Próximo`)**, **deslizar entre páginas (swipe circular)** ou **rolagem contínua**, além de **gesto de pinça** para pular direto entre páginas.
+- **Grade configurável (`1×3`, `2×2`, `2×3`, `3×3`)** e **Editor de posições** na área de trabalho (segurar e arrastar quando habilitado nas Configurações).
+- **Página 1 — Essenciais**: cabeçalho compacto com hora (fala a hora ao tocar/segurar) + Google Assistente, painel inteligente de remédios/notificações/bateria baixa (`<15%`).
+- **Barra SOS fixa (`segurar 2s–5s`)**: sempre visível em todas as páginas da Tela Inicial.
+- **Página 3 — Meus Atalhos**: adicione atalhos de **Contatos** (com foto e tamanho variável), **Conversa direta no WhatsApp** (favoritos, agenda completa ou manual) e **Aplicativos**.
 
-### Acessibilidade, Voz e Prevenção de Erros
-- **Paleta Única de 4 Funções** (ver [`DESIGN.md`](DESIGN.md)):
-  - Verde (`#15803D`): Comunicação & Saúde (`Telefone`, `Mensagens`, `Remédios`, confirmar ações).
-  - Azul (`#1D4ED8`): Pessoas & Navegação (`Favoritos`, `SMS`, paginação ativa).
-  - Grafite (`#1E293B`): Ferramentas do sistema (`Câmera`, `Aplicativos`, `Lupa`, `Lanterna`, `Galeria`, `Configurações`, `Família`).
-  - Vermelho (`#B91C1C`): Exclusivo para **SOS** e encerrar chamada.
-- **3 Temas de Alto Contraste**: Claro Alto Contraste, Escuro OLED e Amarelo e Preto (Baixa Visão).
-- **Tempo do Clique configurável**: `Imediato`, `1 segundo` ou `2 segundos` com barra de progresso e feedback háptico (vibração).
-- **Voz Natural `pt-BR` (`SeniorTtsHelper`)**: seleciona automaticamente a voz neural/natural em português do Brasil instalada no aparelho, com velocidade configurável (`Devagar` ou `Normal`).
-- **Confirmação antes de ligar** e **Desfazer** em remédios e discador.
+### Acessibilidade, Voz e Identidade Visual
+- **Identidade Visual Única — Paleta "Papel Quente" (`abb_*`)** (ver [`DESIGN.md`](DESIGN.md)).
+- **4 Temas de Alto Contraste**: Papel Quente (Padrão), Escuro OLED, Amarelo e Preto e Verde Sálvia, além de **6 papéis de parede** e foto da galeria.
+- **Configurações Modulares com Pesquisa Rápida**: organizadas em 7 módulos claros (*Início rápido*, *Segurança/SOS*, *Chamadas*, *Aparência e estilo*, *Tela inicial e ícones*, *Voz e acessibilidade*, *Tela, áudio e sistema*).
+- **Tempo do Clique configurável** (`Imediato`, `1s` ou `2s`), **Proteção Anti-Tremor** e **Voz Natural `pt-BR`** (`SeniorTtsHelper`).
 
-### Saúde, Segurança e Ferramentas
-- **SOS Avançado**: envio de SMS com localização GPS + ligação no viva-voz + **Modo de Teste simulado** (na Área da Família, sem ligar de verdade).
-- **Lupa Digital (Câmera Microscópio)**: câmera traseira em tela cheia, zoom com botões `- / +`, congelamento de imagem e lanterna.
-- **Remédios**: cadastro com lembrete diário, marcação de dose tomada e desfazer.
-- **Detecção de Queda**, **Bloqueador de Spam**, **Monitor de Bateria**, **Leitor de Notificações** e **Controle Remoto por SMS**.
-- **Área da Família protegida por PIN**: checklist inicial de configuração, tempo do SOS e gestão de segurança.
+### Saúde, Segurança e Comunicação
+- **Discador Amplo**: visor grande, `+ Adicionar`, `Apagar`, tecla `0 / +`, `★ Favorito` para ligar em 1 toque e confirmação opcional antes de ligar.
+- **Chamadas**: **Viva-voz padrão** ao atender/ligar, **Atendimento automático** para número familiar confiável e **Filtro avançado de chamadas** (Lista Negra, bloquear não salvos, Lista Permitida).
+- **SOS Avançado & Tela de Bloqueio Sênior**: envio de SMS com localização GPS, Modo de Teste simulado, Detecção de Queda calibrável e Tela de Bloqueio Sênior independente.
+- **Ferramentas**: Lupa Digital, Lanterna, Remédios (com Desfazer), Agenda Própria, Modo Lista e Leitor de Notificações.
 
 ---
 
 ## Estrutura do Projeto
 
 ```text
-ABB-Launcher/
-├── DESIGN.md                              # Sistema de design sênior anti-slop
-├── .agent/skills/anti-slop-design/        # Skill mobile anti-slop instalada
-├── .github/workflows/build.yml            # CI: testes, lint, APK e deploy Appetize.io
+Tela Fácil/
+├── DESIGN.md                              # Sistema de design sênior Papel Quente
+├── docs/VERSIONING.md                     # Regras de versionamento SemVer e histórico
+├── releases/Tela-Facil-v0.03.00.apk      # APK compilado da versão 0.03.00 (versionCode 35)
+├── .github/workflows/build.yml            # CI: testes, lint, APK e release
 ├── app/src/main/
 │   ├── AndroidManifest.xml                # Filtros CATEGORY_HOME / DEFAULT / LAUNCHER
-│   ├── assets/config_default.json         # Grade padrão (paleta única de 4 cores)
-│   ├── java/com/abb/launcher/
-│   │   ├── MainActivity.kt                # Home responsiva em 3 páginas + Assistente + SOS
-│   │   ├── SettingsActivity.kt            # Configurações de acessibilidade, clique, voz e launcher padrão
-│   │   ├── ui/DynamicGridAdapter.kt       # Grade responsiva + toque longo + exclusão >5s
-│   │   ├── utils/
-│   │   │   ├── DefaultLauncherHelper.kt   # ROLE_HOME / ACTION_HOME_SETTINGS
-│   │   │   ├── CustomShortcutsRepository.kt
-│   │   │   ├── NotificationInboxRepository.kt
-│   │   │   ├── SeniorTtsHelper.kt         # Seleção de voz natural pt-BR
-│   │   │   ├── SeniorPrefs.kt
-│   │   │   ├── SeniorThemePalette.kt      # Temas + Immersive Sticky nav bar
-│   │   │   └── TouchGuard.kt              # Debounce, clique 0s/1s/2s e vibração
-│   │   └── features/                      # Saúde, Monitor, Remoto SMS, Spam, Lupa e Notificações
-│   └── res/                               # Layouts XML, drawables vetoriais e strings pt-BR
+│   ├── assets/config_default.json         # Grade padrão
+│   ├── java/com/telafacil/launcher/
+│   │   ├── MainActivity.kt                # Home em páginas/swipe/rolagem + pinça + drag-and-drop
+│   │   ├── OnboardingActivity.kt          # Tela de apresentação inicial e permissões
+│   │   ├── ContactsActivity.kt            # Favoritos com foto e confirmação antes de ligar
+│   │   ├── DialerActivity.kt              # Discador com + Adicionar, Favoritos e Desfazer
+│   │   ├── SettingsActivity.kt            # Configurações modulares com busca em tempo real
+│   │   ├── SeniorLockScreenService.kt     # Tela de Bloqueio Sênior independente
+│   │   ├── ui/DynamicGridAdapter.kt       # Grade fixa + modo edição por arrastar
+│   │   ├── utils/                         # SeniorPrefs, SeniorThemePalette, TouchGuard, etc.
+│   │   └── features/                      # Remédios, Queda, Chamadas, Filtro, Remoto SMS e Lupa
+│   └── res/                               # Layouts XML, tokens abb_* e strings pt-BR
 └── app/src/test/                          # Testes unitários JUnit
 ```
 
@@ -86,7 +74,7 @@ ABB-Launcher/
 ./gradlew assembleDebug
 ```
 
-O APK gerado fica em `app/build/outputs/apk/debug/app-debug.apk` e também é publicado automaticamente na aba **Actions** e em **[Releases](https://github.com/washingtonwdc/ABB-Launcher/releases/latest)**.
+O APK pronto da versão atual fica em [`releases/Tela-Facil-v0.03.00.apk`](releases/Tela-Facil-v0.03.00.apk) (e o build local em `app/build/outputs/apk/debug/app-debug.apk`), além de ser publicado automaticamente na aba **Actions** e em **[Releases](https://github.com/washingtonwdc/Tela-Facil/releases/latest)**.
 
 ### Gerar APK e AAB de Release Assinado (Google Play / Menos avisos do Play Protect)
 
@@ -102,7 +90,7 @@ base64 -w 0 abb-release.jks > abb-release.jks.b64
    - `RELEASE_STORE_PASSWORD`: senha do keystore
    - `RELEASE_KEY_ALIAS`: `abb_key`
    - `RELEASE_KEY_PASSWORD`: senha da chave
-3. A cada push na `main` (ou tag `v*`), o GitHub Actions gera o artefato **`ABB-Launcher-release-signed`** (APK + AAB) e anexa automaticamente o APK assinado na Release da tag.
+3. A cada push na `main` (ou tag `v*`), o GitHub Actions gera o artefato **`Tela-Facil-release-signed`** (APK + AAB) e anexa automaticamente o APK assinado na Release da tag.
 
 ## Licença
 

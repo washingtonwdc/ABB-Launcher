@@ -9,15 +9,15 @@ if (file("google-services.json").exists()) {
 }
 
 android {
-    namespace = "com.abb.launcher"
-    compileSdk = 34
+    namespace = "com.telafacil.launcher"
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.abb.launcher"
+        applicationId = "com.telafacil.launcher"
         minSdk = 24
-        targetSdk = 34
-        versionCode = 2
-        versionName = "1.1.0"
+        targetSdk = 36
+        versionCode = 70
+        versionName = "0.06.21"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

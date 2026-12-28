@@ -52,7 +52,7 @@ jobs:
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: ABB-Launcher-debug-apk
+          name: Tela-Facil-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
@@ -85,7 +85,7 @@ jobs:
         if: steps.keystore.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: ABB-Launcher-release-signed
+          name: Tela-Facil-release-signed
           path: |
             app/build/outputs/apk/release/app-release.apk
             app/build/outputs/bundle/release/app-release.aab
@@ -97,9 +97,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${GITHUB_REF_NAME}"
-          cp app/build/outputs/apk/release/app-release.apk "ABB-Launcher-${TAG}-release.apk"
-          gh release upload "$TAG" "ABB-Launcher-${TAG}-release.apk" --clobber || \
-            gh release create "$TAG" "ABB-Launcher-${TAG}-release.apk" --title "ABB Launcher ${TAG}" --generate-notes
+          cp app/build/outputs/apk/release/app-release.apk "Tela-Facil-${TAG}-release.apk"
+          gh release upload "$TAG" "Tela-Facil-${TAG}-release.apk" --clobber || \
+            gh release create "$TAG" "Tela-Facil-${TAG}-release.apk" --title "Tela Fácil ${TAG}" --generate-notes
 
       - name: Deploy APK to Appetize.io
         if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/') && env.APPETIZE_API_TOKEN != ''
@@ -111,4 +111,4 @@ jobs:
             "https://api.appetize.io/v1/apps/${APPETIZE_PUBLIC_KEY}" \
             -F "file=@app/build/outputs/apk/debug/app-debug.apk" \
             -F "platform=android" \
-            -F "note=ABB Launcher Debug Build (${GITHUB_SHA::7})"
+            -F "note=Tela Fácil Debug Build (${GITHUB_SHA::7})"

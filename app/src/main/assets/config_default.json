@@ -1,6 +1,6 @@
 {
   "user_profile_meta": {
-    "vision_level": "low_vision",
+    "vision_level": "normal",
     "dexterity": "normal",
     "cognitive_load": "low"
   },
@@ -58,11 +58,11 @@
             "background_color_hex": "#15803D"
           },
           {
-            "id": "item_all_apps",
+            "id": "item_magnifier",
             "type": "shortcut",
-            "label": "Aplicativos",
-            "action": "ALL_APPS",
-            "icon_name": "ic_apps",
+            "label": "Lupa",
+            "action": "MAGNIFIER",
+            "icon_name": "ic_search",
             "background_color_hex": "#1E293B"
           },
           {
@@ -74,11 +74,11 @@
             "background_color_hex": "#1D4ED8"
           },
           {
-            "id": "item_magnifier",
+            "id": "item_all_apps",
             "type": "shortcut",
-            "label": "Lupa",
-            "action": "MAGNIFIER",
-            "icon_name": "ic_search",
+            "label": "Aplicativos",
+            "action": "ALL_APPS",
+            "icon_name": "ic_apps",
             "background_color_hex": "#1E293B"
           },
           {
@@ -106,12 +106,12 @@
             "background_color_hex": "#1E293B"
           },
           {
-            "id": "item_family",
+            "id": "item_reminders",
             "type": "shortcut",
-            "label": "Família",
-            "action": "FAMILY_AREA",
-            "icon_name": "ic_contacts",
-            "background_color_hex": "#1E293B"
+            "label": "Lembretes",
+            "action": "REMINDERS",
+            "icon_name": "ic_notifications",
+            "background_color_hex": "#D97706"
           }
         ]
       }

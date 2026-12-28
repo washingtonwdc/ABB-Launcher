@@ -1,6 +1,6 @@
-# DESIGN.md — ABB-Launcher (Sistema de Design Sênior Anti-Slop)
+# DESIGN.md — Tela Fácil (Sistema de Design Sênior Papel Quente)
 
-> Referência obrigatória de UI/UX para todas as telas do **ABB-Launcher** (Android nativo: **Kotlin + Material Design 3 + ViewBinding + ConstraintLayout**).  
+> Referência obrigatória de UI/UX para todas as telas do **Tela Fácil** (`com.telafacil.launcher`, Android nativo: **Kotlin + Material Design 3 + ViewBinding + ConstraintLayout**).  
 > Complementa a skill instalada em [`.agent/skills/anti-slop-design/SKILL.md`](.agent/skills/anti-slop-design/SKILL.md) (módulos `16-mobile-app-patterns.md` e `17-app-screen-rules.md`).
 
 ---
@@ -20,30 +20,23 @@
 
 ## 2. Tokens de Cor (Alinhados com `res/values/colors.xml`)
 
-### Tema 1 — Claro Alto Contraste (Padrão)
+### Tema 1 — Papel Quente / Claro Alto Contraste (Padrão)
 | Token | Hex | Uso |
 | :--- | :--- | :--- |
-| `background_primary` | `#F1F5F9` / `#F8FAFC` | Fundo geral das telas |
-| `card_background` | `#FFFFFF` | Superfície de cards e modais |
-| `border_default` | `#94A3B8` | Bordas firmes (`2dp–3dp`) |
-| `text_primary` | `#0F172A` | Títulos, relógio e textos principais (AAA) |
-| `text_secondary` | `#1E3A8A` / `#475569` | Data, subtítulos e rótulos |
-| `primary_blue_dark` | `#1E40AF` / `#1D4ED8` | Ação primária e paginação ativa |
-| `success_green_dark` | `#15803D` | Ligar, confirmar, "Já tomei" |
-| `sos_red_dark` | `#B91C1C` / `#991B1B` | Emergência / SOS |
+| `abb_background` | `#FFF8EC` | Fundo geral creme (reduz ofuscamento, contraste 17,6:1) |
+| `abb_surface` | `#FFFFFF` | Superfície de cards, pílulas e modais |
+| `abb_surface_variant` | `#F7ECD7` | Superfícies secundárias e variantes |
+| `abb_border` | `#E4D3B8` | Bordas firmes (`2dp–3dp`) e botões secundários |
+| `abb_text_primary` | `#1A1207` | Títulos, relógio e textos principais (AAA) |
+| `abb_text_secondary` | `#4A3826` | Data, subtítulos e rótulos |
+| `abb_primary` | `#7A3E00` | Ação primária, ligar, confirmar e paginação ativa |
+| `abb_sos` | `#9E001B` | Exclusivo para Emergência / SOS e alertas de atraso |
 
 ### Tema 2 — Escuro OLED
-- Fundo `#000000`, superfície `#121212`, bordas `#475569`, texto `#FFFFFF`, secundário `#93C5FD`, destaque `#2563EB`.
+- Fundo `#000000`, superfície `#111827`, bordas `#374151`, texto `#FFFFFF`, secundário `#93C5FD`, destaque `#2563EB`.
 
 ### Tema 3 — Amarelo e Preto (Baixa Visão)
-- Fundo `#000000`, superfície `#000000`, texto e ícones `#FFEB3B`, bordas grossas `4dp` em `#FFEB3B`, botões primários fundo `#FFEB3B` com texto `#000000`.
-
-### Paleta Semântica Única dos Blocos (Zero "Arco-Íris")
-O aplicativo usa **apenas 4 cores funcionais** em todas as telas — sem cores aleatórias por aplicativo:
-- **Verde Ação & Saúde (`#15803D`)**: Telefone, WhatsApp, Remédios, Ligar, Confirmar, Já Tomei.
-- **Azul Confiança (`#1D4ED8`)**: Favoritos, SMS, Paginação ativa, Ações primárias e Atalhos de contato.
-- **Grafite Ferramentas (`#1E293B`)**: Câmera, Aplicativos, Lupa, Lanterna, Galeria, Configurações e Área da Família.
-- **Vermelho Emergência (`#B91C1C` / `#991B1B`)**: **Exclusivo** para SOS, Desligar chamada e alertas críticos.
+- Fundo `#000000`, superfície `#000000`, texto e ícones `#FFE600`, bordas grossas `4dp–6px` em `#FFE600`, botões primários fundo `#FFE600` com texto `#000000`.
 
 ---
 
@@ -52,11 +45,11 @@ O aplicativo usa **apenas 4 cores funcionais** em todas as telas — sem cores a
 - Família: `sans-serif` / `Roboto` com peso forte (`bold` / `sans-serif-black`) nos elementos acionáveis.
 - Multiplicadores configuráveis em **Configurações**:
   - **Normal**: `1.0x`
-  - **Grande (Padrão)**: `1.12x`
-  - **Extra Grande**: `1.24x`
+  - **Grande (Padrão)**: `1.22x`
+  - **Extra Grande**: `1.40x`
 - Tamanhos mínimos base (em `sp`):
-  - Relógio principal: `44sp` (fala a hora **apenas ao segurar por ~0,7s**, com vibração).
-  - Títulos de tela: `22sp–28sp`.
+  - Relógio principal: `52sp–56sp` com dígitos tabulares (`tnum`), centralizado.
+  - Títulos de tela: `22sp–32sp`.
   - Botões principais e rótulos de grade: `16sp–20sp` (nunca abaixo de `14sp`).
   - Teclado do discador e PIN: `24sp–36sp`.
 
@@ -75,24 +68,23 @@ O aplicativo usa **apenas 4 cores funcionais** em todas as telas — sem cores a
 
 ## 5. Arquitetura das Telas Principais
 
-### Tela Inicial (3 Páginas, Grade `3x2` Uniforme)
+### Tela Inicial (3 Páginas, Grade `2×3` Uniforme + Barra SOS Fixa)
 - **Página 1 (`1 / 3`)**:
-  - Cabeçalho compacto: **Relógio à esquerda** (segurar para ouvir a hora) + botão **Assistente do Google** à direita; data por extenso logo abaixo.
-  - **Área de Notificações Inteligente**: exibe remédios, mensagens, ligações perdidas e lembretes com rotação automática a cada **20 segundos** e botão `🔔 Todas`. **Fica 100% oculta quando não há notificações pendentes.**
-  - Grade `3x2`: Telefone, Favoritos, WhatsApp, Câmera, Remédios, Aplicativos.
-  - Barra **SOS** (`segurar 2s–5s`) posicionada **acima** da barra de paginação.
-  - Paginação (`◀ ANTERIOR | 1 / 3 | PRÓXIMO ▶`) com altura fixa e texto em linha única.
+  - Cabeçalho: pílula de **Bateria (`%`)** à esquerda + botão **Assistente do Google** (ícone original) à direita; **Relógio centralizado** (`tnum`, fala a hora ao clicar) e **Data centralizada** logo abaixo.
+  - **Área de Notificações Inteligente**: exibe remédios pendentes/atrasados (borda `abb_sos`, botão `✓ Já tomei` e estado pós-confirmação com `↶ Desfazer`) e avisos recebidos com rotação automática a cada **20 segundos**. **Fica oculta quando não há pendências.**
+  - Grade `2×3`: Telefone, Favoritos, WhatsApp/Mensagens, Câmera, Remédios, Aplicativos.
+- **Barra SOS fixa (`segurar 2s–5s`)**: permanece visível em **todas as páginas** da Tela Inicial, posicionada acima da paginação (`◀ ANTERIOR | 1 / 3 | PRÓXIMO ▶`).
 - **Página 2 (`2 / 3`)**:
-  - Sem relógio, sem notificações e sem SOS (grade livre `3x2`): SMS, Lupa, Lanterna (com selo discreto `ON/OFF`), Galeria, Configurações, Área da Família.
+  - Sem relógio e sem notificações (grade livre `2×3`): SMS, Lupa, Lanterna, Galeria, Configurações, Área da Família.
 - **Página 3 (`3 / 3`) — Atalhos Personalizáveis**:
-  - Permite adicionar atalhos de **Contatos** ou **Aplicativos** via `+ Adicionar Atalho`.
+  - Permite adicionar atalhos de **Contatos** (com foto) ou **Aplicativos** via `+ Adicionar Atalho`.
   - **Atalhos de Contato** permitem escolher o tamanho na grade conforme espaços livres (`6` no total): `1x1 Normal`, `2x1 Largo`, `2x2 Grande` ou `2x3 Tela Toda`.
   - **Remoção segura**: segurar o `✕` por **> 5 segundos** + confirmar com **PIN da Família**.
 
 ### Telas Utilitárias Essenciais
 - **Lupa (Microscópio)**: câmera traseira ao vivo, zoom `1.0x–5.0x` com indicador visível, botão **Congelar imagem** e filtro **Alto Contraste**.
-- **Configurações**: Wi-Fi, Bluetooth, Brilho, Tema, Tamanho da Letra, Tempo do Clique, Vibração e Voz (`pt-BR` natural + teste de voz) — sem exigir PIN.
-- **Área da Família (PIN)**: checklist inicial, ajuste do tempo do SOS (`2s–5s`) e modo **Testar SOS (Simulação)**.
+- **Configurações**: Brilho, Volume, Wi-Fi, Lanterna, Tema (`Papel Quente`, `Escuro`, `Amarelo e Preto`), Tamanho da Letra, Tempo do Clique, Vibração e Voz (`pt-BR` natural) — sem exigir PIN.
+- **Área da Família (PIN)**: checklist inicial, seletor inline do tempo do SOS (`2s | 3s | 4s | 5s`) e modo **Testar SOS (Simulação)**.
 
 ---
 

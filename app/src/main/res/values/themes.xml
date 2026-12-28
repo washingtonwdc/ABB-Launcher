@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- Tema Principal Claro e Alto Contraste do ABB Launcher -->
-    <style name="Theme.ABBLauncher" parent="Theme.Material3.Light.NoActionBar">
+    <!-- Tema Principal Claro e Alto Contraste do Tela Fácil -->
+    <style name="Theme.TelaFacil" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/primary_blue_dark</item>
         <item name="colorPrimaryVariant">@color/primary_blue</item>
         <item name="colorOnPrimary">@color/white</item>
@@ -30,39 +30,6 @@
         <item name="windowActionBar">false</item>
     </style>
 
-    <style name="ABBCard">
-        <item name="cardBackgroundColor">@color/card_background</item>
-        <item name="cardCornerRadius">16dp</item>
-        <item name="cardElevation">4dp</item>
-    </style>
-
-    <style name="ABBButton" parent="Widget.Material3.Button" />
-
-    <style name="ABBText" parent="TextAppearance.Material3.BodyMedium" />
-
-    <style name="ABBButton.Large">
-        <item name="android:textSize">24sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:padding">20dp</item>
-        <item name="android:minHeight">72dp</item>
-    </style>
-
-    <style name="ABBText.Title">
-        <item name="android:textSize">28sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/text_primary</item>
-    </style>
-
-    <style name="ABBText.Body">
-        <item name="android:textSize">20sp</item>
-        <item name="android:textColor">@color/text_primary</item>
-    </style>
-
-    <style name="ABBText.Secondary">
-        <item name="android:textSize">18sp</item>
-        <item name="android:textColor">@color/text_secondary</item>
-    </style>
-
     <style name="DialpadButton" parent="Widget.Material3.Button">
         <item name="android:background">@drawable/bg_dialpad_button</item>
         <item name="android:textSize">36sp</item>
@@ -77,6 +44,44 @@
         <item name="android:layout_margin">4dp</item>
         <item name="backgroundTint">@null</item>
         <item name="android:fontFamily">sans-serif-black</item>
+    </style>
+
+    <!-- Padrão único de botões do Tela Fácil (cantos 18dp, altura mínima >= 64dp, sem CAPS agressivo) -->
+    <style name="TelaFacilButton" parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/bg_btn_standard</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="TelaFacilButton.Primary">
+        <item name="backgroundTint">@color/abb_primary</item>
+        <item name="android:textColor">@color/abb_on_primary</item>
+    </style>
+
+    <style name="TelaFacilButton.Secondary">
+        <item name="backgroundTint">@color/abb_border</item>
+        <item name="android:textColor">@color/abb_text_primary</item>
+    </style>
+
+    <style name="TelaFacilButton.Back">
+        <item name="android:minHeight">68dp</item>
+        <item name="backgroundTint">@color/abb_border</item>
+        <item name="android:textColor">@color/abb_text_primary</item>
+        <item name="android:textSize">19sp</item>
+    </style>
+
+    <style name="TelaFacilButton.Pill">
+        <item name="android:layout_height">64dp</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
     </style>
 
 </resources>

@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ABBLauncher"
+rootProject.name = "TelaFacil"
 include(":app")
