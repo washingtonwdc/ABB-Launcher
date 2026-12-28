@@ -1568,12 +1568,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 btnNextPage.backgroundTintList = if (hasNext) activeBg else inactiveBg
                 btnNextPage.setTextColor(if (hasNext) activeFg else inactiveFg)
             }
-            homeMode == com.telafacil.launcher.utils.HomeScrollMode.SWIPE && totalPages > 1 -> {
-                paginationBar.visibility = View.VISIBLE
-                btnPrevPage.visibility = View.GONE
-                btnNextPage.visibility = View.GONE
-                pageIndicatorText.text = getString(R.string.home_swipe_page_hint, currentPageIndex + 1, totalPages)
-            }
             else -> {
                 paginationBar.visibility = View.GONE
             }
