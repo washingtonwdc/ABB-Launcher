@@ -101,7 +101,7 @@ class SmsActivity : AppCompatActivity() {
             openComposeDialog(prefillName = null, prefillPhone = null)
         }
         TouchGuard.attachSafeClick(btnGrantSmsPermission, this, "sms_grant_perm") {
-            requestSmsPermissions()
+            openDefaultSmsApp()
         }
 
         applyTheme()
@@ -121,21 +121,31 @@ class SmsActivity : AppCompatActivity() {
         com.telafacil.launcher.utils.FontScaleHelper.applyToActivity(this)
     }
 
-    private fun hasReadSmsPermission(): Boolean {
-        return ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.READ_SMS
-        ) == PackageManager.PERMISSION_GRANTED
-    }
+    private fun hasReadSmsPermission(): Boolean = false
 
     private fun requestSmsPermissions() {
-        val needed = listOf(Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS).filter {
+        val needed = listOf(Manifest.permission.SEND_SMS).filter {
             ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
         }
         if (needed.isNotEmpty()) {
             smsPermissionsLauncher.launch(needed.toTypedArray())
         } else {
-            refreshPermissionAndMessages()
+            openDefaultSmsApp()
+        }
+    }
+
+    private fun openDefaultSmsApp() {
+        try {
+            val intent = Intent(Intent.ACTION_MAIN).apply {
+                addCategory(Intent.CATEGORY_APP_MESSAGING)
+            }
+            startActivity(intent)
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("sms:")))
+            } catch (_: Exception) {
+                Toast.makeText(this, R.string.error_open_sms, Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -156,31 +166,11 @@ class SmsActivity : AppCompatActivity() {
     }
 
     private fun refreshPermissionAndMessages() {
-        val canRead = hasReadSmsPermission()
-        smsPermissionCard.visibility = if (canRead) View.GONE else View.VISIBLE
-
-        if (!canRead) {
-            smsRecyclerView.visibility = View.GONE
-            emptyMessagesText.visibility = View.VISIBLE
-            emptyMessagesText.text = getString(R.string.sms_permission_hint)
-            return
-        }
-
-        lifecycleScope.launch {
-            val loaded = withContext(Dispatchers.IO) { querySmsMessages() }
-            if (isFinishing || isDestroyed) return@launch
-            messages.clear()
-            messages.addAll(loaded)
-            smsAdapter.notifyDataSetChanged()
-            if (messages.isEmpty()) {
-                smsRecyclerView.visibility = View.GONE
-                emptyMessagesText.visibility = View.VISIBLE
-                emptyMessagesText.text = getString(R.string.sms_empty_inbox)
-            } else {
-                smsRecyclerView.visibility = View.VISIBLE
-                emptyMessagesText.visibility = View.GONE
-            }
-        }
+        smsPermissionCard.visibility = View.VISIBLE
+        smsPermissionHint.text = getString(R.string.sms_fallback_message)
+        btnGrantSmsPermission.text = getString(R.string.sms_open_app_button)
+        smsRecyclerView.visibility = View.GONE
+        emptyMessagesText.visibility = View.GONE
     }
 
     private fun querySmsMessages(): List<SmsEntry> {

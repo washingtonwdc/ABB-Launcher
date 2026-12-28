@@ -67,16 +67,16 @@ class SeniorLockScreenService : Service() {
                         lockIntent,
                         android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
                     )
-                    val fullScreenNotif = NotificationCompat.Builder(this@SeniorLockScreenService, CHANNEL_ID)
+                    val notif = NotificationCompat.Builder(this@SeniorLockScreenService, CHANNEL_ID)
                         .setSmallIcon(R.drawable.ic_launcher_foreground)
                         .setContentTitle(getString(R.string.app_name))
                         .setContentText(getString(R.string.lock_screen_service_active))
                         .setPriority(NotificationCompat.PRIORITY_HIGH)
-                        .setFullScreenIntent(pi, true)
+                        .setContentIntent(pi)
                         .setAutoCancel(true)
                         .build()
                     val nm = getSystemService(NotificationManager::class.java)
-                    nm?.notify(NOTIFICATION_ID + 1, fullScreenNotif)
+                    nm?.notify(NOTIFICATION_ID + 1, notif)
                 } catch (_: Exception) {}
             }
         }
