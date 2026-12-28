@@ -164,6 +164,9 @@ object TouchGuard {
                             mainHandler.removeCallbacks(tick)
                             progressBar?.progress = 0
                             progressBar?.visibility = View.INVISIBLE
+                            if (longTriggered) {
+                                view.isPressed = false
+                            }
                             longTriggered
                         }
                         else -> false
@@ -173,7 +176,6 @@ object TouchGuard {
             return
         }
 
-        view.setOnClickListener(null)
         attachHoldAction(
             view = view,
             progressBar = progressBar,
@@ -199,6 +201,7 @@ object TouchGuard {
         longEditHoldMs: Long = 10_000L,
         onConfirmed: (View) -> Unit
     ) {
+        view.setOnClickListener(null)
         var active = false
         var tapConfirmedPendingRelease = false
         var startMs = 0L
@@ -211,32 +214,43 @@ object TouchGuard {
                     return
                 }
                 val elapsed = SystemClock.elapsedRealtime() - startMs
-                val pct = ((elapsed * 100L) / durationMs.coerceAtLeast(1L)).toInt().coerceIn(0, 100)
-                progressBar?.progress = pct
                 if (onLongEditHold != null && longEditHoldMs > durationMs) {
-                    if (!tapConfirmedPendingRelease && elapsed >= durationMs) {
-                        tapConfirmedPendingRelease = true
-                        progressBar?.progress = 100
-                        performGentleHaptic(view, SeniorPrefs.isHapticFeedbackEnabled(context))
+                    if (!tapConfirmedPendingRelease) {
+                        val pct = ((elapsed * 100L) / durationMs.coerceAtLeast(1L)).toInt().coerceIn(0, 100)
+                        progressBar?.progress = pct
+                        if (elapsed >= durationMs) {
+                            tapConfirmedPendingRelease = true
+                            progressBar?.progress = 0
+                            performGentleHaptic(view, SeniorPrefs.isHapticFeedbackEnabled(context))
+                        }
+                    } else {
+                        val editPct = (((elapsed - durationMs) * 100L) / (longEditHoldMs - durationMs).coerceAtLeast(1L))
+                            .toInt().coerceIn(0, 100)
+                        progressBar?.progress = editPct
                     }
                     if (elapsed >= longEditHoldMs) {
                         active = false
                         tapConfirmedPendingRelease = false
                         progressBar?.progress = 0
                         progressBar?.visibility = View.INVISIBLE
+                        view.isPressed = false
                         performGentleHaptic(view, SeniorPrefs.isHapticFeedbackEnabled(context))
                         onLongEditHold()
                     } else {
                         mainHandler.postDelayed(this, HOLD_TICK_MS)
                     }
-                } else if (elapsed >= durationMs) {
-                    active = false
-                    progressBar?.progress = 0
-                    progressBar?.visibility = View.INVISIBLE
-                    performGentleHaptic(view, SeniorPrefs.isHapticFeedbackEnabled(context))
-                    onConfirmed(view)
                 } else {
-                    mainHandler.postDelayed(this, HOLD_TICK_MS)
+                    val pct = ((elapsed * 100L) / durationMs.coerceAtLeast(1L)).toInt().coerceIn(0, 100)
+                    progressBar?.progress = pct
+                    if (elapsed >= durationMs) {
+                        active = false
+                        progressBar?.progress = 0
+                        progressBar?.visibility = View.INVISIBLE
+                        performGentleHaptic(view, SeniorPrefs.isHapticFeedbackEnabled(context))
+                        onConfirmed(view)
+                    } else {
+                        mainHandler.postDelayed(this, HOLD_TICK_MS)
+                    }
                 }
             }
         }

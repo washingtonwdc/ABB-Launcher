@@ -1525,14 +1525,10 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             dragEditMode = dragEditEnabled,
             adaptToAvailableHeight = homeMode != com.telafacil.launcher.utils.HomeScrollMode.INFINITE,
             referenceAvailableHeightPx = referenceHeightPx,
-            onDeleteShortcut = if (allowDeleteShortcuts && !dragEditEnabled) { item ->
-                confirmDeleteCustomShortcut(item)
-            } else null,
-            onDeleteShortHold = {
-                speakIfEnabled(getString(R.string.shortcut_delete_hold_hint))
-            },
-            onTenSecondEditHold = {
-                requestEnterHomeEditMode()
+            onDeleteShortcut = null,
+            onDeleteShortHold = null,
+            onTenSecondEditHold = { item ->
+                showTileTenSecondActionsDialog(item)
             },
             onEditTileTap = { item ->
                 showMoveItemToPageDialog(item)
@@ -1650,12 +1646,155 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         homeDragTouchHelper = helper
     }
 
-    private fun requestEnterHomeEditMode() {
-        CaregiverLockDialog.runAlwaysGuarded(this) {
-            SeniorPrefs.setHomeDragEditEnabled(this, true)
-            renderCurrentPage()
-            Toast.makeText(this, getString(R.string.home_edit_mode_entered), Toast.LENGTH_LONG).show()
+    private fun showTileTenSecondActionsDialog(item: GridItem) {
+        SeniorOptionDialog.show(
+            context = this,
+            title = item.label,
+            subtitle = getString(R.string.home_tile_actions_subtitle),
+            options = listOf(
+                SeniorOptionDialog.Option(
+                    title = getString(R.string.home_tile_action_move),
+                    subtitle = getString(R.string.home_tile_action_move_desc),
+                    iconRes = R.drawable.ic_apps
+                ) {
+                    CaregiverLockDialog.runAlwaysGuarded(this) {
+                        SeniorPrefs.setHomeDragEditEnabled(this, true)
+                        renderCurrentPage()
+                        Toast.makeText(this, getString(R.string.home_edit_mode_entered), Toast.LENGTH_LONG).show()
+                    }
+                },
+                SeniorOptionDialog.Option(
+                    title = getString(R.string.home_tile_action_edit),
+                    subtitle = getString(R.string.home_tile_action_edit_desc),
+                    iconRes = R.drawable.ic_settings
+                ) {
+                    CaregiverLockDialog.runAlwaysGuarded(this) {
+                        showEditTileDialog(item)
+                    }
+                },
+                SeniorOptionDialog.Option(
+                    title = getString(R.string.home_tile_action_delete),
+                    subtitle = getString(R.string.home_tile_action_delete_desc),
+                    iconRes = R.drawable.ic_call
+                ) {
+                    CaregiverLockDialog.runAlwaysGuarded(this) {
+                        deleteOrHideTile(item)
+                    }
+                }
+            )
+        )
+    }
+
+    private fun showEditTileDialog(item: GridItem) {
+        val density = resources.displayMetrics.density
+        val palette = SeniorPrefs.getPalette(this)
+        val input = android.widget.EditText(this).apply {
+            setText(item.label)
+            setSelection(text.length)
+            hint = getString(R.string.home_tile_edit_hint)
+            setTextColor(palette.primaryTextColor)
+            setHintTextColor(palette.secondaryTextColor)
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 20f)
+            val pad = (14 * density).toInt()
+            setPadding(pad, pad, pad, pad)
+            background = SeniorOptionDialog.roundedBoxDrawable(
+                context = this@MainActivity,
+                fillColor = palette.backgroundColor,
+                strokeColor = palette.borderColor,
+                cornerDp = 16,
+                strokeDp = 2
+            )
         }
+        val container = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            addView(input)
+        }
+        var dialogRef: androidx.appcompat.app.AlertDialog? = null
+        dialogRef = SeniorOptionDialog.showCustom(
+            context = this,
+            title = getString(R.string.home_tile_edit_title, item.label),
+            contentView = container,
+            actions = listOf(
+                SeniorOptionDialog.ActionButton(
+                    label = getString(R.string.save_button),
+                    isPrimary = true,
+                    dismissOnClick = false
+                ) {
+                    val newLabel = input.text.toString().trim()
+                    if (newLabel.isEmpty()) {
+                        Toast.makeText(this, getString(R.string.home_tile_edit_hint), Toast.LENGTH_SHORT).show()
+                        return@ActionButton
+                    }
+                    if (item.id.startsWith(DynamicGridAdapter.CUSTOM_ID_PREFIX)) {
+                        val rawId = item.id.removePrefix(DynamicGridAdapter.CUSTOM_ID_PREFIX)
+                        val existing = CustomShortcutsRepository.getShortcuts(this)
+                        if (existing.any { it.id == rawId }) {
+                            val updated = existing.map { sc ->
+                                if (sc.id == rawId) sc.copy(label = newLabel) else sc
+                            }
+                            CustomShortcutsRepository.saveShortcuts(this, updated)
+                        } else {
+                            val config = ConfigLoader.loadConfig(this)
+                            if (config != null) {
+                                val updatedPages = config.gridLayout.pages.mapIndexed { idx, page ->
+                                    if (idx == 0) {
+                                        page.copy(items = page.items.map { g ->
+                                            if (g.id == item.id) g.copy(label = newLabel) else g
+                                        })
+                                    } else page
+                                }
+                                ConfigLoader.saveConfig(this, config.copy(gridLayout = config.gridLayout.copy(pages = updatedPages)))
+                            }
+                        }
+                    } else {
+                        val config = ConfigLoader.loadConfig(this)
+                        if (config != null) {
+                            val updatedPages = config.gridLayout.pages.mapIndexed { idx, page ->
+                                if (idx == 0) {
+                                    page.copy(items = page.items.map { g ->
+                                        if (g.id == item.id) g.copy(label = newLabel) else g
+                                    })
+                                } else page
+                            }
+                            ConfigLoader.saveConfig(this, config.copy(gridLayout = config.gridLayout.copy(pages = updatedPages)))
+                        }
+                    }
+                    Toast.makeText(this, getString(R.string.home_tile_edit_saved), Toast.LENGTH_SHORT).show()
+                    setupDynamicGrid()
+                    dialogRef?.dismiss()
+                },
+                SeniorOptionDialog.ActionButton(label = getString(R.string.sos_cancel))
+            )
+        )
+    }
+
+    private fun deleteOrHideTile(item: GridItem) {
+        if (item.action.equals("SOS", ignoreCase = true)) {
+            Toast.makeText(this, getString(R.string.home_tile_delete_sos_blocked), Toast.LENGTH_LONG).show()
+            return
+        }
+        if (item.id.startsWith(DynamicGridAdapter.CUSTOM_ID_PREFIX)) {
+            val rawId = item.id.removePrefix(DynamicGridAdapter.CUSTOM_ID_PREFIX)
+            CustomShortcutsRepository.removeById(this, rawId)
+            val config = ConfigLoader.loadConfig(this)
+            if (config != null) {
+                val firstItems = config.gridLayout.pages.firstOrNull()?.items.orEmpty()
+                if (firstItems.any { it.id == item.id }) {
+                    val updatedPages = config.gridLayout.pages.mapIndexed { idx, page ->
+                        if (idx == 0) page.copy(items = page.items.filterNot { it.id == item.id }) else page
+                    }
+                    ConfigLoader.saveConfig(this, config.copy(gridLayout = config.gridLayout.copy(pages = updatedPages)))
+                }
+            }
+            speakIfEnabled(getString(R.string.shortcut_deleted))
+            Toast.makeText(this, getString(R.string.home_tile_deleted, item.label), Toast.LENGTH_SHORT).show()
+            setupDynamicGrid()
+            return
+        }
+        val currentHidden = SeniorPrefs.getHiddenShortcuts(this)
+        SeniorPrefs.setHiddenShortcuts(this, currentHidden + item.id)
+        Toast.makeText(this, getString(R.string.home_tile_deleted, item.label), Toast.LENGTH_SHORT).show()
+        setupDynamicGrid()
     }
 
     private fun showMoveItemToPageDialog(item: GridItem) {

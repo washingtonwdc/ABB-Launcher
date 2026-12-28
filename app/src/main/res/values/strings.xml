@@ -269,7 +269,7 @@
     <string name="font_tier_extra_large">Extra grande</string>
     <string name="settings_font_applied">Tamanho da letra atualizado!</string>
     <string name="settings_customize_home_title">Personalizar tela inicial</string>
-    <string name="settings_customize_home_subtitle" formatted="false">Escolher quais botões aparecem na tela inicial (100% gratuito)</string>
+    <string name="settings_customize_home_subtitle">Escolher quais botões aparecem na tela inicial</string>
     <string name="settings_customize_home_saved">Botões da tela inicial atualizados!</string>
     <string name="settings_paginated_home">Paginação por botões (sem rolar)</string>
     <string name="settings_tremor_guard">Proteção anti-tremor</string>
@@ -741,4 +741,16 @@
     <string name="home_move_to_page_title">Mover "%1$s"</string>
     <string name="home_move_to_page_subtitle">Escolha para qual página deseja mover este item:</string>
     <string name="home_move_to_page_option">Página %1$d</string>
+    <string name="home_tile_actions_subtitle">O que deseja fazer com este atalho?</string>
+    <string name="home_tile_action_move">Mover</string>
+    <string name="home_tile_action_move_desc">Arrastar na tela ou trocar de página</string>
+    <string name="home_tile_action_edit">Editar</string>
+    <string name="home_tile_action_edit_desc">Alterar o nome exibido no botão</string>
+    <string name="home_tile_action_delete">Apagar</string>
+    <string name="home_tile_action_delete_desc">Remover este atalho da tela inicial</string>
+    <string name="home_tile_edit_title">Editar "%1$s"</string>
+    <string name="home_tile_edit_hint">Digite o novo nome</string>
+    <string name="home_tile_edit_saved">Nome atualizado!</string>
+    <string name="home_tile_delete_sos_blocked">O botão SOS de emergência não pode ser apagado.</string>
+    <string name="home_tile_deleted">Atalho "%1$s" apagado.</string>
 </resources>

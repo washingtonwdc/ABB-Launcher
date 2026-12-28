@@ -44,7 +44,7 @@ class DynamicGridAdapter(
     private val referenceAvailableHeightPx: Int = 0,
     private val onDeleteShortcut: ((GridItem) -> Unit)? = null,
     private val onDeleteShortHold: (() -> Unit)? = null,
-    private val onTenSecondEditHold: (() -> Unit)? = null,
+    private val onTenSecondEditHold: ((GridItem) -> Unit)? = null,
     private val onEditTileTap: ((GridItem) -> Unit)? = null,
     private val onItemClick: (GridItem) -> Unit
 ) : RecyclerView.Adapter<DynamicGridAdapter.ViewHolder>() {
@@ -302,42 +302,18 @@ class DynamicGridAdapter(
                 progressBar = holder.holdProgress,
                 context = context,
                 key = "grid_${item.id}",
-                onLongEditHold = onTenSecondEditHold
+                onLongEditHold = onTenSecondEditHold?.let { cb -> { cb(item) } }
             ) {
                 onItemClick(item)
             }
         }
 
-        // Page 3 custom shortcut delete requires >5s hold + Family PIN (or drag badge in edit mode)
-        val isCustomShortcut = item.id.startsWith(CUSTOM_ID_PREFIX) && onDeleteShortcut != null
         if (dragEditMode && !isAddTile) {
             holder.deleteBtn.visibility = View.VISIBLE
             holder.deleteBtn.text = "✥"
             holder.deleteBtn.backgroundTintList = ColorStateList.valueOf(palette.accentButtonBg)
             holder.deleteBtn.setTextColor(palette.accentButtonText)
             holder.deleteBtn.setOnTouchListener(null)
-        } else if (isCustomShortcut) {
-            holder.deleteBtn.visibility = View.VISIBLE
-            holder.deleteBtn.text = "✕"
-            holder.deleteBtn.backgroundTintList = ColorStateList.valueOf(palette.borderColor)
-            holder.deleteBtn.setTextColor(palette.primaryTextColor)
-            TouchGuard.attachHoldAction(
-                view = holder.deleteBtn,
-                progressBar = holder.holdProgress,
-                context = context,
-                durationMs = DELETE_HOLD_DURATION_MS,
-                onStart = {
-                    holder.holdProgress.progressTintList = ColorStateList.valueOf(Color.parseColor("#EF4444"))
-                },
-                onCancel = {
-                    holder.holdProgress.progressTintList = ColorStateList.valueOf(Color.parseColor("#FDE047"))
-                    onDeleteShortHold?.invoke()
-                },
-                onConfirmed = {
-                    holder.holdProgress.progressTintList = ColorStateList.valueOf(Color.parseColor("#FDE047"))
-                    onDeleteShortcut?.invoke(item)
-                }
-            )
         } else {
             holder.deleteBtn.visibility = View.GONE
             holder.deleteBtn.setOnTouchListener(null)

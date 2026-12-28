@@ -98,6 +98,11 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         com.telafacil.launcher.utils.FontScaleHelper.applyToActivity(this)
     }
 
+    override fun onPause() {
+        dialHoldHandler.removeCallbacksAndMessages(null)
+        super.onPause()
+    }
+
     override fun onDestroy() {
         dialHoldHandler.removeCallbacksAndMessages(null)
         tts?.stop()
@@ -393,6 +398,14 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                                 dialHoldHandler.postDelayed(tick, 50L)
                                 true
                             }
+                            MotionEvent.ACTION_MOVE -> {
+                                if (active && (event.x < 0f || event.x > v.width || event.y < 0f || event.y > v.height)) {
+                                    active = false
+                                    v.isPressed = false
+                                    dialHoldHandler.removeCallbacks(tick)
+                                }
+                                true
+                            }
                             MotionEvent.ACTION_UP -> {
                                 v.isPressed = false
                                 dialHoldHandler.removeCallbacks(tick)
@@ -406,8 +419,8 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                                         if (TouchGuard.shouldAcceptClick("dial_key_$tag", SystemClock.elapsedRealtime(), interval)) {
                                             TouchGuard.performGentleHaptic(v, SeniorPrefs.isHapticFeedbackEnabled(this))
                                             appendDigit(tag)
+                                            v.performClick()
                                         }
-                                        v.performClick()
                                     }
                                 }
                                 true
@@ -479,11 +492,11 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun showAssignSpeedDialDialog(digit: String) {
         val favorites = FavoriteContactsRepository.getFavorites(this)
-        if (favorites.isEmpty()) {
+        val currentId = SeniorPrefs.getSpeedDialContactId(this, digit)
+        if (favorites.isEmpty() && currentId == null) {
             Toast.makeText(this, getString(R.string.dialer_speed_dial_no_favorites), Toast.LENGTH_LONG).show()
             return
         }
-        val currentId = SeniorPrefs.getSpeedDialContactId(this, digit)
         val options = favorites.map { contact ->
             SeniorOptionDialog.Option(
                 title = contact.name,
@@ -496,6 +509,7 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
                 speakIfEnabled(msg)
                 refreshDialpadKeyLabels(SeniorPrefs.getPalette(this))
+                FontScaleHelper.applyToActivity(this)
             }
         }.toMutableList()
 
@@ -509,6 +523,7 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     val msg = getString(R.string.dialer_speed_dial_removed, digit)
                     Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
                     refreshDialpadKeyLabels(SeniorPrefs.getPalette(this))
+                    FontScaleHelper.applyToActivity(this)
                 }
             )
         }
