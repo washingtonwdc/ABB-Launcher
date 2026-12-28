@@ -177,12 +177,19 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             recyclerView.visibility = View.VISIBLE
             val palette = SeniorPrefs.getPalette(this)
             val mode = SeniorPrefs.getFavoritesDisplayMode(this)
+            val sizeTier = SeniorPrefs.getFavoritesSizeTier(this)
             if (mode == com.telafacil.launcher.utils.FavoritesDisplayMode.PHOTO_NAME_PILLS) {
-                val cols = (resources.configuration.screenWidthDp / 165).coerceIn(2, 4)
+                val minCellDp = when (sizeTier) {
+                    com.telafacil.launcher.utils.FavoritesSizeTier.COMPACT -> 115
+                    com.telafacil.launcher.utils.FavoritesSizeTier.MEDIUM -> 150
+                    com.telafacil.launcher.utils.FavoritesSizeTier.LARGE -> 185
+                }
+                val cols = (resources.configuration.screenWidthDp / minCellDp).coerceIn(2, 4)
                 recyclerView.layoutManager = androidx.recyclerview.widget.GridLayoutManager(this, cols)
                 recyclerView.adapter = FavoritesPillAdapter(
                     contacts = favorites,
                     palette = palette,
+                    sizeTier = sizeTier,
                     onPillClick = { contact -> requestCallWithSafetyCheck(contact) },
                     onPillLongClick = { contact -> showFavoritePillActions(contact) }
                 )
@@ -191,6 +198,7 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 recyclerView.adapter = FavoritesAdapter(
                     contacts = favorites,
                     palette = palette,
+                    sizeTier = sizeTier,
                     onCallClick = { contact -> requestCallWithSafetyCheck(contact) },
                     onMessageClick = { contact -> openMessageForContact(contact) },
                     onRemoveClick = { contact ->
@@ -534,6 +542,7 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     inner class FavoritesAdapter(
         private val contacts: List<FavoriteContact>,
         private val palette: SeniorThemePalette,
+        private val sizeTier: com.telafacil.launcher.utils.FavoritesSizeTier,
         private val onCallClick: (FavoriteContact) -> Unit,
         private val onMessageClick: (FavoriteContact) -> Unit,
         private val onRemoveClick: (FavoriteContact) -> Unit
@@ -541,6 +550,8 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
             val card: MaterialCardView = view.findViewById(R.id.contactCard)
+            val inner: LinearLayout = view.findViewById(R.id.contactCardInner)
+            val photoContainer: View = view.findViewById(R.id.photoContainer)
             val nameText: TextView = view.findViewById(R.id.contactName)
             val phoneText: TextView = view.findViewById(R.id.contactPhone)
             val photoImage: ImageView = view.findViewById(R.id.contactPhoto)
@@ -559,6 +570,26 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val contact = contacts[position]
             val ctx = holder.itemView.context
+            val density = ctx.resources.displayMetrics.density
+
+            val (photoDp, btnHeightDp, padDp, nameSp, phoneSp) = when (sizeTier) {
+                com.telafacil.launcher.utils.FavoritesSizeTier.COMPACT -> listOf(64, 52, 10, 19, 15)
+                com.telafacil.launcher.utils.FavoritesSizeTier.MEDIUM -> listOf(80, 60, 12, 22, 17)
+                com.telafacil.launcher.utils.FavoritesSizeTier.LARGE -> listOf(100, 72, 16, 25, 19)
+            }
+            val padPx = (padDp * density).toInt()
+            holder.inner.setPadding(padPx, padPx, padPx, padPx)
+            holder.photoContainer.layoutParams = holder.photoContainer.layoutParams.apply {
+                width = (photoDp * density).toInt()
+                height = (photoDp * density).toInt()
+            }
+            val btnHeightPx = (btnHeightDp * density).toInt()
+            holder.btnCall.layoutParams = holder.btnCall.layoutParams.apply { height = btnHeightPx }
+            holder.btnCall.minimumHeight = btnHeightPx
+            holder.btnMessage.layoutParams = holder.btnMessage.layoutParams.apply { height = btnHeightPx }
+            holder.btnMessage.minimumHeight = btnHeightPx
+            holder.nameText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, nameSp.toFloat())
+            holder.phoneText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, phoneSp.toFloat())
 
             holder.card.setCardBackgroundColor(palette.surfaceColor)
             holder.card.strokeColor = palette.borderColor
@@ -605,6 +636,7 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     inner class FavoritesPillAdapter(
         private val contacts: List<FavoriteContact>,
         private val palette: SeniorThemePalette,
+        private val sizeTier: com.telafacil.launcher.utils.FavoritesSizeTier,
         private val onPillClick: (FavoriteContact) -> Unit,
         private val onPillLongClick: (FavoriteContact) -> Unit
     ) : RecyclerView.Adapter<FavoritesPillAdapter.PillViewHolder>() {
@@ -625,6 +657,20 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         override fun onBindViewHolder(holder: PillViewHolder, position: Int) {
             val contact = contacts[position]
             val ctx = holder.itemView.context
+            val density = ctx.resources.displayMetrics.density
+            val (photoDp, nameSp) = when (sizeTier) {
+                com.telafacil.launcher.utils.FavoritesSizeTier.COMPACT -> 60 to 15f
+                com.telafacil.launcher.utils.FavoritesSizeTier.MEDIUM -> 76 to 18f
+                com.telafacil.launcher.utils.FavoritesSizeTier.LARGE -> 96 to 20f
+            }
+            (holder.photo.parent as? View)?.let { frame ->
+                frame.layoutParams = frame.layoutParams.apply {
+                    width = (photoDp * density).toInt()
+                    height = (photoDp * density).toInt()
+                }
+            }
+            holder.name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, nameSp)
+
             holder.card.setCardBackgroundColor(palette.surfaceColor)
             holder.card.strokeColor = palette.borderColor
             holder.name.text = contact.name

@@ -100,6 +100,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var btnCallAllowlist: AppCompatButton
     private lateinit var ringtoneValueText: TextView
     private lateinit var favoritesDisplayValueText: TextView
+    private lateinit var favoritesSizeValueText: TextView
 
     private lateinit var themeValueText: TextView
     private lateinit var fontTierValueText: TextView
@@ -251,6 +252,7 @@ class SettingsActivity : AppCompatActivity() {
         btnCallAllowlist = findViewById(R.id.btnCallAllowlist)
         ringtoneValueText = findViewById(R.id.ringtoneValueText)
         favoritesDisplayValueText = findViewById(R.id.favoritesDisplayValueText)
+        favoritesSizeValueText = findViewById(R.id.favoritesSizeValueText)
 
         themeValueText = findViewById(R.id.themeValueText)
         fontTierValueText = findViewById(R.id.fontTierValueText)
@@ -408,6 +410,10 @@ class SettingsActivity : AppCompatActivity() {
 
         TouchGuard.attachSafeClick(findViewById(R.id.favoritesDisplaySelectorCard), this, "settings_favorites_display") {
             showFavoritesDisplayModeDialog()
+        }
+
+        TouchGuard.attachSafeClick(findViewById(R.id.favoritesSizeSelectorCard), this, "settings_favorites_size") {
+            showFavoritesSizeDialog()
         }
 
         TouchGuard.attachSafeClick(findViewById(R.id.themeSelectorCard), this, "settings_theme") {
@@ -659,6 +665,13 @@ class SettingsActivity : AppCompatActivity() {
                 R.string.favorites_mode_pills
             } else {
                 R.string.favorites_mode_full
+            }
+        )
+        favoritesSizeValueText.text = getString(
+            when (SeniorPrefs.getFavoritesSizeTier(this)) {
+                com.telafacil.launcher.utils.FavoritesSizeTier.COMPACT -> R.string.favorites_size_compact
+                com.telafacil.launcher.utils.FavoritesSizeTier.MEDIUM -> R.string.favorites_size_medium
+                com.telafacil.launcher.utils.FavoritesSizeTier.LARGE -> R.string.favorites_size_large
             }
         )
 
@@ -1974,6 +1987,41 @@ class SettingsActivity : AppCompatActivity() {
                     selected = current == com.telafacil.launcher.utils.FavoritesDisplayMode.PHOTO_NAME_PILLS
                 ) {
                     SeniorPrefs.setFavoritesDisplayMode(this, com.telafacil.launcher.utils.FavoritesDisplayMode.PHOTO_NAME_PILLS)
+                    updateAllLabelsAndChecklist()
+                }
+            )
+        )
+    }
+
+    private fun showFavoritesSizeDialog() {
+        val current = SeniorPrefs.getFavoritesSizeTier(this)
+        SeniorOptionDialog.show(
+            context = this,
+            title = getString(R.string.settings_favorites_size_title),
+            subtitle = getString(R.string.settings_favorites_size_subtitle),
+            options = listOf(
+                SeniorOptionDialog.Option(
+                    title = getString(R.string.favorites_size_compact),
+                    subtitle = getString(R.string.favorites_size_compact_desc),
+                    selected = current == com.telafacil.launcher.utils.FavoritesSizeTier.COMPACT
+                ) {
+                    SeniorPrefs.setFavoritesSizeTier(this, com.telafacil.launcher.utils.FavoritesSizeTier.COMPACT)
+                    updateAllLabelsAndChecklist()
+                },
+                SeniorOptionDialog.Option(
+                    title = getString(R.string.favorites_size_medium),
+                    subtitle = getString(R.string.favorites_size_medium_desc),
+                    selected = current == com.telafacil.launcher.utils.FavoritesSizeTier.MEDIUM
+                ) {
+                    SeniorPrefs.setFavoritesSizeTier(this, com.telafacil.launcher.utils.FavoritesSizeTier.MEDIUM)
+                    updateAllLabelsAndChecklist()
+                },
+                SeniorOptionDialog.Option(
+                    title = getString(R.string.favorites_size_large),
+                    subtitle = getString(R.string.favorites_size_large_desc),
+                    selected = current == com.telafacil.launcher.utils.FavoritesSizeTier.LARGE
+                ) {
+                    SeniorPrefs.setFavoritesSizeTier(this, com.telafacil.launcher.utils.FavoritesSizeTier.LARGE)
                     updateAllLabelsAndChecklist()
                 }
             )

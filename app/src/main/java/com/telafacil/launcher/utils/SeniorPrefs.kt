@@ -46,6 +46,7 @@ object SeniorPrefs {
     private const val KEY_HOME_DRAG_EDIT = "senior_home_drag_edit"
     private const val KEY_ONBOARDING_COMPLETED = "senior_onboarding_completed"
     private const val KEY_FAVORITES_DISPLAY_MODE = "senior_favorites_display_mode"
+    private const val KEY_FAVORITES_SIZE_TIER = "senior_favorites_size_tier"
     private const val KEY_HEALTH_MODULES_OPT_IN_MIGRATED = "senior_health_modules_opt_in_v1"
 
     const val MIN_SOS_HOLD_SECONDS = 2
@@ -184,6 +185,15 @@ object SeniorPrefs {
 
     fun setFavoritesDisplayMode(context: Context, mode: FavoritesDisplayMode) {
         prefs(context).edit().putString(KEY_FAVORITES_DISPLAY_MODE, mode.id).apply()
+    }
+
+    fun getFavoritesSizeTier(context: Context): FavoritesSizeTier =
+        FavoritesSizeTier.fromId(
+            prefs(context).getString(KEY_FAVORITES_SIZE_TIER, FavoritesSizeTier.MEDIUM.id)
+        )
+
+    fun setFavoritesSizeTier(context: Context, tier: FavoritesSizeTier) {
+        prefs(context).edit().putString(KEY_FAVORITES_SIZE_TIER, tier.id).apply()
     }
 
     fun getSosHoldSeconds(context: Context): Int =
@@ -460,5 +470,16 @@ enum class FavoritesDisplayMode(val id: String) {
     companion object {
         fun fromId(id: String?): FavoritesDisplayMode =
             values().firstOrNull { it.id == id } ?: FULL_CARDS
+    }
+}
+
+enum class FavoritesSizeTier(val id: String) {
+    COMPACT("compact"),
+    MEDIUM("medium"),
+    LARGE("large");
+
+    companion object {
+        fun fromId(id: String?): FavoritesSizeTier =
+            values().firstOrNull { it.id == id } ?: MEDIUM
     }
 }
