@@ -27,7 +27,12 @@ class OnboardingActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_onboarding)
+        try {
+            setContentView(R.layout.activity_onboarding)
+        } catch (e: Throwable) {
+            completeAndClose()
+            return
+        }
 
         val palette = SeniorPrefs.getPalette(this)
         SeniorThemePalette.applySystemBars(this, palette)

@@ -206,6 +206,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
     }
 
+    private var viewsInitialized = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         try {
@@ -227,6 +229,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             ContextCompat.registerReceiver(this, batteryReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
 
             initViews()
+            viewsInitialized = true
             applySeniorTheme()
             updateClock()
             setupDynamicGrid()
@@ -237,37 +240,55 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             }
             startFallDetectionIfEnabled()
             SeniorLockScreenService.syncState(this)
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             CrashReporter.recordException("MainActivity.onCreate", e)
-            Toast.makeText(this, getString(R.string.error_generic_friendly), Toast.LENGTH_LONG).show()
+            val msg = "${e.javaClass.simpleName}: ${e.message ?: "erro desconhecido"}"
+            Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+            try {
+                androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle(getString(R.string.app_name))
+                    .setMessage("Erro ao iniciar:\n$msg")
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show()
+            } catch (_: Throwable) {}
         }
     }
 
     override fun onResume() {
         super.onResume()
-        SeniorLockScreenService.syncState(this)
-        ContextCompat.registerReceiver(
-            this,
-            timeReceiver,
-            IntentFilter(Intent.ACTION_TIME_TICK),
-            ContextCompat.RECEIVER_NOT_EXPORTED
-        )
-        ContextCompat.registerReceiver(
-            this,
-            notifInboxReceiver,
-            IntentFilter(com.telafacil.launcher.features.tools.NotificationReaderService.ACTION_INBOX_UPDATED),
-            ContextCompat.RECEIVER_NOT_EXPORTED
-        )
-        if (isTtsReady) {
-            SeniorTtsHelper.configureBestPortugueseVoice(this, tts)
+        if (!viewsInitialized) return
+        try {
+            SeniorLockScreenService.syncState(this)
+            ContextCompat.registerReceiver(
+                this,
+                timeReceiver,
+                IntentFilter(Intent.ACTION_TIME_TICK),
+                ContextCompat.RECEIVER_NOT_EXPORTED
+            )
+            ContextCompat.registerReceiver(
+                this,
+                notifInboxReceiver,
+                IntentFilter(com.telafacil.launcher.features.tools.NotificationReaderService.ACTION_INBOX_UPDATED),
+                ContextCompat.RECEIVER_NOT_EXPORTED
+            )
+            if (isTtsReady) {
+                SeniorTtsHelper.configureBestPortugueseVoice(this, tts)
+            }
+            applySeniorTheme()
+            startClockDateLoop()
+            updateHomeSosIdleLabel()
+            setupDynamicGrid()
+            updateNotificationBanner()
+            holdHandler.removeCallbacks(notifRotateRunnable)
+            holdHandler.postDelayed(notifRotateRunnable, NOTIF_ROTATE_MS)
+        } catch (e: Throwable) {
+            CrashReporter.recordException("MainActivity.onResume", e)
+            Toast.makeText(
+                this,
+                "${e.javaClass.simpleName}: ${e.message ?: "erro ao retomar"}",
+                Toast.LENGTH_LONG
+            ).show()
         }
-        applySeniorTheme()
-        startClockDateLoop()
-        updateHomeSosIdleLabel()
-        setupDynamicGrid()
-        updateNotificationBanner()
-        holdHandler.removeCallbacks(notifRotateRunnable)
-        holdHandler.postDelayed(notifRotateRunnable, NOTIF_ROTATE_MS)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

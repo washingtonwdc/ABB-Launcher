@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 0.06.21 | 70 | 2026-12-28 | Correção crítica de fechamento ao abrir (release R8 / Android 14–16): preserva `com.google.gson.**` e `TypeToken` no ProGuard/R8, evita iniciar `SeniorLockScreenService` em foreground por padrão na abertura, adiciona proteção `viewsInitialized` + captura de `Throwable` em `MainActivity` e remove `ACCESS_ADSERVICES_AD_ID` |
 | 0.06.20 | 69 | 2026-12-28 | Conformidade Google Play Console (API 36): sobe `compileSdk`/`targetSdk` para 36 (Android 16) e remove permissão transitiva `AD_ID` (`tools:node="remove"` + `google_analytics_adid_collection_enabled=false`) |
 | 0.06.19 | 68 | 2026-12-28 | Conformidade Google Play Store: sobe `compileSdk`/`targetSdk` para 35, remove permissão restrita `READ_SMS` (direcionando leitura ao app padrão de mensagens e mantendo envio de SOS), e restringe `USE_FULL_SCREEN_INTENT` exclusivamente ao alerta crítico de queda (`FallDetectionService` / `CATEGORY_ALARM`) |
 | 0.06.18 | 67 | 2026-12-27 | Remove o botão `✕` dos atalhos na Tela Inicial, transforma o segurar por 10s no menu `Mover / Editar / Apagar` protegido por PIN da família, remove `(100% gratuito)` das configurações e aplica correções da auditoria Swarm |

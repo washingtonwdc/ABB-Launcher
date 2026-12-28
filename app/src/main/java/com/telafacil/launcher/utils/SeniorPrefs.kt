@@ -344,7 +344,7 @@ object SeniorPrefs {
     }
 
     fun isSeniorLockScreenEnabled(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_LOCK_SCREEN_ENABLED, true)
+        prefs(context).getBoolean(KEY_LOCK_SCREEN_ENABLED, false)
 
     fun setSeniorLockScreenEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_LOCK_SCREEN_ENABLED, enabled).apply()
