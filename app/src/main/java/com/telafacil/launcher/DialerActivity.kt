@@ -415,7 +415,7 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                             MotionEvent.ACTION_CANCEL -> {
                                 active = false
                                 v.isPressed = false
-                                holdHandler.removeCallbacks(tick)
+                                dialHoldHandler.removeCallbacks(tick)
                                 true
                             }
                             else -> false
@@ -503,7 +503,7 @@ class DialerActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             options.add(
                 SeniorOptionDialog.Option(
                     title = getString(R.string.dialer_speed_dial_remove),
-                    iconRes = R.drawable.ic_back
+                    iconRes = null
                 ) {
                     SeniorPrefs.setSpeedDialContactId(this, digit, null)
                     val msg = getString(R.string.dialer_speed_dial_removed, digit)
