@@ -377,6 +377,19 @@ object SeniorPrefs {
     fun setDefaultSpeakerEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_DEFAULT_SPEAKER_ENABLED, enabled).apply()
     }
+
+    fun getSpeedDialContactId(context: Context, digit: String): String? =
+        prefs(context).getString("speed_dial_contact_$digit", null)
+
+    fun setSpeedDialContactId(context: Context, digit: String, contactId: String?) {
+        val editor = prefs(context).edit()
+        if (contactId.isNullOrBlank()) {
+            editor.remove("speed_dial_contact_$digit")
+        } else {
+            editor.putString("speed_dial_contact_$digit", contactId)
+        }
+        editor.apply()
+    }
 }
 
 enum class CallFilterMode(val id: String) {

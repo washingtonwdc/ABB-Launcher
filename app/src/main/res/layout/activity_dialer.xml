@@ -160,7 +160,7 @@
             android:visibility="gone" />
     </LinearLayout>
 
-    <!-- Teclado Numérico com Números e Letras T9 -->
+    <!-- Teclado Numérico Limpo (sem letras, com atalho rápido ao segurar) -->
     <GridLayout
         android:id="@+id/dialpadGrid"
         android:layout_width="match_parent"
@@ -172,24 +172,24 @@
         android:columnOrderPreserved="false">
 
         <!-- Row 1 -->
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="1" android:tag="1" android:contentDescription="1"/>
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="2\nABC" android:textSize="26sp" android:lineSpacingMultiplier="0.85" android:tag="2" android:contentDescription="2 A B C"/>
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="3\nDEF" android:textSize="26sp" android:lineSpacingMultiplier="0.85" android:tag="3" android:contentDescription="3 D E F"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="1" android:textSize="34sp" android:tag="1" android:contentDescription="1"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="2" android:textSize="34sp" android:tag="2" android:contentDescription="2"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="3" android:textSize="34sp" android:tag="3" android:contentDescription="3"/>
 
         <!-- Row 2 -->
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="4\nGHI" android:textSize="26sp" android:lineSpacingMultiplier="0.85" android:tag="4" android:contentDescription="4 G H I"/>
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="5\nJKL" android:textSize="26sp" android:lineSpacingMultiplier="0.85" android:tag="5" android:contentDescription="5 J K L"/>
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="6\nMNO" android:textSize="26sp" android:lineSpacingMultiplier="0.85" android:tag="6" android:contentDescription="6 M N O"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="4" android:textSize="34sp" android:tag="4" android:contentDescription="4"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="5" android:textSize="34sp" android:tag="5" android:contentDescription="5"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="6" android:textSize="34sp" android:tag="6" android:contentDescription="6"/>
 
         <!-- Row 3 -->
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="7\nPQRS" android:textSize="26sp" android:lineSpacingMultiplier="0.85" android:tag="7" android:contentDescription="7 P Q R S"/>
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="8\nTUV" android:textSize="26sp" android:lineSpacingMultiplier="0.85" android:tag="8" android:contentDescription="8 T U V"/>
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="9\nWXYZ" android:textSize="26sp" android:lineSpacingMultiplier="0.85" android:tag="9" android:contentDescription="9 W X Y Z"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="7" android:textSize="34sp" android:tag="7" android:contentDescription="7"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="8" android:textSize="34sp" android:tag="8" android:contentDescription="8"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="9" android:textSize="34sp" android:tag="9" android:contentDescription="9"/>
 
         <!-- Row 4 -->
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="*" android:tag="*" android:contentDescription="Asterisco"/>
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="0\n+" android:textSize="26sp" android:lineSpacingMultiplier="0.85" android:tag="0" android:contentDescription="Zero ou mais"/>
-        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="#" android:tag="#" android:contentDescription="Jogo da velha"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="*" android:textSize="34sp" android:tag="*" android:contentDescription="Asterisco"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="0" android:textSize="34sp" android:tag="0" android:contentDescription="Zero"/>
+        <androidx.appcompat.widget.AppCompatButton style="@style/DialpadButton" android:text="#" android:textSize="34sp" android:tag="#" android:contentDescription="Jogo da velha"/>
     </GridLayout>
 
     <!-- Barra Inferior: Salvar Favorito + Botão LIGAR Escrito Bem Grande -->

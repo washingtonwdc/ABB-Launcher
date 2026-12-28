@@ -618,6 +618,18 @@
     <string name="dialer_add_save_contact">Salvar número nos Contatos</string>
     <string name="dialer_add_plus_symbol">Inserir símbolo + (internacional)</string>
     <string name="dialer_pick_favorite_title">Ligar para Favorito</string>
+    <string name="dialer_speed_dial_menu">Atalhos nos números (1 a 9)</string>
+    <string name="dialer_speed_dial_pick_key_title">Atalhos nos números</string>
+    <string name="dialer_speed_dial_key_option">Tecla %1$s</string>
+    <string name="dialer_speed_dial_assigned">Atalho: %1$s</string>
+    <string name="dialer_speed_dial_unassigned">Sem atalho (segure %1$s para usar)</string>
+    <string name="dialer_speed_dial_assign_title">Atalho na tecla %1$s</string>
+    <string name="dialer_speed_dial_assign_subtitle">Ao segurar o número %1$s no teclado, ligará direto para o favorito escolhido.</string>
+    <string name="dialer_speed_dial_saved">Atalho salvo na tecla %1$s para %2$s</string>
+    <string name="dialer_speed_dial_remove">Remover atalho desta tecla</string>
+    <string name="dialer_speed_dial_removed">Atalho removido da tecla %1$s</string>
+    <string name="dialer_speed_dial_no_favorites">Adicione um favorito primeiro para usar atalhos no teclado.</string>
+    <string name="dialer_speed_dial_calling">Ligando para %1$s</string>
 
     <!-- Estrutura Modular das Configurações -->
     <string name="settings_search_hint">Pesquisar configuração...</string>
