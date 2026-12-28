@@ -64,7 +64,11 @@ object ConfigLoader {
                             changed = true
                         }
                     }
-                    prefs.edit().putBoolean("senior_lupa_apps_swapped_v1", true).apply()
+                    val savedOk = if (changed) saveToFile(file, current) else true
+                    if (savedOk) {
+                        prefs.edit().putBoolean("senior_lupa_apps_swapped_v1", true).apply()
+                    }
+                    return current
                 }
 
                 if (changed) {

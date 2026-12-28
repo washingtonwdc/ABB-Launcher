@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 0.06.15 | 64 | 2026-12-27 | Correções da auditoria final (Swarm): hold de 10s compatível com toque sustentado de 1s/2s, limpeza de listeners no TouchGuard, escala de fonte e fotos de contato sem corte, movimentação segura entre páginas e correção de persistência na migração |
 | 0.06.14 | 63 | 2026-12-27 | Segurar qualquer aplicativo ou atalho por 10 segundos solicita a senha mestra da família e ativa o modo de movimentação entre páginas e reordenação na Tela Inicial |
 | 0.06.13 | 62 | 2026-12-27 | Troca a posição do atalho `Lupa` com `Aplicativos` (colocando `Lupa` na Página 1 e `Aplicativos` na Página 2) |
 | 0.06.12 | 61 | 2026-12-27 | Otimiza o espaço da tela de Favoritos (cabeçalho e rodapé compactos em uma linha + cartão otimizado) e adiciona nas Configurações a escolha do tamanho dos Favoritos (`Compacto`, `Médio`, `Grande`) além do modo (`Apenas foto e nome` ou `Cartão completo`) |

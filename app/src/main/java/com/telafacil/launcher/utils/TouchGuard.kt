@@ -58,6 +58,12 @@ object TouchGuard {
         } catch (_: Exception) {}
     }
 
+    internal fun cleanupPreviousTouchGuard(view: View) {
+        (view.getTag(R.id.tag_touch_guard_cleanup) as? Runnable)?.run()
+        view.setTag(R.id.tag_touch_guard_cleanup, null)
+        view.setOnTouchListener(null)
+    }
+
     fun attachSafeClick(
         view: View,
         context: Context,
@@ -65,6 +71,7 @@ object TouchGuard {
         isDialpad: Boolean = false,
         onClick: (View) -> Unit
     ) {
+        cleanupPreviousTouchGuard(view)
         view.setOnClickListener { clicked ->
             val tremorOn = SeniorPrefs.isTremorGuardEnabled(context)
             val interval = intervalFor(tremorOn, isDialpad)
@@ -92,7 +99,7 @@ object TouchGuard {
         if (holdSeconds <= 0) {
             progressBar?.progress = 0
             progressBar?.visibility = View.INVISIBLE
-            view.setOnTouchListener(null)
+            cleanupPreviousTouchGuard(view)
             attachSafeClick(view, context, key, onClick = onConfirmed)
             if (onLongEditHold != null) {
                 var active = false
@@ -124,6 +131,23 @@ object TouchGuard {
                         }
                     }
                 }
+                val attachListener = object : View.OnAttachStateChangeListener {
+                    override fun onViewAttachedToWindow(v: View) {}
+                    override fun onViewDetachedFromWindow(v: View) {
+                        active = false
+                        mainHandler.removeCallbacks(tick)
+                        progressBar?.progress = 0
+                        progressBar?.visibility = View.INVISIBLE
+                    }
+                }
+                view.addOnAttachStateChangeListener(attachListener)
+                view.setTag(R.id.tag_touch_guard_cleanup, Runnable {
+                    active = false
+                    mainHandler.removeCallbacks(tick)
+                    progressBar?.progress = 0
+                    progressBar?.visibility = View.INVISIBLE
+                    view.removeOnAttachStateChangeListener(attachListener)
+                })
                 view.setOnTouchListener { _, event ->
                     when (event.actionMasked) {
                         MotionEvent.ACTION_DOWN -> {
@@ -154,6 +178,7 @@ object TouchGuard {
             progressBar = progressBar,
             context = context,
             durationMs = holdSeconds * 1000L,
+            onLongEditHold = onLongEditHold,
             onConfirmed = onConfirmed
         )
     }
@@ -169,21 +194,41 @@ object TouchGuard {
         durationMs: Long,
         onStart: (() -> Unit)? = null,
         onCancel: (() -> Unit)? = null,
+        onLongEditHold: (() -> Unit)? = null,
+        longEditHoldMs: Long = 10_000L,
         onConfirmed: (View) -> Unit
     ) {
         var active = false
+        var tapConfirmedPendingRelease = false
         var startMs = 0L
 
         val tick = object : Runnable {
             override fun run() {
                 if (!active || !view.isAttachedToWindow) {
                     active = false
+                    tapConfirmedPendingRelease = false
                     return
                 }
                 val elapsed = SystemClock.elapsedRealtime() - startMs
                 val pct = ((elapsed * 100L) / durationMs.coerceAtLeast(1L)).toInt().coerceIn(0, 100)
                 progressBar?.progress = pct
-                if (elapsed >= durationMs) {
+                if (onLongEditHold != null && longEditHoldMs > durationMs) {
+                    if (!tapConfirmedPendingRelease && elapsed >= durationMs) {
+                        tapConfirmedPendingRelease = true
+                        progressBar?.progress = 100
+                        performGentleHaptic(view, SeniorPrefs.isHapticFeedbackEnabled(context))
+                    }
+                    if (elapsed >= longEditHoldMs) {
+                        active = false
+                        tapConfirmedPendingRelease = false
+                        progressBar?.progress = 0
+                        progressBar?.visibility = View.INVISIBLE
+                        performGentleHaptic(view, SeniorPrefs.isHapticFeedbackEnabled(context))
+                        onLongEditHold()
+                    } else {
+                        mainHandler.postDelayed(this, HOLD_TICK_MS)
+                    }
+                } else if (elapsed >= durationMs) {
                     active = false
                     progressBar?.progress = 0
                     progressBar?.visibility = View.INVISIBLE
@@ -195,20 +240,32 @@ object TouchGuard {
             }
         }
 
-        view.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+        cleanupPreviousTouchGuard(view)
+        val attachListener = object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) {}
             override fun onViewDetachedFromWindow(v: View) {
                 active = false
+                tapConfirmedPendingRelease = false
                 mainHandler.removeCallbacks(tick)
                 progressBar?.progress = 0
                 progressBar?.visibility = View.INVISIBLE
             }
+        }
+        view.addOnAttachStateChangeListener(attachListener)
+        view.setTag(R.id.tag_touch_guard_cleanup, Runnable {
+            active = false
+            tapConfirmedPendingRelease = false
+            mainHandler.removeCallbacks(tick)
+            progressBar?.progress = 0
+            progressBar?.visibility = View.INVISIBLE
+            view.removeOnAttachStateChangeListener(attachListener)
         })
 
         view.setOnTouchListener { v, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     active = true
+                    tapConfirmedPendingRelease = false
                     startMs = SystemClock.elapsedRealtime()
                     progressBar?.visibility = View.VISIBLE
                     progressBar?.progress = 0
@@ -220,18 +277,25 @@ object TouchGuard {
                 }
                 MotionEvent.ACTION_UP -> {
                     if (active) {
+                        val shouldConfirmTap = tapConfirmedPendingRelease
                         active = false
+                        tapConfirmedPendingRelease = false
                         mainHandler.removeCallbacks(tick)
                         progressBar?.progress = 0
                         progressBar?.visibility = View.INVISIBLE
-                        v.performClick()
-                        onCancel?.invoke()
+                        if (shouldConfirmTap) {
+                            onConfirmed(v)
+                        } else {
+                            v.performClick()
+                            onCancel?.invoke()
+                        }
                     }
                     true
                 }
                 MotionEvent.ACTION_CANCEL -> {
                     if (active) {
                         active = false
+                        tapConfirmedPendingRelease = false
                         mainHandler.removeCallbacks(tick)
                         progressBar?.progress = 0
                         progressBar?.visibility = View.INVISIBLE

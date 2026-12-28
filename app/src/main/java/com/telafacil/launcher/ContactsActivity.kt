@@ -104,8 +104,10 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         super.onResume()
         applyTheme()
         updateBatteryLevel()
+        com.telafacil.launcher.utils.FontScaleHelper.applyToViewTree(contactsHeader)
+        com.telafacil.launcher.utils.FontScaleHelper.applyToViewTree(contactsFooter)
+        com.telafacil.launcher.utils.FontScaleHelper.applyToViewTree(emptyText)
         renderFavorites()
-        com.telafacil.launcher.utils.FontScaleHelper.applyToActivity(this)
     }
 
     override fun onDestroy() {
@@ -396,14 +398,16 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         )
         container.addView(photoStatus)
 
-        SeniorOptionDialog.showCustom(
+        var dialogRef: androidx.appcompat.app.AlertDialog? = null
+        dialogRef = SeniorOptionDialog.showCustom(
             context = this,
             title = getString(R.string.favorites_add_choice_title),
             contentView = container,
             actions = listOf(
                 SeniorOptionDialog.ActionButton(
                     label = getString(R.string.save_button),
-                    isPrimary = true
+                    isPrimary = true,
+                    dismissOnClick = false
                 ) {
                     val name = nameInput.text.toString().trim()
                     val phone = phoneInput.text.toString().trim()
@@ -420,6 +424,7 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     speakIfEnabled("$name adicionado aos favoritos")
                     Toast.makeText(this, getString(R.string.favorites_saved), Toast.LENGTH_SHORT).show()
                     renderFavorites()
+                    dialogRef?.dismiss()
                 },
                 SeniorOptionDialog.ActionButton(
                     label = getString(R.string.sos_cancel)
@@ -432,7 +437,8 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         return try {
             val dir = File(filesDir, "fav_photos").apply { mkdirs() }
             val dest = File(dir, "fav_${System.currentTimeMillis()}.jpg")
-            contentResolver.openInputStream(sourceUri)?.use { input ->
+            val inputStream = contentResolver.openInputStream(sourceUri) ?: return null
+            inputStream.use { input ->
                 dest.outputStream().use { output ->
                     input.copyTo(output)
                 }
@@ -588,8 +594,9 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             holder.btnCall.minimumHeight = btnHeightPx
             holder.btnMessage.layoutParams = holder.btnMessage.layoutParams.apply { height = btnHeightPx }
             holder.btnMessage.minimumHeight = btnHeightPx
-            holder.nameText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, nameSp.toFloat())
-            holder.phoneText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, phoneSp.toFloat())
+            val effectiveScale = com.telafacil.launcher.utils.FontScaleHelper.relativeScale(ctx)
+            holder.nameText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, nameSp.toFloat() * effectiveScale)
+            holder.phoneText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, phoneSp.toFloat() * effectiveScale)
 
             holder.card.setCardBackgroundColor(palette.surfaceColor)
             holder.card.strokeColor = palette.borderColor
@@ -597,6 +604,7 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             holder.nameText.setTextColor(palette.primaryTextColor)
             holder.phoneText.text = contact.phone
             holder.phoneText.setTextColor(palette.secondaryTextColor)
+            holder.photoPlaceholder.imageTintList = android.content.res.ColorStateList.valueOf(palette.accentButtonBg)
 
             SeniorOptionDialog.stylePrimaryButton(holder.btnCall, palette)
             SeniorOptionDialog.styleSecondaryButton(holder.btnMessage, palette)
@@ -669,7 +677,8 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     height = (photoDp * density).toInt()
                 }
             }
-            holder.name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, nameSp)
+            val effectiveScale = com.telafacil.launcher.utils.FontScaleHelper.relativeScale(ctx)
+            holder.name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, nameSp * effectiveScale)
 
             holder.card.setCardBackgroundColor(palette.surfaceColor)
             holder.card.strokeColor = palette.borderColor

@@ -160,27 +160,6 @@ class DynamicGridAdapter(
             gridRows <= 2 -> 62
             else -> 52
         }
-        val iconLp = holder.icon.layoutParams
-        if (hasContactPhoto) {
-            val colSpan = item.colSpan.coerceIn(1, spanCount.coerceAtLeast(1))
-            val estTileW = (((context.resources.displayMetrics.widthPixels - (32f * density)) / spanCount.coerceAtLeast(1)) * colSpan - (marginPx * 2f) - (padPx * 2f)).toInt()
-            val labelReservePx = (26 * density).toInt()
-            val photoH = (targetHeightPxInt - (padPx * 2) - labelReservePx).coerceAtLeast((60 * density).toInt())
-            iconLp.width = estTileW.coerceAtLeast((60 * density).toInt())
-            iconLp.height = photoH
-        } else {
-            iconLp.width = (iconDp * density).toInt()
-            iconLp.height = (iconDp * density).toInt()
-        }
-        holder.icon.layoutParams = iconLp
-
-        val labelLp = holder.label.layoutParams as? ViewGroup.MarginLayoutParams
-        if (labelLp != null) {
-            labelLp.topMargin = ((if (hasContactPhoto || singleCellMeasuredDp < 120f) 4 else 10) * density).toInt()
-            holder.label.layoutParams = labelLp
-        }
-        holder.label.visibility = View.VISIBLE
-
         val effectiveScale = com.telafacil.launcher.utils.FontScaleHelper.relativeScale(context)
         val baseSp = when {
             singleCellMeasuredDp < 102f -> 13f
@@ -202,15 +181,43 @@ class DynamicGridAdapter(
             val wordWidthPx = holder.label.paint.measureText(longestWord)
             if (estTileTextWidthPx > 0f && wordWidthPx > estTileTextWidthPx) {
                 finalSp = (finalSp * (estTileTextWidthPx / wordWidthPx) * 0.96f).coerceAtLeast(11.5f)
+                holder.label.setTextSize(TypedValue.COMPLEX_UNIT_SP, finalSp)
             }
         }
-        val availableLabelHeightPx = (targetHeightPxInt - (padPx * 2) - iconLp.height - (labelLp?.topMargin ?: 0))
-            .coerceAtLeast((24 * density).toInt())
-        val maxTwoLineSp = (availableLabelHeightPx / (density * 2.55f)).coerceAtLeast(11.5f)
-        if (finalSp > maxTwoLineSp) {
-            finalSp = maxTwoLineSp
+
+        val labelTopMarginPx = ((if (hasContactPhoto || singleCellMeasuredDp < 120f) 4 else 10) * density).toInt()
+        val labelLp = holder.label.layoutParams as? ViewGroup.MarginLayoutParams
+        if (labelLp != null) {
+            labelLp.topMargin = labelTopMarginPx
+            holder.label.layoutParams = labelLp
         }
-        holder.label.setTextSize(TypedValue.COMPLEX_UNIT_SP, finalSp)
+        holder.label.visibility = View.VISIBLE
+
+        val iconLp = holder.icon.layoutParams
+        if (hasContactPhoto) {
+            val colSpan = item.colSpan.coerceIn(1, spanCount.coerceAtLeast(1))
+            val estTileW = (((context.resources.displayMetrics.widthPixels - (32f * density)) / spanCount.coerceAtLeast(1)) * colSpan - (marginPx * 2f) - (padPx * 2f)).toInt()
+            val fm = holder.label.paint.fontMetricsInt
+            val twoLineHeightPx = ((fm.descent - fm.ascent) * 2 + (4 * density).toInt())
+            val labelReservePx = twoLineHeightPx + labelTopMarginPx
+            val minPhotoPx = (48 * density).toInt()
+            val photoH = (targetHeightPxInt - (padPx * 2) - labelReservePx).coerceAtLeast(minPhotoPx)
+            iconLp.width = estTileW.coerceAtLeast(minPhotoPx)
+            iconLp.height = photoH
+        } else {
+            iconLp.width = (iconDp * density).toInt()
+            iconLp.height = (iconDp * density).toInt()
+        }
+        holder.icon.layoutParams = iconLp
+
+        val availableLabelHeightPx = (targetHeightPxInt - (padPx * 2) - iconLp.height - labelTopMarginPx)
+            .coerceAtLeast((24 * density).toInt())
+        val fm = holder.label.paint.fontMetricsInt
+        val currentTwoLinePx = (fm.descent - fm.ascent) * 2f
+        if (currentTwoLinePx > availableLabelHeightPx && currentTwoLinePx > 0f) {
+            finalSp = (finalSp * (availableLabelHeightPx / currentTwoLinePx)).coerceAtLeast(11.5f)
+            holder.label.setTextSize(TypedValue.COMPLEX_UNIT_SP, finalSp)
+        }
 
         val colorHex = item.backgroundColor ?: "#1E293B"
         val parsedBgColor = try {

@@ -73,6 +73,7 @@
  android:layout_width="0dp"
  android:layout_weight="1"
  android:layout_height="wrap_content"
+ android:minHeight="64dp"
  android:gravity="start|center_vertical"
  android:text="12:00"
  android:textColor="@color/abb_text_primary"

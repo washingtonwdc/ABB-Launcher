@@ -614,20 +614,21 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         // Ao segurar o dedo no relógio por 1 segundo, o celular fala a hora; toque curto também fala
         var clockHoldTriggered = false
+        val clockTouchHoldRunnable = Runnable {
+            clockHoldTriggered = true
+            clockSpeakHoldRunnable.run()
+        }
         clockText.setOnTouchListener { v, event ->
             when (event.actionMasked) {
                 android.view.MotionEvent.ACTION_DOWN -> {
                     clockHoldTriggered = false
                     v.alpha = 0.72f
-                    holdHandler.removeCallbacks(clockSpeakHoldRunnable)
-                    holdHandler.postDelayed({
-                        clockHoldTriggered = true
-                        clockSpeakHoldRunnable.run()
-                    }, 1000L)
+                    holdHandler.removeCallbacks(clockTouchHoldRunnable)
+                    holdHandler.postDelayed(clockTouchHoldRunnable, 1000L)
                     true
                 }
                 android.view.MotionEvent.ACTION_UP -> {
-                    holdHandler.removeCallbacks(clockSpeakHoldRunnable)
+                    holdHandler.removeCallbacks(clockTouchHoldRunnable)
                     v.alpha = 1.0f
                     if (!clockHoldTriggered) {
                         v.performClick()
@@ -635,7 +636,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     true
                 }
                 android.view.MotionEvent.ACTION_CANCEL -> {
-                    holdHandler.removeCallbacks(clockSpeakHoldRunnable)
+                    holdHandler.removeCallbacks(clockTouchHoldRunnable)
                     v.alpha = 1.0f
                     true
                 }
@@ -1664,8 +1665,11 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun showMoveItemToPageDialog(item: GridItem) {
+        val isCustom = item.id.startsWith(DynamicGridAdapter.CUSTOM_ID_PREFIX)
+        val mainPages = ((allVisibleItems.size + pageSize - 1) / pageSize).coerceAtLeast(1)
         val total = totalPageCount().coerceAtLeast(1)
-        val options = (0 until total).map { pageIdx ->
+        val pageRange = if (isCustom) (0 until total) else (0 until mainPages)
+        val options = pageRange.map { pageIdx ->
             SeniorOptionDialog.Option(
                 title = getString(R.string.home_move_to_page_option, pageIdx + 1),
                 selected = pageIdx == currentPageIndex
@@ -1687,21 +1691,21 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val mainPages = ((allVisibleItems.size + pageSize - 1) / pageSize).coerceAtLeast(1)
 
         if (!isCustom) {
+            val clampedPage = targetPageIndex.coerceIn(0, mainPages - 1)
             val currentList = allVisibleItems.toMutableList()
             val fromIdx = currentList.indexOfFirst { it.id == item.id }
             if (fromIdx == -1) return
             val moved = currentList.removeAt(fromIdx)
-            val targetIdx = (targetPageIndex.coerceAtMost(mainPages - 1) * pageSize)
-                .coerceIn(0, currentList.size)
+            val targetIdx = (clampedPage * pageSize).coerceIn(0, currentList.size)
             currentList.add(targetIdx, moved)
             saveVisibleOrderToConfig(currentList)
-            currentPageIndex = targetPageIndex.coerceAtMost(totalPageCount() - 1)
+            currentPageIndex = clampedPage
             renderCurrentPage()
         } else if (targetPageIndex < mainPages) {
             val rawId = item.id.removePrefix(DynamicGridAdapter.CUSTOM_ID_PREFIX)
             val config = ConfigLoader.loadConfig(this) ?: return
-            val firstPage = config.gridLayout.pages.firstOrNull() ?: return
-            val promotedItem = item.copy(id = "promoted_$rawId")
+            config.gridLayout.pages.firstOrNull() ?: return
+            val promotedItem = item.copy(id = "${DynamicGridAdapter.CUSTOM_ID_PREFIX}promoted_$rawId")
             val updatedVisible = allVisibleItems.toMutableList()
             val targetIdx = (targetPageIndex * pageSize).coerceIn(0, updatedVisible.size)
             updatedVisible.add(targetIdx, promotedItem)
