@@ -28,6 +28,7 @@ Definido em `app/build.gradle.kts` (`defaultConfig.versionName`).
 
 | Versão | versionCode | Data | Resumo |
 | --- | --- | --- | --- |
+| 0.06.13 | 62 | 2026-12-27 | Troca a posição do atalho `Lupa` com `Aplicativos` (colocando `Lupa` na Página 1 e `Aplicativos` na Página 2) |
 | 0.06.12 | 61 | 2026-12-27 | Otimiza o espaço da tela de Favoritos (cabeçalho e rodapé compactos em uma linha + cartão otimizado) e adiciona nas Configurações a escolha do tamanho dos Favoritos (`Compacto`, `Médio`, `Grande`) além do modo (`Apenas foto e nome` ou `Cartão completo`) |
 | 0.06.11 | 60 | 2026-12-27 | Ajusta a alternância entre relógio e data na Tela Inicial para 5 segundos em cada (5s hora / 5s data) |
 | 0.06.10 | 59 | 2026-12-27 | Modulariza o escalonamento nítido de fonte com `FontScaleHelper` (sem borrar texto) aplicado em todo o aplicativo ao alterar o tamanho nas Configurações, e maximiza a foto dos contatos nos atalhos |

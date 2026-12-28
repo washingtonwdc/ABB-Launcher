@@ -58,11 +58,11 @@
             "background_color_hex": "#15803D"
           },
           {
-            "id": "item_all_apps",
+            "id": "item_magnifier",
             "type": "shortcut",
-            "label": "Aplicativos",
-            "action": "ALL_APPS",
-            "icon_name": "ic_apps",
+            "label": "Lupa",
+            "action": "MAGNIFIER",
+            "icon_name": "ic_search",
             "background_color_hex": "#1E293B"
           },
           {
@@ -74,11 +74,11 @@
             "background_color_hex": "#1D4ED8"
           },
           {
-            "id": "item_magnifier",
+            "id": "item_all_apps",
             "type": "shortcut",
-            "label": "Lupa",
-            "action": "MAGNIFIER",
-            "icon_name": "ic_search",
+            "label": "Aplicativos",
+            "action": "ALL_APPS",
+            "icon_name": "ic_apps",
             "background_color_hex": "#1E293B"
           },
           {

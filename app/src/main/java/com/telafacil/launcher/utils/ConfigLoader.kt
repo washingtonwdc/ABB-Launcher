@@ -22,7 +22,10 @@ object ConfigLoader {
             val file = File(context.filesDir, CONFIG_FILENAME)
             val customConfig = loadFromFile(file)
             if (customConfig != null) {
-                val pages = customConfig.gridLayout.pages
+                var current = customConfig
+                var changed = false
+
+                val pages = current.gridLayout.pages
                 val hasReminders = pages.any { page ->
                     page.items.any { it.id == "item_reminders" || it.action == "REMINDERS" }
                 }
@@ -34,14 +37,40 @@ object ConfigLoader {
                         val updatedPages = pages.mapIndexed { idx, page ->
                             if (idx == 0) page.copy(items = page.items + defaultReminderItem) else page
                         }
-                        val migrated = customConfig.copy(
-                            gridLayout = customConfig.gridLayout.copy(pages = updatedPages)
+                        current = current.copy(
+                            gridLayout = current.gridLayout.copy(pages = updatedPages)
                         )
-                        saveToFile(file, migrated)
-                        return migrated
+                        changed = true
                     }
                 }
-                return customConfig
+
+                val prefs = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+                if (!prefs.getBoolean("senior_lupa_apps_swapped_v1", false)) {
+                    val firstItems = current.gridLayout.pages.firstOrNull()?.items
+                    if (firstItems != null) {
+                        val idxApps = firstItems.indexOfFirst { it.id == "item_all_apps" }
+                        val idxMag = firstItems.indexOfFirst { it.id == "item_magnifier" }
+                        if (idxApps >= 0 && idxMag >= 0 && idxApps < idxMag) {
+                            val swapped = firstItems.toMutableList()
+                            val tmp = swapped[idxApps]
+                            swapped[idxApps] = swapped[idxMag]
+                            swapped[idxMag] = tmp
+                            val updatedPages = current.gridLayout.pages.mapIndexed { idx, page ->
+                                if (idx == 0) page.copy(items = swapped) else page
+                            }
+                            current = current.copy(
+                                gridLayout = current.gridLayout.copy(pages = updatedPages)
+                            )
+                            changed = true
+                        }
+                    }
+                    prefs.edit().putBoolean("senior_lupa_apps_swapped_v1", true).apply()
+                }
+
+                if (changed) {
+                    saveToFile(file, current)
+                }
+                return current
             }
 
             return loadFromAssets(context)
