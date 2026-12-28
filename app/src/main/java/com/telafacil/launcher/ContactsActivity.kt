@@ -104,9 +104,10 @@ class ContactsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         super.onResume()
         applyTheme()
         updateBatteryLevel()
-        com.telafacil.launcher.utils.FontScaleHelper.applyToViewTree(contactsHeader)
-        com.telafacil.launcher.utils.FontScaleHelper.applyToViewTree(contactsFooter)
-        com.telafacil.launcher.utils.FontScaleHelper.applyToViewTree(emptyText)
+        val fontScale = com.telafacil.launcher.utils.FontScaleHelper.relativeScale(this)
+        com.telafacil.launcher.utils.FontScaleHelper.applyToViewTree(contactsHeader, fontScale)
+        com.telafacil.launcher.utils.FontScaleHelper.applyToViewTree(contactsFooter, fontScale)
+        com.telafacil.launcher.utils.FontScaleHelper.applyToViewTree(emptyText, fontScale)
         renderFavorites()
     }
 

@@ -9,6 +9,7 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.widget.ProgressBar
+import com.telafacil.launcher.R
 
 /**
  * Protects seniors with hand tremors or low motor precision against accidental double-taps,
